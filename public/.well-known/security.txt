@@ -1,0 +1,4 @@
+Contact: mailto:security@efolusi.com
+Expires: 2027-11-29T00:00:00.000Z
+Preferred-Languages: id, en
+Canonical: https://efolusi.com/.well-known/security.txt
