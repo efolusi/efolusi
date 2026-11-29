@@ -1,4 +1,4 @@
-import { releases, withRelease } from '../lib/products.js';
+import { productById, releases, withRelease } from '../lib/products.js';
 import * as legal from './legal-en.js';
 
 const en = {
@@ -301,42 +301,42 @@ const en = {
     cases: [
       {
         name: 'Komando',
-        href: 'https://komando.efolusi.com',
+        href: productById.komando.href,
         problem: 'Servers, databases, storage and clusters each come with their own logins and commands, and an AI agent given those passwords can break things.',
         solution: 'One command line in front of all of them. Passwords stay in an encrypted vault, it only reads unless you say otherwise, and every action is recorded.',
         result: `Open source${withRelease(releases.komando, 'release')}. Desktop and mobile apps come next; there is no web app.`
       },
       {
         name: 'Toolips',
-        href: 'https://toolips.xyz',
+        href: productById.toolips.href,
         problem: 'Small file jobs like converting and compressing always end up on some ad-filled site you have never heard of.',
         solution: 'A local command line for PDFs, images, secret scans and TLS checks, so the files never leave your machine.',
         result: `Open source${withRelease(releases.toolips, 'first release')}. A web app and desktop app are planned.`
       },
       {
         name: 'Trady',
-        href: 'https://trady.efolusi.com',
+        href: productById.trady.href,
         problem: 'One long video holds a week of content, but cutting it by hand eats an entire evening.',
         solution: 'A local command line: long recording in, short captioned clips out, rendered on your own machine.',
         result: `Open source${withRelease(releases.trady, 'first release')}. A desktop app for local rendering is planned.`
       },
       {
         name: 'Kongkow',
-        href: 'https://kongkow.xyz',
+        href: productById.kongkow.href,
         problem: 'The same post had to be pasted into platform after platform, and something always got missed.',
         solution: 'A command line to draft, schedule and publish social posts. The schedule runs on your own machine.',
         result: `Open source${withRelease(releases.kongkow, 'release')}. A web app is first in line, then a mobile app.`
       },
       {
         name: 'Cuwan',
-        href: 'https://cuwan.xyz',
+        href: productById.cuwan.href,
         problem: 'Running a grid by hand means orders go in late when the price swings hard.',
         solution: 'A command line for grid trading bots on crypto exchanges, running on your own machine with your own exchange keys.',
         result: 'Open source, no release yet. The only trading product we make.'
       },
       {
         name: 'Meridian, Glamor and Design Tokens',
-        href: 'https://meridian.efolusi.com',
+        href: productById.meridian.href,
         problem: 'Every product needs the same buttons, forms and colours, and a small team cannot redesign them for each one.',
         solution: 'Meridian for the web (React), Glamor for Mac, iPhone and iPad (SwiftUI), and one shared set of design tokens under both.',
         result: 'All three are open source under Apache-2.0. Meridian is on npm as @efolusi/meridian.'
