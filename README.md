@@ -60,6 +60,8 @@ pnpm test
 
 Runs the Vitest suite (middleware and security-config checks).
 
+Every version in `package.json` has its entry at the top of `CHANGELOG.md` (`## vX.Y.Z - YYYY-MM-DD`, newest first); `pnpm test` fails when the newest entry is not the package version.
+
 ```bash
 pnpm run check:links
 ```
