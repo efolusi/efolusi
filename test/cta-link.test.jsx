@@ -1,4 +1,5 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { forwardRef } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
@@ -59,11 +60,34 @@ describe('CtaLink', () => {
     expect(html).toContain('target="_blank"');
     expect(html).toContain('rel="noopener noreferrer"');
   });
+
+  it('is drawn by Meridian\'s Button (asChild): CtaLink writes no button class and no bubble markup of its own', () => {
+    const source = read('app/components/CtaLink.jsx');
+    expect(source).toMatch(/<Button\b[^>]*\basChild\b/);
+    expect(source).not.toMatch(/buttonVariants|ef-btn__bubble|data-turn/);
+  });
+
+  it('as: a router link gets the button classes and the bubble and keeps its own href', () => {
+    const Link = forwardRef(function Link({ href, ...props }, ref) {
+      return <a ref={ref} href={`/en${href}`} data-router="" {...props} />;
+    });
+    const html = renderToStaticMarkup(<CtaLink variant="secondary" as={Link} href="/portfolio">Go</CtaLink>);
+    expect(html).toContain('data-router=""');
+    expect(html).toContain('href="/en/portfolio"');
+    expect(html).toContain('class="ef-btn ef-btn--secondary ef-btn--xl ef-btn--pill"');
+    const primary = renderToStaticMarkup(<CtaLink as={Link} href="/">Go</CtaLink>);
+    expect(primary).toContain('ef-btn__bubble');
+  });
+
+  it('a blocked link does not navigate: disabled sets aria-disabled="true" and tabindex="-1"', () => {
+    const html = renderToStaticMarkup(<CtaLink href="#x" disabled>Go</CtaLink>);
+    expect(html).toContain('aria-disabled="true"');
+    expect(html).toContain('tabindex="-1"');
+  });
 });
 
-/* CtaLink is a link, and Meridian's Button renders only a <button> (no href, as or asChild), so CtaLink keeps its own copy
-   of the bubble markup until Meridian ships a link button (gaps row MD146, Meridian 2.6.1). This renders both and compares
-   them, so a Meridian change to the bubble fails here instead of drifting silently. */
+/* Since Meridian 2.7.0 the Button renders the link itself (`href`, `asChild`), and CtaLink gives its link to that Button. This renders both
+   and compares them, so a Meridian change to the button or the bubble fails here if CtaLink stops following it. */
 describe('CtaLink draws the same button and bubble as Meridian\'s Button with iconBubble', () => {
   const parts = (html) => ({
     tag: html.match(/^<(\w+)/)[1],
@@ -76,9 +100,9 @@ describe('CtaLink draws the same button and bubble as Meridian\'s Button with ic
   });
 
   it.each(['primary', 'band'])('%s: the button classes, the label and the whole bubble (span class, data-turn, aria-hidden, icon slot, svg) are equal', (variant) => {
-    const meridian = parts(renderToStaticMarkup(<Button variant={variant} size="xl" shape="pill" iconBubble="arrow-up-right">Go</Button>));
+    const meridian = parts(renderToStaticMarkup(<Button href="#x" variant={variant} size="xl" shape="pill" iconBubble="arrow-up-right">Go</Button>));
     const mine = parts(renderToStaticMarkup(<CtaLink variant={variant} href="#x">Go</CtaLink>));
-    expect(meridian.tag).toBe('button');
+    expect(meridian.tag).toBe('a');
     expect(mine.tag).toBe('a');
     expect(mine.className).toBe(meridian.className);
     expect(mine.label).toBe(meridian.label);
@@ -91,7 +115,7 @@ describe('CtaLink draws the same button and bubble as Meridian\'s Button with ic
   });
 
   it('secondary: the same button classes and no bubble in both', () => {
-    const meridian = parts(renderToStaticMarkup(<Button variant="secondary" size="xl" shape="pill">Go</Button>));
+    const meridian = parts(renderToStaticMarkup(<Button href="#x" variant="secondary" size="xl" shape="pill">Go</Button>));
     const mine = parts(renderToStaticMarkup(<CtaLink variant="secondary" href="#x">Go</CtaLink>));
     expect(mine.className).toBe(meridian.className);
     expect(mine.bubble).toBeNull();
