@@ -9,6 +9,7 @@ import SiteHeader from './SiteHeader.jsx';
 import SiteFooter from './SiteFooter.jsx';
 import NoEmailObfuscation from './NoEmailObfuscation.jsx';
 import { SocialIcon } from '../lib/social-icons.js';
+import { productById } from '../lib/products.js';
 
 const EFO_CONTRACT = '0xb61a09e93b4f14585e9afbac3adaea626f25fb07';
 
@@ -36,13 +37,13 @@ const leadership = [
    staggered vertical slots so neighbours never touch. They are hidden below
    1200px, where the gutters get too narrow to hold them. */
 const edgeTiles = [
-  { id: 'kongkow', href: 'https://kongkow.xyz', style: { left: '2%', top: 210, '--rot': '5deg', '--fd': '1.4s' }, size: 62 },
-  { id: 'trady', href: 'https://trady.efolusi.com', style: { left: '10%', top: 450, '--rot': '7deg', '--fd': '0.8s' }, size: 64 },
+  { id: 'kongkow', href: productById.kongkow.href, style: { left: '2%', top: 210, '--rot': '5deg', '--fd': '1.4s' }, size: 62 },
+  { id: 'trady', href: productById.trady.href, style: { left: '10%', top: 450, '--rot': '7deg', '--fd': '0.8s' }, size: 64 },
   { id: 'efo', text: '$EFO', tint: 'band', href: 'token', style: { right: '4%', top: 30, '--rot': '6deg', '--fd': '0.6s' }, w: 96, h: 48 },
-  { id: 'komando', href: 'https://komando.efolusi.com', style: { right: '2%', top: 205, '--rot': '6deg', '--fd': '1.2s' }, size: 68 },
-  { id: 'toolips', href: 'https://toolips.xyz', style: { right: '14%', top: 385, '--rot': '-6deg', '--fd': '1.7s' }, size: 66 },
-  { id: 'cuwan', href: 'https://cuwan.xyz', style: { right: '9%', top: 530, '--rot': '-5deg', '--fd': '0.2s' }, size: 70 },
-  { id: 'meridian', href: 'https://meridian.efolusi.com', style: { left: '9%', top: 550, '--rot': '-6deg', '--fd': '1.6s' }, size: 64 }
+  { id: 'komando', href: productById.komando.href, style: { right: '2%', top: 205, '--rot': '6deg', '--fd': '1.2s' }, size: 68 },
+  { id: 'toolips', href: productById.toolips.href, style: { right: '14%', top: 385, '--rot': '-6deg', '--fd': '1.7s' }, size: 66 },
+  { id: 'cuwan', href: productById.cuwan.href, style: { right: '9%', top: 530, '--rot': '-5deg', '--fd': '0.2s' }, size: 70 },
+  { id: 'meridian', href: productById.meridian.href, style: { left: '9%', top: 550, '--rot': '-6deg', '--fd': '1.6s' }, size: 64 }
 ];
 
 const stickers = [

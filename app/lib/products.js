@@ -5,9 +5,9 @@ import { releaseRepos } from './latest-releases.mjs';
 export const productMeta = [
   { id: 'komando', title: 'Komando', tint: 'green', logo: '/komando.svg', href: 'https://komando.efolusi.com' },
   { id: 'trady', title: 'Trady', tint: 'coral', logo: '/trady.svg', href: 'https://trady.efolusi.com' },
-  { id: 'toolips', title: 'Toolips', tint: 'amber', logo: '/toolips.svg', href: 'https://toolips.xyz' },
-  { id: 'cuwan', title: 'Cuwan', tint: 'green', logo: '/cuwan.svg', href: 'https://cuwan.xyz' },
-  { id: 'kongkow', title: 'Kongkow', tint: 'peach', logo: '/kongkow.svg', href: 'https://kongkow.xyz' },
+  { id: 'toolips', title: 'Toolips', tint: 'amber', logo: '/toolips.svg', href: 'https://toolips.efolusi.com' },
+  { id: 'cuwan', title: 'Cuwan', tint: 'green', logo: '/cuwan.svg', href: 'https://cuwan.efolusi.com' },
+  { id: 'kongkow', title: 'Kongkow', tint: 'peach', logo: '/kongkow.svg', href: 'https://kongkow.efolusi.com' },
   { id: 'meridian', title: 'Meridian', tint: 'band', logo: '/meridian.svg', href: 'https://meridian.efolusi.com' },
   { id: 'glamor', title: 'Glamor', tint: 'band', logo: '/glamor.svg', href: 'https://github.com/efolusi/glamor' },
   { id: 'design-tokens', title: 'Design Tokens', tint: 'amber', logo: '/design-tokens.svg', href: 'https://github.com/efolusi/design-tokens' }
