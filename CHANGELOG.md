@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.0.26 - 2026-11-29
+
+Semver level: PATCH.
+
+Meridian moves to 2.8.1.
+
+- **Meridian is exactly 2.8.1** (from 2.7.2). 2.7.3 changed demo content only. 2.8.0 moved the rules of the shared 404 page into an opt-in file; this site draws its own 404 and loads none of them. 2.8.1 stops components overflowing on a 320 px screen with long values. No other dependency changes.
+- **Looked at.** The 404 page in light and dark at 1280 and 320 px on 2.8.0: nothing overflows.
+
 ## v0.0.25 - 2026-11-29
 
 Semver level: PATCH.
