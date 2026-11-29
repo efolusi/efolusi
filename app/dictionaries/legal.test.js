@@ -128,19 +128,19 @@ describe('platform legal documents', () => {
       expect(links).toEqual(
         expect.arrayContaining([
           `https://trady.efolusi.com/${lang}/terms`,
-          'https://cuwan.xyz/terms',
-          'https://zoyya.xyz/terms',
-          `https://toolips.xyz/${lang}/terms`,
-          'https://kongkow.xyz/terms'
+          'https://cuwan.efolusi.com/terms',
+          'https://zoyya.efolusi.com/terms',
+          `https://toolips.efolusi.com/${lang}/terms`,
+          'https://kongkow.efolusi.com/terms'
         ])
       );
       expect(legalLinks(docs.privacy, lang)).toEqual(
         expect.arrayContaining([
           `https://trady.efolusi.com/${lang}/privacy`,
-          'https://cuwan.xyz/privacy',
-          'https://zoyya.xyz/privacy',
-          `https://toolips.xyz/${lang}/privacy`,
-          'https://kongkow.xyz/privacy'
+          'https://cuwan.efolusi.com/privacy',
+          'https://zoyya.efolusi.com/privacy',
+          `https://toolips.efolusi.com/${lang}/privacy`,
+          'https://kongkow.efolusi.com/privacy'
         ])
       );
     }

@@ -60,6 +60,12 @@ pnpm test
 
 Runs the Vitest suite (middleware and security-config checks).
 
+```bash
+pnpm run check:links
+```
+
+Requests every product address, the own-product subdomains and the own-product links of the legal text on the live site. It passes on a 200 or a same-host redirect that ends in 200 and fails on anything else; the addresses that do not answer yet are listed in `scripts/check-product-links.mjs` and printed on every run. Run it after a deploy.
+
 `pnpm deploy` builds and deploys the Worker, see [Deployment](#deployment).
 
 ## Environment Variables

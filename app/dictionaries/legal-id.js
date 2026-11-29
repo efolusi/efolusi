@@ -43,10 +43,10 @@ export const terms = {
         {
           ul: [
             'Trady: [ketentuan](https://trady.efolusi.com/{lang}/terms) dan [kebijakan privasi](https://trady.efolusi.com/{lang}/privacy)',
-            'Cuwan: [ketentuan](https://cuwan.xyz/terms), [kebijakan privasi](https://cuwan.xyz/privacy), dan [pengungkapan risiko](https://cuwan.xyz/risk)',
-            'ZOYYA: [ketentuan](https://zoyya.xyz/terms), [kebijakan privasi](https://zoyya.xyz/privacy), dan [kebijakan pengembalian dana](https://zoyya.xyz/refund)',
-            'Toolips: [ketentuan](https://toolips.xyz/{lang}/terms) dan [kebijakan privasi](https://toolips.xyz/{lang}/privacy)',
-            'Kongkow: [ketentuan](https://kongkow.xyz/terms) dan [kebijakan privasi](https://kongkow.xyz/privacy), dalam bahasa Inggris'
+            'Cuwan: [ketentuan](https://cuwan.efolusi.com/terms), [kebijakan privasi](https://cuwan.efolusi.com/privacy), dan [pengungkapan risiko](https://cuwan.efolusi.com/risk)',
+            'ZOYYA: [ketentuan](https://zoyya.efolusi.com/terms), [kebijakan privasi](https://zoyya.efolusi.com/privacy), dan [kebijakan pengembalian dana](https://zoyya.efolusi.com/refund)',
+            'Toolips: [ketentuan](https://toolips.efolusi.com/{lang}/terms) dan [kebijakan privasi](https://toolips.efolusi.com/{lang}/privacy)',
+            'Kongkow: [ketentuan](https://kongkow.efolusi.com/terms) dan [kebijakan privasi](https://kongkow.efolusi.com/privacy), dalam bahasa Inggris'
           ]
         },
         'Meridian, design system kami, bersifat open source di bawah lisensi MIT, dan lisensi itulah yang mengatur penggunaannya. Efolusi Pay adalah layanan pembayaran yang dipakai produk kami untuk menerima pembayaran; layanan ini tidak ditawarkan ke publik sebagai produk tersendiri.'
@@ -290,10 +290,10 @@ export const terms = {
             '**Harga:** Free (hingga 50 item brankas), atau Pro dan Team seperti tercantum di [Pembayaran dan pengembalian dana](#refunds).'
           ]
         },
-        { h3: 'Kongkow (kongkow.xyz)', id: 'kongkow' },
+        { h3: 'Kongkow (kongkow.efolusi.com)', id: 'kongkow' },
         {
           ul: [
-            '**Ketentuan sendiri:** Kongkow punya [ketentuan layanan](https://kongkow.xyz/terms) dan [kebijakan privasi](https://kongkow.xyz/privacy) sendiri. Bila berbeda dengan ketentuan ini untuk urusan Kongkow, ketentuan Kongkow yang diutamakan. Entri ini hanya ringkasan.',
+            '**Ketentuan sendiri:** Kongkow punya [ketentuan layanan](https://kongkow.efolusi.com/terms) dan [kebijakan privasi](https://kongkow.efolusi.com/privacy) sendiri. Bila berbeda dengan ketentuan ini untuk urusan Kongkow, ketentuan Kongkow yang diutamakan. Entri ini hanya ringkasan.',
             '**Fungsinya:** jejaring sosial dengan feed, postingan, komentar, story, pesan langsung, grup, dan API bot. Kongkow juga tempat menerbitkan: Anda bisa mengirim postingan ke kanal media sosial yang Anda hubungkan, langsung atau pada waktu yang Anda jadwalkan. Postingan terjadwal dikirim saat waktunya tiba, dan postingan yang terlambat lebih dari 24 jam, misalnya setelah gangguan layanan, tidak diterbitkan tetapi ditandai terlewat agar Anda bisa memutuskan apakah akan memostingnya lagi.',
             '**Penyedia AI:** Enhance dan Explain mengirim teks yang Anda berikan lewat Relay ke sebuah model bahasa (bawaannya Anthropic Claude Haiku), hanya saat Anda memakainya.',
             '**Aturan:** dilarang melecehkan, menyebar kebencian, mengancam, konten seksual yang melibatkan anak, gambar intim yang dibagikan tanpa persetujuan, spam, menyamar sebagai orang lain, atau menyebarkan data pribadi orang lain tanpa izinnya. Hubungkan hanya kanal yang Anda kendalikan atau boleh Anda isi, dan ikuti aturan tiap platform untuk apa yang Anda terbitkan di sana.',
@@ -323,7 +323,7 @@ export const privacy = {
       head: 'Cakupan pemberitahuan ini',
       blocks: [
         'Pemberitahuan ini mencakup akun Efolusi Anda di my.efolusi.com, situs ini (efolusi.com), serta Relay, Loop, Runa, Komando, dan Sanctum.',
-        'Trady, Cuwan, ZOYYA, Toolips, dan Kongkow punya kebijakan privasinya sendiri, yang diutamakan untuk produk tersebut: [Trady](https://trady.efolusi.com/{lang}/privacy), [Cuwan](https://cuwan.xyz/privacy), [ZOYYA](https://zoyya.xyz/privacy), [Toolips](https://toolips.xyz/{lang}/privacy), dan [Kongkow](https://kongkow.xyz/privacy). Pemberitahuan ini tetap mencakup akun Efolusi yang Anda pakai untuk masuk ke produk-produk itu.',
+        'Trady, Cuwan, ZOYYA, Toolips, dan Kongkow punya kebijakan privasinya sendiri, yang diutamakan untuk produk tersebut: [Trady](https://trady.efolusi.com/{lang}/privacy), [Cuwan](https://cuwan.efolusi.com/privacy), [ZOYYA](https://zoyya.efolusi.com/privacy), [Toolips](https://toolips.efolusi.com/{lang}/privacy), dan [Kongkow](https://kongkow.efolusi.com/privacy). Pemberitahuan ini tetap mencakup akun Efolusi yang Anda pakai untuk masuk ke produk-produk itu.',
         'Saat Anda bekerja di ruang bersama milik orang lain, seperti workspace Relay, company di Runa, atau tim Sanctum, pemiliknya yang menentukan apa yang masuk ke ruang itu, dan kami memproses konten tersebut untuk menyediakan produk kepada mereka.',
         'Kami memproses data pribadi sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.'
       ]
@@ -420,7 +420,7 @@ export const privacy = {
         { h3: 'Kongkow', id: 'kongkow-data' },
         {
           ul: [
-            'Kongkow punya [kebijakan privasi](https://kongkow.xyz/privacy) sendiri, yang diutamakan untuk Kongkow. Di sana dijelaskan apa yang disimpan Kongkow, apa yang dilakukannya dengan kanal media sosial yang Anda hubungkan, berapa lama data disimpan, serta cara mendapatkan salinan data atau menghapus akun Kongkow Anda.',
+            'Kongkow punya [kebijakan privasi](https://kongkow.efolusi.com/privacy) sendiri, yang diutamakan untuk Kongkow. Di sana dijelaskan apa yang disimpan Kongkow, apa yang dilakukannya dengan kanal media sosial yang Anda hubungkan, berapa lama data disimpan, serta cara mendapatkan salinan data atau menghapus akun Kongkow Anda.',
             'Singkatnya: Kongkow menyimpan profil Anda, apa yang Anda posting dan kirim, serta catatan postingan yang Anda kirim ke kanal yang terhubung. Token akses kanal disimpan terenkripsi. Postingan dan profil publik bisa dilihat siapa saja, dan pesan langsung tidak dienkripsi end-to-end.'
           ]
         }

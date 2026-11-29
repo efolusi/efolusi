@@ -50,10 +50,10 @@ export const terms = {
         {
           ul: [
             'Trady: [terms](https://trady.efolusi.com/{lang}/terms) and [privacy policy](https://trady.efolusi.com/{lang}/privacy)',
-            'Cuwan: [terms](https://cuwan.xyz/terms), [privacy policy](https://cuwan.xyz/privacy) and [risk disclosure](https://cuwan.xyz/risk)',
-            'ZOYYA: [terms](https://zoyya.xyz/terms), [privacy policy](https://zoyya.xyz/privacy) and [refund policy](https://zoyya.xyz/refund)',
-            'Toolips: [terms](https://toolips.xyz/{lang}/terms) and [privacy policy](https://toolips.xyz/{lang}/privacy)',
-            'Kongkow: [terms](https://kongkow.xyz/terms) and [privacy policy](https://kongkow.xyz/privacy)'
+            'Cuwan: [terms](https://cuwan.efolusi.com/terms), [privacy policy](https://cuwan.efolusi.com/privacy) and [risk disclosure](https://cuwan.efolusi.com/risk)',
+            'ZOYYA: [terms](https://zoyya.efolusi.com/terms), [privacy policy](https://zoyya.efolusi.com/privacy) and [refund policy](https://zoyya.efolusi.com/refund)',
+            'Toolips: [terms](https://toolips.efolusi.com/{lang}/terms) and [privacy policy](https://toolips.efolusi.com/{lang}/privacy)',
+            'Kongkow: [terms](https://kongkow.efolusi.com/terms) and [privacy policy](https://kongkow.efolusi.com/privacy)'
           ]
         },
         'Meridian, our design system, is open source under the MIT licence, and that licence governs its use. Efolusi Pay is the payment service our products use to take payments; it is not offered to the public as a product of its own.'
@@ -297,10 +297,10 @@ export const terms = {
             '**Price:** Free (up to 50 vault items), or Pro and Team as listed under [Payments and refunds](#refunds).'
           ]
         },
-        { h3: 'Kongkow (kongkow.xyz)', id: 'kongkow' },
+        { h3: 'Kongkow (kongkow.efolusi.com)', id: 'kongkow' },
         {
           ul: [
-            '**Own terms:** Kongkow has its own [terms of service](https://kongkow.xyz/terms) and [privacy policy](https://kongkow.xyz/privacy). Where they differ from these terms on a Kongkow matter, the Kongkow terms prevail. This entry is a summary.',
+            '**Own terms:** Kongkow has its own [terms of service](https://kongkow.efolusi.com/terms) and [privacy policy](https://kongkow.efolusi.com/privacy). Where they differ from these terms on a Kongkow matter, the Kongkow terms prevail. This entry is a summary.',
             '**What it does:** a social network with a feed, posts, comments, stories, direct messages, groups and a bot API. It is also a publishing hub: you can send a post to social channels you connect, right away or at a time you schedule. Scheduled posts go out when they are due, and a post more than 24 hours late, for example after an outage, is not published but marked as missed so you can decide whether to post it again.',
             '**AI providers:** Enhance and Explain send the text you give them through Relay to a language model (Anthropic Claude Haiku by default), only when you use them.',
             "**Rules:** no harassment, hate, threats, sexual content involving minors, intimate images shared without consent, spam, impersonation, or posting other people's personal data without their permission. Only connect channels you control or may post to, and follow each platform's rules for what you publish there.",
@@ -330,7 +330,7 @@ export const privacy = {
       head: 'What this notice covers',
       blocks: [
         'This notice covers your Efolusi account at my.efolusi.com, this website (efolusi.com), and Relay, Loop, Runa, Komando and Sanctum.',
-        'Trady, Cuwan, ZOYYA, Toolips and Kongkow have their own privacy policies, which prevail for those products: [Trady](https://trady.efolusi.com/{lang}/privacy), [Cuwan](https://cuwan.xyz/privacy), [ZOYYA](https://zoyya.xyz/privacy), [Toolips](https://toolips.xyz/{lang}/privacy) and [Kongkow](https://kongkow.xyz/privacy). This notice still covers the Efolusi account you sign in to them with.',
+        'Trady, Cuwan, ZOYYA, Toolips and Kongkow have their own privacy policies, which prevail for those products: [Trady](https://trady.efolusi.com/{lang}/privacy), [Cuwan](https://cuwan.efolusi.com/privacy), [ZOYYA](https://zoyya.efolusi.com/privacy), [Toolips](https://toolips.efolusi.com/{lang}/privacy) and [Kongkow](https://kongkow.efolusi.com/privacy). This notice still covers the Efolusi account you sign in to them with.',
         'When you work in a shared space that someone else owns, such as a Relay workspace, a Runa company or a Sanctum team, the owner decides what goes into it, and we process that content to provide the product to them.',
         "We process personal data in line with Indonesia's Personal Data Protection Law (Law No. 27 of 2022)."
       ]
@@ -427,7 +427,7 @@ export const privacy = {
         { h3: 'Kongkow', id: 'kongkow-data' },
         {
           ul: [
-            'Kongkow has its own [privacy policy](https://kongkow.xyz/privacy), which prevails for Kongkow. It sets out what Kongkow stores, what it does with the social channels you connect, how long data is kept, and how to get a copy of your data or delete your Kongkow account.',
+            'Kongkow has its own [privacy policy](https://kongkow.efolusi.com/privacy), which prevails for Kongkow. It sets out what Kongkow stores, what it does with the social channels you connect, how long data is kept, and how to get a copy of your data or delete your Kongkow account.',
             'In short: Kongkow stores your profile, what you post and send, and records of the posts you send to connected channels. Channel access tokens are stored encrypted. Public posts and profiles can be seen by anyone, and direct messages are not end-to-end encrypted.'
           ]
         }

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { themeInitScript } from '@efolusi/meridian/theme';
 import { getDictionary, locales } from '../dictionaries/config.js';
 import { RELEASE_SHA } from '../lib/release.js';
+import { productById } from '../lib/products.js';
 
 const siteUrl = 'https://efolusi.com';
 
@@ -77,12 +78,12 @@ const organizationLd = {
   foundingLocation: { '@type': 'Country', name: 'Indonesia' },
   address: { '@type': 'PostalAddress', addressCountry: 'ID' },
   brand: [
-    { '@type': 'Brand', name: 'Trady', url: 'https://trady.efolusi.com' },
-    { '@type': 'Brand', name: 'Toolips', url: 'https://toolips.xyz' },
-    { '@type': 'Brand', name: 'Cuwan', url: 'https://cuwan.xyz' },
-    { '@type': 'Brand', name: 'Kongkow', url: 'https://kongkow.xyz' },
-    { '@type': 'Brand', name: 'Komando', url: 'https://komando.efolusi.com' },
-    { '@type': 'Brand', name: 'Meridian', url: 'https://meridian.efolusi.com' }
+    { '@type': 'Brand', name: 'Trady', url: productById.trady.href },
+    { '@type': 'Brand', name: 'Toolips', url: productById.toolips.href },
+    { '@type': 'Brand', name: 'Cuwan', url: productById.cuwan.href },
+    { '@type': 'Brand', name: 'Kongkow', url: productById.kongkow.href },
+    { '@type': 'Brand', name: 'Komando', url: productById.komando.href },
+    { '@type': 'Brand', name: 'Meridian', url: productById.meridian.href }
   ]
 };
 

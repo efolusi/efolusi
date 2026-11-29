@@ -1,4 +1,4 @@
-import { releases, withRelease } from '../lib/products.js';
+import { productById, releases, withRelease } from '../lib/products.js';
 import * as legal from './legal-id.js';
 
 const id = {
@@ -301,42 +301,42 @@ const id = {
     cases: [
       {
         name: 'Komando',
-        href: 'https://komando.efolusi.com',
+        href: productById.komando.href,
         problem: 'Server, database, storage, dan cluster masing-masing punya login dan perintah sendiri, dan agen AI yang diberi kata sandinya bisa merusak sesuatu.',
         solution: 'Satu command line di depan semuanya. Kata sandi tersimpan di vault terenkripsi, ia hanya membaca kecuali Anda bilang lain, dan setiap tindakan tercatat.',
         result: `Open source${withRelease(releases.komando, 'rilis')}. Aplikasi desktop dan mobile menyusul; tidak ada aplikasi web.`
       },
       {
         name: 'Toolips',
-        href: 'https://toolips.xyz',
+        href: productById.toolips.href,
         problem: 'Pekerjaan file kecil seperti konversi dan kompresi selalu berakhir di situs penuh iklan yang tidak Anda kenal.',
         solution: 'Command line lokal untuk PDF, gambar, pemindaian secret, dan cek TLS, jadi file tidak pernah keluar dari mesin Anda.',
         result: `Open source${withRelease(releases.toolips, 'rilis pertama')}. Aplikasi web dan desktop direncanakan.`
       },
       {
         name: 'Trady',
-        href: 'https://trady.efolusi.com',
+        href: productById.trady.href,
         problem: 'Satu video panjang berisi konten untuk seminggu, tapi memotongnya manual menghabiskan satu malam.',
         solution: 'Command line lokal: rekaman panjang masuk, klip pendek bertakarir keluar, dirender di mesin Anda sendiri.',
         result: `Open source${withRelease(releases.trady, 'rilis pertama')}. Aplikasi desktop untuk render lokal direncanakan.`
       },
       {
         name: 'Kongkow',
-        href: 'https://kongkow.xyz',
+        href: productById.kongkow.href,
         problem: 'Posting yang sama harus ditempel ke satu platform demi satu platform, dan selalu ada yang terlewat.',
         solution: 'Command line untuk menulis, menjadwalkan, dan menerbitkan posting sosial. Jadwalnya berjalan di mesin Anda sendiri.',
         result: `Open source${withRelease(releases.kongkow, 'rilis')}. Aplikasi web lebih dulu, lalu aplikasi mobile.`
       },
       {
         name: 'Cuwan',
-        href: 'https://cuwan.xyz',
+        href: productById.cuwan.href,
         problem: 'Menjalankan grid secara manual membuat order masuk terlambat saat harga bergerak tajam.',
         solution: 'Command line untuk bot grid trading di bursa kripto, berjalan di mesin Anda dengan kunci bursa Anda sendiri.',
         result: 'Open source, belum ada rilis. Satu-satunya produk trading yang kami buat.'
       },
       {
         name: 'Meridian, Glamor, dan Design Tokens',
-        href: 'https://meridian.efolusi.com',
+        href: productById.meridian.href,
         problem: 'Setiap produk butuh tombol, form, dan warna yang sama, dan tim kecil tidak bisa mendesain ulang semuanya untuk tiap produk.',
         solution: 'Meridian untuk web (React), Glamor untuk Mac, iPhone, dan iPad (SwiftUI), dan satu set token desain bersama di bawah keduanya.',
         result: 'Ketiganya open source dengan lisensi Apache-2.0. Meridian ada di npm sebagai @efolusi/meridian.'
