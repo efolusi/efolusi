@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.0.24 - 2026-11-29
+
+Semver level: PATCH.
+
+The call-to-action links are drawn by Meridian's own link button, so the site keeps no copy of the button classes or the arrow bubble.
+
+- **`CtaLink` gives its link to Meridian's `<Button asChild>` (Meridian 2.7.0).** The classes (`ef-btn`, variant, `xl`, `pill`, `bubble`) and the arrow bubble come from Meridian; `app/components/CtaLink.jsx` writes none of them. The markup of the 13 buttons on the home page, the 404 and the token, about, brand and careers pages is the same as in v0.0.23. A router link (`as={Link}`) keeps its own `href` and props.
+- **A blocked `CtaLink` leaves the tab order.** `disabled` and `loading` go to the Button: the link says `aria-disabled="true"`, has `tabindex="-1"` and swallows the click. No `CtaLink` on the site is disabled today.
+- **Tests.** `test/cta-link.test.jsx` compares `CtaLink` with `<Button href>` (the Meridian side is a link, so its tag is `a`, not `button`), and adds three: `CtaLink` uses `<Button asChild>` and writes no bubble markup, a router link keeps its `href` and gets the classes and bubble, and a disabled link is `aria-disabled` and out of the tab order.
+
 ## v0.0.23 - 2026-11-29
 
 Semver level: PATCH.
