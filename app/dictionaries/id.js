@@ -264,7 +264,8 @@ const id = {
     },
     // Pemeriksaan keamanan (Cloudflare Turnstile) di formulir kontak dan langganan.
     turnstile: {
-      groupLabel: 'Pemeriksaan keamanan',
+      contactLabel: 'Pemeriksaan keamanan untuk pesan Anda',
+      newsletterLabel: 'Pemeriksaan keamanan untuk berlangganan',
       missing: 'Selesaikan pemeriksaan keamanan terlebih dahulu. Jika tidak tampil, muat ulang halaman.',
       failed: 'Pemeriksaan keamanan belum lolos. Coba lagi.',
       unavailable: 'Pemeriksaan keamanan belum bisa dijalankan. Coba lagi sebentar lagi.'

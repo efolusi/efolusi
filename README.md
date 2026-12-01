@@ -101,7 +101,7 @@ Both forms are gated with Cloudflare Turnstile, checked on the server in `app/ap
 - `TURNSTILE_SECRET_KEY`, a Worker secret. It is the roll-out switch: the check is on when it is set and off when it is not.
 - `TURNSTILE_SITE_KEY`, public, in `vars` in `wrangler.jsonc`.
 
-The page asks `GET /api/turnstile` and shows the widget only when the answer holds a site key, which the route gives only while the check is on. The widget's token travels in the `X-Turnstile-Token` header and is checked once with Cloudflare for the action (`contact` or `newsletter`) and the hostname of `EFOLUSI_EXTERNAL_ORIGIN`. Answers: 403 `turnstile_failed` (no, wrong or spent token), 503 `turnstile_unavailable` (Cloudflare did not answer, or the setup is wrong). A secret without a site key, or without `EFOLUSI_EXTERNAL_ORIGIN`, refuses every request.
+The home page reads the site key on the server (`publicSiteKey()` in `app/[lang]/page.js`) and shows the widget only when it gets one, which is only while the check is on; the widget's box is then in the first HTML, so the forms do not grow. The widget's token travels in the `X-Turnstile-Token` header and is checked once with Cloudflare for the action (`contact` or `newsletter`) and the hostname of `EFOLUSI_EXTERNAL_ORIGIN`. Answers: 403 `turnstile_failed` (no, wrong or spent token), 503 `turnstile_unavailable` (Cloudflare did not answer, or the setup is wrong). A secret without a site key, or without `EFOLUSI_EXTERNAL_ORIGIN`, refuses every request.
 
 Turning it on: set the GitHub secret `TURNSTILE_SECRET_KEY` in the `production` environment and deploy; the deploy uploads it only when it is set. Turning it off: the upload is additive (`wrangler`'s `--secrets-file` never deletes a secret the file leaves out), so removing the GitHub secret does not turn the check off. Run `wrangler secret delete TURNSTILE_SECRET_KEY` on the Worker `efolusi`.
 
@@ -122,7 +122,6 @@ app/
   api/
     _lib/guard.js         Shared endpoint protections (origin check, rate limit)
     _lib/turnstile.js     Turnstile check on the server (the gate of both forms)
-    turnstile/route.js    Tells the page whether to show the widget (the site key or null)
     contact/route.js      Contact form endpoint (Brevo transactional email)
     newsletter/route.js   Fail-closed newsletter DOI prerequisite boundary
   about|careers|brand|token/page.js

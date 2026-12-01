@@ -113,7 +113,7 @@ function useRevealOnScroll() {
   }, []);
 }
 
-export default function HomeClient({ d, common, lang }) {
+export default function HomeClient({ d, common, lang, turnstileSiteKey = null }) {
   useRevealOnScroll();
 
   const base = `/${lang}`;
@@ -122,22 +122,11 @@ export default function HomeClient({ d, common, lang }) {
   const [contactStatus, setContactStatus] = useState({ type: '', text: '' });
   const [newsletterStatus, setNewsletterStatus] = useState({ type: '', text: '' });
 
-  // The security check shows only when the server says it checks: /api/turnstile answers a string
-  // site key while the check is on, and null while it is off. No answer means no widget.
-  const [siteKey, setSiteKey] = useState(null);
+  // The security check shows only when the server checks: the page passes the site key it read on
+  // the server while the check is on, and null while it is off. No key means no widget.
+  const siteKey = typeof turnstileSiteKey === 'string' && turnstileSiteKey ? turnstileSiteKey : null;
   const contactWidget = useRef(null);
   const newsletterWidget = useRef(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch('/api/turnstile', { cache: 'no-store', signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data && typeof data.siteKey === 'string' && data.siteKey) setSiteKey(data.siteKey);
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, []);
 
   const handleContactSubmit = (event) => {
     event.preventDefault();
@@ -542,7 +531,7 @@ export default function HomeClient({ d, common, lang }) {
                 <input id="cf-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
               </div>
               {siteKey ? (
-                <TurnstileWidget ref={contactWidget} siteKey={siteKey} action="contact" lang={lang} label={d.turnstile.groupLabel} />
+                <TurnstileWidget ref={contactWidget} siteKey={siteKey} action="contact" lang={lang} label={d.turnstile.contactLabel} />
               ) : null}
               <Button type="submit" size="lg" fullWidth iconRight="send" loading={contactStatus.type === 'sending'}>
                 {d.contact.send}
@@ -581,7 +570,7 @@ export default function HomeClient({ d, common, lang }) {
             <form onSubmit={handleNewsletterSubmit}>
               <Input type="email" placeholder={d.newsletter.placeholder} aria-label={d.contact.emailLabel} name="email" required />
               {siteKey ? (
-                <TurnstileWidget ref={newsletterWidget} siteKey={siteKey} action="newsletter" lang={lang} label={d.turnstile.groupLabel} />
+                <TurnstileWidget ref={newsletterWidget} siteKey={siteKey} action="newsletter" lang={lang} label={d.turnstile.newsletterLabel} />
               ) : null}
               <Button type="submit" loading={newsletterStatus.type === 'sending'}>
                 {d.newsletter.subscribe}

@@ -264,7 +264,8 @@ const en = {
     },
     // The security check (Cloudflare Turnstile) in the contact and newsletter forms.
     turnstile: {
-      groupLabel: 'Security check',
+      contactLabel: 'Security check for your message',
+      newsletterLabel: 'Security check for subscribing',
       missing: "Please complete the security check first. If you can't see it, reload the page.",
       failed: 'The security check did not pass. Please try again.',
       unavailable: "The security check isn't available right now. Please try again in a moment."

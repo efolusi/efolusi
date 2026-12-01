@@ -1,9 +1,9 @@
 /* Cloudflare Turnstile, checked on the server.
 
    The gate is ON when TURNSTILE_SECRET_KEY is set (not blank) and OFF when it is not, so the
-   check can be rolled out by setting one Worker secret. The page shows the widget only when
-   GET /api/turnstile hands out the site key, which it does only while the gate is ON: the
-   widget is never shown without the server check behind it. A gate that is ON but cannot work
+   check can be rolled out by setting one Worker secret. The home page reads the site key on the
+   server (publicSiteKey) and shows the widget only when it gets one, which is only while the gate
+   is ON: the widget is never shown without the server check behind it. A gate that is ON but cannot work
    (no site key, no expected origin) refuses every request. The secret and the token never
    reach a log or a response. */
 
