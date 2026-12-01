@@ -1107,6 +1107,17 @@ main[tabindex='-1']:focus {
   padding: 28px;
 }
 
+/* The Turnstile security check. The widget is 65px tall; the space is held so nothing moves when it loads. */
+.turnstile {
+  min-height: 65px;
+  width: 100%;
+}
+
+/* In the newsletter row the check takes its own line under the field and button. */
+.news form > .turnstile {
+  flex: 1 0 100%;
+}
+
 /* Honeypot field: invisible to people, present for bots. */
 .hp {
   position: absolute;
@@ -1174,6 +1185,7 @@ main[tabindex='-1']:focus {
 
 .news form {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   min-width: 340px;
 }

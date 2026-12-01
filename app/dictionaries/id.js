@@ -262,6 +262,13 @@ const id = {
       success: 'Terima kasih, Anda sudah terdaftar.',
       errSend: 'Belum bisa mendaftarkan Anda. Coba lagi sebentar lagi.'
     },
+    // Pemeriksaan keamanan (Cloudflare Turnstile) di formulir kontak dan langganan.
+    turnstile: {
+      groupLabel: 'Pemeriksaan keamanan',
+      missing: 'Selesaikan pemeriksaan keamanan terlebih dahulu. Jika tidak tampil, muat ulang halaman.',
+      failed: 'Pemeriksaan keamanan belum lolos. Coba lagi.',
+      unavailable: 'Pemeriksaan keamanan belum bisa dijalankan. Coba lagi sebentar lagi.'
+    },
     closer: {
       titleA: 'Temukan produk yang dibuat untuk',
       titleEm: 'pekerjaan Anda',
