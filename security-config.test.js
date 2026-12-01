@@ -166,12 +166,12 @@ describe('the Worker secrets the deploy uploads', () => {
     expect(secretsFile({ EMAIL_FROM: 'from@example.test', EMAIL_TO: 'to@example.test' })).toBeNull();
   });
 
-  it('uploads no Turnstile secret while it is not set, so the check stays off (EF94)', () => {
+  it('writes no Turnstile secret into the secrets file while it is not set (EF94)', () => {
     expect(secretsFile(required)).toEqual(required);
     expect(secretsFile({ ...required, TURNSTILE_SECRET_KEY: '' })).toEqual(required);
   });
 
-  it('uploads the Turnstile secret once it is set, which turns the check on (EF94)', () => {
+  it('writes the Turnstile secret into the secrets file once it is set (EF94)', () => {
     const testSecret = '1x0000000000000000000000000000000AA';
     expect(secretsFile({ ...required, TURNSTILE_SECRET_KEY: testSecret })).toEqual({ ...required, TURNSTILE_SECRET_KEY: testSecret });
     expect(deploy).toContain('TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}');

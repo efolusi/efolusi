@@ -1113,8 +1113,15 @@ main[tabindex='-1']:focus {
   width: 100%;
 }
 
-/* In the newsletter row the check takes its own line under the field and button. */
+/* The compact widget (host under 300px) is 140px high. */
+.turnstile--compact {
+  min-height: 140px;
+}
+
+/* In the newsletter row the check comes before the button in the DOM, so the keyboard solves it first,
+   and takes its own line under the field and button. */
 .news form > .turnstile {
+  order: 1;
   flex: 1 0 100%;
 }
 

@@ -173,7 +173,7 @@ export default function HomeClient({ d, common, lang }) {
         setContactStatus({ type: 'error', text: d.turnstile.missing });
       } else {
         console.error('Send error', result.error);
-        setContactStatus({ type: 'error', text: turnstileMessage(result.code, d.turnstile) ?? d.contact.errSend });
+        setContactStatus({ type: 'error', text: turnstileMessage(result.code, d.turnstile, Boolean(siteKey)) ?? d.contact.errSend });
       }
     });
   };
@@ -206,7 +206,7 @@ export default function HomeClient({ d, common, lang }) {
         setNewsletterStatus({ type: 'error', text: d.turnstile.missing });
       } else {
         console.error('Newsletter error', result.error);
-        setNewsletterStatus({ type: 'error', text: turnstileMessage(result.code, d.turnstile) ?? d.newsletter.errSend });
+        setNewsletterStatus({ type: 'error', text: turnstileMessage(result.code, d.turnstile, Boolean(siteKey)) ?? d.newsletter.errSend });
       }
     });
   };
@@ -580,12 +580,12 @@ export default function HomeClient({ d, common, lang }) {
             </div>
             <form onSubmit={handleNewsletterSubmit}>
               <Input type="email" placeholder={d.newsletter.placeholder} aria-label={d.contact.emailLabel} name="email" required />
-              <Button type="submit" loading={newsletterStatus.type === 'sending'}>
-                {d.newsletter.subscribe}
-              </Button>
               {siteKey ? (
                 <TurnstileWidget ref={newsletterWidget} siteKey={siteKey} action="newsletter" lang={lang} label={d.turnstile.groupLabel} />
               ) : null}
+              <Button type="submit" loading={newsletterStatus.type === 'sending'}>
+                {d.newsletter.subscribe}
+              </Button>
             </form>
           </div>
         </div>

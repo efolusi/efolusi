@@ -42,8 +42,11 @@ jobs:
       # Build before any secret is on disk or in the environment.
       - run: pnpm exec opennextjs-cloudflare build
       # The Worker's own secrets go up with the deploy. A missing required one stops
-      # the deploy. TURNSTILE_SECRET_KEY is optional: unset, the Turnstile check on the
-      # contact and newsletter forms stays off; set, it is on (EF94).
+      # the deploy. TURNSTILE_SECRET_KEY is optional: it goes into the file only when
+      # set, and a set secret turns the Turnstile check on (EF94). The upload is
+      # additive: wrangler does not delete a secret the file leaves out, so removing
+      # the GitHub secret does not turn the check off. That needs
+      # `wrangler secret delete TURNSTILE_SECRET_KEY` on the Worker.
       - name: Write the Worker secrets file
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}

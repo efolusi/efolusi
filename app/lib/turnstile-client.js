@@ -41,9 +41,19 @@ export function widgetTheme(doc = globalThis.document) {
   return theme === 'light' || theme === 'dark' ? theme : 'auto';
 }
 
-/* The sentence for a code from the server, or null when the form should show its own error. */
-export function turnstileMessage(code, texts) {
-  if (code === 'turnstile_failed') return texts.failed;
+/* The flexible widget needs 300px; the contact form is 214px wide at 320px. Below 300px the widget
+   is compact (150 by 140), and the host reserves 140px instead of 65px. An unknown width (0, not
+   measured) keeps the flexible size. */
+export function widgetSize(width) {
+  if (typeof width === 'number' && width > 0 && width < 300) return { size: 'compact', height: 140 };
+  return { size: 'flexible', height: 65 };
+}
+
+/* The sentence for a code from the server, or null when the form should show its own error.
+   A visitor who was shown no widget and is refused for the token gets the text that says to
+   complete the check or reload the page, not "try again". */
+export function turnstileMessage(code, texts, widgetShown) {
+  if (code === 'turnstile_failed') return widgetShown ? texts.failed : texts.missing;
   if (code === 'turnstile_unavailable') return texts.unavailable;
   return null;
 }

@@ -11,7 +11,10 @@ const SITE_KEY_PASS = '1x00000000000000000000AA';
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const TOKEN = 'XXXX.DUMMY.TOKEN.XXXX';
 
-/* A fake siteverify that answers the way Cloudflare does for each test secret. It records every call. */
+/* A fake siteverify that answers the way Cloudflare does for each test secret. It records every call.
+   Its pass answer (the action and hostname of the request) stands for the pass of a real widget on this
+   site. It is NOT the literal answer to the documented test keys: Cloudflare's test secrets answer
+   hostname "example.com" and no action, so with them our action and hostname checks refuse. */
 function fakeSiteverify({ action = 'contact', hostname = 'efolusi.com' } = {}) {
   const calls = [];
   const fetchImpl = async (url, init) => {
@@ -146,7 +149,9 @@ describe('verifyTurnstile', () => {
   });
 
   it('answers unavailable on a non-OK status', async () => {
-    const fetchImpl = async () => new Response('Bad gateway', { status: 502 });
+    // The body would pass if the status were not looked at, so only the status check can refuse it.
+    const fetchImpl = async () =>
+      new Response(JSON.stringify({ success: true, action: 'contact', hostname: 'efolusi.com' }), { status: 502 });
     expect(await verify({ fetchImpl })).toEqual({ ok: false, code: 'turnstile_unavailable' });
   });
 

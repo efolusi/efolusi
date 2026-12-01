@@ -1,7 +1,7 @@
 'use client';
 
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-import { loadTurnstile, widgetTheme } from '../lib/turnstile-client.js';
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { loadTurnstile, widgetSize, widgetTheme } from '../lib/turnstile-client.js';
 
 /* One Turnstile widget for one form. The parent reads the token and resets the widget through the
    ref: `token()` is '' until the visitor passes, `reset()` clears it and starts a new challenge.
@@ -10,6 +10,7 @@ const TurnstileWidget = forwardRef(function TurnstileWidget({ siteKey, action, l
   const hostRef = useRef(null);
   const widgetId = useRef(null);
   const token = useRef('');
+  const [compact, setCompact] = useState(false);
 
   useImperativeHandle(
     ref,
@@ -25,6 +26,10 @@ const TurnstileWidget = forwardRef(function TurnstileWidget({ siteKey, action, l
 
   useEffect(() => {
     let cancelled = false;
+    // Measured before the script loads: the flexible widget needs 300px, and a narrower host takes the
+    // compact one. The host keeps the height of the one chosen, so nothing moves when it appears.
+    const { size, height } = widgetSize(hostRef.current.clientWidth);
+    setCompact(height > 65);
     loadTurnstile()
       .then((turnstile) => {
         if (cancelled || !hostRef.current) return;
@@ -33,7 +38,7 @@ const TurnstileWidget = forwardRef(function TurnstileWidget({ siteKey, action, l
           action,
           theme: widgetTheme(),
           language: lang,
-          size: 'flexible',
+          size,
           callback: (value) => {
             token.current = value;
           },
@@ -59,7 +64,7 @@ const TurnstileWidget = forwardRef(function TurnstileWidget({ siteKey, action, l
   }, [siteKey, action, lang]);
 
   return (
-    <div className="turnstile" role="group" aria-label={label}>
+    <div className={compact ? 'turnstile turnstile--compact' : 'turnstile'} role="group" aria-label={label}>
       <div ref={hostRef} />
     </div>
   );

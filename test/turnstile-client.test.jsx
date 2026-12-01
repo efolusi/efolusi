@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { getDictionary, locales } from '../app/dictionaries/config.js';
 import TurnstileWidget from '../app/components/TurnstileWidget.jsx';
-import { TURNSTILE_HEADER, TURNSTILE_SCRIPT_URL, loadTurnstile, postWithTurnstile, turnstileMessage, widgetTheme } from '../app/lib/turnstile-client.js';
+import { TURNSTILE_HEADER, TURNSTILE_SCRIPT_URL, loadTurnstile, postWithTurnstile, turnstileMessage, widgetSize, widgetTheme } from '../app/lib/turnstile-client.js';
 
 const read = (path) => readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf8');
 
@@ -16,15 +16,40 @@ describe('the request header', () => {
 });
 
 describe('turnstileMessage: server codes to plain sentences', () => {
-  const t = { failed: 'FAILED', unavailable: 'UNAVAILABLE' };
+  const t = { failed: 'FAILED', unavailable: 'UNAVAILABLE', missing: 'MISSING' };
 
-  it('maps both codes the server sends', () => {
-    expect(turnstileMessage('turnstile_failed', t)).toBe('FAILED');
-    expect(turnstileMessage('turnstile_unavailable', t)).toBe('UNAVAILABLE');
+  it('maps both codes the server sends while the widget is shown', () => {
+    expect(turnstileMessage('turnstile_failed', t, true)).toBe('FAILED');
+    expect(turnstileMessage('turnstile_unavailable', t, true)).toBe('UNAVAILABLE');
+  });
+
+  it('says "complete the check, or reload" when the server refuses a visitor who was shown no widget', () => {
+    expect(turnstileMessage('turnstile_failed', t, false)).toBe('MISSING');
+    expect(turnstileMessage('turnstile_unavailable', t, false)).toBe('UNAVAILABLE');
   });
 
   it.each([undefined, null, '', 'something_else', 42])('answers null for %j so the form shows its own error', (code) => {
-    expect(turnstileMessage(code, t)).toBeNull();
+    expect(turnstileMessage(code, t, true)).toBeNull();
+    expect(turnstileMessage(code, t, false)).toBeNull();
+  });
+});
+
+describe('widgetSize: flexible needs 300px, so a narrower host gets the compact widget', () => {
+  it('is flexible at 300px and wider, 65px high', () => {
+    expect(widgetSize(300)).toEqual({ size: 'flexible', height: 65 });
+    expect(widgetSize(375)).toEqual({ size: 'flexible', height: 65 });
+    expect(widgetSize(1200)).toEqual({ size: 'flexible', height: 65 });
+  });
+
+  it('is compact below 300px, 140px high (the 214px contact form and 272px newsletter row at 320px)', () => {
+    expect(widgetSize(299)).toEqual({ size: 'compact', height: 140 });
+    expect(widgetSize(272)).toEqual({ size: 'compact', height: 140 });
+    expect(widgetSize(214)).toEqual({ size: 'compact', height: 140 });
+    expect(widgetSize(1)).toEqual({ size: 'compact', height: 140 });
+  });
+
+  it.each([0, undefined, null, NaN, '300'])('is flexible when the width is unknown (%j)', (width) => {
+    expect(widgetSize(width)).toEqual({ size: 'flexible', height: 65 });
   });
 });
 
@@ -58,9 +83,18 @@ describe('TurnstileWidget markup', () => {
     expect(markup).toContain('aria-label="Security check"');
   });
 
-  it('reserves the widget height so the form does not move when the widget loads', () => {
+  it('reserves the widget height so the form does not move when the widget loads: 65px, 140px when compact', () => {
     expect(markup).toContain('class="turnstile"');
-    expect(read('app/globals.css')).toMatch(/\.turnstile \{[^}]*min-height: 65px;/);
+    const css = read('app/globals.css');
+    expect(css).toMatch(/\.turnstile \{[^}]*min-height: 65px;/);
+    expect(css).toMatch(/\.turnstile--compact \{[^}]*min-height: 140px;/);
+  });
+
+  it('renders the size widgetSize chose, measured on its own host before the widget starts', () => {
+    const source = read('app/components/TurnstileWidget.jsx');
+    expect(source).toMatch(/widgetSize\(hostRef\.current\.clientWidth\)/);
+    expect(source).toMatch(/size,\n/);
+    expect(source).not.toContain("size: 'flexible'");
   });
 
   it('puts no focusable element, no tabindex and no key in the markup', () => {
@@ -238,6 +272,15 @@ describe('HomeClient wiring', () => {
   it('shows the missing-token text and maps the server codes through turnstileMessage, for both forms', () => {
     expect(home.match(/turnstile\.missing/g)).toHaveLength(2);
     expect(home.match(/turnstileMessage\(/g)).toHaveLength(2);
+    expect(home.match(/turnstileMessage\(result\.code, d\.turnstile, Boolean\(siteKey\)\)/g)).toHaveLength(2);
+  });
+
+  it('puts the newsletter widget before the Subscribe button, so the keyboard solves the check first', () => {
+    const form = home.slice(home.indexOf('onSubmit={handleNewsletterSubmit}'));
+    expect(form.indexOf('<TurnstileWidget')).toBeGreaterThan(-1);
+    expect(form.indexOf('<TurnstileWidget')).toBeLessThan(form.indexOf('<Button'));
+    // The look stays: the row is the field and the button, and the check takes its own line below.
+    expect(read('app/globals.css')).toMatch(/\.news form > \.turnstile \{[^}]*order: 1;[^}]*flex: 1 0 100%;/);
   });
 
   it('keeps the honeypot field', () => {

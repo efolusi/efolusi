@@ -101,7 +101,11 @@ Both forms are gated with Cloudflare Turnstile, checked on the server in `app/ap
 - `TURNSTILE_SECRET_KEY`, a Worker secret. It is the roll-out switch: the check is on when it is set and off when it is not.
 - `TURNSTILE_SITE_KEY`, public, in `vars` in `wrangler.jsonc`.
 
-The page asks `GET /api/turnstile` and shows the widget only when the answer holds a site key, which the route gives only while the check is on. The widget's token travels in the `X-Turnstile-Token` header and is checked once with Cloudflare for the action (`contact` or `newsletter`) and the hostname of `EFOLUSI_EXTERNAL_ORIGIN`. Answers: 403 `turnstile_failed` (no, wrong or spent token), 503 `turnstile_unavailable` (Cloudflare did not answer, or the setup is wrong). A secret without a site key, or without `EFOLUSI_EXTERNAL_ORIGIN`, refuses every request. For local tests use Cloudflare's test keys, never a real secret.
+The page asks `GET /api/turnstile` and shows the widget only when the answer holds a site key, which the route gives only while the check is on. The widget's token travels in the `X-Turnstile-Token` header and is checked once with Cloudflare for the action (`contact` or `newsletter`) and the hostname of `EFOLUSI_EXTERNAL_ORIGIN`. Answers: 403 `turnstile_failed` (no, wrong or spent token), 503 `turnstile_unavailable` (Cloudflare did not answer, or the setup is wrong). A secret without a site key, or without `EFOLUSI_EXTERNAL_ORIGIN`, refuses every request.
+
+Turning it on: set the GitHub secret `TURNSTILE_SECRET_KEY` in the `production` environment and deploy; the deploy uploads it only when it is set. Turning it off: the upload is additive (`wrangler`'s `--secrets-file` never deletes a secret the file leaves out), so removing the GitHub secret does not turn the check off. Run `wrangler secret delete TURNSTILE_SECRET_KEY` on the Worker `efolusi`.
+
+Local development: leave `TURNSTILE_SECRET_KEY` unset, so the check is off and the forms work without a widget. Cloudflare's documented test secrets do not fit this server: they answer hostname `example.com` and no action, so the action and hostname checks refuse every request (403). Never put a real secret in a local file or a test; the tests use a fake siteverify.
 
 The page CSP allows `https://challenges.cloudflare.com` in `script-src` and `frame-src` (`middleware.ts`).
 
@@ -175,7 +179,8 @@ refuses a commit that is not on `main`, runs the tests, builds, and deploys with
 the `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable of the
 `production` environment, which only `v*` tags may deploy to. The same environment holds
 the Worker secrets `BREVO_API_KEY`, `EMAIL_FROM` and `EMAIL_TO`; the deploy
-stops when one is missing.
+stops when one is missing. `TURNSTILE_SECRET_KEY` is optional and is uploaded only when set
+(see [Security check](#security-check-cloudflare-turnstile)); removing it from GitHub does not remove it from the Worker.
 
 Every change lands through a pull request into the protected `main` branch.
 
