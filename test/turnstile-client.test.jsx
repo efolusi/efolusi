@@ -318,6 +318,13 @@ describe('widgetTheme: the widget follows the site theme, not only the device', 
 describe('the first paint of the home page (EF95)', () => {
   const home = read('app/components/HomeClient.jsx');
 
+  it('renders the home page per request by itself, so the key is never frozen at build time', () => {
+    const page = read('app/[lang]/page.js');
+    expect(page).toContain("import { connection } from 'next/server';");
+    expect(page.indexOf('await connection()')).toBeGreaterThan(-1);
+    expect(page.indexOf('await connection()')).toBeLessThan(page.indexOf('publicSiteKey()'));
+  });
+
   it('takes the key as a prop from the server render, so the boxes are in the first HTML', () => {
     expect(home).toMatch(/export default function HomeClient\(\{[^}]*turnstileSiteKey[^}]*\}\)/);
     expect(home).not.toMatch(/setSiteKey|useState\(null\)/);

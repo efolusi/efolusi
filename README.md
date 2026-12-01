@@ -122,7 +122,6 @@ app/
   api/
     _lib/guard.js         Shared endpoint protections (origin check, rate limit)
     _lib/turnstile.js     Turnstile check on the server (the gate of both forms)
-    turnstile/route.js    Tells the page whether to show the widget (the site key or null)
     contact/route.js      Contact form endpoint (Brevo transactional email)
     newsletter/route.js   Fail-closed newsletter DOI prerequisite boundary
   about|careers|brand|token/page.js
