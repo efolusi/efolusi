@@ -379,7 +379,7 @@ describe('turnstileGate: the roll-out switch', () => {
   });
 });
 
-describe('publicSiteKey: what GET /api/turnstile may say', () => {
+describe('publicSiteKey: what the home page may show', () => {
   it('is the site key when the gate is on and the site key is set', () => {
     expect(publicSiteKey(ENV_ON)).toBe(SITE_KEY_PASS);
   });

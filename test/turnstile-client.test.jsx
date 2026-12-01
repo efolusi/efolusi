@@ -54,18 +54,20 @@ describe('widgetSize: flexible needs 300px, so a narrower host gets the compact 
 });
 
 describe('the words, in every language the site has', () => {
-  it.each(locales)('%s has the four texts, none empty, no dash', (lang) => {
+  it.each(locales)('%s has the five texts, none empty, no dash', (lang) => {
     const t = getDictionary(lang).home.turnstile;
-    expect(Object.keys(t).sort()).toEqual(['failed', 'groupLabel', 'missing', 'unavailable']);
+    expect(Object.keys(t).sort()).toEqual(['contactLabel', 'failed', 'missing', 'newsletterLabel', 'unavailable']);
     for (const text of Object.values(t)) {
       expect(text).toMatch(/\S/);
       expect(text).not.toMatch(/[–—]/);
     }
   });
 
-  it('the group label is "Security check" and "Pemeriksaan keamanan"', () => {
-    expect(getDictionary('en').home.turnstile.groupLabel).toBe('Security check');
-    expect(getDictionary('id').home.turnstile.groupLabel).toBe('Pemeriksaan keamanan');
+  it('each widget is named for its form, so a list of groups can tell them apart', () => {
+    expect(getDictionary('en').home.turnstile.contactLabel).toBe('Security check for your message');
+    expect(getDictionary('en').home.turnstile.newsletterLabel).toBe('Security check for subscribing');
+    expect(getDictionary('id').home.turnstile.contactLabel).toBe('Pemeriksaan keamanan untuk pesan Anda');
+    expect(getDictionary('id').home.turnstile.newsletterLabel).toBe('Pemeriksaan keamanan untuk berlangganan');
   });
 
   it.each(locales)('%s says what to do next in the missing and failed texts', (lang) => {
@@ -261,9 +263,9 @@ describe('postWithTurnstile', () => {
 describe('HomeClient wiring', () => {
   const home = read('app/components/HomeClient.jsx');
 
-  it('asks /api/turnstile once on mount and shows the widget only for a string site key', () => {
-    expect(home).toContain("fetch('/api/turnstile'");
-    expect(home).toMatch(/typeof data\.siteKey === 'string'/);
+  it('takes the site key from the server render and asks no route for it', () => {
+    expect(home).not.toContain('/api/turnstile');
+    expect(read('app/[lang]/page.js')).toContain('turnstileSiteKey={publicSiteKey()}');
     expect(home.match(/<TurnstileWidget/g)).toHaveLength(2);
     expect(home).toContain('action="contact"');
     expect(home).toContain('action="newsletter"');
@@ -310,5 +312,19 @@ describe('widgetTheme: the widget follows the site theme, not only the device', 
     expect(widgetTheme(docWith(null))).toBe('auto');
     expect(widgetTheme(docWith('sepia'))).toBe('auto');
     expect(widgetTheme(undefined)).toBe('auto');
+  });
+});
+
+describe('the first paint of the home page (EF95)', () => {
+  const home = read('app/components/HomeClient.jsx');
+
+  it('takes the key as a prop from the server render, so the boxes are in the first HTML', () => {
+    expect(home).toMatch(/export default function HomeClient\(\{[^}]*turnstileSiteKey[^}]*\}\)/);
+    expect(home).not.toMatch(/setSiteKey|useState\(null\)/);
+  });
+
+  it('names each widget for its form', () => {
+    expect(home).toMatch(/action="contact"[^>]*label=\{d\.turnstile\.contactLabel\}/);
+    expect(home).toMatch(/action="newsletter"[^>]*label=\{d\.turnstile\.newsletterLabel\}/);
   });
 });
