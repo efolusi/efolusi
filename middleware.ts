@@ -79,13 +79,18 @@ export function apexRedirectUrl(requestUrl: URL): URL | null {
  * No 'strict-dynamic': with it, browsers ignore the host list, and Cloudflare
  * injects its beacon as a parser-inserted <script> without a nonce, so the
  * beacon would be blocked. Next's chunks load from 'self'.
+ *
+ * Cloudflare Turnstile (the contact and newsletter forms) loads its script from
+ * challenges.cloudflare.com and runs the challenge in a frame from the same host,
+ * so that host is in script-src and frame-src and nowhere else.
  */
 export function contentSecurityPolicy(nonce: string, dev = process.env.NODE_ENV === 'development'): string {
+  const turnstile = 'https://challenges.cloudflare.com';
   // Next's dev tooling needs eval for source maps; production stays strict.
   const scriptSrc = dev
-    ? `'self' 'nonce-${nonce}' 'unsafe-eval'`
-    : `'self' 'nonce-${nonce}' https://static.cloudflareinsights.com`;
-  return `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`;
+    ? `'self' 'nonce-${nonce}' 'unsafe-eval' ${turnstile}`
+    : `'self' 'nonce-${nonce}' https://static.cloudflareinsights.com ${turnstile}`;
+  return `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src ${turnstile}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`;
 }
 
 /** The URL paths of public/, listed by next.config.mjs at build time and parsed once. */

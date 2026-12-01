@@ -1,4 +1,7 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const FULL_ACTION_SHA = /^[^@\s]+@[0-9a-f]{40}$/;
@@ -132,5 +135,45 @@ describe('CI action provenance', () => {
   it('rejects job-level mutable actions and write permissions', () => {
     const hostile = `permissions: {contents: read}\n+jobs:\n+  bypass:\n+    permissions: {contents: read, id-token: write}\n+    uses: owner/action@v1\n`;
     expect(() => validateWorkflow(hostile)).toThrow();
+  });
+});
+
+describe('the Worker secrets the deploy uploads', () => {
+  const deploy = readFileSync('.github/workflows/deploy.yml', 'utf8');
+  const script = deploy.match(/node -e '\n([\s\S]*?)\n\s*' "\$RUNNER_TEMP\/worker-secrets\.json"/)?.[1];
+
+  /* Runs the step's own script with the given secrets; returns the file it writes, or null when it stops the deploy. */
+  function secretsFile(env) {
+    const dir = mkdtempSync(join(tmpdir(), 'ef94-'));
+    const out = join(dir, 'worker-secrets.json');
+    try {
+      execFileSync(process.execPath, ['-e', script, out], { env: { PATH: process.env.PATH, ...env }, stdio: 'pipe' });
+      return JSON.parse(readFileSync(out, 'utf8'));
+    } catch {
+      return null;
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  const required = { BREVO_API_KEY: 'test-brevo', EMAIL_FROM: 'from@example.test', EMAIL_TO: 'to@example.test' };
+
+  it('finds the script in the workflow', () => {
+    expect(script).toBeTruthy();
+  });
+
+  it('still stops the deploy when a mail secret is missing', () => {
+    expect(secretsFile({ EMAIL_FROM: 'from@example.test', EMAIL_TO: 'to@example.test' })).toBeNull();
+  });
+
+  it('writes no Turnstile secret into the secrets file while it is not set (EF94)', () => {
+    expect(secretsFile(required)).toEqual(required);
+    expect(secretsFile({ ...required, TURNSTILE_SECRET_KEY: '' })).toEqual(required);
+  });
+
+  it('writes the Turnstile secret into the secrets file once it is set (EF94)', () => {
+    const testSecret = '1x0000000000000000000000000000000AA';
+    expect(secretsFile({ ...required, TURNSTILE_SECRET_KEY: testSecret })).toEqual({ ...required, TURNSTILE_SECRET_KEY: testSecret });
+    expect(deploy).toContain('TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}');
   });
 });

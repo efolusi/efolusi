@@ -1107,6 +1107,30 @@ main[tabindex='-1']:focus {
   padding: 28px;
 }
 
+/* The Turnstile security check. The space is held from the first frame, so nothing moves when the
+   widget loads: 65px for the flexible widget, 140px for the compact one under 300px, the same line
+   widgetSize (app/lib/turnstile-client.js) uses to pick the size. */
+.turnstile {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.turnstile > div {
+  min-height: 65px;
+}
+
+@container (max-width: 299.98px) {
+  .turnstile > div {
+    min-height: 140px;
+  }
+}
+
+/* In the newsletter row the check takes its own line between the field and the button, in DOM order,
+   so the keyboard and the eye meet it at the same point, before Subscribe. */
+.news form > .turnstile {
+  flex: 1 0 100%;
+}
+
 /* Honeypot field: invisible to people, present for bots. */
 .hp {
   position: absolute;
@@ -1174,6 +1198,7 @@ main[tabindex='-1']:focus {
 
 .news form {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   min-width: 340px;
 }

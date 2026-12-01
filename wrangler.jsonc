@@ -13,8 +13,11 @@
   ],
   // BREVO_API_KEY, EMAIL_FROM and EMAIL_TO come from the production environment
   // secrets; deploy.yml uploads them with the deploy (--secrets-file).
+  // TURNSTILE_SITE_KEY is the public site key of the Cloudflare Turnstile widget; it may be committed.
+  // The matching secret, TURNSTILE_SECRET_KEY, is a Worker secret and switches the check on (see README).
   "vars": {
-    "EFOLUSI_EXTERNAL_ORIGIN": "https://efolusi.com"
+    "EFOLUSI_EXTERNAL_ORIGIN": "https://efolusi.com",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGa-rHmI08l-qnA7"
   },
   // 5 requests per 60 s per client IP, the same limit the PM2 build kept in memory.
   "ratelimits": [

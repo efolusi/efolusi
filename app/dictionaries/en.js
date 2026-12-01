@@ -262,6 +262,13 @@ const en = {
       success: "Thanks, you're on the list.",
       errSend: "We couldn't subscribe you. Please try again in a moment."
     },
+    // The security check (Cloudflare Turnstile) in the contact and newsletter forms.
+    turnstile: {
+      groupLabel: 'Security check',
+      missing: "Please complete the security check first. If you can't see it, reload the page.",
+      failed: 'The security check did not pass. Please try again.',
+      unavailable: "The security check isn't available right now. Please try again in a moment."
+    },
     closer: {
       titleA: 'Find the product built for',
       titleEm: 'your work',

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Avatar, AvatarFallback, Badge, Button, CopyField, Icon, Input, StatusDot, Textarea } from '@efolusi/meridian';
 import ProductLogo from './ProductLogo.jsx';
 import ProductPortfolio from './ProductPortfolio.jsx';
@@ -8,8 +8,10 @@ import CtaLink from './CtaLink.jsx';
 import SiteHeader from './SiteHeader.jsx';
 import SiteFooter from './SiteFooter.jsx';
 import NoEmailObfuscation from './NoEmailObfuscation.jsx';
+import TurnstileWidget from './TurnstileWidget.jsx';
 import { SocialIcon } from '../lib/social-icons.js';
 import { productById } from '../lib/products.js';
+import { postWithTurnstile, turnstileMessage } from '../lib/turnstile-client.js';
 
 const EFO_CONTRACT = '0xb61a09e93b4f14585e9afbac3adaea626f25fb07';
 
@@ -120,6 +122,22 @@ export default function HomeClient({ d, common, lang }) {
   const [contactStatus, setContactStatus] = useState({ type: '', text: '' });
   const [newsletterStatus, setNewsletterStatus] = useState({ type: '', text: '' });
 
+  // The security check shows only when the server says it checks: /api/turnstile answers a string
+  // site key while the check is on, and null while it is off. No answer means no widget.
+  const [siteKey, setSiteKey] = useState(null);
+  const contactWidget = useRef(null);
+  const newsletterWidget = useRef(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/turnstile', { cache: 'no-store', signal: controller.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data.siteKey === 'string' && data.siteKey) setSiteKey(data.siteKey);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   const handleContactSubmit = (event) => {
     event.preventDefault();
@@ -142,21 +160,22 @@ export default function HomeClient({ d, common, lang }) {
 
     setContactStatus({ type: 'sending', text: '' });
 
-    fetch('/api/contact', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, message, company })
-    })
-      .then(async (res) => {
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || (data && data.ok === false)) throw new Error(data.error || 'Send failed');
+    postWithTurnstile({
+      url: '/api/contact',
+      payload: { name, email, message, company },
+      siteKey,
+      widget: contactWidget.current
+    }).then((result) => {
+      if (result.ok) {
         setContactStatus({ type: 'success', text: d.contact.success });
         formEl.reset();
-      })
-      .catch((err) => {
-        console.error('Send error', err);
-        setContactStatus({ type: 'error', text: d.contact.errSend });
-      });
+      } else if (result.missing) {
+        setContactStatus({ type: 'error', text: d.turnstile.missing });
+      } else {
+        console.error('Send error', result.error);
+        setContactStatus({ type: 'error', text: turnstileMessage(result.code, d.turnstile, Boolean(siteKey)) ?? d.contact.errSend });
+      }
+    });
   };
 
   const handleNewsletterSubmit = (event) => {
@@ -174,21 +193,22 @@ export default function HomeClient({ d, common, lang }) {
 
     setNewsletterStatus({ type: 'sending', text: '' });
 
-    fetch('/api/newsletter', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email })
-    })
-      .then(async (res) => {
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || (data && data.ok === false)) throw new Error(data.error || 'Subscribe failed');
+    postWithTurnstile({
+      url: '/api/newsletter',
+      payload: { email },
+      siteKey,
+      widget: newsletterWidget.current
+    }).then((result) => {
+      if (result.ok) {
         setNewsletterStatus({ type: 'success', text: d.newsletter.success });
         formEl.reset();
-      })
-      .catch((err) => {
-        console.error('Newsletter error', err);
-        setNewsletterStatus({ type: 'error', text: d.newsletter.errSend });
-      });
+      } else if (result.missing) {
+        setNewsletterStatus({ type: 'error', text: d.turnstile.missing });
+      } else {
+        console.error('Newsletter error', result.error);
+        setNewsletterStatus({ type: 'error', text: turnstileMessage(result.code, d.turnstile, Boolean(siteKey)) ?? d.newsletter.errSend });
+      }
+    });
   };
 
   return (
@@ -521,6 +541,9 @@ export default function HomeClient({ d, common, lang }) {
                 <label htmlFor="cf-company">Company</label>
                 <input id="cf-company" name="company" type="text" tabIndex={-1} autoComplete="off" />
               </div>
+              {siteKey ? (
+                <TurnstileWidget ref={contactWidget} siteKey={siteKey} action="contact" lang={lang} label={d.turnstile.groupLabel} />
+              ) : null}
               <Button type="submit" size="lg" fullWidth iconRight="send" loading={contactStatus.type === 'sending'}>
                 {d.contact.send}
               </Button>
@@ -557,6 +580,9 @@ export default function HomeClient({ d, common, lang }) {
             </div>
             <form onSubmit={handleNewsletterSubmit}>
               <Input type="email" placeholder={d.newsletter.placeholder} aria-label={d.contact.emailLabel} name="email" required />
+              {siteKey ? (
+                <TurnstileWidget ref={newsletterWidget} siteKey={siteKey} action="newsletter" lang={lang} label={d.turnstile.groupLabel} />
+              ) : null}
               <Button type="submit" loading={newsletterStatus.type === 'sending'}>
                 {d.newsletter.subscribe}
               </Button>

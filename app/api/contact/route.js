@@ -1,4 +1,5 @@
 import { isSameOrigin, passesRateLimit, tooLong, validateEmail } from '../_lib/guard.js';
+import { turnstileGate } from '../_lib/turnstile.js';
 
 export function escapeHtml(value) {
   return value
@@ -27,6 +28,9 @@ export async function POST(req) {
     if (!(await passesRateLimit(req, 'CONTACT_RATE_LIMIT'))) {
       return new Response(JSON.stringify({ ok: false, error: 'Too many requests. Please try again in a minute.' }), { status: 429 });
     }
+
+    const refused = await turnstileGate(req, 'contact');
+    if (refused) return refused;
 
     const body = await req.json();
     const name = String(body.name || '').trim();

@@ -157,7 +157,9 @@ describe('content security policy', () => {
 
   it('puts a per-request nonce in script-src of a page response', () => {
     const res = middleware(new NextRequest(new URL('https://efolusi.com/en'), { headers: { cookie: 'lang=en' } }));
-    expect(scriptSrc(csp(res))).toMatch(/^'self' 'nonce-[A-Za-z0-9+/=]{24}' https:\/\/static\.cloudflareinsights\.com$/);
+    expect(scriptSrc(csp(res))).toMatch(
+      /^'self' 'nonce-[A-Za-z0-9+/=]{24}' https:\/\/static\.cloudflareinsights\.com https:\/\/challenges\.cloudflare\.com$/
+    );
   });
 
   it('hands the same policy to the render so Next nonces its own scripts', () => {
@@ -256,6 +258,16 @@ describe('content security policy', () => {
     }
     const missing = middleware(new NextRequest(new URL('https://efolusi.com/efolusi/missing.php')));
     expect(missing.headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/en/efolusi/missing.php');
+  });
+
+  it('lets the Turnstile script and frame load from challenges.cloudflare.com, and nothing else widens', () => {
+    const policy = csp(middleware(new NextRequest(new URL('https://efolusi.com/en'))));
+    expect(scriptSrc(policy)).toContain('https://challenges.cloudflare.com');
+    expect(policy).toContain('frame-src https://challenges.cloudflare.com;');
+    // The two additions are the only places the host appears.
+    expect(policy.match(/challenges\.cloudflare\.com/g)).toHaveLength(2);
+    expect(policy).toContain("connect-src 'self' https://cloudflareinsights.com;");
+    expect(policy).toContain("default-src 'self'; ");
   });
 
   it('keeps the other directives', () => {
