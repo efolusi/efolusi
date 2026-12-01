@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { getDictionary, locales } from '../app/dictionaries/config.js';
 import TurnstileWidget from '../app/components/TurnstileWidget.jsx';
-import { TURNSTILE_HEADER, TURNSTILE_SCRIPT_URL, loadTurnstile, postWithTurnstile, turnstileMessage } from '../app/lib/turnstile-client.js';
+import { TURNSTILE_HEADER, TURNSTILE_SCRIPT_URL, loadTurnstile, postWithTurnstile, turnstileMessage, widgetTheme } from '../app/lib/turnstile-client.js';
 
 const read = (path) => readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), 'utf8');
 
@@ -243,5 +243,20 @@ describe('HomeClient wiring', () => {
   it('keeps the honeypot field', () => {
     expect(home).toContain('name="company"');
     expect(home).toContain('className="hp"');
+  });
+});
+
+describe('widgetTheme: the widget follows the site theme, not only the device', () => {
+  const docWith = (value) => ({ documentElement: { getAttribute: (name) => (name === 'data-theme' ? value : null) } });
+
+  it('takes light or dark from <html data-theme>, which the theme toggle sets', () => {
+    expect(widgetTheme(docWith('light'))).toBe('light');
+    expect(widgetTheme(docWith('dark'))).toBe('dark');
+  });
+
+  it('falls back to the device setting for anything else', () => {
+    expect(widgetTheme(docWith(null))).toBe('auto');
+    expect(widgetTheme(docWith('sepia'))).toBe('auto');
+    expect(widgetTheme(undefined)).toBe('auto');
   });
 });

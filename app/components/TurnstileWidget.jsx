@@ -1,7 +1,7 @@
 'use client';
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
-import { loadTurnstile } from '../lib/turnstile-client.js';
+import { loadTurnstile, widgetTheme } from '../lib/turnstile-client.js';
 
 /* One Turnstile widget for one form. The parent reads the token and resets the widget through the
    ref: `token()` is '' until the visitor passes, `reset()` clears it and starts a new challenge.
@@ -31,7 +31,7 @@ const TurnstileWidget = forwardRef(function TurnstileWidget({ siteKey, action, l
         widgetId.current = turnstile.render(hostRef.current, {
           sitekey: siteKey,
           action,
-          theme: 'auto',
+          theme: widgetTheme(),
           language: lang,
           size: 'flexible',
           callback: (value) => {

@@ -34,6 +34,13 @@ export function loadTurnstile({ win = window, doc = document } = {}) {
   return promise;
 }
 
+/* The widget's theme: the one the site shows. Meridian's theme toggle keeps <html data-theme> at
+   light or dark; 'auto' (the device setting) only when that is missing. */
+export function widgetTheme(doc = globalThis.document) {
+  const theme = doc?.documentElement?.getAttribute('data-theme');
+  return theme === 'light' || theme === 'dark' ? theme : 'auto';
+}
+
 /* The sentence for a code from the server, or null when the form should show its own error. */
 export function turnstileMessage(code, texts) {
   if (code === 'turnstile_failed') return texts.failed;
