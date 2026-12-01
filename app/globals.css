@@ -1107,21 +1107,27 @@ main[tabindex='-1']:focus {
   padding: 28px;
 }
 
-/* The Turnstile security check. The widget is 65px tall; the space is held so nothing moves when it loads. */
+/* The Turnstile security check. The space is held from the first frame, so nothing moves when the
+   widget loads: 65px for the flexible widget, 140px for the compact one under 300px, the same line
+   widgetSize (app/lib/turnstile-client.js) uses to pick the size. */
 .turnstile {
-  min-height: 65px;
+  container-type: inline-size;
   width: 100%;
 }
 
-/* The compact widget (host under 300px) is 140px high. */
-.turnstile--compact {
-  min-height: 140px;
+.turnstile > div {
+  min-height: 65px;
 }
 
-/* In the newsletter row the check comes before the button in the DOM, so the keyboard solves it first,
-   and takes its own line under the field and button. */
+@container (max-width: 299.98px) {
+  .turnstile > div {
+    min-height: 140px;
+  }
+}
+
+/* In the newsletter row the check takes its own line between the field and the button, in DOM order,
+   so the keyboard and the eye meet it at the same point, before Subscribe. */
 .news form > .turnstile {
-  order: 1;
   flex: 1 0 100%;
 }
 

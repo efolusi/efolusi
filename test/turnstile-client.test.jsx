@@ -86,13 +86,19 @@ describe('TurnstileWidget markup', () => {
   it('reserves the widget height so the form does not move when the widget loads: 65px, 140px when compact', () => {
     expect(markup).toContain('class="turnstile"');
     const css = read('app/globals.css');
-    expect(css).toMatch(/\.turnstile \{[^}]*min-height: 65px;/);
-    expect(css).toMatch(/\.turnstile--compact \{[^}]*min-height: 140px;/);
+    // The height comes from the width of the check's own box, from the first frame, by the same
+    // 300px line widgetSize uses: 65px for the flexible widget, 140px for the compact one.
+    expect(css).toMatch(/\.turnstile \{[^}]*container-type: inline-size;/);
+    expect(css).toMatch(/\.turnstile > div \{[^}]*min-height: 65px;/);
+    expect(css).toMatch(/@container \(max-width: 299\.98px\) \{\s*\.turnstile > div \{[^}]*min-height: 140px;/);
+    expect(widgetSize(299).size).toBe('compact');
+    expect(widgetSize(300).size).toBe('flexible');
   });
 
   it('renders the size widgetSize chose, measured on its own host before the widget starts', () => {
     const source = read('app/components/TurnstileWidget.jsx');
     expect(source).toMatch(/widgetSize\(hostRef\.current\.clientWidth\)/);
+    expect(source).toMatch(/const size = widgetSize\(hostRef\.current\.clientWidth\)\.size;/);
     expect(source).toMatch(/size,\n/);
     expect(source).not.toContain("size: 'flexible'");
   });
@@ -279,8 +285,11 @@ describe('HomeClient wiring', () => {
     const form = home.slice(home.indexOf('onSubmit={handleNewsletterSubmit}'));
     expect(form.indexOf('<TurnstileWidget')).toBeGreaterThan(-1);
     expect(form.indexOf('<TurnstileWidget')).toBeLessThan(form.indexOf('<Button'));
-    // The look stays: the row is the field and the button, and the check takes its own line below.
-    expect(read('app/globals.css')).toMatch(/\.news form > \.turnstile \{[^}]*order: 1;[^}]*flex: 1 0 100%;/);
+    // What the eye sees follows the DOM: field, check on its own line, then Subscribe. No CSS order,
+    // which would put focus out of step with the screen (WCAG 2.4.3).
+    const css = read('app/globals.css');
+    expect(css).toMatch(/\.news form > \.turnstile \{[^}]*flex: 1 0 100%;/);
+    expect(css).not.toMatch(/\.news form > \.turnstile \{[^}]*order:/);
   });
 
   it('keeps the honeypot field', () => {
