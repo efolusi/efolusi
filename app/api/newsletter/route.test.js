@@ -38,6 +38,7 @@ describe('newsletter fail-closed ownership boundary', () => {
     });
 
     function stubGate(secret) {
+      vi.spyOn(console, 'error').mockImplementation(() => {});
       process.env.ALLOW_UNBOUND_RATE_LIMIT_IN_DEVELOPMENT = 'true';
       vi.stubEnv('TURNSTILE_SECRET_KEY', secret);
       vi.stubEnv('TURNSTILE_SITE_KEY', SITE_KEY);
