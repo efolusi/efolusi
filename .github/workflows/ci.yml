@@ -29,6 +29,8 @@ jobs:
       - run: npm install -g pnpm@11.24.0
       - run: test "$(pnpm --version)" = "11.24.0"
       - run: pnpm install --frozen-lockfile
+      # Production dependencies with a published advisory stop the build, as in efolusi/sso.
+      - run: pnpm audit --prod
       - run: pnpm test
       - run: pnpm run build
 
