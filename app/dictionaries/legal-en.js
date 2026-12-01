@@ -343,7 +343,7 @@ export const privacy = {
           ul: [
             '**Profile:** email address, name and profile picture. Pictures you upload are kept in our object storage.',
             '**Sign-in:** a hashed password, your two-step verification secret and backup codes, and sessions with the IP address and browser they came from. A session lasts 30 days.',
-            '**Sign-in with Google or GitHub, if you use it:** your name, email address and whether the provider verified it, your profile picture, the provider\'s id for your account, and the sign-in tokens it issues, kept encrypted and used for nothing else. We never receive your Google or GitHub password, and we do not post to or read anything else in those accounts. You can disconnect a provider on the security page of your account.',
+            '**Sign-in with Google or GitHub (only if you use it):** we receive your name, email address, profile picture and account id from that provider, and whether the provider has verified your email. We also store the sign-in tokens from the provider in encrypted form. We never receive your Google or GitHub password. We do not read or send anything else in that account. You can disconnect a provider on the security page of your account.',
             '**Security events:** sign-ins, password and email changes, two-step verification changes and administrative actions. They can include email addresses and are kept for two years.',
             '**Connected apps:** the products you have signed in to and the access you granted them.',
             '**Consent:** which version of the Platform Terms and this notice you accepted, and when.',
@@ -475,7 +475,7 @@ export const privacy = {
           ul: [
             '**Service providers:** Cloudflare (network delivery and protection), Resend (account and product emails), Brevo (contact form emails), Have I Been Pwned (the breached password check), and our payment service Efolusi Pay with its payment partners when you buy a plan: Mayar for payments in Indonesia and NOWPayments for crypto payments. See the [Efolusi Pay trust page](/{lang}/trust#sub-processors).',
             '**AI providers:** as described under AI providers.',
-            '**Sign-in providers:** Google and GitHub, only when you choose to sign in with them. They learn that you signed in to Efolusi; their own privacy policies apply to what they keep.',
+            '**Sign-in providers:** Google and GitHub, only if you choose to sign in with one of them. That provider knows that you signed in to Efolusi. The data they keep follows their own privacy policy.',
             '**Third parties you point a product at:** the websites, APIs, hosts, webhooks and channels you set up.',
             '**Other Efolusi products:** when you sign in to a product, or give one product access to another, such as a Loop project to Runa.',
             '**Public BNB Smart Chain nodes:** if you link a wallet, its address is looked up there.',
