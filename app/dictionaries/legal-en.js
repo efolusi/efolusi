@@ -46,12 +46,11 @@ export const terms = {
             '**Komando.** This product has no terms of its own. What it does, and the rules that apply only to it, are in the [product schedule](#schedule) at the end of this page.'
           ]
         },
-        'Trady, Cuwan, ZOYYA, Toolips and Kongkow have their own terms and privacy policies. When you use one of them, its own terms apply, and where they differ from these terms, the product terms prevail for that product. These terms still cover the Efolusi account you sign in with.',
+        'Trady, Cuwan, Toolips and Kongkow have their own terms and privacy policies. When you use one of them, its own terms apply, and where they differ from these terms, the product terms prevail for that product. These terms still cover the Efolusi account you sign in with.',
         {
           ul: [
             'Trady: [terms](https://trady.efolusi.com/{lang}/terms) and [privacy policy](https://trady.efolusi.com/{lang}/privacy)',
             'Cuwan: [terms](https://cuwan.efolusi.com/terms), [privacy policy](https://cuwan.efolusi.com/privacy) and [risk disclosure](https://cuwan.efolusi.com/risk)',
-            'ZOYYA: [terms](https://zoyya.efolusi.com/terms), [privacy policy](https://zoyya.efolusi.com/privacy) and [refund policy](https://zoyya.efolusi.com/refund)',
             'Toolips: [terms](https://toolips.efolusi.com/{lang}/terms) and [privacy policy](https://toolips.efolusi.com/{lang}/privacy)',
             'Kongkow: [terms](https://kongkow.efolusi.com/terms) and [privacy policy](https://kongkow.efolusi.com/privacy)'
           ]
@@ -116,7 +115,7 @@ export const terms = {
         'Komando and Kongkow are free. Payment is completed through Efolusi Pay and the payment partner shown at checkout.',
         `To ask for a refund, write to ${EMAIL} from the email address on your account, with the product and the date of the payment. If you were charged twice, charged the wrong amount, or paid for a plan that was never applied to your account and we cannot fix it, we refund the payment in full. Other requests are reviewed one by one. Approved refunds are processed through Efolusi Pay.`,
         'This section does not limit any refund right that consumer protection law gives you, including Indonesian Law No. 8 of 1999 on Consumer Protection.',
-        'Purchases in Trady, Cuwan, ZOYYA and Toolips follow the billing and refund terms of that product.',
+        'Purchases in Trady, Cuwan and Toolips follow the billing and refund terms of that product.',
         { h3: 'Efolusi Pay refunds and chargebacks', id: 'pay-refunds' },
         `${DRAFT} The refund and chargeback policy of Efolusi Pay:`,
         {
@@ -241,7 +240,7 @@ export const terms = {
         { h3: 'Komando (komando.efolusi.com)', id: 'komando' },
         {
           ul: [
-            '**What it does:** uptime, TLS certificate and DNS monitors for your websites and hosts, plus an inventory of your servers and cloud resources. Results are shown in the dashboard. Komando does not send alerts.',
+            '**What it does:** one open-source command line for servers, databases, caches, queues, storage, clusters and VPNs, which you and your AI agent run on your own machine. Passwords stay in an encrypted vault the agent never sees. Desktop and mobile apps come next; there is no web app. Komando does not send alerts.',
             '**Data it processes:** the monitors you add and their targets, check results for the last 30 days (status, response time, status code and a message that can include the IP addresses a target resolves to), and inventory records. Inventory holds no passwords or keys, only a reference you choose.',
             '**AI providers:** none.',
             '**Rules:** monitor only hosts, domains and endpoints that you own or are authorised to monitor. Checks come from our servers with the user agent komando-monitor/1.0. Each account can have up to 50 monitors, and a monitor can be scheduled no more often than once a minute. Do not use Komando to scan ports or to send traffic at a target.',
@@ -281,7 +280,7 @@ export const privacy = {
       head: 'What this notice covers',
       blocks: [
         'This notice covers your Efolusi account at my.efolusi.com, this website (efolusi.com), and Komando.',
-        'Trady, Cuwan, ZOYYA, Toolips and Kongkow have their own privacy policies, which prevail for those products: [Trady](https://trady.efolusi.com/{lang}/privacy), [Cuwan](https://cuwan.efolusi.com/privacy), [ZOYYA](https://zoyya.efolusi.com/privacy), [Toolips](https://toolips.efolusi.com/{lang}/privacy) and [Kongkow](https://kongkow.efolusi.com/privacy). This notice still covers the Efolusi account you sign in to them with.',
+        'Trady, Cuwan, Toolips and Kongkow have their own privacy policies, which prevail for those products: [Trady](https://trady.efolusi.com/{lang}/privacy), [Cuwan](https://cuwan.efolusi.com/privacy), [Toolips](https://toolips.efolusi.com/{lang}/privacy) and [Kongkow](https://kongkow.efolusi.com/privacy). This notice still covers the Efolusi account you sign in to them with.',
         "We process personal data in line with Indonesia's Personal Data Protection Law (Law No. 27 of 2022)."
       ]
     },

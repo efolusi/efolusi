@@ -7,10 +7,10 @@ import { productMeta } from '../app/lib/products.js';
    Every address of an Efolusi product is https://<id>.efolusi.com. The old domains (toolips.xyz, cuwan.xyz,
    kongkow.xyz, zoyya.xyz) answer 526 and must not appear in a link, a legal line or any other text of the site. */
 
-const OWN_IDS = ['toolips', 'cuwan', 'kongkow', 'trady', 'zoyya', 'komando', 'meridian', 'my', 'pay'];
+const OWN_IDS = ['toolips', 'cuwan', 'kongkow', 'trady', 'komando', 'meridian', 'my', 'pay'];
 const ALLOWED_HOSTS = new Set([...OWN_IDS.map((id) => `${id}.efolusi.com`), 'efolusi.com', 'www.efolusi.com']);
 /* Names that mark a host as one of ours; any host containing one must be on the allow-list. */
-const OWN_NAMES = ['toolips', 'cuwan', 'kongkow', 'trady', 'zoyya', 'komando', 'meridian', 'glamor', 'efolusi'];
+const OWN_NAMES = ['toolips', 'cuwan', 'kongkow', 'trady', 'komando', 'meridian', 'glamor', 'efolusi'];
 /* The two products that live on GitHub, not on a subdomain. */
 const ON_GITHUB = ['glamor', 'design-tokens'];
 
@@ -36,7 +36,7 @@ describe('every product address is its efolusi.com subdomain', () => {
 describe('no link, legal line or text names a host of ours outside the allow-list', () => {
   it('the allow-list is the own-product subdomains plus efolusi.com and www', () => {
     expect([...ALLOWED_HOSTS].sort()).toEqual(
-      ['cuwan', 'komando', 'kongkow', 'meridian', 'my', 'pay', 'toolips', 'trady', 'zoyya'].map((id) => `${id}.efolusi.com`).concat(['efolusi.com', 'www.efolusi.com']).sort()
+      ['cuwan', 'komando', 'kongkow', 'meridian', 'my', 'pay', 'toolips', 'trady'].map((id) => `${id}.efolusi.com`).concat(['efolusi.com', 'www.efolusi.com']).sort()
     );
   });
 
@@ -55,7 +55,7 @@ describe('no link, legal line or text names a host of ours outside the allow-lis
   it('the legal text still links to its products on their subdomains (the lines exist, with the new host)', () => {
     for (const file of ['app/dictionaries/legal-en.js', 'app/dictionaries/legal-id.js']) {
       const text = read(file);
-      for (const id of ['cuwan', 'zoyya', 'toolips', 'kongkow', 'trady']) {
+      for (const id of ['cuwan', 'toolips', 'kongkow', 'trady']) {
         expect(text, `${file} ${id}`).toContain(`https://${id}.efolusi.com/`);
       }
     }

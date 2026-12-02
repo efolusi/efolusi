@@ -39,12 +39,11 @@ export const terms = {
             '**Komando.** Produk ini tidak punya ketentuan sendiri. Fungsinya dan aturan yang hanya berlaku untuknya ada di [lampiran produk](#schedule) di akhir halaman ini.'
           ]
         },
-        'Trady, Cuwan, ZOYYA, Toolips, dan Kongkow punya ketentuan dan kebijakan privasinya sendiri. Saat Anda memakai salah satunya, ketentuan produk itu yang berlaku, dan bila berbeda dengan ketentuan ini, ketentuan produk itulah yang diutamakan untuk produk tersebut. Ketentuan ini tetap berlaku untuk akun Efolusi yang Anda pakai untuk masuk.',
+        'Trady, Cuwan, Toolips, dan Kongkow punya ketentuan dan kebijakan privasinya sendiri. Saat Anda memakai salah satunya, ketentuan produk itu yang berlaku, dan bila berbeda dengan ketentuan ini, ketentuan produk itulah yang diutamakan untuk produk tersebut. Ketentuan ini tetap berlaku untuk akun Efolusi yang Anda pakai untuk masuk.',
         {
           ul: [
             'Trady: [ketentuan](https://trady.efolusi.com/{lang}/terms) dan [kebijakan privasi](https://trady.efolusi.com/{lang}/privacy)',
             'Cuwan: [ketentuan](https://cuwan.efolusi.com/terms), [kebijakan privasi](https://cuwan.efolusi.com/privacy), dan [pengungkapan risiko](https://cuwan.efolusi.com/risk)',
-            'ZOYYA: [ketentuan](https://zoyya.efolusi.com/terms), [kebijakan privasi](https://zoyya.efolusi.com/privacy), dan [kebijakan pengembalian dana](https://zoyya.efolusi.com/refund)',
             'Toolips: [ketentuan](https://toolips.efolusi.com/{lang}/terms) dan [kebijakan privasi](https://toolips.efolusi.com/{lang}/privacy)',
             'Kongkow: [ketentuan](https://kongkow.efolusi.com/terms) dan [kebijakan privasi](https://kongkow.efolusi.com/privacy), dalam bahasa Inggris'
           ]
@@ -109,7 +108,7 @@ export const terms = {
         'Komando dan Kongkow gratis. Pembayaran diselesaikan lewat Efolusi Pay dan mitra pembayaran yang ditampilkan saat checkout.',
         `Untuk meminta pengembalian dana, tulis ke ${EMAIL} dari alamat email akun Anda, sebutkan produk dan tanggal pembayarannya. Kalau Anda tertagih dua kali, tertagih dengan jumlah yang salah, atau sudah membayar paket yang tidak pernah aktif di akun Anda dan kami tidak bisa memperbaikinya, kami mengembalikan pembayaran itu sepenuhnya. Permintaan lain kami tinjau satu per satu. Pengembalian dana yang disetujui diproses lewat Efolusi Pay.`,
         'Bagian ini tidak membatasi hak pengembalian dana yang diberikan hukum perlindungan konsumen kepada Anda, termasuk Undang-Undang Nomor 8 Tahun 1999 tentang Perlindungan Konsumen.',
-        'Pembelian di Trady, Cuwan, ZOYYA, dan Toolips mengikuti ketentuan tagihan dan pengembalian dana produk masing-masing.',
+        'Pembelian di Trady, Cuwan, dan Toolips mengikuti ketentuan tagihan dan pengembalian dana produk masing-masing.',
         { h3: 'Refund dan chargeback Efolusi Pay', id: 'pay-refunds' },
         `${DRAFT} Kebijakan refund dan chargeback Efolusi Pay:`,
         {
@@ -234,7 +233,7 @@ export const terms = {
         { h3: 'Komando (komando.efolusi.com)', id: 'komando' },
         {
           ul: [
-            '**Fungsinya:** monitor uptime, sertifikat TLS, dan DNS untuk situs dan host Anda, ditambah inventaris server dan sumber daya cloud Anda. Hasilnya ditampilkan di dasbor. Komando tidak mengirim peringatan.',
+            '**Fungsinya:** satu command line open source untuk server, database, cache, antrean, storage, cluster, dan VPN, yang Anda dan agen AI Anda jalankan di komputer Anda sendiri. Kata sandi tersimpan di vault terenkripsi yang tidak pernah dilihat agen. Aplikasi desktop dan mobile menyusul; tidak ada aplikasi web. Komando tidak mengirim peringatan.',
             '**Data yang diproses:** monitor yang Anda tambahkan beserta targetnya, hasil pemeriksaan 30 hari terakhir (status, waktu respons, kode status, dan pesan yang bisa memuat alamat IP hasil resolusi target), serta catatan inventaris. Inventaris tidak menyimpan kata sandi atau kunci, hanya referensi yang Anda pilih.',
             '**Penyedia AI:** tidak ada.',
             '**Aturan:** pantau hanya host, domain, dan endpoint milik Anda atau yang Anda diberi izin untuk memantaunya. Pemeriksaan dikirim dari server kami dengan user agent komando-monitor/1.0. Tiap akun bisa punya hingga 50 monitor, dan sebuah monitor paling sering dijadwalkan sekali per menit. Jangan memakai Komando untuk memindai port atau membanjiri target dengan lalu lintas.',
@@ -274,7 +273,7 @@ export const privacy = {
       head: 'Cakupan pemberitahuan ini',
       blocks: [
         'Pemberitahuan ini mencakup akun Efolusi Anda di my.efolusi.com, situs ini (efolusi.com), serta Komando.',
-        'Trady, Cuwan, ZOYYA, Toolips, dan Kongkow punya kebijakan privasinya sendiri, yang diutamakan untuk produk tersebut: [Trady](https://trady.efolusi.com/{lang}/privacy), [Cuwan](https://cuwan.efolusi.com/privacy), [ZOYYA](https://zoyya.efolusi.com/privacy), [Toolips](https://toolips.efolusi.com/{lang}/privacy), dan [Kongkow](https://kongkow.efolusi.com/privacy). Pemberitahuan ini tetap mencakup akun Efolusi yang Anda pakai untuk masuk ke produk-produk itu.',
+        'Trady, Cuwan, Toolips, dan Kongkow punya kebijakan privasinya sendiri, yang diutamakan untuk produk tersebut: [Trady](https://trady.efolusi.com/{lang}/privacy), [Cuwan](https://cuwan.efolusi.com/privacy), [Toolips](https://toolips.efolusi.com/{lang}/privacy), dan [Kongkow](https://kongkow.efolusi.com/privacy). Pemberitahuan ini tetap mencakup akun Efolusi yang Anda pakai untuk masuk ke produk-produk itu.',
         'Kami memproses data pribadi sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.'
       ]
     },

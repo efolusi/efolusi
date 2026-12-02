@@ -132,7 +132,6 @@ describe('platform legal documents', () => {
         expect.arrayContaining([
           `https://trady.efolusi.com/${lang}/terms`,
           'https://cuwan.efolusi.com/terms',
-          'https://zoyya.efolusi.com/terms',
           `https://toolips.efolusi.com/${lang}/terms`,
           'https://kongkow.efolusi.com/terms'
         ])
@@ -141,7 +140,6 @@ describe('platform legal documents', () => {
         expect.arrayContaining([
           `https://trady.efolusi.com/${lang}/privacy`,
           'https://cuwan.efolusi.com/privacy',
-          'https://zoyya.efolusi.com/privacy',
           `https://toolips.efolusi.com/${lang}/privacy`,
           'https://kongkow.efolusi.com/privacy'
         ])

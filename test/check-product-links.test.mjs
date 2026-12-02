@@ -34,7 +34,7 @@ describe('checkLink passes on 200 or on same-host redirects that end in 200, and
   });
 
   it('no answer (no DNS record) fails with its code', async () => {
-    expect(await checkLink('https://zoyya.efolusi.com/', fakeFetch({}))).toMatchObject({ ok: false, status: 0, reason: 'no answer (ENOTFOUND)' });
+    expect(await checkLink('https://a.efolusi.com/', fakeFetch({}))).toMatchObject({ ok: false, status: 0, reason: 'no answer (ENOTFOUND)' });
   });
 
   it('a redirect loop stops after 5 hops and fails', async () => {
@@ -44,11 +44,11 @@ describe('checkLink passes on 200 or on same-host redirects that end in 200, and
 });
 
 describe('collectTargets', () => {
-  const legal = "x [terms](https://cuwan.efolusi.com/terms) y [p](https://toolips.efolusi.com/{lang}/privacy), [z](https://zoyya.efolusi.com/refund) and https://github.com/efolusi";
+  const legal = "x [terms](https://cuwan.efolusi.com/terms) y [p](https://toolips.efolusi.com/{lang}/privacy), [z](https://kongkow.efolusi.com/terms) and https://github.com/efolusi";
   const targets = collectTargets(() => legal);
 
-  it('holds every product address on a subdomain, zoyya, my and pay', () => {
-    for (const id of ['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', 'zoyya', 'my', 'pay']) {
+  it('holds every product address on a subdomain, my and pay', () => {
+    for (const id of ['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', 'my', 'pay']) {
       expect(targets.has(`https://${id}.efolusi.com`), id).toBe(true);
     }
   });
@@ -57,7 +57,7 @@ describe('collectTargets', () => {
     expect(targets.has('https://toolips.efolusi.com/en/privacy')).toBe(true);
     expect(targets.has('https://toolips.efolusi.com/id/privacy')).toBe(true);
     expect(targets.has('https://cuwan.efolusi.com/terms')).toBe(true);
-    expect(targets.has('https://zoyya.efolusi.com/refund')).toBe(true);
+    expect(targets.has('https://kongkow.efolusi.com/terms')).toBe(true);
     expect([...targets.keys()].some((url) => url.includes('github.com'))).toBe(false);
   });
 });
@@ -72,7 +72,7 @@ describe('run: exit code and report', () => {
   it('exit 0 when only the known-down addresses do not answer, and the report says KNOWN', async () => {
     const lines = [];
     expect(await run({ fetchImpl: fakeFetch(routes), log: (line) => lines.push(line), readText: () => legal })).toBe(0);
-    expect(lines.some((line) => line.startsWith('DOWN') && line.includes('zoyya.efolusi.com') && line.includes('KNOWN:'))).toBe(true);
+    expect(lines.some((line) => line.startsWith('DOWN') && line.includes('cuwan.efolusi.com/risk') && line.includes('KNOWN:'))).toBe(true);
   });
 
   it('exit 1 when an unlisted address fails', async () => {

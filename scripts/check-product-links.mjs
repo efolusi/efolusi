@@ -15,12 +15,11 @@ const MAX_HOPS = 5;
 const TIMEOUT_MS = 15000;
 const LANGS = ['en', 'id'];
 const LEGAL_FILES = ['app/dictionaries/legal-en.js', 'app/dictionaries/legal-id.js'];
-/* Own subdomains that no product card links to: the account and billing hosts, and zoyya, which the legal text names. */
-const EXTRA_HOSTS = ['zoyya', 'my', 'pay'];
+/* Own subdomains that no product card links to: the account and billing hosts. */
+const EXTRA_HOSTS = ['my', 'pay'];
 
 /* What is known not to answer, with the reason and what it waits on. */
 export const KNOWN_DOWN = [
-  { host: 'zoyya.efolusi.com', reason: 'no answer today (no DNS record); ZOYYA is linked only from the legal text, no product card or home page link' },
   { url: 'https://cuwan.efolusi.com/risk', reason: 'answers 404: the legal text links Cuwan\'s risk disclosure here, and the page is not there' }
 ];
 
