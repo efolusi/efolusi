@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -27,6 +27,20 @@ const BARE_PAY = /(?<!Efolusi )\bPay\b/g;
 const HAS_BARE_PAY = /(?<!Efolusi )\bPay\b/;
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const walk = (dir) =>
+  readdirSync(new URL(`../${dir}/`, import.meta.url)).flatMap((name) => {
+    const rel = `${dir}/${name}`;
+    return statSync(new URL(`../${rel}`, import.meta.url)).isDirectory() ? walk(rel) : [rel];
+  });
+/* Every string inside a dictionary value. */
+const strings = (value) =>
+  typeof value === 'string'
+    ? [value]
+    : Array.isArray(value)
+      ? value.flatMap(strings)
+      : value && typeof value === 'object'
+        ? Object.values(value).flatMap(strings)
+        : [];
 const text = (html) => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").trim();
 /* Labels a visitor reads as a name: link texts and headings. */
 const labels = (html) => [...html.matchAll(/<(a|h1|h2|h3)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => text(m[2])).filter(Boolean);
@@ -77,8 +91,38 @@ describe('the rest of what a visitor or a crawler reads', () => {
     expect(all.match(DOTTED) ?? []).toEqual([]);
   });
 
-  it.each(locales)('the home page lede names Efolusi Pay in full (%s)', (lang) => {
-    expect(getDictionary(lang).home.portfolio.lede.match(BARE_PAY) ?? []).toEqual([]);
+  it.each(locales)('no text outside the legal documents names the payment service a bare "Pay" (%s)', (lang) => {
+    /* Home, portfolio (its lede), about, careers, token, brand, 404, header and footer: every sentence, not only labels. */
+    const dict = getDictionary(lang);
+    const outside = Object.fromEntries(Object.entries(dict).filter(([key]) => !KINDS.includes(key)));
+    expect(strings(outside).filter((value) => HAS_BARE_PAY.test(value))).toEqual([]);
+  });
+
+  it.each(locales)('the platform sentences of the terms and the privacy notice say "Efolusi Pay" (%s)', (lang) => {
+    /* The Efolusi Pay text (the #pay sections and the blocks from a pay-* sub-heading on) is the owner's and defines
+       "Pay" after naming "Efolusi Pay" in full; every other sentence names the service in full. */
+    const dict = getDictionary(lang);
+    const platform = ['terms', 'privacy'].flatMap((kind) =>
+      dict[kind].sections
+        .filter((section) => section.id !== 'pay')
+        .flatMap((section) => {
+          const end = section.blocks.findIndex((block) => block && block.h3 && String(block.id).startsWith('pay-'));
+          return [section.head, ...strings(end === -1 ? section.blocks : section.blocks.slice(0, end))];
+        })
+    );
+    expect(platform.filter((value) => HAS_BARE_PAY.test(value))).toEqual([]);
+  });
+
+  it('no source file under app/ writes a bare "Pay", a retired product or the dotted legal name', () => {
+    /* Pages also hold text outside the dictionaries (the portfolio heading is written in its page.js). The legal
+       dictionaries are read above, with the owner's Efolusi Pay text left out. */
+    const found = [];
+    for (const file of walk('app')) {
+      if (!/\.(jsx?|mjs|ts)$/.test(file) || /\.test\.[jm]?jsx?$/.test(file) || /dictionaries\/legal-(en|id)\.js$/.test(file)) continue;
+      const source = read(file);
+      for (const hit of [...(source.match(BARE_PAY) ?? []), ...retired(source), ...(source.match(DOTTED) ?? [])]) found.push(`${file}: ${hit}`);
+    }
+    expect(found).toEqual([]);
   });
 
   it.each(['LICENSE', 'CONTRIBUTING.md', 'VISION.md', 'README.md', 'SECURITY.md', 'package.json', 'app/[lang]/layout.js'])(

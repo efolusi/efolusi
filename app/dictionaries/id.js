@@ -97,7 +97,7 @@ const id = {
       headA: "Apa yang ingin",
       headEm: "Anda kerjakan",
       headB: "?",
-      lede: "Kelola server, potong video, jadwalkan posting, atau jalankan bot trading. Semuanya command line yang bisa dipakai Anda dan agen AI Anda. Akun dan tagihan dipakai bersama oleh semuanya lewat Efolusi SSO dan Efolusi Pay."
+      lede: "Kelola server, potong video, jadwalkan posting, atau jalankan bot trading. Semuanya command line yang bisa dipakai Anda dan agen AI Anda. Semuanya memakai satu akun Efolusi untuk masuk dan Efolusi Pay untuk tagihan."
     },
     products: {
       komando: {
