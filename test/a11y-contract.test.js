@@ -99,7 +99,6 @@ const contrast = (a, b) => {
 const over = (fg, alpha, bg) => fg.map((v, i) => v * alpha + bg[i] * (1 - alpha));
 const SAND_50 = [0xfa, 0xf9, 0xf6];
 const BRAND_700 = [0x7a, 0x4e, 0x2b];
-const CREAM_50 = [248, 244, 230];
 
 describe('contrast', () => {
   it('newsletter accent uses brand-700 on the light page', () => {
@@ -108,11 +107,12 @@ describe('contrast', () => {
   });
 
   it('Meridian card muted text clears 4.5:1 on brand-700', () => {
-    const match = css.match(/\[data-product='meridian'\] \{\n {2}--card-muted: rgba\(248, 244, 230, ([\d.]+)\);/);
+    // The card is a brand-700 step; its muted ink is the on-media token at 85% (EF108 moved it from a literal to the token).
+    const match = css.match(/\[data-product='meridian'\] \{ --card-bg: var\(--brand-700\); --card-fg: var\(--text-on-media\); --card-muted: color-mix\(in srgb, var\(--text-on-media\) (\d+)%, transparent\);/);
     expect(match).not.toBeNull();
-    const alpha = Number(match[1]);
-    expect(contrast(over(CREAM_50, alpha, BRAND_700), BRAND_700)).toBeGreaterThanOrEqual(4.5);
-    // The old 75% ink was the failure.
-    expect(contrast(over(CREAM_50, 0.75, BRAND_700), BRAND_700)).toBeLessThan(4.5);
+    const alpha = Number(match[1]) / 100;
+    expect(contrast(over(SAND_50, alpha, BRAND_700), BRAND_700)).toBeGreaterThanOrEqual(4.5);
+    // 85% keeps a margin that 75% (4.6:1) does not have.
+    expect(contrast(over(SAND_50, alpha, BRAND_700), BRAND_700)).toBeGreaterThan(contrast(over(SAND_50, 0.75, BRAND_700), BRAND_700));
   });
 });
