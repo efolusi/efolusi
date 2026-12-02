@@ -48,7 +48,7 @@ describe('collectTargets', () => {
   const targets = collectTargets(() => legal);
 
   it('holds every product address on a subdomain, zoyya, my and pay', () => {
-    for (const id of ['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', 'zoyya', 'my', 'pay', 'relay', 'loop', 'runa', 'sanctum']) {
+    for (const id of ['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', 'zoyya', 'my', 'pay']) {
       expect(targets.has(`https://${id}.efolusi.com`), id).toBe(true);
     }
   });

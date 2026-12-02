@@ -38,11 +38,11 @@ const en = {
       bscscan: 'BscScan',
       privacy: 'Privacy notice',
       terms: 'Platform terms',
-      dpa: 'Pay DPA',
-      sla: 'Pay SLA',
-      aup: 'Pay acceptable use',
-      cookie: 'Pay cookie policy',
-      trust: 'Pay security and trust',
+      dpa: 'Efolusi Pay DPA',
+      sla: 'Efolusi Pay SLA',
+      aup: 'Efolusi Pay acceptable use',
+      cookie: 'Efolusi Pay cookie policy',
+      trust: 'Efolusi Pay security and trust',
       rights: '© {year} PT Efolusi Dunia Teknologi. All rights reserved.',
       madeIn: 'Made in Indonesia'
     }
@@ -97,7 +97,7 @@ const en = {
       headA: "What would you",
       headEm: "like to do",
       headB: "?",
-      lede: "Run your servers, clip a video, schedule posts or run a trading bot. Each one is a command line you and your AI agent can use. Accounts and billing are shared across all of them through Efolusi SSO and Pay."
+      lede: "Run your servers, clip a video, schedule posts or run a trading bot. Each one is a command line you and your AI agent can use. Accounts and billing are shared across all of them through Efolusi SSO and Efolusi Pay."
     },
     products: {
       komando: {

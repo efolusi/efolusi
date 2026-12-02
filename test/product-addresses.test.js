@@ -7,11 +7,10 @@ import { productMeta } from '../app/lib/products.js';
    Every address of an Efolusi product is https://<id>.efolusi.com. The old domains (toolips.xyz, cuwan.xyz,
    kongkow.xyz, zoyya.xyz) answer 526 and must not appear in a link, a legal line or any other text of the site. */
 
-/* The last four are named in the platform terms as products on their own subdomain (headings, plain text). */
-const OWN_IDS = ['toolips', 'cuwan', 'kongkow', 'trady', 'zoyya', 'komando', 'meridian', 'my', 'pay', 'relay', 'loop', 'runa', 'sanctum'];
+const OWN_IDS = ['toolips', 'cuwan', 'kongkow', 'trady', 'zoyya', 'komando', 'meridian', 'my', 'pay'];
 const ALLOWED_HOSTS = new Set([...OWN_IDS.map((id) => `${id}.efolusi.com`), 'efolusi.com', 'www.efolusi.com']);
 /* Names that mark a host as one of ours; any host containing one must be on the allow-list. */
-const OWN_NAMES = ['toolips', 'cuwan', 'kongkow', 'trady', 'zoyya', 'komando', 'meridian', 'glamor', 'relay', 'loop', 'runa', 'sanctum', 'efolusi'];
+const OWN_NAMES = ['toolips', 'cuwan', 'kongkow', 'trady', 'zoyya', 'komando', 'meridian', 'glamor', 'efolusi'];
 /* The two products that live on GitHub, not on a subdomain. */
 const ON_GITHUB = ['glamor', 'design-tokens'];
 
@@ -37,7 +36,7 @@ describe('every product address is its efolusi.com subdomain', () => {
 describe('no link, legal line or text names a host of ours outside the allow-list', () => {
   it('the allow-list is the own-product subdomains plus efolusi.com and www', () => {
     expect([...ALLOWED_HOSTS].sort()).toEqual(
-      ['cuwan', 'komando', 'kongkow', 'loop', 'meridian', 'my', 'pay', 'relay', 'runa', 'sanctum', 'toolips', 'trady', 'zoyya'].map((id) => `${id}.efolusi.com`).concat(['efolusi.com', 'www.efolusi.com']).sort()
+      ['cuwan', 'komando', 'kongkow', 'meridian', 'my', 'pay', 'toolips', 'trady', 'zoyya'].map((id) => `${id}.efolusi.com`).concat(['efolusi.com', 'www.efolusi.com']).sort()
     );
   });
 

@@ -1,0 +1,79 @@
+import { readFileSync } from 'node:fs';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+
+import { getDictionary, locales } from '../app/dictionaries/config.js';
+import LegalDocument from '../app/components/LegalDocument.jsx';
+import { GET as llms } from '../app/llms.txt/route.js';
+
+vi.mock('next/navigation', () => ({ usePathname: () => globalThis.__pathname }));
+// social-icons.js holds JSX in a .js file, which Vitest does not transform; the icons are not under test.
+vi.mock('../app/lib/social-icons.js', () => ({ SocialIcon: () => null }));
+
+/* Owner, 2026-12-02 (EF100): the legal pages name only products that exist ("ya hapus" for Relay, Loop, Runa and
+   Sanctum), the payment service is "Efolusi Pay" ("efolusi pay"), and the legal name has no dot ("sesuai eyd itu
+   tidak pake titik PT Efolusi Dunia Teknologi"). */
+
+const KINDS = ['terms', 'privacy', 'dpa', 'sla', 'aup', 'cookie', 'trust'];
+/* The product use: a capitalised name. "relay" and "loop" in lower case are plain words. */
+const RETIRED = /\b(Relay|Loop|Runa|Sanctum)\b/g;
+const DOTTED = /\bPT\./g;
+/* "Pay" as the name of the service without "Efolusi" in front. "Payments" and "Pembayaran" are other words. */
+const BARE_PAY = /(?<!Efolusi )\bPay\b/g;
+const HAS_BARE_PAY = /(?<!Efolusi )\bPay\b/;
+
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const text = (html) => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").trim();
+/* Labels a visitor reads as a name: link texts and headings. */
+const labels = (html) => [...html.matchAll(/<(a|h1|h2|h3)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => text(m[2])).filter(Boolean);
+
+function page(lang, kind) {
+  globalThis.__pathname = `/${lang}/${kind}`;
+  const dict = getDictionary(lang);
+  return renderToStaticMarkup(<LegalDocument doc={dict[kind]} lang={lang} t={dict.common} />);
+}
+
+describe.each(locales)('legal pages name only what exists (%s)', (lang) => {
+  describe.each(KINDS)('/%s', (kind) => {
+    const html = page(lang, kind);
+    const title = getDictionary(lang)[kind].meta.title;
+
+    it('names no retired product: Relay, Loop, Runa, Sanctum', () => {
+      expect(text(html).match(RETIRED) ?? []).toEqual([]);
+      expect(title.match(RETIRED) ?? []).toEqual([]);
+    });
+
+    it('writes the legal name without a dot', () => {
+      expect(html.match(DOTTED) ?? []).toEqual([]);
+    });
+
+    it('names the payment service "Efolusi Pay" in the tab title, headings and link texts', () => {
+      const bare = [title, ...labels(html)].filter((label) => HAS_BARE_PAY.test(label));
+      expect(bare).toEqual([]);
+    });
+
+    it('says "Efolusi" once in the tab title', () => {
+      expect(title.match(/Efolusi/g)?.length ?? 0).toBeLessThanOrEqual(1);
+    });
+  });
+});
+
+describe('the rest of what a visitor or a crawler reads', () => {
+  it('llms.txt names no retired product, no dotted legal name and no bare Pay', async () => {
+    const body = await llms().text();
+    expect(body.match(RETIRED) ?? []).toEqual([]);
+    expect(body.match(DOTTED) ?? []).toEqual([]);
+    expect(body.match(BARE_PAY) ?? []).toEqual([]);
+  });
+
+  it.each(locales)('the home page lede names Efolusi Pay in full (%s)', (lang) => {
+    expect(getDictionary(lang).home.portfolio.lede.match(BARE_PAY) ?? []).toEqual([]);
+  });
+
+  it.each(['LICENSE', 'CONTRIBUTING.md', 'VISION.md', 'README.md', 'SECURITY.md', 'package.json', 'app/[lang]/layout.js'])(
+    '%s writes the legal name without a dot',
+    (path) => {
+      expect(read(path).match(DOTTED) ?? []).toEqual([]);
+    }
+  );
+});

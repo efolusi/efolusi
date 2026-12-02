@@ -1,6 +1,6 @@
 # Vision: efolusi.com
 
-**The public face of PT. Efolusi Dunia Teknologi.**
+**The public face of PT Efolusi Dunia Teknologi.**
 
 ## The problem it solves
 

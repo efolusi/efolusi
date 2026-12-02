@@ -16,7 +16,7 @@ export const LEGAL_VERSION = '2026-10-16';
 const ENTITY = 'PT Efolusi Dunia Teknologi';
 const ADDRESS = 'Bumi Cikande Indah, Blok D12 No 15, Cikande, Kab. Serang, Banten 42186, Indonesia';
 const EMAIL = '[hi@efolusi.com](mailto:hi@efolusi.com)';
-const META_LINE = `${ENTITY} · Version ${LEGAL_VERSION} · Last updated 28 November 2026`;
+const META_LINE = `${ENTITY} · Version ${LEGAL_VERSION} · Last updated 2 December 2026`;
 const PAGE_META_LINE = `${ENTITY} · Last updated 28 November 2026`;
 const DRAFT = '**Draft: pending legal review and not yet in effect.**';
 
@@ -43,7 +43,7 @@ export const terms = {
           ul: [
             '**Your Efolusi account** at my.efolusi.com, the one account you use to sign in to Efolusi products.',
             '**efolusi.com**, this website.',
-            '**Relay, Loop, Runa, Komando and Sanctum.** These products have no terms of their own. What each one does, and the rules that apply only to it, are in the [product schedule](#schedule) at the end of this page.'
+            '**Komando.** This product has no terms of its own. What it does, and the rules that apply only to it, are in the [product schedule](#schedule) at the end of this page.'
           ]
         },
         'Trady, Cuwan, ZOYYA, Toolips and Kongkow have their own terms and privacy policies. When you use one of them, its own terms apply, and where they differ from these terms, the product terms prevail for that product. These terms still cover the Efolusi account you sign in with.',
@@ -64,9 +64,8 @@ export const terms = {
       head: 'Your Efolusi account',
       blocks: [
         'You must be at least 18 years old to create an Efolusi account and use the products. Give accurate details when you sign up and keep your email address current, because it is how we reach you.',
-        'Relay, Loop, Runa, Komando, Sanctum and Kongkow send you to my.efolusi.com to sign in and never ask for your Efolusi password themselves. When you sign in to a product, my.efolusi.com tells it who you are: your account id, email address, name and profile picture. Your account page lists the products connected to your account and lets you remove their access.',
-        `Keep your password private, and turn on two-step verification with an authenticator app on your account page. You are responsible for what happens under your account. If you think someone else has access to it, change your password and tell us at ${EMAIL}.`,
-        'Some products let you work in a shared space: a Relay workspace, a Runa company or a Sanctum team. The owner of that space decides who is in it and what happens to its data. If you leave or are removed, the data stays with the space.'
+        'Komando and Kongkow send you to my.efolusi.com to sign in and never ask for your Efolusi password themselves. When you sign in to a product, my.efolusi.com tells it who you are: your account id, email address, name and profile picture. Your account page lists the products connected to your account and lets you remove their access.',
+        `Keep your password private, and turn on two-step verification with an authenticator app on your account page. You are responsible for what happens under your account. If you think someone else has access to it, change your password and tell us at ${EMAIL}.`
       ]
     },
     {
@@ -87,7 +86,7 @@ export const terms = {
             'scrape or copy the products, except where the law allows it.'
           ]
         },
-        'Some products send traffic to addresses you choose: Komando monitors, Runa agents, and the webhooks and integrations you add to Relay, Runa or Kongkow. Only point them at hosts and services that you own or have permission to use this way. That traffic comes from our servers, so if the owner of a target complains, we may pass the complaint to you and stop the traffic.',
+        'Some products send traffic to addresses you choose: Komando monitors and the webhooks and integrations you add to Kongkow. Only point them at hosts and services that you own or have permission to use this way. That traffic comes from our servers, so if the owner of a target complains, we may pass the complaint to you and stop the traffic.',
         'If you break these rules we may remove content, limit a feature, or suspend or close your account. Where it is reasonable, we will tell you why first and give you a chance to respond. We may report illegal activity to the authorities.'
       ]
     },
@@ -95,10 +94,9 @@ export const terms = {
       id: 'ai',
       head: 'AI features',
       blocks: [
-        'Several products use AI models run by other companies. Loop, Sanctum and Kongkow reach those models through Relay, our AI gateway. In Runa, each agent uses the AI provider you set up for it, with your own key or account. The [product schedule](#schedule) says what each product sends.',
+        'Several products use AI models run by other companies. Kongkow reaches those models through our AI gateway. The [product schedule](#schedule) says what each product sends.',
         'AI output can be wrong, incomplete or out of date, even when it reads well. Review it before you rely on it, publish it or act on it, and do not use it as your only basis for legal, medical, financial or safety decisions. Nothing an AI feature produces is advice from us.',
-        'Each AI provider handles the requests it receives under its own terms, and you must follow its usage policy when you use its models through our products. We do not use your content to train AI models.',
-        'Runa agents act for you. They can run commands, call tools and contact the websites and APIs you set up, and they can make mistakes. You are responsible for what your agents do and for the AI usage they consume with your keys.'
+        'Each AI provider handles the requests it receives under its own terms, and you must follow its usage policy when you use its models through our products. We do not use your content to train AI models.'
       ]
     },
     {
@@ -115,15 +113,8 @@ export const terms = {
       id: 'refunds',
       head: 'Payments and refunds',
       blocks: [
-        'Komando, Runa and Kongkow are free. Loop, Sanctum and Relay can be used for free and also offer paid plans, with prices shown in each product. Payment is completed through Efolusi Pay and the payment partner shown at checkout.',
-        {
-          ul: [
-            '**Loop Pro** costs Rp149.000, paid once by QRIS. It is not a subscription and does not renew.',
-            '**Sanctum Pro** costs Rp49.000 for 30 days or Rp490.000 for 365 days, and **Sanctum Team** costs Rp199.000 for 30 days or Rp1.990.000 for 365 days. Each purchase covers the period you choose and does not renew automatically.',
-            '**Relay** shows its plans in the dashboard. For a paid plan, the price, currency and billing period are shown at checkout before you pay.'
-          ]
-        },
-        `To ask for a refund, write to ${EMAIL} from the email address on your account, with the product and the date of the payment. If you were charged twice, charged the wrong amount, or paid for a plan that was never applied to your account and we cannot fix it, we refund the payment in full. Other requests are reviewed one by one. Approved refunds are processed through Efolusi Pay. When a Sanctum payment is refunded, the plan it paid for ends.`,
+        'Komando and Kongkow are free. Payment is completed through Efolusi Pay and the payment partner shown at checkout.',
+        `To ask for a refund, write to ${EMAIL} from the email address on your account, with the product and the date of the payment. If you were charged twice, charged the wrong amount, or paid for a plan that was never applied to your account and we cannot fix it, we refund the payment in full. Other requests are reviewed one by one. Approved refunds are processed through Efolusi Pay.`,
         'This section does not limit any refund right that consumer protection law gives you, including Indonesian Law No. 8 of 1999 on Consumer Protection.',
         'Purchases in Trady, Cuwan, ZOYYA and Toolips follow the billing and refund terms of that product.',
         { h3: 'Efolusi Pay refunds and chargebacks', id: 'pay-refunds' },
@@ -247,36 +238,6 @@ export const terms = {
             '**Price:** free.'
           ]
         },
-        { h3: 'Relay (relay.efolusi.com)', id: 'relay' },
-        {
-          ul: [
-            '**What it does:** one API key and endpoint in front of many AI providers, with routing, fallbacks, budgets, usage tracking and encrypted storage for provider keys you add.',
-            "**Data it processes:** workspace and member details, API keys, provider keys you add (encrypted), and a usage record for each request with the model, provider, tokens, cost, status and timing. The request log does not store the text of prompts or responses. For video requests, the provider's job response is stored.",
-            '**AI providers:** the ones you route requests to. Relay can connect to Anthropic, OpenAI, Google Gemini, OpenRouter, xAI, DeepSeek, Mistral, Groq and the other providers listed in the dashboard, using Efolusi platform keys or keys you add.',
-            "**Rules:** follow the usage policy of every provider your requests reach. Only add provider keys or accounts that you are allowed to use through a third-party gateway. Do not use Relay to get around a provider's ban or rate limit, and do not resell Relay access without our written agreement.",
-            '**Price:** free starter use, and paid plans as shown in the dashboard.'
-          ]
-        },
-        { h3: 'Loop (loop.efolusi.com)', id: 'loop' },
-        {
-          ul: [
-            '**What it does:** turns a product idea or brief into a structured specification with sections, versions and readiness checks, and exports it as a LOOP.md bundle. You can give Runa or ZOYYA time-limited access to a project.',
-            '**Data it processes:** your idea or brief, the specification and every version of it including the instructions you give when regenerating, revision proposals, baselines, change requests and reports, the access you grant, and plan and payment records.',
-            '**AI providers:** your idea or brief, and when you regenerate, the current specification and your instruction, are sent through Relay to a language model. The default configuration uses an OpenAI model.',
-            '**Rules:** generated sections are drafts, so review them before you hand them to anyone or build from them. Daily limits apply: 10 generations and 30 regenerations a day on Free, 100 and 300 on Pro.',
-            '**Price:** Free, or Pro for Rp149.000 paid once.'
-          ]
-        },
-        { h3: 'Runa (runa.efolusi.com)', id: 'runa' },
-        {
-          ul: [
-            '**What it does:** a control plane for teams of AI agents. You create a company, set up agents with goals, projects, routines and approvals, and Runa runs them on a schedule or on demand.',
-            '**Data it processes:** company and member details, agent settings, issues, goals, documents and attachments, run records and logs (which can contain your content and what agents produced), approvals, cost estimates, and secrets you store (encrypted).',
-            "**AI providers:** each agent uses the AI provider or tool you configure for it, for example Anthropic Claude, OpenAI Codex or Google Gemini, with your own API key or account. The agent's instructions, the task context and the files it works on are sent to that provider.",
-            '**Rules:** agents run on our servers and can run commands, call tools and contact the websites and APIs you configure. Point them only at systems you own or may use this way, and do not use them for spam, deception, attacks or cryptocurrency mining. On the hosted service, connect providers with API keys; signing in with a personal Claude or ChatGPT subscription is not supported.',
-            '**Price:** free. You pay your AI providers directly for the usage your agents consume.'
-          ]
-        },
         { h3: 'Komando (komando.efolusi.com)', id: 'komando' },
         {
           ul: [
@@ -287,22 +248,12 @@ export const terms = {
             '**Price:** free.'
           ]
         },
-        { h3: 'Sanctum (sanctum.efolusi.com)', id: 'sanctum' },
-        {
-          ul: [
-            '**What it does:** an encrypted vault for passwords, secure items, notes and files, plus an AI memory that agents can read over MCP within limits you set.',
-            '**Data it processes:** vault items, notes and attachments in the secret tier are encrypted in your browser and we store only the encrypted form. Memory in the sensitive tier is encrypted on our servers with a key we hold. Memory in the public tier is stored as plain text. We also keep folders, devices, MCP keys (as hashes), usage counters, an audit log and plan records.',
-            '**AI providers:** only memory you mark as allowed for AI, in the public or sensitive tier, is sent through Relay to a language model (Anthropic Claude Haiku by default), after Sanctum removes secrets, tokens and email addresses. The summaries it writes are stored in the public tier. The secret tier is never sent.',
-            '**Rules:** we cannot read your secret tier, so we cannot recover it. If you lose both your passphrase and your recovery code, that data is gone. Memories are deleted automatically 90 days after they are created, except summaries.',
-            '**Price:** Free (up to 50 vault items), or Pro and Team as listed under [Payments and refunds](#refunds).'
-          ]
-        },
         { h3: 'Kongkow (kongkow.efolusi.com)', id: 'kongkow' },
         {
           ul: [
             '**Own terms:** Kongkow has its own [terms of service](https://kongkow.efolusi.com/terms) and [privacy policy](https://kongkow.efolusi.com/privacy). Where they differ from these terms on a Kongkow matter, the Kongkow terms prevail. This entry is a summary.',
             '**What it does:** a social network with a feed, posts, comments, stories, direct messages, groups and a bot API. It is also a publishing hub: you can send a post to social channels you connect, right away or at a time you schedule. Scheduled posts go out when they are due, and a post more than 24 hours late, for example after an outage, is not published but marked as missed so you can decide whether to post it again.',
-            '**AI providers:** Enhance and Explain send the text you give them through Relay to a language model (Anthropic Claude Haiku by default), only when you use them.',
+            '**AI providers:** Enhance and Explain send the text you give them through our AI gateway to a language model (Anthropic Claude Haiku by default), only when you use them.',
             "**Rules:** no harassment, hate, threats, sexual content involving minors, intimate images shared without consent, spam, impersonation, or posting other people's personal data without their permission. Only connect channels you control or may post to, and follow each platform's rules for what you publish there.",
             "**Price:** free. Kongkow's former Solana wallet, tipping and paid-post features are retired."
           ]
@@ -329,9 +280,8 @@ export const privacy = {
       id: 'scope',
       head: 'What this notice covers',
       blocks: [
-        'This notice covers your Efolusi account at my.efolusi.com, this website (efolusi.com), and Relay, Loop, Runa, Komando and Sanctum.',
+        'This notice covers your Efolusi account at my.efolusi.com, this website (efolusi.com), and Komando.',
         'Trady, Cuwan, ZOYYA, Toolips and Kongkow have their own privacy policies, which prevail for those products: [Trady](https://trady.efolusi.com/{lang}/privacy), [Cuwan](https://cuwan.efolusi.com/privacy), [ZOYYA](https://zoyya.efolusi.com/privacy), [Toolips](https://toolips.efolusi.com/{lang}/privacy) and [Kongkow](https://kongkow.efolusi.com/privacy). This notice still covers the Efolusi account you sign in to them with.',
-        'When you work in a shared space that someone else owns, such as a Relay workspace, a Runa company or a Sanctum team, the owner decides what goes into it, and we process that content to provide the product to them.',
         "We process personal data in line with Indonesia's Personal Data Protection Law (Law No. 27 of 2022)."
       ]
     },
@@ -376,34 +326,6 @@ export const privacy = {
       head: 'Data in each product',
       blocks: [
         'Besides your account, each product processes the data below. Where we say you can delete something yourself, that is what the product offers today.',
-        { h3: 'Relay', id: 'relay-data' },
-        {
-          ul: [
-            'Workspace name, member email addresses and roles, API keys, routing settings, budgets, webhook addresses, and the provider keys or connections you add, which are encrypted.',
-            "A usage record for every request: time, API key, model, provider, token counts, cost, status and timing. The request log does not store the text of prompts or responses. For video requests, the provider's job response is stored.",
-            'Prompts and responses are sent to the AI provider your request is routed to.',
-            "Usage records, audit events and finished video jobs are deleted after your workspace's retention setting of 7, 30, 90 or 365 days (90 by default). Billing records and webhook delivery records are not removed by that setting.",
-            'Workspace owners and admins can download the workspace configuration, and owners can delete the whole workspace from the dashboard.'
-          ]
-        },
-        { h3: 'Loop', id: 'loop-data' },
-        {
-          ul: [
-            'Your ideas and briefs, the specifications and every version of them including your regenerate instructions, revision proposals, baselines, change requests and reports, the project access you give to Runa or ZOYYA, and your plan and payment records.',
-            'Your idea or brief, and when you regenerate, the current specification and your instruction, are sent through Relay to a language model.',
-            'Loop keeps projects until they are deleted. You can archive a project and export its specification, but Loop does not yet have a delete button, so write to us to delete a project or all of your Loop data.'
-          ]
-        },
-        { h3: 'Runa', id: 'runa-data' },
-        {
-          ul: [
-            'Company and member details, agents and their settings, issues, comments, goals, projects, routines, documents and attachments, approvals, cost estimates, and secrets you store, which are encrypted.',
-            'Run records and logs. These can contain your content, the instructions agents received and what they produced.',
-            'Agents send their instructions, task context and working files to the AI provider you configure, and contact the tools, websites and APIs you set up.',
-            "Run records are kept until the agent or the company is deleted. Runa's database is backed up every hour, and backups are kept on a rolling schedule of seven daily, four weekly and one monthly copy.",
-            'A company board can export the company and delete it in Runa. To delete the personal data in your Runa profile, write to us.'
-          ]
-        },
         { h3: 'Komando', id: 'komando-data' },
         {
           ul: [
@@ -411,18 +333,6 @@ export const privacy = {
             'Check history older than 30 days is deleted every hour. You can delete monitors and inventory items yourself, and deleting a monitor deletes its history.',
             'Komando uses no AI and sends no alerts. Its checks contact only the targets you add.',
             'Komando has no data export or account deletion of its own. Write to us for either.'
-          ]
-        },
-        { h3: 'Sanctum', id: 'sanctum-data' },
-        {
-          ul: [
-            '**Secret tier:** vault items, notes and attachments are encrypted in your browser before they reach us. We store only the encrypted form and cannot read it.',
-            '**Sensitive tier:** memory you mark as sensitive is encrypted on our servers with a key we hold, so our servers can read it to run the features you use.',
-            '**Public tier:** memory you mark as public, and the summaries Sanctum writes, are stored as plain text.',
-            'Sanctum also keeps folders, devices, MCP keys (stored as hashes), usage counters, an audit log that can include IP addresses, and plan and payment records. Files are kept in our object storage, and Sanctum emails are sent through Resend.',
-            'Only memory you mark as allowed for AI is sent through Relay to a language model, after secrets, tokens and email addresses are removed. Secret-tier data is never sent.',
-            'Memories are deleted automatically 90 days after they are created, except summaries. You can delete vault items and notes yourself, and you can export notes and attachments in readable form from a desktop Chromium browser.',
-            'Sanctum does not yet have a delete-account button. Write to us and we will delete your Sanctum data, including your vault.'
           ]
         },
         { h3: 'Kongkow', id: 'kongkow-data' },
@@ -462,7 +372,7 @@ export const privacy = {
       id: 'ai',
       head: 'AI providers',
       blocks: [
-        "Relay is our AI gateway. When Loop, Sanctum or Kongkow use AI, the content described above goes through Relay to an AI provider, which processes it to produce a response. Loop's default configuration uses an OpenAI model, and Sanctum and Kongkow use Anthropic's Claude Haiku by default. When you use Relay directly, your requests go to the providers you route them to. In Runa, agents use the provider you configure.",
+        "When you use Enhance or Explain in Kongkow, the text you give them goes through our AI gateway to an AI provider, which processes it to produce a response. Kongkow uses Anthropic's Claude Haiku by default.",
         'Most of these providers are based in the United States, and each handles requests under its own terms and privacy policy. We do not use your content to train AI models.'
       ]
     },
@@ -477,7 +387,7 @@ export const privacy = {
             '**AI providers:** as described under AI providers.',
             '**Sign-in providers:** Google and GitHub, only if you choose to sign in with one of them. That provider knows that you signed in to Efolusi. The data they keep follows their own privacy policy.',
             '**Third parties you point a product at:** the websites, APIs, hosts, webhooks and channels you set up.',
-            '**Other Efolusi products:** when you sign in to a product, or give one product access to another, such as a Loop project to Runa.',
+            '**Other Efolusi products:** when you sign in to a product, or give one product access to another.',
             '**Public BNB Smart Chain nodes:** if you link a wallet, its address is looked up there.',
             '**Authorities:** when the law requires it.'
           ]
@@ -493,9 +403,7 @@ export const privacy = {
         {
           ul: [
             'Account sessions: 30 days. Account security events: two years.',
-            'Relay usage and audit records: your workspace setting, 90 days by default.',
             'Komando check history: 30 days.',
-            'Sanctum memories: 90 days, except summaries.',
             'Efolusi account backups: 14 days. Deleted data can remain in backups until those backups expire.'
           ]
         }
@@ -523,7 +431,7 @@ export const privacy = {
       id: 'security',
       head: 'Security',
       blocks: [
-        "Connections to our sites are encrypted. Account passwords are stored as hashes, two-step verification is available for every account, provider keys in Relay, secrets in Runa and channel tokens in Kongkow are encrypted, and Sanctum's secret tier is encrypted on your device. No system is perfectly secure. If a personal data breach affects you, we will tell you and the authorities as Indonesian law requires."
+        "Connections to our sites are encrypted. Account passwords are stored as hashes, two-step verification is available for every account, and channel tokens in Kongkow are encrypted. No system is perfectly secure. If a personal data breach affects you, we will tell you and the authorities as Indonesian law requires."
       ]
     },
     {
@@ -579,7 +487,7 @@ const contact = {
 
 export const dpa = {
   meta: {
-    title: 'Efolusi Pay data processing agreement · Efolusi',
+    title: 'Data processing agreement · Efolusi Pay',
     description: 'The data processing agreement that applies when Efolusi Pay processes personal data on behalf of an Efolusi product or merchant.'
   },
   title: 'Efolusi Pay data processing agreement (DPA)',
@@ -619,7 +527,7 @@ export const dpa = {
 
 export const sla = {
   meta: {
-    title: 'Efolusi Pay service level agreement · Efolusi',
+    title: 'Service level agreement · Efolusi Pay',
     description: 'The availability target, downtime definition and service credits for customers on an Efolusi Pay plan that includes a service level commitment.'
   },
   title: 'Efolusi Pay service level agreement (SLA)',
@@ -659,7 +567,7 @@ export const sla = {
 
 export const aup = {
   meta: {
-    title: 'Efolusi Pay acceptable use policy · Efolusi',
+    title: 'Acceptable use policy · Efolusi Pay',
     description: 'What you must not use Efolusi Pay for, and what happens when the policy is broken.'
   },
   title: 'Efolusi Pay acceptable use policy (AUP)',
@@ -693,7 +601,7 @@ export const aup = {
 
 export const cookie = {
   meta: {
-    title: 'Efolusi Pay cookie policy · Efolusi',
+    title: 'Cookie policy · Efolusi Pay',
     description: 'Which cookies Efolusi Pay uses, which are optional, and how to decline the optional ones.'
   },
   title: 'Efolusi Pay cookie policy',
@@ -725,7 +633,7 @@ export const cookie = {
 
 export const trust = {
   meta: {
-    title: 'Efolusi Pay security and trust · Efolusi',
+    title: 'Security and trust · Efolusi Pay',
     description: 'The security controls, card data scope and sub-processor list of Efolusi Pay.'
   },
   title: 'Efolusi Pay security and trust',
