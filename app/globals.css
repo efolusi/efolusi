@@ -2897,43 +2897,38 @@ main[tabindex='-1']:focus {
   z-index: 2;
 }
 
-/* Every product keeps its own palette slot on both landing and full portfolio.
-   Each slot sets its background and the ink that stays legible on it, so text
-   never inherits a theme colour that clashes with a fixed card colour. */
+/* Product card colours: one source for the home sections and the portfolio page (every card carries
+   data-product and sits in .portfolio-browser). A card is one step of a single scale, copper to brown,
+   in portfolio order, lightest to deepest. Light: five steps of the copper and brand ramps with dark ink,
+   three deep brand steps with light ink. Dark: eight evenly spaced steps of the brand ramp, each a ramp
+   step or the mix of its two neighbours, all with light ink. Every value is a design-system token by name
+   (or a mix of two); test/portfolio-card-tones.test.js pins the table and measures the contrast. */
 .portfolio-browser [data-product] {
   --card-bg: var(--surface-card);
   --card-fg: var(--sand-950);
   --card-muted: var(--sand-700);
 }
-.portfolio-browser [data-product='komando'] { --card-bg: var(--success-100); }
-.portfolio-browser [data-product='trady'] { --card-bg: var(--danger-100); }
-.portfolio-browser [data-product='kongkow'] { --card-bg: var(--warning-300); }
-.portfolio-browser [data-product='design-tokens'] { --card-bg: var(--sand-300); }
-.portfolio-browser [data-product='toolips'] { --card-bg: var(--brand-400); --card-muted: var(--brand-950); }
-.portfolio-browser [data-product='cuwan'] { --card-bg: var(--success-300); }
-.portfolio-browser [data-product='glamor'] { --card-bg: var(--brand-900); }
-.portfolio-browser [data-product='meridian'] { --card-bg: var(--brand-700); }
-.portfolio-browser [data-product='glamor'],
-.portfolio-browser [data-product='meridian'] {
-  --card-fg: var(--text-on-media);
-  --card-muted: var(--text-on-media-muted);
-}
+.portfolio-browser [data-product='komando'] { --card-bg: var(--brand-100); --card-muted: var(--sand-700); }
+.portfolio-browser [data-product='trady'] { --card-bg: var(--brand-200); --card-muted: var(--sand-700); }
+.portfolio-browser [data-product='toolips'] { --card-bg: var(--copper-300); --card-muted: var(--sand-800); }
+.portfolio-browser [data-product='cuwan'] { --card-bg: var(--brand-400); --card-muted: var(--brand-950); }
+.portfolio-browser [data-product='kongkow'] { --card-bg: var(--copper-600); --card-muted: var(--brand-950); }
+.portfolio-browser [data-product='meridian'] { --card-bg: var(--brand-700); --card-fg: var(--text-on-media); --card-muted: color-mix(in srgb, var(--text-on-media) 85%, transparent); }
+.portfolio-browser [data-product='glamor'] { --card-bg: var(--brand-800); --card-fg: var(--text-on-media); --card-muted: color-mix(in srgb, var(--text-on-media) 85%, transparent); }
+.portfolio-browser [data-product='design-tokens'] { --card-bg: var(--brand-900); --card-fg: var(--text-on-media); --card-muted: color-mix(in srgb, var(--text-on-media) 85%, transparent); }
 
-/* Dark theme: the status ramps already remap to deep tints; the fixed brand and
-   sand slots are mixed down to match, so every card takes light ink. */
 [data-theme='dark'] .portfolio-browser [data-product] {
   --card-fg: var(--text-on-media);
-  --card-muted: var(--text-on-media-muted);
+  --card-muted: color-mix(in srgb, var(--text-on-media) 85%, transparent);
 }
-[data-theme='dark'] .portfolio-browser [data-product='design-tokens'] { --card-bg: color-mix(in srgb, var(--sand-300) 18%, var(--surface-page)); }
-[data-theme='dark'] .portfolio-browser [data-product='toolips'] { --card-bg: color-mix(in srgb, var(--brand-400) 30%, var(--surface-page)); }
-
-/* brand-700 is the lightest of the three dark slots: the standard muted ink
-   (cream at 75%) reaches only 4.44:1 on it. 85% gives 5.2:1 in both themes. */
-.portfolio-browser [data-product='meridian'],
-[data-theme='dark'] .portfolio-browser [data-product='meridian'] {
-  --card-muted: rgba(248, 244, 230, 0.85);
-}
+[data-theme='dark'] .portfolio-browser [data-product='komando'] { --card-bg: var(--brand-700); }
+[data-theme='dark'] .portfolio-browser [data-product='trady'] { --card-bg: color-mix(in oklab, var(--brand-700) 65%, var(--brand-800)); }
+[data-theme='dark'] .portfolio-browser [data-product='toolips'] { --card-bg: color-mix(in oklab, var(--brand-700) 30%, var(--brand-800)); }
+[data-theme='dark'] .portfolio-browser [data-product='cuwan'] { --card-bg: color-mix(in oklab, var(--brand-800) 90%, var(--brand-900)); }
+[data-theme='dark'] .portfolio-browser [data-product='kongkow'] { --card-bg: color-mix(in oklab, var(--brand-800) 45%, var(--brand-900)); }
+[data-theme='dark'] .portfolio-browser [data-product='meridian'] { --card-bg: var(--brand-900); }
+[data-theme='dark'] .portfolio-browser [data-product='glamor'] { --card-bg: color-mix(in oklab, var(--brand-900) 30%, var(--cocoa-900)); }
+[data-theme='dark'] .portfolio-browser [data-product='design-tokens'] { --card-bg: color-mix(in oklab, var(--cocoa-900) 65%, var(--brand-950)); }
 
 .portfolio-browser [data-product],
 #products .portfolio-featured--primary .portfolio-feature {
@@ -2982,6 +2977,23 @@ main[tabindex='-1']:focus {
     calc(b * max(1, 0.04 / max(hypot(a, b), 0.005)))
   );
   color: var(--card-fg);
+}
+
+/* Forced colours (Windows contrast themes): the system drops the card fill, so each card keeps an edge in
+   the text colour, the logo disc keeps its shape, and the logo is painted in the system link colour (the
+   card is a link) instead of the Canvas colour the system would force onto its mask. */
+@media (forced-colors: active) {
+  #products .portfolio-browser [data-product],
+  .portfolio-browser > .portfolio-grid .portfolio-card[data-product] {
+    border: 1px solid CanvasText;
+  }
+  .portfolio-browser [data-product] .portfolio-mark {
+    border: 1px solid currentColor;
+  }
+  .portfolio-browser [data-product] .product-glyph {
+    forced-color-adjust: none;
+    background: LinkText;
+  }
 }
 
 #products .portfolio-toolbar {

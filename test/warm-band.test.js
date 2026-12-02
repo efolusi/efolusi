@@ -10,8 +10,9 @@ const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => 
 
 describe('warm band (Meridian v2.0.0)', () => {
   it('no cocoa class or tint is left in the site code', () => {
-    // Owner 2026-11-28: the home cards use a cocoa tone. Only its named token rows (--tone-cocoa-*) and comments may say it.
-    const code = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--tone-cocoa-[\w-]+/g, '');
+    // Owner 2026-11-28: the home cards use a cocoa tone. Only its named token rows (--tone-cocoa-*), the design-system step the
+    // approved product card scale ends on (var(--cocoa-900), EF108) and comments may say it.
+    const code = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/--tone-cocoa-[\w-]+/g, '').replace(/var\(--cocoa-900\)/g, '');
     for (const p of ['app/globals.css', 'app/components/HomeClient.jsx', 'app/lib/products.js']) {
       expect(code(read(p)), p).not.toMatch(/cocoa/);
     }
@@ -40,21 +41,22 @@ describe('warm band (Meridian v2.0.0)', () => {
 });
 
 // Audit, efolusi#150: pin the weakest pair by its ratio, not only its token names.
-describe('muted text on the brand-700 card (weakest pair, measured 4.61:1)', () => {
+describe('muted text on the brand-700 card (weakest pair of the light scale, 85% on-media ink)', () => {
   const tokens = readFileSync(new URL('../node_modules/@efolusi/meridian/tokens/colors.css', import.meta.url), 'utf8');
   const first = (name) => tokens.match(new RegExp(`--${name}:\\s*([^;]+);`))[1].trim();
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const lin = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 
-  it('the brand-700 card uses --text-on-media-muted for muted text', () => {
+  it('the brand-700 card uses the on-media token at 85% for muted text', () => {
     const rule = rules.find((r) => r.sel.endsWith(".portfolio-browser [data-product='meridian']") && /--card-muted/.test(r.body));
-    expect(rule.body).toMatch(/--card-muted: var\(--text-on-media-muted\)/);
+    expect(rule.body).toMatch(/--card-muted: color-mix\(in srgb, var\(--text-on-media\) 85%, transparent\)/);
   });
 
   it('that pair is at least 4.5:1', () => {
     const bg = hex(first('brand-700'));
-    const [r, g, b, a] = first('text-on-media-muted').match(/[\d.]+/g).map(Number);
+    const a = 0.85;
+    const [r, g, b] = hex(first('sand-50'));
     const fg = [r, g, b].map((c, i) => c * a + bg[i] * (1 - a));
     const [hi, lo] = [lum(fg), lum(bg)].sort((x, y) => y - x);
     expect((hi + 0.05) / (lo + 0.05)).toBeGreaterThanOrEqual(4.5);
