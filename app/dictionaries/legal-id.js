@@ -336,6 +336,7 @@ export const privacy = {
           ul: [
             '**Profil:** alamat email, nama, dan foto profil. Foto yang Anda unggah disimpan di penyimpanan objek kami.',
             '**Masuk:** kata sandi dalam bentuk hash, rahasia verifikasi dua langkah dan kode cadangan, serta sesi beserta alamat IP dan browser asalnya. Satu sesi berlaku 30 hari.',
+            '**Masuk dengan Google atau GitHub (hanya bila Anda memakainya):** kami menerima nama, alamat email, foto profil, dan id akun Anda dari penyedia itu, serta keterangan apakah penyedia sudah memverifikasi email Anda. Kami juga menyimpan token masuk dari penyedia dalam bentuk terenkripsi, dan memakainya hanya untuk proses masuk. Kami tidak pernah menerima kata sandi Google atau GitHub Anda. Kami tidak membaca atau mengirim hal lain di akun itu. Anda dapat memutus sambungan penyedia di halaman keamanan akun, selama masih ada cara masuk lain ke akun Anda.',
             '**Peristiwa keamanan:** proses masuk, perubahan kata sandi dan email, perubahan verifikasi dua langkah, serta tindakan administratif. Catatan ini bisa memuat alamat email dan disimpan selama dua tahun.',
             '**Aplikasi terhubung:** produk yang pernah Anda masuki dan akses yang Anda berikan kepadanya.',
             '**Persetujuan:** versi Ketentuan Platform dan pemberitahuan ini yang Anda setujui, serta kapan.',
@@ -467,6 +468,7 @@ export const privacy = {
           ul: [
             '**Penyedia layanan:** Cloudflare (pengiriman dan perlindungan jaringan), Resend (email akun dan produk), Brevo (email formulir kontak), Have I Been Pwned (pemeriksaan kata sandi bocor), dan layanan pembayaran kami Efolusi Pay beserta mitra pembayarannya saat Anda membeli paket: Mayar untuk pembayaran di Indonesia dan NOWPayments untuk pembayaran kripto. Lihat [halaman kepercayaan Efolusi Pay](/{lang}/trust#sub-processors).',
             '**Penyedia AI:** seperti dijelaskan di bagian Penyedia AI.',
+            '**Penyedia masuk:** Google dan GitHub, hanya bila Anda memilih masuk lewat salah satunya. Penyedia itu tahu bahwa Anda masuk ke Efolusi. Data yang mereka simpan mengikuti kebijakan privasi mereka sendiri.',
             '**Pihak ketiga yang Anda tuju lewat produk:** situs, API, host, webhook, dan kanal yang Anda atur.',
             '**Produk Efolusi lain:** saat Anda masuk ke sebuah produk, atau memberi satu produk akses ke produk lain, misalnya proyek Loop ke Runa.',
             '**Node publik BNB Smart Chain:** bila Anda menautkan dompet, alamatnya dicek di sana.',
