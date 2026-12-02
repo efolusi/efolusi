@@ -15,8 +15,11 @@ vi.mock('../app/lib/social-icons.js', () => ({ SocialIcon: () => null }));
    tidak pake titik PT Efolusi Dunia Teknologi"). */
 
 const KINDS = ['terms', 'privacy', 'dpa', 'sla', 'aup', 'cookie', 'trust'];
-/* The product use: a capitalised name. "relay" and "loop" in lower case are plain words. */
-const RETIRED = /\b(Relay|Loop|Runa|Sanctum)\b/g;
+/* The product use. "relay" and "loop" in lower case are plain words, so those two match only as Relay or RELAY, Loop or LOOP.
+   "runa" and "sanctum" are no ordinary words, so they match in any case. */
+const RETIRED_CASED = /\b(Relay|RELAY|Loop|LOOP)\b/g;
+const RETIRED_ANY_CASE = /\b(runa|sanctum)\b/gi;
+const retired = (value) => [...(value.match(RETIRED_CASED) ?? []), ...(value.match(RETIRED_ANY_CASE) ?? [])];
 const DOTTED = /\bPT\./g;
 /* "Pay" as the name of the service without "Efolusi" in front. "Payments" and "Pembayaran" are other words. */
 const BARE_PAY = /(?<!Efolusi )\bPay\b/g;
@@ -39,8 +42,8 @@ describe.each(locales)('legal pages name only what exists (%s)', (lang) => {
     const title = getDictionary(lang)[kind].meta.title;
 
     it('names no retired product: Relay, Loop, Runa, Sanctum', () => {
-      expect(text(html).match(RETIRED) ?? []).toEqual([]);
-      expect(title.match(RETIRED) ?? []).toEqual([]);
+      expect(retired(text(html))).toEqual([]);
+      expect(retired(title)).toEqual([]);
     });
 
     it('writes the legal name without a dot', () => {
@@ -61,9 +64,16 @@ describe.each(locales)('legal pages name only what exists (%s)', (lang) => {
 describe('the rest of what a visitor or a crawler reads', () => {
   it('llms.txt names no retired product, no dotted legal name and no bare Pay', async () => {
     const body = await llms().text();
-    expect(body.match(RETIRED) ?? []).toEqual([]);
+    expect(retired(body)).toEqual([]);
     expect(body.match(DOTTED) ?? []).toEqual([]);
     expect(body.match(BARE_PAY) ?? []).toEqual([]);
+  });
+
+  it.each(locales)('no text of any page names a retired product or the dotted legal name (%s)', (lang) => {
+    /* Every string the pages are built from: home, portfolio, about, careers, token, brand, 404, the legal documents. */
+    const all = JSON.stringify(getDictionary(lang));
+    expect(retired(all)).toEqual([]);
+    expect(all.match(DOTTED) ?? []).toEqual([]);
   });
 
   it.each(locales)('the home page lede names Efolusi Pay in full (%s)', (lang) => {

@@ -49,7 +49,7 @@ export const terms = {
             'Kongkow: [ketentuan](https://kongkow.efolusi.com/terms) dan [kebijakan privasi](https://kongkow.efolusi.com/privacy), dalam bahasa Inggris'
           ]
         },
-        'Meridian, design system kami, bersifat open source di bawah lisensi MIT, dan lisensi itulah yang mengatur penggunaannya. Efolusi Pay adalah layanan pembayaran yang dipakai produk kami untuk menerima pembayaran; layanan ini tidak ditawarkan ke publik sebagai produk tersendiri.'
+        'Meridian, design system kami, bersifat open source di bawah Apache License 2.0, dan lisensi itulah yang mengatur penggunaannya. Efolusi Pay adalah layanan pembayaran yang dipakai produk kami untuk menerima pembayaran; layanan ini tidak ditawarkan ke publik sebagai produk tersendiri.'
       ]
     },
     {
@@ -166,7 +166,7 @@ export const terms = {
       head: 'Menutup akun Anda',
       blocks: [
         'Anda bisa berhenti memakai produk kapan saja. Untuk menutup akun Efolusi, masuk di [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete) lalu konfirmasi. Akun dihapus 7 hari kemudian, dan sampai saat itu Anda bisa membatalkannya lewat tautan yang kami kirim lewat email. Setelah itu penghapusan tidak bisa dibatalkan.',
-        `Setelah akun terhapus, Anda tidak bisa lagi memakainya untuk masuk ke produk mana pun. Pada saat itu kami memberi tahu setiap produk yang pernah Anda pakai untuk menghapus data yang disimpannya tentang Anda, dan kami selalu memberi tahu Pay. Produk yang tidak pernah Anda pakai tidak diberi tahu. Kalau sebuah produk belum bisa menerima pemberitahuan itu, tulis ke ${EMAIL} dari alamat email yang sama dan sebutkan produknya. [Pemberitahuan Privasi](/{lang}/privacy#deletion) menjelaskan apa yang dihapus dan apa yang disimpan.`,
+        `Setelah akun terhapus, Anda tidak bisa lagi memakainya untuk masuk ke produk mana pun. Pada saat itu kami memberi tahu setiap produk yang pernah Anda pakai untuk menghapus data yang disimpannya tentang Anda, dan kami selalu memberi tahu Efolusi Pay. Produk yang tidak pernah Anda pakai tidak diberi tahu. Kalau sebuah produk belum bisa menerima pemberitahuan itu, tulis ke ${EMAIL} dari alamat email yang sama dan sebutkan produknya. [Pemberitahuan Privasi](/{lang}/privacy#deletion) menjelaskan apa yang dihapus dan apa yang disimpan.`,
         'Kami bisa menangguhkan atau menutup akun yang melanggar ketentuan ini, yang wajib kami tutup menurut hukum, atau yang membahayakan produk maupun orang lain. Kecuali dalam keadaan mendesak atau bila dilarang hukum, kami akan memberi tahu Anda lebih dulu.'
       ]
     },
@@ -408,7 +408,7 @@ export const privacy = {
       blocks: [
         'Anda bisa menghapus akun Efolusi di [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete). Masuk, lalu konfirmasi dengan kata sandi Anda, ditambah kode dari aplikasi autentikator jika Anda memakai verifikasi dua langkah. Kalau akun Anda tidak punya kata sandi, konfirmasi dengan masuk ulang lewat Google.',
         'Akun dihapus 7 hari setelah Anda memintanya. Kami mengirim email berisi tanggalnya dan tautan untuk membatalkan. Sampai tanggal itu Anda bisa membatalkan di halaman yang sama atau lewat tautan tersebut. Sesi masuk Anda yang lain berakhir saat Anda meminta penghapusan, dan selama permintaan berjalan Anda tidak bisa mengubah alamat email, kata sandi, atau verifikasi dua langkah. Setelah 7 hari, profil, kata sandi, verifikasi dua langkah, sesi, aplikasi terhubung, keanggotaan produk, dompet tertaut, dan foto profil Anda ikut terhapus. Catatan keamanan tetap disimpan sampai masa dua tahunnya habis, catatan saldo dompet harian tetap ada karena disimpan per alamat dompet, dan salinan tetap ada di cadangan hingga 14 hari.',
-        `Setelah 7 hari kami memberi tahu setiap produk yang pernah Anda pakai untuk menghapus data yang disimpannya tentang Anda. Kami mencoba lagi hingga 7 hari kalau produk tidak bisa dihubungi. Kami selalu memberi tahu Pay, yang menyimpan catatan pembayaran. Catatan keuangan tetap disimpan selama jangka waktu yang diwajibkan hukum. Produk yang tidak pernah Anda pakai tidak diberi tahu. Produk yang belum terhubung ke pemberitahuan ini tidak bisa menerimanya: untuk produk itu, tulis ke ${EMAIL} dari alamat email akun Anda dan sebutkan produknya, dan kami akan mengabari Anda setelah selesai.`,
+        `Setelah 7 hari kami memberi tahu setiap produk yang pernah Anda pakai untuk menghapus data yang disimpannya tentang Anda. Kami mencoba lagi hingga 7 hari kalau produk tidak bisa dihubungi. Kami selalu memberi tahu Efolusi Pay, yang menyimpan catatan pembayaran. Catatan keuangan tetap disimpan selama jangka waktu yang diwajibkan hukum. Produk yang tidak pernah Anda pakai tidak diberi tahu. Produk yang belum terhubung ke pemberitahuan ini tidak bisa menerimanya: untuk produk itu, tulis ke ${EMAIL} dari alamat email akun Anda dan sebutkan produknya, dan kami akan mengabari Anda setelah selesai.`,
         'Anda bisa mengunduh salinan data akun Anda sebagai berkas JSON lewat **Unduh data saya** di halaman akun.'
       ]
     },
