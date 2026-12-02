@@ -34,8 +34,8 @@ describe('platform legal documents', () => {
   it('states how account deletion reaches the products (sso-cloud#46)', () => {
     const sections = (lang, doc, key) => allText(doc.sections.find((x) => x.id === key));
     const facts = {
-      en: [/each product you (have )?used/i, /7 days/, /always tell Pay/i, /Financial records are kept/, /never used are not told/i],
-      id: [/setiap produk yang pernah Anda pakai/i, /7 hari/, /selalu memberi tahu Pay/i, /Catatan keuangan tetap disimpan/, /tidak pernah Anda pakai tidak diberi tahu/i]
+      en: [/each product you (have )?used/i, /7 days/, /always tell Efolusi Pay/i, /Financial records are kept/, /never used are not told/i],
+      id: [/setiap produk yang pernah Anda pakai/i, /7 hari/, /selalu memberi tahu Efolusi Pay/i, /Catatan keuangan tetap disimpan/, /tidak pernah Anda pakai tidak diberi tahu/i]
     };
     for (const [lang, docs] of Object.entries(DOCS)) {
       const deletion = sections(lang, docs.privacy, 'deletion').join(' ');
@@ -64,7 +64,7 @@ describe('platform legal documents', () => {
 
   it('keeps the anchors other pages and products link to', () => {
     expect(ids(en.terms)).toEqual(
-      expect.arrayContaining(['scope', 'account', 'refunds', 'ending', 'law', 'schedule', 'my', 'relay', 'loop', 'runa', 'komando', 'sanctum', 'kongkow'])
+      expect.arrayContaining(['scope', 'account', 'refunds', 'ending', 'law', 'schedule', 'my', 'komando', 'kongkow'])
     );
     expect(ids(en.privacy)).toEqual(expect.arrayContaining(['products', 'deletion', 'rights', 'cookies']));
   });
@@ -106,7 +106,10 @@ describe('platform legal documents', () => {
     // product does and adds no new obligation, so again the version stays and only the date moves.
     // 2026-11-28: the Efolusi Pay documents moved here from pay.efolusi.com (PY87, PY109). The accounts of
     // people are not asked for anything new, so the version stays and only the date moves.
-    for (const doc of [en.terms, id.terms, en.privacy, id.privacy]) expect(doc.metaLine).toContain('28 November 2026');
+    // 2026-12-02: Relay, Loop, Runa and Sanctum left both documents (EF100). Nobody is asked for anything new,
+    // so the version stays and only the date moves.
+    for (const doc of [en.terms, en.privacy]) expect(doc.metaLine).toContain('2 December 2026');
+    for (const doc of [id.terms, id.privacy]) expect(doc.metaLine).toContain('2 Desember 2026');
     expect(JSON.stringify(DOCS)).not.toMatch(/sentry/i);
   });
 
@@ -129,7 +132,6 @@ describe('platform legal documents', () => {
         expect.arrayContaining([
           `https://trady.efolusi.com/${lang}/terms`,
           'https://cuwan.efolusi.com/terms',
-          'https://zoyya.efolusi.com/terms',
           `https://toolips.efolusi.com/${lang}/terms`,
           'https://kongkow.efolusi.com/terms'
         ])
@@ -138,7 +140,6 @@ describe('platform legal documents', () => {
         expect.arrayContaining([
           `https://trady.efolusi.com/${lang}/privacy`,
           'https://cuwan.efolusi.com/privacy',
-          'https://zoyya.efolusi.com/privacy',
           `https://toolips.efolusi.com/${lang}/privacy`,
           'https://kongkow.efolusi.com/privacy'
         ])
@@ -149,7 +150,7 @@ describe('platform legal documents', () => {
   it('lists Kongkow with the products that have their own terms, not the ones without', () => {
     for (const docs of Object.values(DOCS)) {
       const scope = allText(docs.terms.sections.find((s) => s.id === 'scope')).join('\n');
-      expect(scope).not.toMatch(/Sanctum,? (and|dan) Kongkow/);
+      expect(scope).not.toMatch(/\*\*Komando[^*]*Kongkow/);
       expect(scope).toMatch(/Toolips,? (and|dan) Kongkow/);
       expect(allText(docs.terms).join('\n')).not.toMatch(/(does not publish anywhere|belum menerbitkan)/);
     }

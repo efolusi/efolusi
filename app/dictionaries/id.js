@@ -38,11 +38,11 @@ const id = {
       bscscan: 'BscScan',
       privacy: 'Pemberitahuan privasi',
       terms: 'Ketentuan platform',
-      dpa: 'DPA Pay',
-      sla: 'SLA Pay',
-      aup: 'Penggunaan Pay yang dapat diterima',
-      cookie: 'Kebijakan cookie Pay',
-      trust: 'Keamanan dan kepercayaan Pay',
+      dpa: 'DPA Efolusi Pay',
+      sla: 'SLA Efolusi Pay',
+      aup: 'Penggunaan Efolusi Pay yang dapat diterima',
+      cookie: 'Kebijakan cookie Efolusi Pay',
+      trust: 'Keamanan dan kepercayaan Efolusi Pay',
       rights: '© {year} PT Efolusi Dunia Teknologi. Hak cipta dilindungi.',
       madeIn: 'Dibuat di Indonesia'
     }
@@ -97,7 +97,7 @@ const id = {
       headA: "Apa yang ingin",
       headEm: "Anda kerjakan",
       headB: "?",
-      lede: "Kelola server, potong video, jadwalkan posting, atau jalankan bot trading. Semuanya command line yang bisa dipakai Anda dan agen AI Anda. Akun dan tagihan dipakai bersama oleh semuanya lewat Efolusi SSO dan Pay."
+      lede: "Kelola server, potong video, jadwalkan posting, atau jalankan bot trading. Semuanya command line yang bisa dipakai Anda dan agen AI Anda. Semuanya memakai satu akun Efolusi untuk masuk dan Efolusi Pay untuk tagihan."
     },
     products: {
       komando: {
