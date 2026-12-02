@@ -41,10 +41,18 @@ describe('the phone menu CSS (the panel is out of the flow)', () => {
     expect(body(before, '.menu-scrim')).toMatch(/display:\s*none/);
   });
 
-  it('fades the panel in, and not at all under reduced motion', () => {
-    expect(body(phone, '.mobile-menu.is-open')).toMatch(/animation:\s*menu-in/);
-    const reduced = css.split('@media (prefers-reduced-motion: reduce) {').slice(1).join('\n');
-    expect(reduced).toMatch(/\.mobile-menu\.is-open[^{]*\{[^}]*animation:\s*none/);
+  it('shows and hides the panel at once, as Meridian does: no animation, so nothing for reduced motion to stop', () => {
+    expect(body(phone, '.mobile-menu')).not.toMatch(/animation|transition/);
+    expect(body(phone, '.mobile-menu.is-open')).not.toMatch(/animation|transition/);
+    expect(css).not.toMatch(/menu-in/);
+  });
+
+  it('keeps the page where it is when the lock takes the scrollbar away (a narrowed desktop window)', () => {
+    expect(body(phone, 'html.menu-open')).toMatch(/scrollbar-gutter:\s*stable/);
+  });
+
+  it('uses the same shadow as Meridian\'s panel', () => {
+    expect(body(phone, '.mobile-menu')).toMatch(/box-shadow:\s*var\(--shadow-md\)/);
   });
 
   it('keeps the rows 48 px tall, over the 44 px target', () => {

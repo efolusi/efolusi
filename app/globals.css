@@ -226,12 +226,6 @@ h2 {
   --stagger-step: 100ms;
 }
 
-@keyframes menu-in {
-  from {
-    opacity: 0;
-  }
-}
-
 @keyframes enter-rise {
   from {
     opacity: 0;
@@ -2430,12 +2424,11 @@ main[tabindex='-1']:focus {
     background: var(--surface-page);
     border-top: 1px solid var(--border-default);
     border-bottom: 1px solid var(--border-default);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--shadow-md);
   }
 
   .mobile-menu.is-open {
     display: flex;
-    animation: menu-in var(--dur-base) var(--ease-enter) both;
   }
 
   /* Under the panel, over the page. It hangs from the bar too, so it covers the page
@@ -2453,6 +2446,7 @@ main[tabindex='-1']:focus {
   /* The page behind keeps its scroll position and does not scroll while the menu is open. */
   html.menu-open {
     overflow: hidden;
+    scrollbar-gutter: stable;
   }
 
   /* The header still shows its own sign-in pill at tablet widths. */
@@ -2479,13 +2473,6 @@ main[tabindex='-1']:focus {
       background: var(--surface-sunken);
       color: var(--text-primary);
     }
-  }
-}
-
-/* Reduced motion: the menu panel appears at once. After the block above, so it wins. */
-@media (prefers-reduced-motion: reduce) {
-  .mobile-menu.is-open {
-    animation: none;
   }
 }
 

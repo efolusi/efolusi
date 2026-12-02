@@ -4,7 +4,8 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getDictionary, locales } from '../app/dictionaries/config.js';
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/en' }));
+const route = vi.hoisted(() => ({ pathname: '/en' }));
+vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }));
 
 const { default: SiteHeader } = await import('../app/components/SiteHeader.jsx');
 
@@ -24,6 +25,17 @@ const mount = async (lang = 'en') => {
     root.render(createElement(SiteHeader, { lang, t: getDictionary(lang).common }));
   });
 };
+
+/* jsdom has no Tab key: this one walks the document's tab order the way the browser does,
+   and sends the keydown first, so a handler that watches Tab sees it. */
+const TABBABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]';
+const tab = (shift = false) => act(async () => {
+  const order = [...document.querySelectorAll(TABBABLE)].filter((el) => el.tabIndex >= 0);
+  const at = order.indexOf(document.activeElement);
+  const next = order[(at + (shift ? -1 : 1) + order.length) % order.length];
+  document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: shift, bubbles: true, cancelable: true }));
+  next.focus();
+});
 const toggle = () => host.querySelector('.menu-toggle');
 const panel = () => host.querySelector('nav.mobile-menu');
 const scrim = () => host.querySelector('.menu-scrim');
@@ -32,6 +44,7 @@ const stopNavigation = (event) => event.preventDefault();
 const press = (key) => act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); });
 
 beforeEach(() => {
+  route.pathname = '/en';
   matches = true;
   wideListeners = [];
   window.matchMedia = () => ({
@@ -131,6 +144,85 @@ describe('moving focus never scrolls the page', () => {
     }
     expect(calls.length).toBe(2);
     for (const [, options] of calls) expect(options).toEqual({ preventScroll: true });
+  });
+});
+
+/* Meridian's SiteHeader does the same: leaving the open menu for the page closes it, and the
+   lock goes with it. Before, Tab out of the last item left the menu open over a locked page
+   that then scrolled to the focused element behind the scrim. */
+describe('tabbing out of the open menu closes it', () => {
+  let after;
+  beforeEach(() => {
+    after = document.createElement('a');
+    after.href = '#after';
+    after.textContent = 'after the header';
+    host.after(after);
+  });
+  afterEach(() => after.remove());
+
+  it('stays open and keeps the lock while Tab moves through the panel', async () => {
+    await mount('en');
+    await click(toggle());
+    const links = [...panel().querySelectorAll('a')];
+    expect(document.activeElement).toBe(links[0]);
+    for (const link of links.slice(1)) {
+      await tab();
+      expect(document.activeElement).toBe(link);
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(document.documentElement.classList.contains('menu-open')).toBe(true);
+    }
+  });
+
+  it('Tab from the last item closes the menu, releases the lock and leaves focus where Tab put it', async () => {
+    await mount('en');
+    await click(toggle());
+    const links = [...panel().querySelectorAll('a')];
+    for (let i = 1; i < links.length; i += 1) await tab();
+    expect(document.activeElement).toBe(links[links.length - 1]);
+    await tab();
+    expect(document.activeElement).toBe(after);
+    expect(panel().classList.contains('is-open')).toBe(false);
+    expect(scrim()).toBeNull();
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    expect(document.documentElement.classList.contains('menu-open')).toBe(false);
+  });
+
+  it('Shift+Tab out of the bar, to the skip link, closes it too and leaves focus there', async () => {
+    await mount('en');
+    await click(toggle());
+    const skip = document.querySelector('.skip-link');
+    for (let guard = 0; guard < 40 && document.activeElement !== skip; guard += 1) await tab(true);
+    expect(document.activeElement).toBe(skip);
+    expect(panel().classList.contains('is-open')).toBe(false);
+    expect(document.documentElement.classList.contains('menu-open')).toBe(false);
+  });
+
+  it('a click on the scrim, where nothing takes focus, still closes it through its own handler', async () => {
+    await mount('en');
+    await click(toggle());
+    await click(scrim());
+    expect(panel().classList.contains('is-open')).toBe(false);
+  });
+});
+
+describe('the lock never outlives the header', () => {
+  it('unmounting while the menu is open takes the lock off the page', async () => {
+    await mount('en');
+    await click(toggle());
+    expect(document.documentElement.classList.contains('menu-open')).toBe(true);
+    await act(async () => root.unmount());
+    expect(document.documentElement.classList.contains('menu-open')).toBe(false);
+    root = createRoot(host); // afterEach unmounts once more
+  });
+
+  it('going to another page closes the menu without taking focus', async () => {
+    await mount('en');
+    await click(toggle());
+    route.pathname = '/en/token';
+    await mount('en');
+    expect(panel().classList.contains('is-open')).toBe(false);
+    expect(document.documentElement.classList.contains('menu-open')).toBe(false);
+    expect(document.activeElement).not.toBe(toggle());
   });
 });
 

@@ -36,6 +36,18 @@ export default function SiteHeader({ lang, t }) {
     setMenuOpen(false);
   }, []);
 
+  /* Another page: close, and leave focus where the navigation put it. */
+  useEffect(() => {
+    closeMenu(false);
+  }, [pathname, closeMenu]);
+
+  /* Tab or Shift+Tab out of the open menu, into the page (or the skip link), closes it, as
+     Meridian's SiteHeader does. Without this the locked page scrolls to the element that took
+     focus behind the scrim. A tap on the scrim moves no focus, so the scrim closes it itself. */
+  const onBlur = (event) => {
+    if (menuOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeMenu(false);
+  };
+
   useEffect(() => {
     if (!menuOpen) return undefined;
     returnFocus.current = true;
@@ -86,7 +98,7 @@ export default function SiteHeader({ lang, t }) {
       <a className="skip-link" href="#top">
         {t.skipToContent}
       </a>
-      <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
+      <header className={`site-header${scrolled ? ' is-scrolled' : ''}`} onBlur={onBlur}>
         <div className="wrap site-header-inner">
           <Link href={base} className="brand" aria-label="Efolusi home" onClick={() => closeMenu()}>
             <img src="/efolusi/logo-owl-240.png" alt="" width="30" height="30" />
