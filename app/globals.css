@@ -503,6 +503,10 @@ main[tabindex='-1']:focus {
   display: none;
 }
 
+.menu-scrim {
+  display: none;
+}
+
 /* ---------- Hero: masthead + text beside the floating constellation ---------- */
 
 .hero {
@@ -2402,16 +2406,47 @@ main[tabindex='-1']:focus {
     display: inline-flex;
   }
 
+  /* The open menu lies over the page under the bar and moves nothing: the bar is
+     sticky, so the panel hangs from its bottom edge. The bar is see-through, so the
+     panel paints its own surface. */
   .mobile-menu {
     display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
     flex-direction: column;
     gap: 2px;
+    max-height: calc(100dvh - var(--nav-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 8px 24px 16px;
+    background: var(--surface-page);
     border-top: 1px solid var(--border-default);
+    border-bottom: 1px solid var(--border-default);
+    box-shadow: var(--shadow-md);
   }
 
   .mobile-menu.is-open {
     display: flex;
+  }
+
+  /* Under the panel, over the page. It hangs from the bar too, so it covers the page
+     below the bar and the bar itself stays in reach. */
+  .menu-scrim {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: 100dvh;
+    background: var(--overlay-scrim);
+  }
+
+  /* The page behind keeps its scroll position and does not scroll while the menu is open. */
+  html.menu-open {
+    overflow: hidden;
+    scrollbar-gutter: stable;
   }
 
   /* The header still shows its own sign-in pill at tablet widths. */
