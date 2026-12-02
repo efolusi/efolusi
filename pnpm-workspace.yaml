@@ -1,3 +1,13 @@
+overrides:
+  # CVE fixes for transitive dependencies we do not control directly (the same floors as efolusi/sso and efolusi/sso-cloud).
+  # postcss: next pins 8.4.31; GHSA-r28c-9q8g-f849, GHSA-6g55-p6wh-862q and GHSA-fxqj-rqcc-2cmp clear at 8.5.23.
+  postcss: ^8.5.23
+  # GHSA-2v37-7h3g-55p8 clears at nanoid 3.3.18 (via postcss); GHSA-68fv-2mgg-jv7q at source-map-js 1.2.2.
+  nanoid: ^3.3.18
+  source-map-js: ^1.2.2
+  # GHSA-37g9-w4hg-h9qr (via wrangler > miniflare) clears at ws 8.23.0; GHSA-6jpm-p5cq-9q44 (via @opennextjs/aws > @node-minify/terser) at terser 5.51.3.
+  ws: ^8.23.0
+  terser: ^5.51.3
 allowBuilds:
   esbuild: true
   sharp: true
