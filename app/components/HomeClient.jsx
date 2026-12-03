@@ -184,7 +184,7 @@ export default function HomeClient({ d, common, lang, turnstileSiteKey = null, n
 
     postWithTurnstile({
       url: '/api/newsletter',
-      payload: { email },
+      payload: { email, lang },
       siteKey,
       widget: newsletterWidget.current
     }).then((result) => {

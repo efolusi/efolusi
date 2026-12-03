@@ -1,21 +1,27 @@
-/* The newsletter, subscribed through Brevo's double opt-in endpoint (EF79).
+import { defaultLocale, isLocale } from '../../dictionaries/config.js';
+
+/* The newsletter, subscribed through Brevo's double opt-in endpoint (EF79, EF118).
 
    POST https://api.brevo.com/v3/contacts/doubleOptinConfirmation
    Body: email, includeListIds (list ids), templateId (the double opt-in template),
    redirectionUrl (where the person lands after the link in the mail). All four are required.
+   The call takes one template and has no language field, so the site keeps one template per language (id and en)
+   and sends the one that matches the language of the page the person subscribed from (EF118).
    Source: https://developers.brevo.com/reference/createdoicontact (read 2026-12-03).
    Answer: 201 with `{}` when the confirmation mail is on its way, 400 with `{ code, message }` otherwise.
-   The template must hold the tag {{ params.DOIurl }}: it is the confirmation link and it ends at redirectionUrl.
+   Each template must hold the tag {{ params.DOIurl }}: it is the confirmation link and it ends at redirectionUrl.
 
-   Three settings open the route. Until all three are valid the route stays closed and the home page
-   shows one sentence instead of the form; both read the same function, `readNewsletterConfig`, so the
-   form can never be shown for a route that cannot work. Names of settings may reach a log, values never. */
+   Four settings open the route: the list, the Indonesian template, the English template and the redirect address.
+   Until all four are valid the route stays closed and the home page shows one sentence instead of the form; both
+   read the same function, `readNewsletterConfig`, so the form can never be shown for a route that cannot work.
+   Names of settings may reach a log, values never. */
 
 const DOI_URL = 'https://api.brevo.com/v3/contacts/doubleOptinConfirmation';
 
 export const NEWSLETTER_SETTINGS = {
   list: 'BREVO_NEWSLETTER_LIST_ID',
-  template: 'BREVO_NEWSLETTER_TEMPLATE_ID',
+  templateId: 'BREVO_NEWSLETTER_TEMPLATE_ID_ID',
+  templateEn: 'BREVO_NEWSLETTER_TEMPLATE_ID_EN',
   redirect: 'BREVO_NEWSLETTER_REDIRECT_URL'
 };
 
@@ -30,8 +36,11 @@ function brevoId(raw) {
   return value > 0 ? value : null;
 }
 
-/* The redirect address must be an https address on the site's own host (the host of EFOLUSI_EXTERNAL_ORIGIN),
-   without credentials: a setting that points elsewhere would send people to another site after the mail link. */
+/* The redirect setting is the address of the confirmed page without its language, in production
+   https://efolusi.com/newsletter/confirmed; `confirmedAddress` puts the language of the subscription in front of the
+   path. It must be an https address on the site's own host (the host of EFOLUSI_EXTERNAL_ORIGIN), without credentials
+   and without a language of its own: a setting that points elsewhere would send people to another site after the mail
+   link, and one that names a language would clash with the one the person subscribed in. */
 function redirectAddress(raw, env) {
   let target;
   let site;
@@ -42,6 +51,7 @@ function redirectAddress(raw, env) {
     return null;
   }
   if (target.protocol !== 'https:' || target.username || target.password || target.hash) return null;
+  if (target.pathname.split('/').some((part) => isLocale(part))) return null;
   return target.host === site.host ? target.href : null;
 }
 
@@ -50,16 +60,32 @@ function redirectAddress(raw, env) {
 export function readNewsletterConfig(env = process.env) {
   const apiKey = setting(env, 'BREVO_API_KEY');
   const listId = brevoId(setting(env, NEWSLETTER_SETTINGS.list));
-  const templateId = brevoId(setting(env, NEWSLETTER_SETTINGS.template));
+  const templateId = brevoId(setting(env, NEWSLETTER_SETTINGS.templateId));
+  const templateEn = brevoId(setting(env, NEWSLETTER_SETTINGS.templateEn));
   const redirectUrl = redirectAddress(setting(env, NEWSLETTER_SETTINGS.redirect), env);
 
   const missing = [];
   if (!apiKey) missing.push('BREVO_API_KEY');
   if (!listId) missing.push(NEWSLETTER_SETTINGS.list);
-  if (!templateId) missing.push(NEWSLETTER_SETTINGS.template);
+  if (!templateId) missing.push(NEWSLETTER_SETTINGS.templateId);
+  if (!templateEn) missing.push(NEWSLETTER_SETTINGS.templateEn);
   if (!redirectUrl) missing.push(NEWSLETTER_SETTINGS.redirect);
   if (missing.length) return { open: false, missing };
-  return { open: true, apiKey, listId, templateId, redirectUrl };
+  return { open: true, apiKey, listId, templateIds: { id: templateId, en: templateEn }, redirectUrl };
+}
+
+/* The language of a subscription: `id` or `en`, and the default language for anything else (a missing value, another
+   text, a value that is not text). The language only picks one of two templates the site itself holds; the request
+   never carries a template id or an address. */
+export function newsletterLanguage(value) {
+  return typeof value === 'string' && isLocale(value) ? value : defaultLocale;
+}
+
+/* The address Brevo redirects to once the link in the mail is opened: the confirmed page of that language. */
+function confirmedAddress(redirectUrl, lang) {
+  const target = new URL(redirectUrl);
+  target.pathname = `/${lang}${target.pathname === '/' ? '' : target.pathname}`;
+  return target.href;
 }
 
 /* The one answer the home page reads: is the newsletter open. */
@@ -86,7 +112,8 @@ function isKnownContact(status, data) {
    - `{ ok: false, kind: 'refused', status, code }`: Brevo answered with another status;
    - `{ ok: false, kind: 'timeout' }` or `{ ok: false, kind: 'exception', name }`: no answer came.
    It never throws and never returns the address, the key or Brevo's message. */
-export async function requestDoubleOptIn({ email, config, fetchImpl = fetch, timeoutMs = 8000 }) {
+export async function requestDoubleOptIn({ email, config, lang, fetchImpl = fetch, timeoutMs = 8000 }) {
+  const language = newsletterLanguage(lang);
   let response;
   try {
     response = await fetchImpl(DOI_URL, {
@@ -99,8 +126,8 @@ export async function requestDoubleOptIn({ email, config, fetchImpl = fetch, tim
       body: JSON.stringify({
         email,
         includeListIds: [config.listId],
-        templateId: config.templateId,
-        redirectionUrl: config.redirectUrl
+        templateId: config.templateIds[language],
+        redirectionUrl: confirmedAddress(config.redirectUrl, language)
       }),
       signal: AbortSignal.timeout(timeoutMs)
     });

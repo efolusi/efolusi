@@ -25,7 +25,8 @@ describe('POST /api/newsletter', () => {
     vi.stubEnv('ALLOW_UNBOUND_RATE_LIMIT_IN_DEVELOPMENT', 'true');
     vi.stubEnv('BREVO_API_KEY', 'test-brevo-key');
     vi.stubEnv('BREVO_NEWSLETTER_LIST_ID', '7');
-    vi.stubEnv('BREVO_NEWSLETTER_TEMPLATE_ID', '12');
+    vi.stubEnv('BREVO_NEWSLETTER_TEMPLATE_ID_ID', '21');
+    vi.stubEnv('BREVO_NEWSLETTER_TEMPLATE_ID_EN', '12');
     vi.stubEnv('BREVO_NEWSLETTER_REDIRECT_URL', 'https://efolusi.com/newsletter/confirmed');
     vi.stubEnv('EFOLUSI_EXTERNAL_ORIGIN', 'https://efolusi.com');
     vi.stubEnv('TURNSTILE_SECRET_KEY', '');
@@ -73,7 +74,44 @@ describe('POST /api/newsletter', () => {
       email: ADDRESS,
       includeListIds: [7],
       templateId: 12,
-      redirectionUrl: 'https://efolusi.com/newsletter/confirmed'
+      redirectionUrl: 'https://efolusi.com/en/newsletter/confirmed'
+    });
+  });
+
+  describe('the language of the page the person subscribed from', () => {
+    it('sends the Indonesian template and the Indonesian confirmed page for id', async () => {
+      const res = await send({ email: ADDRESS, lang: 'id' }).response;
+      expect(res.status).toBe(200);
+      expect(JSON.parse(brevo[0].body)).toMatchObject({ templateId: 21, redirectionUrl: 'https://efolusi.com/id/newsletter/confirmed' });
+    });
+
+    it('sends the English template and the English confirmed page for en', async () => {
+      await send({ email: ADDRESS, lang: 'en' }).response;
+      expect(JSON.parse(brevo[0].body)).toMatchObject({ templateId: 12, redirectionUrl: 'https://efolusi.com/en/newsletter/confirmed' });
+    });
+
+    it.each([['fr'], ['ID'], [''], [21], [{ id: 1 }], [['id']], [null], ['constructor']])(
+      'falls back to the default language (English) for the made-up language %j',
+      async (lang) => {
+        const res = await send({ email: ADDRESS, lang }).response;
+        expect(res.status).toBe(200);
+        expect(JSON.parse(brevo[0].body)).toMatchObject({ templateId: 12, redirectionUrl: 'https://efolusi.com/en/newsletter/confirmed' });
+      }
+    );
+
+    it('falls back to the default language when the body names no language', async () => {
+      await send({ email: ADDRESS }).response;
+      expect(JSON.parse(brevo[0].body).templateId).toBe(12);
+    });
+
+    it('never takes a template id or an address from the request', async () => {
+      await send({ email: ADDRESS, lang: 'id', templateId: 999, template: 999, redirectionUrl: 'https://evil.example/x', redirect: 'https://evil.example/x', includeListIds: [999] }).response;
+      expect(JSON.parse(brevo[0].body)).toEqual({
+        email: ADDRESS,
+        includeListIds: [7],
+        templateId: 21,
+        redirectionUrl: 'https://efolusi.com/id/newsletter/confirmed'
+      });
     });
   });
 
@@ -117,7 +155,7 @@ describe('POST /api/newsletter', () => {
   });
 
   describe('while a setting is missing', () => {
-    it.each(['BREVO_NEWSLETTER_LIST_ID', 'BREVO_NEWSLETTER_TEMPLATE_ID', 'BREVO_NEWSLETTER_REDIRECT_URL', 'BREVO_API_KEY'])(
+    it.each(['BREVO_NEWSLETTER_LIST_ID', 'BREVO_NEWSLETTER_TEMPLATE_ID_ID', 'BREVO_NEWSLETTER_TEMPLATE_ID_EN', 'BREVO_NEWSLETTER_REDIRECT_URL', 'BREVO_API_KEY'])(
       'answers 503 newsletter_closed without calling anything or reading the body (%s)',
       async (name) => {
         vi.stubEnv(name, '');
@@ -131,6 +169,16 @@ describe('POST /api/newsletter', () => {
         expect(printed()).toContain(name);
       }
     );
+
+    it('stays closed for an English subscription when only the Indonesian template is missing, and the other way round', async () => {
+      vi.stubEnv('BREVO_NEWSLETTER_TEMPLATE_ID_ID', '');
+      expect((await send({ email: ADDRESS, lang: 'en' }).response).status).toBe(503);
+      expect(brevo).toHaveLength(0);
+      vi.stubEnv('BREVO_NEWSLETTER_TEMPLATE_ID_ID', '21');
+      vi.stubEnv('BREVO_NEWSLETTER_TEMPLATE_ID_EN', '');
+      expect((await send({ email: ADDRESS, lang: 'id' }).response).status).toBe(503);
+      expect(brevo).toHaveLength(0);
+    });
 
     it('is closed for a redirect address on another host', async () => {
       vi.stubEnv('BREVO_NEWSLETTER_REDIRECT_URL', 'https://evil.example/newsletter/confirmed');
