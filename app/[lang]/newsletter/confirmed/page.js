@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { getDictionary } from '../../../dictionaries/config.js';
 import { socialMeta } from '../../../lib/page-meta.js';
 import CtaLink from '../../../components/CtaLink.jsx';
@@ -29,7 +30,7 @@ export default async function NewsletterConfirmedPage({ params }) {
   return (
     <>
       <SiteHeader lang={lang} t={dict.common} />
-      <main id="top" tabIndex={-1}>
+      <main id="top" tabIndex={-1} className="newsletter-confirmed">
         <section className="page-hero">
           <div className="wrap">
             <h1>
@@ -38,7 +39,7 @@ export default async function NewsletterConfirmedPage({ params }) {
             </h1>
             <p className="page-lede">{d.lede}</p>
             <div className="hero-actions">
-              <CtaLink variant="primary" href={`/${lang}`}>
+              <CtaLink variant="primary" as={Link} href={`/${lang}`}>
                 {d.home}
               </CtaLink>
             </div>

@@ -166,6 +166,12 @@ describe('the confirmation page', () => {
     expect(read('app/[lang]/about/page.js')).toContain('className="page-hero"');
   });
 
+  it('centres its button under the centred heading, as the 404 does', () => {
+    expect(page).toContain('className="newsletter-confirmed"');
+    expect(read('app/globals.css')).toMatch(/\.newsletter-confirmed \.hero-actions \{[^}]*justify-content: center;/);
+    expect(read('app/globals.css')).toMatch(/\.not-found \.hero-actions \{[^}]*justify-content: center;/);
+  });
+
   it('tells crawlers to stay out and is not in the sitemap', () => {
     expect(page).toContain('robots: { index: false, follow: false }');
     expect(read('app/sitemap.js')).not.toContain('newsletter');
