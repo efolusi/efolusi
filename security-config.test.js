@@ -176,4 +176,12 @@ describe('the Worker secrets the deploy uploads', () => {
     expect(secretsFile({ ...required, TURNSTILE_SECRET_KEY: testSecret })).toEqual({ ...required, TURNSTILE_SECRET_KEY: testSecret });
     expect(deploy).toContain('TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}');
   });
+
+  it('writes the three newsletter secrets only when they are set, and a missing one never stops the deploy (EF79)', () => {
+    const newsletter = { BREVO_NEWSLETTER_LIST_ID: '7', BREVO_NEWSLETTER_TEMPLATE_ID: '12', BREVO_NEWSLETTER_REDIRECT_URL: 'https://efolusi.com/newsletter/confirmed' };
+    expect(secretsFile({ ...required, BREVO_NEWSLETTER_LIST_ID: '', BREVO_NEWSLETTER_TEMPLATE_ID: '', BREVO_NEWSLETTER_REDIRECT_URL: '' })).toEqual(required);
+    expect(secretsFile({ ...required, ...newsletter })).toEqual({ ...required, ...newsletter });
+    expect(secretsFile({ ...required, BREVO_NEWSLETTER_LIST_ID: '7' })).toEqual({ ...required, BREVO_NEWSLETTER_LIST_ID: '7' });
+    for (const name of Object.keys(newsletter)) expect(deploy).toContain(`${name}: \${{ secrets.${name} }}`);
+  });
 });

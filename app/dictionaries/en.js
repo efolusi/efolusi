@@ -261,8 +261,9 @@ const en = {
       placeholder: 'you@email.com',
       subscribe: 'Subscribe',
       errEmail: 'Please enter a valid email address.',
-      success: "Thanks, you're on the list.",
-      errSend: "We couldn't subscribe you. Please try again in a moment."
+      success: 'Check your inbox. We sent you a link to confirm your subscription.',
+      errSend: "We couldn't subscribe you. Please try again in a moment.",
+      closed: "The newsletter isn't open yet. Check back soon."
     },
     // The security check (Cloudflare Turnstile) in the contact and newsletter forms.
     turnstile: {
@@ -279,6 +280,18 @@ const en = {
       body: "Everything here started because we needed it and couldn't find anything good enough. Maybe you're in the same spot. Take a look.",
       cta: 'See the portfolio'
     }
+  },
+
+  newsletterConfirmed: {
+    meta: {
+      title: 'Subscription confirmed · Efolusi',
+      description: 'Your email address is confirmed. You will get the Efolusi newsletter.'
+    },
+    heroA: "You're",
+    heroEm: 'subscribed',
+    heroB: '.',
+    lede: 'Thank you for confirming. We write a few times a year, and every mail has a link to leave.',
+    home: 'Back to the home page'
   },
 
   about: {

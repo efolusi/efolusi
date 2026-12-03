@@ -187,3 +187,82 @@ describe('POST /api/contact behind the Turnstile gate', () => {
     }
   });
 });
+
+/* A failed send tells the person the same friendly thing, and tells the log which kind it was (EF79). */
+describe('POST /api/contact failure kinds', () => {
+  const ADDRESS = 'ada@example.com';
+  let errors;
+  let brevoAnswer;
+
+  beforeEach(() => {
+    errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    brevoAnswer = () => new Response('{}', { status: 201 });
+    vi.stubEnv('ALLOW_UNBOUND_RATE_LIMIT_IN_DEVELOPMENT', 'true');
+    vi.stubEnv('BREVO_API_KEY', 'test-brevo-key');
+    vi.stubEnv('EMAIL_TO', 'inbox@example.com');
+    vi.stubEnv('EMAIL_FROM', 'Efolusi <hi@example.com>');
+    vi.stubEnv('TURNSTILE_SECRET_KEY', '');
+    vi.stubGlobal('fetch', async () => brevoAnswer());
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  const send = () =>
+    POST(
+      new Request('https://efolusi.com/api/contact', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ name: 'Ada', email: ADDRESS, message: 'Hello there' })
+      })
+    );
+  const printed = () => errors.mock.calls.flat().map((arg) => (typeof arg === 'string' ? arg : JSON.stringify(arg))).join('\n');
+
+  it('logs nothing on a good send', async () => {
+    expect((await send()).status).toBe(200);
+    expect(errors).not.toHaveBeenCalled();
+  });
+
+  it.each(['BREVO_API_KEY', 'EMAIL_TO', 'EMAIL_FROM'])('logs "not configured" with the name of the missing setting (%s)', async (name) => {
+    vi.stubEnv(name, '');
+    const res = await send();
+    expect(res.status).toBe(500);
+    expect(printed()).toContain(`Contact not sent: not configured, missing ${name}`);
+  });
+
+  it('logs "refused" with the status and the code when the mail service refuses, and never its message', async () => {
+    brevoAnswer = () => Response.json({ code: 'unauthorized', message: `Key not found, from ${ADDRESS}` }, { status: 401 });
+    const res = await send();
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ ok: false, error: 'Send failed' });
+    expect(printed()).toContain('Contact not sent: the mail service refused, status 401, code unauthorized');
+    expect(printed()).not.toContain(ADDRESS);
+    expect(printed()).not.toContain('Key not found');
+  });
+
+  it('logs "refused" with no code when the answer is not JSON', async () => {
+    brevoAnswer = () => new Response('<html>down</html>', { status: 503 });
+    expect((await send()).status).toBe(502);
+    expect(printed()).toContain('status 503, code no code');
+  });
+
+  it('logs "exception" with the name only when the request throws', async () => {
+    brevoAnswer = () => {
+      throw new TypeError(`fetch failed for ${ADDRESS}`);
+    };
+    const res = await send();
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ ok: false, error: 'Send failed' });
+    expect(printed()).toContain('Contact not sent: exception TypeError');
+    expect(printed()).not.toContain(ADDRESS);
+  });
+
+  it('never prints the API key', async () => {
+    brevoAnswer = () => Response.json({ code: 'unauthorized' }, { status: 401 });
+    await send();
+    expect(printed()).not.toContain('test-brevo-key');
+  });
+});

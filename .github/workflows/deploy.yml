@@ -47,16 +47,22 @@ jobs:
       # additive: wrangler does not delete a secret the file leaves out, so removing
       # the GitHub secret does not turn the check off. That needs
       # `wrangler secret delete TURNSTILE_SECRET_KEY` on the Worker.
+      # The three BREVO_NEWSLETTER_* secrets are optional the same way. The newsletter
+      # form opens only when all three are set and valid (EF79); until then the home
+      # page shows one sentence and the route answers 503.
       - name: Write the Worker secrets file
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
           TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          BREVO_NEWSLETTER_LIST_ID: ${{ secrets.BREVO_NEWSLETTER_LIST_ID }}
+          BREVO_NEWSLETTER_TEMPLATE_ID: ${{ secrets.BREVO_NEWSLETTER_TEMPLATE_ID }}
+          BREVO_NEWSLETTER_REDIRECT_URL: ${{ secrets.BREVO_NEWSLETTER_REDIRECT_URL }}
         run: |
           node -e '
             const names = ["BREVO_API_KEY", "EMAIL_FROM", "EMAIL_TO"];
-            const optional = ["TURNSTILE_SECRET_KEY"];
+            const optional = ["TURNSTILE_SECRET_KEY", "BREVO_NEWSLETTER_LIST_ID", "BREVO_NEWSLETTER_TEMPLATE_ID", "BREVO_NEWSLETTER_REDIRECT_URL"];
             const missing = names.filter((n) => !process.env[n]);
             if (missing.length) { console.error("missing secrets: " + missing.join(", ")); process.exit(1); }
             const present = optional.filter((n) => process.env[n]);

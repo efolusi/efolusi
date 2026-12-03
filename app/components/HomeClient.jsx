@@ -113,7 +113,7 @@ function useRevealOnScroll() {
   }, []);
 }
 
-export default function HomeClient({ d, common, lang, turnstileSiteKey = null }) {
+export default function HomeClient({ d, common, lang, turnstileSiteKey = null, newsletterOpen = false }) {
   useRevealOnScroll();
 
   const base = `/${lang}`;
@@ -195,7 +195,10 @@ export default function HomeClient({ d, common, lang, turnstileSiteKey = null })
         setNewsletterStatus({ type: 'error', text: d.turnstile.missing });
       } else {
         console.error('Newsletter error', result.error);
-        setNewsletterStatus({ type: 'error', text: turnstileMessage(result.code, d.turnstile, Boolean(siteKey)) ?? d.newsletter.errSend });
+        setNewsletterStatus({
+          type: 'error',
+          text: result.code === 'newsletter_closed' ? d.newsletter.closed : turnstileMessage(result.code, d.turnstile, Boolean(siteKey)) ?? d.newsletter.errSend
+        });
       }
     });
   };
@@ -558,24 +561,32 @@ export default function HomeClient({ d, common, lang, turnstileSiteKey = null })
                 {d.newsletter.titleB}
               </h3>
               <p className="sub">{d.newsletter.sub}</p>
-              <div
-                className={`form-status${newsletterStatus.type === 'success' ? ' is-success' : ''}${newsletterStatus.type === 'error' ? ' is-error' : ''}`}
-                role="status"
-              >
-                {newsletterStatus.type === 'success' ? <Icon name="circle-check" size={15} /> : null}
-                {newsletterStatus.type === 'error' ? <Icon name="circle-alert" size={15} /> : null}
-                {newsletterStatus.text}
-              </div>
+              {newsletterOpen ? (
+                <div
+                  className={`form-status${newsletterStatus.type === 'success' ? ' is-success' : ''}${newsletterStatus.type === 'error' ? ' is-error' : ''}`}
+                  role="status"
+                >
+                  {newsletterStatus.type === 'success' ? <Icon name="circle-check" size={15} /> : null}
+                  {newsletterStatus.type === 'error' ? <Icon name="circle-alert" size={15} /> : null}
+                  {newsletterStatus.text}
+                </div>
+              ) : (
+                <p className="sub" data-newsletter-closed>
+                  {d.newsletter.closed}
+                </p>
+              )}
             </div>
-            <form onSubmit={handleNewsletterSubmit}>
-              <Input type="email" placeholder={d.newsletter.placeholder} aria-label={d.contact.emailLabel} name="email" required />
-              {siteKey ? (
-                <TurnstileWidget ref={newsletterWidget} siteKey={siteKey} action="newsletter" lang={lang} label={d.turnstile.newsletterLabel} />
-              ) : null}
-              <Button type="submit" loading={newsletterStatus.type === 'sending'}>
-                {d.newsletter.subscribe}
-              </Button>
-            </form>
+            {newsletterOpen ? (
+              <form onSubmit={handleNewsletterSubmit}>
+                <Input type="email" placeholder={d.newsletter.placeholder} aria-label={d.contact.emailLabel} name="email" required />
+                {siteKey ? (
+                  <TurnstileWidget ref={newsletterWidget} siteKey={siteKey} action="newsletter" lang={lang} label={d.turnstile.newsletterLabel} />
+                ) : null}
+                <Button type="submit" loading={newsletterStatus.type === 'sending'}>
+                  {d.newsletter.subscribe}
+                </Button>
+              </form>
+            ) : null}
           </div>
         </div>
       </section>
