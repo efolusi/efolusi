@@ -261,8 +261,24 @@ export const privacy = {
     description:
       'Cara PT Efolusi Dunia Teknologi menangani data pribadi di akun Efolusi Anda, di efolusi.com, dan di produk Efolusi yang tidak punya kebijakan privasi sendiri.'
   },
+  /* The three places the newsletter changes the notice (EF114). See legal-en.js. The closed text is the notice as it was
+     before the newsletter was built. */
+  newsletter: {
+    closed: {
+      website: '**Formulir langganan:** saat ini belum menerima pendaftaran. Apa yang Anda ketik di sana tidak disimpan dan tidak dikirim ke mana pun.',
+      brevo: 'email formulir kontak',
+      retention: '',
+      updated: '2 Desember 2026'
+    },
+    open: {
+      website: `**Formulir langganan:** alamat email Anda, hanya dipakai untuk mengirim peluncuran produk dan kabar perusahaan Efolusi beberapa kali setahun. Alamat itu dikirim ke Brevo, yang mengirim tautan konfirmasi ke email Anda. Anda baru masuk daftar langganan setelah membuka tautan itu, jadi tidak ada yang bisa mendaftarkan Anda hanya dengan alamat email Anda, dan kalau tautan tidak dibuka, email langganan tidak dikirim. Setiap email langganan memuat tautan untuk berhenti berlangganan, dan Anda juga bisa menulis ke ${EMAIL}.`,
+      brevo: 'email formulir kontak dan email langganan, yang diproses Brevo atas nama kami sebagai pemroses data',
+      retention: 'Alamat langganan: sampai Anda berhenti berlangganan. Setelah itu alamat hanya kami simpan sebagai entri "berhenti berlangganan", supaya kami tidak mengirim email lagi, kecuali Anda meminta kami menghapusnya.',
+      updated: '3 Desember 2026'
+    }
+  },
   title: 'Pemberitahuan privasi platform Efolusi',
-  metaLine: META_LINE,
+  metaLine: `${ENTITY} · Versi ${LEGAL_VERSION} · Terakhir diperbarui {newsletter.updated}`,
   contentsHead: 'Daftar isi',
   intro: [
     `Pemberitahuan ini menjelaskan data pribadi apa yang dikumpulkan ${ENTITY} ("Efolusi", "kami"), untuk apa, dengan siapa kami membagikannya, berapa lama kami menyimpannya, dan bagaimana Anda bisa mengendalikannya. Kami bertanggung jawab atas data itu sebagai pengendalinya. Kami tidak menjual data pribadi.`
@@ -304,7 +320,7 @@ export const privacy = {
         {
           ul: [
             '**Formulir kontak:** nama, alamat email, dan pesan Anda, dikirim kepada kami lewat email melalui Brevo supaya kami bisa membaca dan membalasnya.',
-            '**Formulir newsletter:** saat ini belum menerima pendaftaran. Apa yang Anda ketik di sana tidak disimpan dan tidak dikirim ke mana pun.',
+            '{newsletter.website}',
             '**Bahasa:** cookie bernama lang mengingat apakah Anda membaca situs dalam Bahasa Indonesia atau Inggris, selama satu tahun.',
             '**Tema:** pilihan terang atau gelap Anda hanya disimpan di browser.',
             '**Status masuk:** situs ini bertanya ke my.efolusi.com apakah Anda sedang masuk, supaya header bisa menampilkan akun Anda. Cookie akun Anda ikut terkirim dalam permintaan itu, dan efolusi.com tidak menyimpan apa pun darinya.',
@@ -375,7 +391,7 @@ export const privacy = {
         'Kami membagikan data pribadi hanya sejauh diperlukan untuk menjalankan produk:',
         {
           ul: [
-            '**Penyedia layanan:** Cloudflare (pengiriman dan perlindungan jaringan), Resend (email akun dan produk), Brevo (email formulir kontak), Have I Been Pwned (pemeriksaan kata sandi bocor), dan layanan pembayaran kami Efolusi Pay beserta mitra pembayarannya saat Anda membeli paket: Mayar untuk pembayaran di Indonesia dan NOWPayments untuk pembayaran kripto. Lihat [halaman kepercayaan Efolusi Pay](/{lang}/trust#sub-processors).',
+            '**Penyedia layanan:** Cloudflare (pengiriman dan perlindungan jaringan), Resend (email akun dan produk), Brevo ({newsletter.brevo}), Have I Been Pwned (pemeriksaan kata sandi bocor), dan layanan pembayaran kami Efolusi Pay beserta mitra pembayarannya saat Anda membeli paket: Mayar untuk pembayaran di Indonesia dan NOWPayments untuk pembayaran kripto. Lihat [halaman kepercayaan Efolusi Pay](/{lang}/trust#sub-processors).',
             '**Penyedia AI:** seperti dijelaskan di bagian Penyedia AI.',
             '**Penyedia masuk:** Google dan GitHub, hanya bila Anda memilih masuk lewat salah satunya. Penyedia itu tahu bahwa Anda masuk ke Efolusi. Data yang mereka simpan mengikuti kebijakan privasi mereka sendiri.',
             '**Pihak ketiga yang Anda tuju lewat produk:** situs, API, host, webhook, dan kanal yang Anda atur.',
@@ -396,6 +412,7 @@ export const privacy = {
           ul: [
             'Sesi akun: 30 hari. Peristiwa keamanan akun: dua tahun.',
             'Riwayat pemeriksaan Komando: 30 hari.',
+            '{newsletter.retention}',
             'Cadangan akun Efolusi: 14 hari. Data yang sudah dihapus bisa tetap ada di cadangan sampai cadangan itu kedaluwarsa.'
           ]
         }

@@ -268,8 +268,25 @@ export const privacy = {
     description:
       'How PT Efolusi Dunia Teknologi handles personal data in your Efolusi account, on efolusi.com, and in the Efolusi products that do not have their own privacy policy.'
   },
+  /* The three places the newsletter changes the notice (EF114). `withNewsletter` in app/lib/legal-newsletter.js picks
+     `closed` or `open` with the same function the home page form reads, so the text is true in both states. The
+     closed text is the notice as it was before the newsletter was built. */
+  newsletter: {
+    closed: {
+      website: '**Newsletter form:** it is not accepting sign-ups at the moment. What you type into it is not stored or sent anywhere.',
+      brevo: 'contact form emails',
+      retention: '',
+      updated: '2 December 2026'
+    },
+    open: {
+      website: `**Newsletter form:** your email address, used only to send you Efolusi product launches and company news a few times a year. It goes to Brevo, which emails you a confirmation link. You are on the newsletter list only after you open that link, so nobody can sign you up with your address alone, and if you never open it you get no newsletter. Every newsletter email has a link to unsubscribe, and you can also write to ${EMAIL}.`,
+      brevo: 'contact form emails and the newsletter, which Brevo handles on our behalf as our data processor',
+      retention: 'Newsletter address: until you unsubscribe. After that we keep it only as an "unsubscribed" entry, so we do not email you again, unless you ask us to delete it.',
+      updated: '3 December 2026'
+    }
+  },
   title: 'Efolusi platform privacy notice',
-  metaLine: META_LINE,
+  metaLine: `${ENTITY} · Version ${LEGAL_VERSION} · Last updated {newsletter.updated}`,
   contentsHead: 'Contents',
   intro: [
     `This notice explains what personal data ${ENTITY} ("Efolusi", "we") collects, why, who we share it with, how long we keep it, and how you can control it. We are responsible for that data as its controller. We do not sell personal data.`
@@ -311,7 +328,7 @@ export const privacy = {
         {
           ul: [
             '**Contact form:** your name, email address and message, delivered to us by email through Brevo so we can read and reply.',
-            '**Newsletter form:** it is not accepting sign-ups at the moment. What you type into it is not stored or sent anywhere.',
+            '{newsletter.website}',
             '**Language:** a cookie named lang remembers whether you read the site in English or Indonesian, for one year.',
             '**Theme:** your light or dark choice is stored in your browser only.',
             '**Sign-in status:** the site asks my.efolusi.com whether you are signed in, so the header can show your account. Your account cookie goes with that request, and efolusi.com stores nothing from it.',
@@ -382,7 +399,7 @@ export const privacy = {
         'We share personal data only as needed to run the products:',
         {
           ul: [
-            '**Service providers:** Cloudflare (network delivery and protection), Resend (account and product emails), Brevo (contact form emails), Have I Been Pwned (the breached password check), and our payment service Efolusi Pay with its payment partners when you buy a plan: Mayar for payments in Indonesia and NOWPayments for crypto payments. See the [Efolusi Pay trust page](/{lang}/trust#sub-processors).',
+            '**Service providers:** Cloudflare (network delivery and protection), Resend (account and product emails), Brevo ({newsletter.brevo}), Have I Been Pwned (the breached password check), and our payment service Efolusi Pay with its payment partners when you buy a plan: Mayar for payments in Indonesia and NOWPayments for crypto payments. See the [Efolusi Pay trust page](/{lang}/trust#sub-processors).',
             '**AI providers:** as described under AI providers.',
             '**Sign-in providers:** Google and GitHub, only if you choose to sign in with one of them. That provider knows that you signed in to Efolusi. The data they keep follows their own privacy policy.',
             '**Third parties you point a product at:** the websites, APIs, hosts, webhooks and channels you set up.',
@@ -403,6 +420,7 @@ export const privacy = {
           ul: [
             'Account sessions: 30 days. Account security events: two years.',
             'Komando check history: 30 days.',
+            '{newsletter.retention}',
             'Efolusi account backups: 14 days. Deleted data can remain in backups until those backups expire.'
           ]
         }
