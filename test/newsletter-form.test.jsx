@@ -1,0 +1,197 @@
+// @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getDictionary, locales } from '../app/dictionaries/config.js';
+import { newsletterOpen } from '../app/api/_lib/newsletter.js';
+import { POST } from '../app/api/newsletter/route.js';
+
+vi.mock('next/navigation', () => ({ usePathname: () => '/en' }));
+// social-icons.js holds JSX in a .js file, which Vitest does not transform; the icons are not under test.
+vi.mock('../app/lib/social-icons.js', () => ({ SocialIcon: () => null }));
+const { default: HomeClient } = await import('../app/components/HomeClient.jsx');
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+/* EF79: the newsletter form is shown only while the route can work. The page reads the same function as the
+   route (readNewsletterConfig), and these tests hold the two together: a form that is shown for a route that
+   answers 503 fails here. */
+
+const read = (path) => readFileSync(path, 'utf8');
+const BREVO_DOI = 'https://api.brevo.com/v3/contacts/doubleOptinConfirmation';
+
+const FULL = {
+  BREVO_API_KEY: 'test-brevo-key',
+  BREVO_NEWSLETTER_LIST_ID: '7',
+  BREVO_NEWSLETTER_TEMPLATE_ID: '12',
+  BREVO_NEWSLETTER_REDIRECT_URL: 'https://efolusi.com/newsletter/confirmed',
+  EFOLUSI_EXTERNAL_ORIGIN: 'https://efolusi.com',
+  TURNSTILE_SECRET_KEY: ''
+};
+
+let host;
+let root;
+
+beforeEach(() => {
+  host = document.createElement('div');
+  document.body.appendChild(host);
+  root = createRoot(host);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+const mount = async (lang, open) => {
+  const d = getDictionary(lang);
+  await act(async () => {
+    root.render(createElement(HomeClient, { d: d.home, common: d.common, lang, newsletterOpen: open }));
+  });
+  return host.querySelector('section[aria-label="Newsletter"]');
+};
+
+describe.each(locales)('the home page newsletter section (%s)', (lang) => {
+  const d = getDictionary(lang).home.newsletter;
+
+  it('keeps its heading, its place and its sub line, and shows one plain sentence instead of a form while the newsletter is closed', async () => {
+    const section = await mount(lang, false);
+    expect(section).not.toBeNull();
+    expect(section.querySelector('h3').textContent).toContain(d.titleEm);
+    expect(section.textContent).toContain(d.sub);
+    expect(section.querySelector('form')).toBeNull();
+    expect(section.querySelector('input')).toBeNull();
+    expect(section.querySelector('button')).toBeNull();
+    expect(section.querySelectorAll('[data-newsletter-closed]')).toHaveLength(1);
+    expect(section.querySelector('[data-newsletter-closed]').textContent).toBe(d.closed);
+    // Where it stands: between the home sections, as before.
+    expect(section.nextElementSibling.className).toContain('closer');
+  });
+
+  it('shows the form once the newsletter is open, and no closed sentence', async () => {
+    const section = await mount(lang, true);
+    expect(section.querySelector('form')).not.toBeNull();
+    expect(section.querySelector('input[type="email"]')).not.toBeNull();
+    expect(section.querySelector('button[type="submit"]')).not.toBeNull();
+    expect(section.querySelector('[data-newsletter-closed]')).toBeNull();
+    expect(section.textContent).not.toContain(d.closed);
+  });
+
+  it('is closed when the page says nothing', async () => {
+    const dict = getDictionary(lang);
+    await act(async () => {
+      root.render(createElement(HomeClient, { d: dict.home, common: dict.common, lang }));
+    });
+    expect(host.querySelector('section[aria-label="Newsletter"] form')).toBeNull();
+  });
+});
+
+describe('the page and the route agree', () => {
+  const cases = [
+    ['all three settings and the key', FULL, true],
+    ['no list id', { ...FULL, BREVO_NEWSLETTER_LIST_ID: '' }, false],
+    ['no template id', { ...FULL, BREVO_NEWSLETTER_TEMPLATE_ID: '' }, false],
+    ['no redirect address', { ...FULL, BREVO_NEWSLETTER_REDIRECT_URL: '' }, false],
+    ['no API key', { ...FULL, BREVO_API_KEY: '' }, false],
+    ['no site origin', { ...FULL, EFOLUSI_EXTERNAL_ORIGIN: '' }, false],
+    ['a list id that is not a number', { ...FULL, BREVO_NEWSLETTER_LIST_ID: 'abc' }, false],
+    ['a redirect address on another site', { ...FULL, BREVO_NEWSLETTER_REDIRECT_URL: 'https://evil.example/x' }, false],
+    ['nothing set (today)', { BREVO_API_KEY: 'test-brevo-key', EFOLUSI_EXTERNAL_ORIGIN: 'https://efolusi.com' }, false]
+  ];
+
+  it.each(cases)('%s: the form is shown exactly when the route reaches Brevo', async (_name, env, expected) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubEnv('ALLOW_UNBOUND_RATE_LIMIT_IN_DEVELOPMENT', 'true');
+    for (const name of Object.keys(FULL)) vi.stubEnv(name, '');
+    for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
+
+    const reached = [];
+    vi.stubGlobal('fetch', async (url) => {
+      reached.push(url);
+      return new Response('{}', { status: 201 });
+    });
+    const res = await POST(
+      new Request('https://efolusi.com/api/newsletter', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: 'ada@example.com' })
+      })
+    );
+    const routeWorks = reached.includes(BREVO_DOI) && res.status === 200;
+
+    const section = await mount('en', newsletterOpen(process.env));
+    const formShown = section.querySelector('form') !== null;
+
+    expect(routeWorks).toBe(expected);
+    expect(formShown).toBe(routeWorks);
+    if (!routeWorks) expect(res.status).toBe(503);
+  });
+
+  it('wires the page to the same function the route reads', () => {
+    expect(read('app/[lang]/page.js')).toContain('newsletterOpen={newsletterOpen()}');
+    expect(read('app/[lang]/page.js')).toContain("from '../api/_lib/newsletter.js'");
+    expect(read('app/api/newsletter/route.js')).toContain("from '../_lib/newsletter.js'");
+    expect(read('app/api/newsletter/route.js')).toContain('readNewsletterConfig()');
+  });
+});
+
+describe('what a person reads', () => {
+  it.each(locales)('has the closed and the confirmed texts in %s', (lang) => {
+    const d = getDictionary(lang);
+    for (const text of [d.home.newsletter.closed, d.home.newsletter.success, d.newsletterConfirmed.heroA, d.newsletterConfirmed.lede, d.newsletterConfirmed.home]) {
+      expect(typeof text).toBe('string');
+      expect(text.length).toBeGreaterThan(0);
+      expect(text).not.toMatch(/[—–]/);
+    }
+  });
+
+  it('says the owner-approved closed sentences exactly (2026-12-03)', () => {
+    expect(getDictionary('en').home.newsletter.closed).toBe("The newsletter isn't open yet. Check back soon.");
+    expect(getDictionary('id').home.newsletter.closed).toBe('Langganan belum dibuka. Silakan cek lagi nanti.');
+  });
+
+  it('uses langganan, never the English word, in the Indonesian running text of the form and the confirmation page', () => {
+    const id = getDictionary('id');
+    const texts = [id.home.newsletter.sub, id.home.newsletter.success, id.home.newsletter.closed, id.home.newsletter.errSend, id.home.turnstile.newsletterLabel, id.newsletterConfirmed.meta.description, id.newsletterConfirmed.lede, id.newsletterConfirmed.heroA];
+    for (const text of texts) expect(text).not.toMatch(/newsletter/i);
+    expect(id.newsletterConfirmed.lede).toContain('berhenti berlangganan');
+  });
+
+  it('no longer says "you are on the list" before the person confirmed', () => {
+    for (const lang of locales) {
+      expect(getDictionary(lang).home.newsletter.success).toMatch(/(inbox|kotak masuk)/);
+    }
+  });
+});
+
+describe('the confirmation page', () => {
+  const page = read('app/[lang]/newsletter/confirmed/page.js');
+
+  it('stands in the site shell like its sibling pages, with the same header and footer', () => {
+    expect(page).toContain('<SiteHeader lang={lang}');
+    expect(page).toContain('<SiteFooter lang={lang}');
+    expect(page).toContain('className="page-hero"');
+    expect(read('app/[lang]/about/page.js')).toContain('className="page-hero"');
+  });
+
+  it('centres its button under the centred heading, as the 404 does', () => {
+    expect(page).toContain('className="newsletter-confirmed"');
+    expect(read('app/globals.css')).toMatch(/\.newsletter-confirmed \.hero-actions \{[^}]*justify-content: center;/);
+    expect(read('app/globals.css')).toMatch(/\.not-found \.hero-actions \{[^}]*justify-content: center;/);
+  });
+
+  it('tells crawlers to stay out and is not in the sitemap', () => {
+    expect(page).toContain('robots: { index: false, follow: false }');
+    expect(read('app/sitemap.js')).not.toContain('newsletter');
+  });
+
+  it('is reached by the address the setting names, which is on the site host', () => {
+    expect(FULL.BREVO_NEWSLETTER_REDIRECT_URL).toBe('https://efolusi.com/newsletter/confirmed');
+    expect(newsletterOpen(FULL)).toBe(true);
+    expect(read('README.md')).toContain('https://efolusi.com/newsletter/confirmed');
+  });
+});

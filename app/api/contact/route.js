@@ -19,6 +19,14 @@ export function parseSender(raw) {
   return { name: 'Efolusi website', email: raw };
 }
 
+/* Only a short plain code from the mail service reaches a log line, never its message (it can hold an address). */
+function safeCode(value) {
+  return typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value) ? value : 'no code';
+}
+
+/* A failed send is logged as one of three kinds, so the log says what to fix without holding personal data:
+   not configured (names of the missing settings), refused by the mail service (its status and code), or an
+   exception (its name only; the message could hold request details). */
 export async function POST(req) {
   try {
     if (!isSameOrigin(req)) {
@@ -59,8 +67,9 @@ export async function POST(req) {
     const to = String(process.env.EMAIL_TO || '').trim();
     const from = String(process.env.EMAIL_FROM || '').trim();
 
-    if (!apiKey || !to || !from) {
-      console.error('Contact form not configured: BREVO_API_KEY, EMAIL_TO and EMAIL_FROM are required');
+    const missing = [['BREVO_API_KEY', apiKey], ['EMAIL_TO', to], ['EMAIL_FROM', from]].filter(([, value]) => !value).map(([name]) => name);
+    if (missing.length > 0) {
+      console.error(`Contact not sent: not configured, missing ${missing.join(', ')}`);
       return new Response(JSON.stringify({ ok: false, error: 'Contact form not configured' }), { status: 500 });
     }
 
@@ -82,14 +91,14 @@ export async function POST(req) {
     });
 
     if (!response.ok) {
-      const data = await response.json().catch(() => ({}));
-      console.error('Brevo contact error', response.status, data);
+      const data = await response.json().catch(() => null);
+      console.error(`Contact not sent: the mail service refused, status ${response.status}, code ${safeCode(data?.code)}`);
       return new Response(JSON.stringify({ ok: false, error: 'Send failed' }), { status: 502 });
     }
 
     return new Response(JSON.stringify({ ok: true }), { status: 200 });
   } catch (err) {
-    console.error('Contact send error', err);
+    console.error(`Contact not sent: exception ${err instanceof Error ? err.name : 'error'}`);
     return new Response(JSON.stringify({ ok: false, error: 'Send failed' }), { status: 500 });
   }
 }

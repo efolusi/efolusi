@@ -1398,6 +1398,13 @@ main[tabindex='-1']:focus {
   margin-top: 32px;
 }
 
+/* ---------- Newsletter confirmed (EF79): the 404's centred button ---------- */
+
+.newsletter-confirmed .hero-actions {
+  justify-content: center;
+  margin-top: 32px;
+}
+
 /* ---------- Ecosystem section (home) ---------- */
 
 .eco-grid {
