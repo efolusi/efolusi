@@ -83,7 +83,8 @@ EMAIL_TO=
 EMAIL_FROM=
 TURNSTILE_SECRET_KEY=
 BREVO_NEWSLETTER_LIST_ID=
-BREVO_NEWSLETTER_TEMPLATE_ID=
+BREVO_NEWSLETTER_TEMPLATE_ID_ID=
+BREVO_NEWSLETTER_TEMPLATE_ID_EN=
 BREVO_NEWSLETTER_REDIRECT_URL=
 ```
 
@@ -114,15 +115,18 @@ The page CSP allows `https://challenges.cloudflare.com` in `script-src` and `fra
 
 ### Newsletter
 
-The newsletter form posts to `app/api/newsletter/route.js`, which asks Brevo's double opt-in endpoint (`POST /v3/contacts/doubleOptinConfirmation`, [documentation](https://developers.brevo.com/reference/createdoicontact)) to mail the person a confirmation link. The person is on the list only after opening it, and then lands on `/newsletter/confirmed` (English and Indonesian). The route answers the same for a new address and one that is already a contact.
+The newsletter form posts to `app/api/newsletter/route.js`, which asks Brevo's double opt-in endpoint (`POST /v3/contacts/doubleOptinConfirmation`, [documentation](https://developers.brevo.com/reference/createdoicontact)) to mail the person a confirmation link. The person is on the list only after opening it, and then lands on `/en/newsletter/confirmed` or `/id/newsletter/confirmed`. The route answers the same for a new address and one that is already a contact.
 
-Three Worker secrets open the newsletter, all optional in the deploy. Until all three are set and valid the route answers 503 `newsletter_closed` without reading the body, and the home page shows one sentence in place of the form (both read `readNewsletterConfig` in `app/api/_lib/newsletter.js`, so the form is never shown for a route that cannot work).
+Four Worker secrets open the newsletter, all optional in the deploy. Until all four are set and valid the route answers 503 `newsletter_closed` without reading the body, and the home page shows one sentence in place of the form (both read `readNewsletterConfig` in `app/api/_lib/newsletter.js`, so the form is never shown for a route that cannot work).
 
 - `BREVO_NEWSLETTER_LIST_ID`, the id of the Brevo list the confirmed contacts join
-- `BREVO_NEWSLETTER_TEMPLATE_ID`, the id of the double opt-in template; its body holds the tag `{{ params.DOIurl }}`
-- `BREVO_NEWSLETTER_REDIRECT_URL`, an https address on the host of `EFOLUSI_EXTERNAL_ORIGIN`, in production `https://efolusi.com/newsletter/confirmed`
+- `BREVO_NEWSLETTER_TEMPLATE_ID_ID`, the id of the Indonesian double opt-in template; its body holds the tag `{{ params.DOIurl }}`
+- `BREVO_NEWSLETTER_TEMPLATE_ID_EN`, the id of the English double opt-in template; same tag
+- `BREVO_NEWSLETTER_REDIRECT_URL`, an https address on the host of `EFOLUSI_EXTERNAL_ORIGIN`, without a language, in production `https://efolusi.com/newsletter/confirmed`
 
-`BREVO_API_KEY` is the same key as the contact form's. Setting steps in Brevo and in GitHub are in the pull request text of EF79.
+Brevo's call takes one template and has no language field, so there is one mail per language. The form sends the language of the page it is shown in (`id` or `en`); the route sends that language's template and puts the language in front of the redirect path (`/id/newsletter/confirmed` or `/en/newsletter/confirmed`), so the person lands on the confirmed page in the language of the mail. The server accepts only `id` or `en` and falls back to the default language (`en`) for anything else; the request never carries a template id or an address.
+
+`BREVO_API_KEY` is the same key as the contact form's. Setting steps in Brevo and in GitHub are in the pull request text of EF118.
 
 ## Project Structure
 
@@ -132,7 +136,7 @@ app/
     _lib/guard.js         Shared endpoint protections (origin check, rate limit)
     _lib/turnstile.js     Turnstile check on the server (the gate of both forms)
     contact/route.js      Contact form endpoint (Brevo transactional email)
-    newsletter/route.js   Newsletter signup endpoint (Brevo double opt-in), closed until its three settings exist
+    newsletter/route.js   Newsletter signup endpoint (Brevo double opt-in), closed until its four settings exist
   about|careers|brand|token/page.js
                         The subpages, each with its own copy at the top
   privacy|terms|dpa|sla|aup|cookie|trust/page.js
@@ -187,7 +191,7 @@ refuses a commit that is not on `main`, runs the tests, builds, and deploys with
 the `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable of the
 `production` environment, which only `v*` tags may deploy to. The same environment holds
 the Worker secrets `BREVO_API_KEY`, `EMAIL_FROM` and `EMAIL_TO`; the deploy
-stops when one is missing. `TURNSTILE_SECRET_KEY` and the three `BREVO_NEWSLETTER_*` secrets are optional and are uploaded only when set
+stops when one is missing. `TURNSTILE_SECRET_KEY` and the four `BREVO_NEWSLETTER_*` secrets are optional and are uploaded only when set
 (see [Security check](#security-check-cloudflare-turnstile) and [Newsletter](#newsletter)); removing it from GitHub does not remove it from the Worker.
 
 Every change lands through a pull request into the protected `main` branch.

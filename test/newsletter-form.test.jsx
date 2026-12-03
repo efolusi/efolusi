@@ -24,7 +24,8 @@ const BREVO_DOI = 'https://api.brevo.com/v3/contacts/doubleOptinConfirmation';
 const FULL = {
   BREVO_API_KEY: 'test-brevo-key',
   BREVO_NEWSLETTER_LIST_ID: '7',
-  BREVO_NEWSLETTER_TEMPLATE_ID: '12',
+  BREVO_NEWSLETTER_TEMPLATE_ID_ID: '21',
+  BREVO_NEWSLETTER_TEMPLATE_ID_EN: '12',
   BREVO_NEWSLETTER_REDIRECT_URL: 'https://efolusi.com/newsletter/confirmed',
   EFOLUSI_EXTERNAL_ORIGIN: 'https://efolusi.com',
   TURNSTILE_SECRET_KEY: ''
@@ -92,9 +93,10 @@ describe.each(locales)('the home page newsletter section (%s)', (lang) => {
 
 describe('the page and the route agree', () => {
   const cases = [
-    ['all three settings and the key', FULL, true],
+    ['the key, the list, both templates and the redirect address', FULL, true],
     ['no list id', { ...FULL, BREVO_NEWSLETTER_LIST_ID: '' }, false],
-    ['no template id', { ...FULL, BREVO_NEWSLETTER_TEMPLATE_ID: '' }, false],
+    ['no Indonesian template id', { ...FULL, BREVO_NEWSLETTER_TEMPLATE_ID_ID: '' }, false],
+    ['no English template id', { ...FULL, BREVO_NEWSLETTER_TEMPLATE_ID_EN: '' }, false],
     ['no redirect address', { ...FULL, BREVO_NEWSLETTER_REDIRECT_URL: '' }, false],
     ['no API key', { ...FULL, BREVO_API_KEY: '' }, false],
     ['no site origin', { ...FULL, EFOLUSI_EXTERNAL_ORIGIN: '' }, false],
@@ -129,6 +131,27 @@ describe('the page and the route agree', () => {
     expect(routeWorks).toBe(expected);
     expect(formShown).toBe(routeWorks);
     if (!routeWorks) expect(res.status).toBe(503);
+  });
+
+  it.each(locales)('the form in %s sends the language it is shown in, and nothing else that picks a template', async (lang) => {
+    vi.stubEnv('ALLOW_UNBOUND_RATE_LIMIT_IN_DEVELOPMENT', 'true');
+    const posted = [];
+    vi.stubGlobal('fetch', async (url, init) => {
+      posted.push({ url, body: JSON.parse(init.body) });
+      return Response.json({ ok: true });
+    });
+    const section = await mount(lang, true);
+    const input = section.querySelector('input[type="email"]');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'ada@example.com');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+      section.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    await vi.waitFor(() => expect(posted).toHaveLength(1));
+    expect(posted[0].url).toBe('/api/newsletter');
+    expect(posted[0].body).toEqual({ email: 'ada@example.com', lang });
   });
 
   it('wires the page to the same function the route reads', () => {
@@ -189,7 +212,7 @@ describe('the confirmation page', () => {
     expect(read('app/sitemap.js')).not.toContain('newsletter');
   });
 
-  it('is reached by the address the setting names, which is on the site host', () => {
+  it('is reached by the address the setting names with the language in front, which is on the site host', () => {
     expect(FULL.BREVO_NEWSLETTER_REDIRECT_URL).toBe('https://efolusi.com/newsletter/confirmed');
     expect(newsletterOpen(FULL)).toBe(true);
     expect(read('README.md')).toContain('https://efolusi.com/newsletter/confirmed');

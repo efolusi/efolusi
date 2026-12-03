@@ -177,11 +177,19 @@ describe('the Worker secrets the deploy uploads', () => {
     expect(deploy).toContain('TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}');
   });
 
-  it('writes the three newsletter secrets only when they are set, and a missing one never stops the deploy (EF79)', () => {
-    const newsletter = { BREVO_NEWSLETTER_LIST_ID: '7', BREVO_NEWSLETTER_TEMPLATE_ID: '12', BREVO_NEWSLETTER_REDIRECT_URL: 'https://efolusi.com/newsletter/confirmed' };
-    expect(secretsFile({ ...required, BREVO_NEWSLETTER_LIST_ID: '', BREVO_NEWSLETTER_TEMPLATE_ID: '', BREVO_NEWSLETTER_REDIRECT_URL: '' })).toEqual(required);
+  it('writes the four newsletter secrets only when they are set, and a missing one never stops the deploy (EF79, EF118)', () => {
+    const newsletter = {
+      BREVO_NEWSLETTER_LIST_ID: '7',
+      BREVO_NEWSLETTER_TEMPLATE_ID_ID: '21',
+      BREVO_NEWSLETTER_TEMPLATE_ID_EN: '12',
+      BREVO_NEWSLETTER_REDIRECT_URL: 'https://efolusi.com/newsletter/confirmed'
+    };
+    const blank = Object.fromEntries(Object.keys(newsletter).map((name) => [name, '']));
+    expect(secretsFile({ ...required, ...blank })).toEqual(required);
     expect(secretsFile({ ...required, ...newsletter })).toEqual({ ...required, ...newsletter });
     expect(secretsFile({ ...required, BREVO_NEWSLETTER_LIST_ID: '7' })).toEqual({ ...required, BREVO_NEWSLETTER_LIST_ID: '7' });
+    expect(secretsFile({ ...required, BREVO_NEWSLETTER_TEMPLATE_ID: '12' })).toEqual(required);
+    expect(deploy).not.toMatch(/BREVO_NEWSLETTER_TEMPLATE_ID(?!_)/);
     for (const name of Object.keys(newsletter)) expect(deploy).toContain(`${name}: \${{ secrets.${name} }}`);
   });
 });
