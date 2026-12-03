@@ -263,7 +263,7 @@ const id = {
       errEmail: 'Masukkan alamat email yang valid.',
       success: 'Periksa kotak masuk email. Kami mengirim tautan untuk mengonfirmasi langganan.',
       errSend: 'Belum bisa mendaftarkan Anda. Coba lagi sebentar lagi.',
-      closed: 'Newsletter belum dibuka. Silakan cek lagi nanti.'
+      closed: 'Langganan belum dibuka. Silakan cek lagi nanti.'
     },
     // Pemeriksaan keamanan (Cloudflare Turnstile) di formulir kontak dan langganan.
     turnstile: {
@@ -285,12 +285,12 @@ const id = {
   newsletterConfirmed: {
     meta: {
       title: 'Langganan dikonfirmasi · Efolusi',
-      description: 'Alamat email sudah dikonfirmasi. Newsletter Efolusi akan dikirim ke alamat ini.'
+      description: 'Alamat email sudah dikonfirmasi. Kabar dari Efolusi akan dikirim ke alamat ini.'
     },
     heroA: 'Langganan',
     heroEm: 'berhasil',
     heroB: '.',
-    lede: 'Terima kasih sudah mengonfirmasi. Kami menulis beberapa kali setahun, dan setiap email memuat tautan untuk berhenti.',
+    lede: 'Terima kasih sudah mengonfirmasi. Kami menulis beberapa kali setahun, dan setiap email memuat tautan untuk berhenti berlangganan.',
     home: 'Kembali ke beranda'
   },
 

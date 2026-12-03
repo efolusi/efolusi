@@ -149,6 +149,18 @@ describe('what a person reads', () => {
     }
   });
 
+  it('says the owner-approved closed sentences exactly (2026-12-03)', () => {
+    expect(getDictionary('en').home.newsletter.closed).toBe("The newsletter isn't open yet. Check back soon.");
+    expect(getDictionary('id').home.newsletter.closed).toBe('Langganan belum dibuka. Silakan cek lagi nanti.');
+  });
+
+  it('uses langganan, never the English word, in the Indonesian running text of the form and the confirmation page', () => {
+    const id = getDictionary('id');
+    const texts = [id.home.newsletter.sub, id.home.newsletter.success, id.home.newsletter.closed, id.home.newsletter.errSend, id.home.turnstile.newsletterLabel, id.newsletterConfirmed.meta.description, id.newsletterConfirmed.lede, id.newsletterConfirmed.heroA];
+    for (const text of texts) expect(text).not.toMatch(/newsletter/i);
+    expect(id.newsletterConfirmed.lede).toContain('berhenti berlangganan');
+  });
+
   it('no longer says "you are on the list" before the person confirmed', () => {
     for (const lang of locales) {
       expect(getDictionary(lang).home.newsletter.success).toMatch(/(inbox|kotak masuk)/);
