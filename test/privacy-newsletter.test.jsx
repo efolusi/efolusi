@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+import { LEGAL_VERSION } from '../app/dictionaries/legal-en.js';
 import { getDictionary, locales } from '../app/dictionaries/config.js';
 import { newsletterOpen } from '../app/api/_lib/newsletter.js';
 import { withNewsletter } from '../app/lib/legal-newsletter.js';
@@ -28,7 +29,8 @@ const noticeText = (lang, open) => textOf(withNewsletter(getDictionary(lang).pri
 const OPEN_ENV = {
   BREVO_API_KEY: 'test-key',
   BREVO_NEWSLETTER_LIST_ID: '7',
-  BREVO_NEWSLETTER_TEMPLATE_ID: '12',
+  BREVO_NEWSLETTER_TEMPLATE_ID_ID: '12',
+  BREVO_NEWSLETTER_TEMPLATE_ID_EN: '13',
   BREVO_NEWSLETTER_REDIRECT_URL: 'https://efolusi.com/newsletter/confirmed',
   EFOLUSI_EXTERNAL_ORIGIN: 'https://efolusi.com'
 };
@@ -52,12 +54,32 @@ describe.each(locales)('the privacy notice (%s)', (lang) => {
     expect(text).not.toMatch(/unsubscribe|berhenti berlangganan/);
   });
 
+  it('says "langganan" for the Indonesian thing in both states, and keeps "newsletter" in English', () => {
+    for (const open of [false, true]) {
+      const text = noticeText(lang, open);
+      if (lang === 'id') {
+        expect(text).toContain('Formulir langganan');
+        expect(text).not.toMatch(/Formulir newsletter|daftar newsletter|email newsletter|Alamat newsletter/);
+      } else {
+        expect(text).toContain('Newsletter form');
+      }
+    }
+    expect(noticeText(lang, true)).toMatch(lang === 'en' ? /newsletter list/ : /daftar langganan/);
+  });
+
+  it('shows the old "Last updated" date while closed and 3 December 2026 when open; the version stays', () => {
+    const meta = (open) => withNewsletter(privacy, open).metaLine;
+    expect(meta(false)).toContain(lang === 'en' ? 'Last updated 2 December 2026' : 'Terakhir diperbarui 2 Desember 2026');
+    expect(meta(true)).toContain(lang === 'en' ? 'Last updated 3 December 2026' : 'Terakhir diperbarui 3 Desember 2026');
+    for (const open of [false, true]) expect(meta(open)).toContain(LEGAL_VERSION);
+  });
+
   it('open: names the address, the purpose, Brevo and its role, double opt-in, unsubscribing and the retention', () => {
     const text = noticeText(lang, true);
     const facts =
       lang === 'en'
         ? [/email address/, /product launches and company news/, /Brevo/, /on our behalf as our data processor/, /only after you open that link/, /link to unsubscribe/, /until you unsubscribe/, /hi@efolusi\.com/]
-        : [/alamat email/, /peluncuran produk dan kabar perusahaan/, /Brevo/, /atas nama kami sebagai pemroses data/, /baru masuk daftar newsletter setelah membuka tautan/, /tautan untuk berhenti berlangganan/, /sampai Anda berhenti berlangganan/, /hi@efolusi\.com/];
+        : [/alamat email/, /peluncuran produk dan kabar perusahaan/, /Brevo/, /atas nama kami sebagai pemroses data/, /baru masuk daftar langganan setelah membuka tautan/, /tautan untuk berhenti berlangganan/, /sampai Anda berhenti berlangganan/, /hi@efolusi\.com/];
     for (const fact of facts) expect(text, String(fact)).toMatch(fact);
     expect(text).not.toMatch(lang === 'en' ? /not accepting sign-ups|not stored or sent anywhere/ : /belum menerima pendaftaran|tidak disimpan dan tidak dikirim ke mana pun/);
   });
@@ -113,7 +135,10 @@ describe('the page and the form agree', () => {
 
   it.each([
     ['all settings', OPEN_ENV, true],
-    ['no template id', { ...OPEN_ENV, BREVO_NEWSLETTER_TEMPLATE_ID: '' }, false],
+    ['no Indonesian template id', { ...OPEN_ENV, BREVO_NEWSLETTER_TEMPLATE_ID_ID: '' }, false],
+    ['no English template id', { ...OPEN_ENV, BREVO_NEWSLETTER_TEMPLATE_ID_EN: '' }, false],
+    ['no list id', { ...OPEN_ENV, BREVO_NEWSLETTER_LIST_ID: '' }, false],
+    ['no redirect address', { ...OPEN_ENV, BREVO_NEWSLETTER_REDIRECT_URL: '' }, false],
     ['nothing set', {}, false]
   ])('%s: the notice text follows what the form does', (_name, env, open) => {
     expect(newsletterOpen(env)).toBe(open);

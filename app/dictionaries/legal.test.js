@@ -108,8 +108,16 @@ describe('platform legal documents', () => {
     // people are not asked for anything new, so the version stays and only the date moves.
     // 2026-12-02: Relay, Loop, Runa and Sanctum left both documents (EF100). Nobody is asked for anything new,
     // so the version stays and only the date moves.
-    for (const doc of [en.terms, en.privacy]) expect(doc.metaLine).toContain('2 December 2026');
-    for (const doc of [id.terms, id.privacy]) expect(doc.metaLine).toContain('2 Desember 2026');
+    // 2026-12-03: the privacy notice carries its date in the newsletter texts (EF114): the old date while the
+    // newsletter is closed, 3 December 2026 from the day it is open. The version stays.
+    expect(en.terms.metaLine).toContain('2 December 2026');
+    expect(id.terms.metaLine).toContain('2 Desember 2026');
+    expect(en.privacy.metaLine).toContain('{newsletter.updated}');
+    expect(id.privacy.metaLine).toContain('{newsletter.updated}');
+    expect(en.privacy.newsletter.closed.updated).toBe('2 December 2026');
+    expect(en.privacy.newsletter.open.updated).toBe('3 December 2026');
+    expect(id.privacy.newsletter.closed.updated).toBe('2 Desember 2026');
+    expect(id.privacy.newsletter.open.updated).toBe('3 Desember 2026');
     expect(JSON.stringify(DOCS)).not.toMatch(/sentry/i);
   });
 

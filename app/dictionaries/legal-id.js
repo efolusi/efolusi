@@ -265,18 +265,20 @@ export const privacy = {
      before the newsletter was built. */
   newsletter: {
     closed: {
-      website: '**Formulir newsletter:** saat ini belum menerima pendaftaran. Apa yang Anda ketik di sana tidak disimpan dan tidak dikirim ke mana pun.',
+      website: '**Formulir langganan:** saat ini belum menerima pendaftaran. Apa yang Anda ketik di sana tidak disimpan dan tidak dikirim ke mana pun.',
       brevo: 'email formulir kontak',
-      retention: ''
+      retention: '',
+      updated: '2 Desember 2026'
     },
     open: {
-      website: `**Formulir newsletter:** alamat email Anda, hanya dipakai untuk mengirim peluncuran produk dan kabar perusahaan Efolusi beberapa kali setahun. Alamat itu dikirim ke Brevo, yang mengirim tautan konfirmasi ke email Anda. Anda baru masuk daftar newsletter setelah membuka tautan itu, jadi tidak ada yang bisa mendaftarkan Anda hanya dengan alamat email Anda, dan kalau tautan tidak dibuka, newsletter tidak dikirim. Setiap email newsletter memuat tautan untuk berhenti berlangganan, dan Anda juga bisa menulis ke ${EMAIL}.`,
-      brevo: 'email formulir kontak dan newsletter, yang diproses Brevo atas nama kami sebagai pemroses data',
-      retention: 'Alamat newsletter: sampai Anda berhenti berlangganan. Setelah itu alamat hanya kami simpan sebagai entri "berhenti berlangganan", supaya kami tidak mengirim email lagi, kecuali Anda meminta kami menghapusnya.'
+      website: `**Formulir langganan:** alamat email Anda, hanya dipakai untuk mengirim peluncuran produk dan kabar perusahaan Efolusi beberapa kali setahun. Alamat itu dikirim ke Brevo, yang mengirim tautan konfirmasi ke email Anda. Anda baru masuk daftar langganan setelah membuka tautan itu, jadi tidak ada yang bisa mendaftarkan Anda hanya dengan alamat email Anda, dan kalau tautan tidak dibuka, email langganan tidak dikirim. Setiap email langganan memuat tautan untuk berhenti berlangganan, dan Anda juga bisa menulis ke ${EMAIL}.`,
+      brevo: 'email formulir kontak dan email langganan, yang diproses Brevo atas nama kami sebagai pemroses data',
+      retention: 'Alamat langganan: sampai Anda berhenti berlangganan. Setelah itu alamat hanya kami simpan sebagai entri "berhenti berlangganan", supaya kami tidak mengirim email lagi, kecuali Anda meminta kami menghapusnya.',
+      updated: '3 Desember 2026'
     }
   },
   title: 'Pemberitahuan privasi platform Efolusi',
-  metaLine: META_LINE,
+  metaLine: `${ENTITY} · Versi ${LEGAL_VERSION} · Terakhir diperbarui {newsletter.updated}`,
   contentsHead: 'Daftar isi',
   intro: [
     `Pemberitahuan ini menjelaskan data pribadi apa yang dikumpulkan ${ENTITY} ("Efolusi", "kami"), untuk apa, dengan siapa kami membagikannya, berapa lama kami menyimpannya, dan bagaimana Anda bisa mengendalikannya. Kami bertanggung jawab atas data itu sebagai pengendalinya. Kami tidak menjual data pribadi.`

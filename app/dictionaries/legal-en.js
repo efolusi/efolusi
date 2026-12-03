@@ -275,16 +275,18 @@ export const privacy = {
     closed: {
       website: '**Newsletter form:** it is not accepting sign-ups at the moment. What you type into it is not stored or sent anywhere.',
       brevo: 'contact form emails',
-      retention: ''
+      retention: '',
+      updated: '2 December 2026'
     },
     open: {
       website: `**Newsletter form:** your email address, used only to send you Efolusi product launches and company news a few times a year. It goes to Brevo, which emails you a confirmation link. You are on the newsletter list only after you open that link, so nobody can sign you up with your address alone, and if you never open it you get no newsletter. Every newsletter email has a link to unsubscribe, and you can also write to ${EMAIL}.`,
       brevo: 'contact form emails and the newsletter, which Brevo handles on our behalf as our data processor',
-      retention: 'Newsletter address: until you unsubscribe. After that we keep it only as an "unsubscribed" entry, so we do not email you again, unless you ask us to delete it.'
+      retention: 'Newsletter address: until you unsubscribe. After that we keep it only as an "unsubscribed" entry, so we do not email you again, unless you ask us to delete it.',
+      updated: '3 December 2026'
     }
   },
   title: 'Efolusi platform privacy notice',
-  metaLine: META_LINE,
+  metaLine: `${ENTITY} · Version ${LEGAL_VERSION} · Last updated {newsletter.updated}`,
   contentsHead: 'Contents',
   intro: [
     `This notice explains what personal data ${ENTITY} ("Efolusi", "we") collects, why, who we share it with, how long we keep it, and how you can control it. We are responsible for that data as its controller. We do not sell personal data.`
