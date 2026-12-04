@@ -327,7 +327,7 @@ const id = {
         href: productById.komando.href,
         problem: 'Server, database, storage, dan cluster masing-masing punya login dan perintah sendiri, dan agen AI yang diberi kata sandinya bisa merusak sesuatu.',
         solution: 'Satu command line di depan semuanya. Kata sandi tersimpan di vault terenkripsi, ia hanya membaca kecuali Anda bilang lain, dan setiap tindakan tercatat.',
-        result: `Open source${withRelease(releases.komando, 'rilis')}. Aplikasi desktop dan mobile menyusul; tidak ada aplikasi web.`
+        result: `Open source${withRelease(releases.komando, 'rilis')}. Aplikasi Komando untuk Mac, iPhone, dan iPad sudah dibuat dan sedang diuji; tidak ada aplikasi web.`
       },
       {
         name: 'Toolips',
