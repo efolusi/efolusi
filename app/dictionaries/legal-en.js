@@ -16,7 +16,7 @@ export const LEGAL_VERSION = '2026-10-16';
 const ENTITY = 'PT Efolusi Dunia Teknologi';
 const ADDRESS = 'Bumi Cikande Indah, Blok D12 No 15, Cikande, Kab. Serang, Banten 42186, Indonesia';
 const EMAIL = '[hi@efolusi.com](mailto:hi@efolusi.com)';
-const META_LINE = `${ENTITY} · Version ${LEGAL_VERSION} · Last updated 2 December 2026`;
+const META_LINE = `${ENTITY} · Version ${LEGAL_VERSION} · Last updated 4 December 2026`;
 const PAGE_META_LINE = `${ENTITY} · Last updated 28 November 2026`;
 const DRAFT = '**Draft: pending legal review and not yet in effect.**';
 
@@ -240,7 +240,7 @@ export const terms = {
         { h3: 'Komando (komando.efolusi.com)', id: 'komando' },
         {
           ul: [
-            '**What it does:** one open-source command line for servers, databases, caches, queues, storage, clusters and VPNs, which you and your AI agent run on your own machine. Passwords stay in an encrypted vault the agent never sees. Desktop and mobile apps come next; there is no web app. Komando does not send alerts.',
+            '**What it does:** one open-source command line for servers, databases, caches, queues, storage, clusters and VPNs, which you and your AI agent run on your own machine. Passwords stay in an encrypted vault, and no komando command shows one to an AI agent; a program that runs as your own user can still read the vault\'s key (komando\'s docs, Settings, Limits). The Komando apps for Mac, iPhone and iPad are built and in testing; there is no web app. Komando does not send alerts.',
             '**Data it processes:** the monitors you add and their targets, check results for the last 30 days (status, response time, status code and a message that can include the IP addresses a target resolves to), and inventory records. Inventory holds no passwords or keys, only a reference you choose.',
             '**AI providers:** none.',
             '**Rules:** monitor only hosts, domains and endpoints that you own or are authorised to monitor. Checks come from our servers with the user agent komando-monitor/1.0. Each account can have up to 50 monitors, and a monitor can be scheduled no more often than once a minute. Do not use Komando to scan ports or to send traffic at a target.',

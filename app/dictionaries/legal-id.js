@@ -9,7 +9,7 @@ import { LEGAL_VERSION } from './legal-en.js';
 const ENTITY = 'PT Efolusi Dunia Teknologi';
 const ADDRESS = 'Bumi Cikande Indah, Blok D12 No 15, Cikande, Kab. Serang, Banten 42186, Indonesia';
 const EMAIL = '[hi@efolusi.com](mailto:hi@efolusi.com)';
-const META_LINE = `${ENTITY} · Versi ${LEGAL_VERSION} · Terakhir diperbarui 2 Desember 2026`;
+const META_LINE = `${ENTITY} · Versi ${LEGAL_VERSION} · Terakhir diperbarui 4 Desember 2026`;
 const PAGE_META_LINE = `${ENTITY} · Terakhir diperbarui 28 November 2026`;
 const DRAFT = '**Draf: belum ditinjau hukum dan belum berlaku.**';
 
@@ -233,7 +233,7 @@ export const terms = {
         { h3: 'Komando (komando.efolusi.com)', id: 'komando' },
         {
           ul: [
-            '**Fungsinya:** satu command line open source untuk server, database, cache, antrean, storage, cluster, dan VPN, yang Anda dan agen AI Anda jalankan di komputer Anda sendiri. Kata sandi tersimpan di vault terenkripsi yang tidak pernah dilihat agen. Aplikasi desktop dan mobile menyusul; tidak ada aplikasi web. Komando tidak mengirim peringatan.',
+            '**Fungsinya:** satu command line open source untuk server, database, cache, antrean, storage, cluster, dan VPN, yang Anda dan agen AI Anda jalankan di komputer Anda sendiri. Kata sandi tersimpan di vault terenkripsi, dan tidak ada perintah komando yang menampilkannya kepada agen AI; program yang berjalan sebagai pengguna Anda sendiri tetap bisa membaca key vault itu (dokumentasi komando, Settings, Limits). Aplikasi Komando untuk Mac, iPhone, dan iPad sudah dibuat dan sedang diuji; tidak ada aplikasi web. Komando tidak mengirim peringatan.',
             '**Data yang diproses:** monitor yang Anda tambahkan beserta targetnya, hasil pemeriksaan 30 hari terakhir (status, waktu respons, kode status, dan pesan yang bisa memuat alamat IP hasil resolusi target), serta catatan inventaris. Inventaris tidak menyimpan kata sandi atau kunci, hanya referensi yang Anda pilih.',
             '**Penyedia AI:** tidak ada.',
             '**Aturan:** pantau hanya host, domain, dan endpoint milik Anda atau yang Anda diberi izin untuk memantaunya. Pemeriksaan dikirim dari server kami dengan user agent komando-monitor/1.0. Tiap akun bisa punya hingga 50 monitor, dan sebuah monitor paling sering dijadwalkan sekali per menit. Jangan memakai Komando untuk memindai port atau membanjiri target dengan lalu lintas.',
