@@ -276,13 +276,13 @@ export const privacy = {
       website: '**Newsletter form:** it is not accepting sign-ups at the moment. What you type into it is not stored or sent anywhere.',
       brevo: 'contact form emails',
       retention: '',
-      updated: '2 December 2026'
+      updated: '4 December 2026'
     },
     open: {
       website: `**Newsletter form:** your email address, used only to send you Efolusi product launches and company news a few times a year. It goes to Brevo, which emails you a confirmation link. You are on the newsletter list only after you open that link, so nobody can sign you up with your address alone, and if you never open it you get no newsletter. Every newsletter email has a link to unsubscribe, and you can also write to ${EMAIL}.`,
       brevo: 'contact form emails and the newsletter, which Brevo handles on our behalf as our data processor',
       retention: 'Newsletter address: until you unsubscribe. After that we keep it only as an "unsubscribed" entry, so we do not email you again, unless you ask us to delete it.',
-      updated: '3 December 2026'
+      updated: '4 December 2026'
     }
   },
   title: 'Efolusi platform privacy notice',
@@ -421,7 +421,7 @@ export const privacy = {
             'Account sessions: 30 days. Account security events: two years.',
             'Komando check history: 30 days.',
             '{newsletter.retention}',
-            'Efolusi account backups: 14 days. Deleted data can remain in backups until those backups expire.'
+            'Efolusi account backups: up to 30 days. Deleted data can remain in backups until those backups expire.'
           ]
         }
       ]
@@ -431,7 +431,7 @@ export const privacy = {
       head: 'Deleting your account and data',
       blocks: [
         'You can delete your Efolusi account at [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete). Sign in and confirm with your password, plus a code from your authenticator app if you use two-step verification. If your account has no password, confirm with a fresh Google sign-in.',
-        'Deletion happens 7 days after you ask. We email you the date and a link to cancel. Until then you can cancel on the same page or with that link. Your other sign-ins end when you ask, and while the request is pending you cannot change your email address, password or two-step verification. At the end of the 7 days we remove your profile, password, two-step verification, sessions, connected apps, product memberships, linked wallet and profile picture. Security events stay for their two-year period, daily wallet balance records stay because they are kept by wallet address, and copies stay in backups for up to 14 days.',
+        'Deletion happens 7 days after you ask. We email you the date and a link to cancel. Until then you can cancel on the same page or with that link. Your other sign-ins end when you ask, and while the request is pending you cannot change your email address, password or two-step verification. At the end of the 7 days we remove your profile, password, two-step verification, sessions, connected apps, product memberships, linked wallet and profile picture. Security events stay for their two-year period, daily wallet balance records stay because they are kept by wallet address, and copies stay in backups for up to 30 days.',
         `At the end of the 7 days we tell each product you have used to delete the data it holds for you. We retry for up to 7 days if a product cannot be reached. We always tell Efolusi Pay, which holds payment records. Financial records are kept for the time the law requires. Products you have never used are not told. A product that is not yet connected to this notice cannot receive it: for those, write to ${EMAIL} from your account email address and tell us which product, and we will confirm when it is done.`,
         'You can download a copy of your account data as a JSON file with **Download my data** on your account page.'
       ]

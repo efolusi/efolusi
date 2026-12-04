@@ -268,13 +268,13 @@ export const privacy = {
       website: '**Formulir langganan:** saat ini belum menerima pendaftaran. Apa yang Anda ketik di sana tidak disimpan dan tidak dikirim ke mana pun.',
       brevo: 'email formulir kontak',
       retention: '',
-      updated: '2 Desember 2026'
+      updated: '4 Desember 2026'
     },
     open: {
       website: `**Formulir langganan:** alamat email Anda, hanya dipakai untuk mengirim peluncuran produk dan kabar perusahaan Efolusi beberapa kali setahun. Alamat itu dikirim ke Brevo, yang mengirim tautan konfirmasi ke email Anda. Anda baru masuk daftar langganan setelah membuka tautan itu, jadi tidak ada yang bisa mendaftarkan Anda hanya dengan alamat email Anda, dan kalau tautan tidak dibuka, email langganan tidak dikirim. Setiap email langganan memuat tautan untuk berhenti berlangganan, dan Anda juga bisa menulis ke ${EMAIL}.`,
       brevo: 'email formulir kontak dan email langganan, yang diproses Brevo atas nama kami sebagai pemroses data',
       retention: 'Alamat langganan: sampai Anda berhenti berlangganan. Setelah itu alamat hanya kami simpan sebagai entri "berhenti berlangganan", supaya kami tidak mengirim email lagi, kecuali Anda meminta kami menghapusnya.',
-      updated: '3 Desember 2026'
+      updated: '4 Desember 2026'
     }
   },
   title: 'Pemberitahuan privasi platform Efolusi',
@@ -413,7 +413,7 @@ export const privacy = {
             'Sesi akun: 30 hari. Peristiwa keamanan akun: dua tahun.',
             'Riwayat pemeriksaan Komando: 30 hari.',
             '{newsletter.retention}',
-            'Cadangan akun Efolusi: 14 hari. Data yang sudah dihapus bisa tetap ada di cadangan sampai cadangan itu kedaluwarsa.'
+            'Cadangan akun Efolusi: hingga 30 hari. Data yang sudah dihapus bisa tetap ada di cadangan sampai cadangan itu kedaluwarsa.'
           ]
         }
       ]
@@ -423,7 +423,7 @@ export const privacy = {
       head: 'Menghapus akun dan data Anda',
       blocks: [
         'Anda bisa menghapus akun Efolusi di [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete). Masuk, lalu konfirmasi dengan kata sandi Anda, ditambah kode dari aplikasi autentikator jika Anda memakai verifikasi dua langkah. Kalau akun Anda tidak punya kata sandi, konfirmasi dengan masuk ulang lewat Google.',
-        'Akun dihapus 7 hari setelah Anda memintanya. Kami mengirim email berisi tanggalnya dan tautan untuk membatalkan. Sampai tanggal itu Anda bisa membatalkan di halaman yang sama atau lewat tautan tersebut. Sesi masuk Anda yang lain berakhir saat Anda meminta penghapusan, dan selama permintaan berjalan Anda tidak bisa mengubah alamat email, kata sandi, atau verifikasi dua langkah. Setelah 7 hari, profil, kata sandi, verifikasi dua langkah, sesi, aplikasi terhubung, keanggotaan produk, dompet tertaut, dan foto profil Anda ikut terhapus. Catatan keamanan tetap disimpan sampai masa dua tahunnya habis, catatan saldo dompet harian tetap ada karena disimpan per alamat dompet, dan salinan tetap ada di cadangan hingga 14 hari.',
+        'Akun dihapus 7 hari setelah Anda memintanya. Kami mengirim email berisi tanggalnya dan tautan untuk membatalkan. Sampai tanggal itu Anda bisa membatalkan di halaman yang sama atau lewat tautan tersebut. Sesi masuk Anda yang lain berakhir saat Anda meminta penghapusan, dan selama permintaan berjalan Anda tidak bisa mengubah alamat email, kata sandi, atau verifikasi dua langkah. Setelah 7 hari, profil, kata sandi, verifikasi dua langkah, sesi, aplikasi terhubung, keanggotaan produk, dompet tertaut, dan foto profil Anda ikut terhapus. Catatan keamanan tetap disimpan sampai masa dua tahunnya habis, catatan saldo dompet harian tetap ada karena disimpan per alamat dompet, dan salinan tetap ada di cadangan hingga 30 hari.',
         `Setelah 7 hari kami memberi tahu setiap produk yang pernah Anda pakai untuk menghapus data yang disimpannya tentang Anda. Kami mencoba lagi hingga 7 hari kalau produk tidak bisa dihubungi. Kami selalu memberi tahu Efolusi Pay, yang menyimpan catatan pembayaran. Catatan keuangan tetap disimpan selama jangka waktu yang diwajibkan hukum. Produk yang tidak pernah Anda pakai tidak diberi tahu. Produk yang belum terhubung ke pemberitahuan ini tidak bisa menerimanya: untuk produk itu, tulis ke ${EMAIL} dari alamat email akun Anda dan sebutkan produknya, dan kami akan mengabari Anda setelah selesai.`,
         'Anda bisa mengunduh salinan data akun Anda sebagai berkas JSON lewat **Unduh data saya** di halaman akun.'
       ]
