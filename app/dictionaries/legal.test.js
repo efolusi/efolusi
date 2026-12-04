@@ -48,8 +48,8 @@ describe('platform legal documents', () => {
   it('describes account deletion with its 7-day delay and cancel link (SO53)', () => {
     const text = (lang, doc, key) => allText(doc.sections.find((x) => x.id === key)).join(' ');
     const facts = {
-      en: [/my\.efolusi\.com\/account\/delete/, /7 days after you ask/, /link to cancel/, /two-step verification/, /Security events stay/, /backups for up to 14 days/],
-      id: [/my\.efolusi\.com\/account\/delete/, /7 hari setelah Anda memintanya/, /tautan untuk membatalkan/, /verifikasi dua langkah/, /Catatan keamanan tetap disimpan/, /cadangan hingga 14 hari/]
+      en: [/my\.efolusi\.com\/account\/delete/, /7 days after you ask/, /link to cancel/, /two-step verification/, /Security events stay/, /backups for up to 30 days/],
+      id: [/my\.efolusi\.com\/account\/delete/, /7 hari setelah Anda memintanya/, /tautan untuk membatalkan/, /verifikasi dua langkah/, /Catatan keamanan tetap disimpan/, /cadangan hingga 30 hari/]
     };
     const gone = { en: /Deletion is immediate|deleted straight away|Delete account\*\*|not yet removed automatically/, id: /Penghapusan langsung berlaku|langsung terhapus|Hapus akun\*\*|belum terhapus otomatis/ };
     for (const [lang, docs] of Object.entries(DOCS)) {
@@ -110,14 +110,17 @@ describe('platform legal documents', () => {
     // so the version stays and only the date moves.
     // 2026-12-03: the privacy notice carries its date in the newsletter texts (EF114): the old date while the
     // newsletter is closed, 3 December 2026 from the day it is open. The version stays.
+    // 2026-12-04: the privacy notice says copies stay in backups for up to 30 days, not 14 (the off-region copy
+    // is kept 30 days; the backups themselves do not change). Both newsletter states carry 4 December 2026.
+    // Nobody is asked for anything new, so the version stays and only the date moves.
     expect(en.terms.metaLine).toContain('2 December 2026');
     expect(id.terms.metaLine).toContain('2 Desember 2026');
     expect(en.privacy.metaLine).toContain('{newsletter.updated}');
     expect(id.privacy.metaLine).toContain('{newsletter.updated}');
-    expect(en.privacy.newsletter.closed.updated).toBe('2 December 2026');
-    expect(en.privacy.newsletter.open.updated).toBe('3 December 2026');
-    expect(id.privacy.newsletter.closed.updated).toBe('2 Desember 2026');
-    expect(id.privacy.newsletter.open.updated).toBe('3 Desember 2026');
+    expect(en.privacy.newsletter.closed.updated).toBe('4 December 2026');
+    expect(en.privacy.newsletter.open.updated).toBe('4 December 2026');
+    expect(id.privacy.newsletter.closed.updated).toBe('4 Desember 2026');
+    expect(id.privacy.newsletter.open.updated).toBe('4 Desember 2026');
     expect(JSON.stringify(DOCS)).not.toMatch(/sentry/i);
   });
 

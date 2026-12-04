@@ -67,10 +67,10 @@ describe.each(locales)('the privacy notice (%s)', (lang) => {
     expect(noticeText(lang, true)).toMatch(lang === 'en' ? /newsletter list/ : /daftar langganan/);
   });
 
-  it('shows the old "Last updated" date while closed and 3 December 2026 when open; the version stays', () => {
+  it('shows the same "Last updated" date, 4 December 2026, in both states; the version stays', () => {
     const meta = (open) => withNewsletter(privacy, open).metaLine;
-    expect(meta(false)).toContain(lang === 'en' ? 'Last updated 2 December 2026' : 'Terakhir diperbarui 2 Desember 2026');
-    expect(meta(true)).toContain(lang === 'en' ? 'Last updated 3 December 2026' : 'Terakhir diperbarui 3 Desember 2026');
+    expect(meta(false)).toContain(lang === 'en' ? 'Last updated 4 December 2026' : 'Terakhir diperbarui 4 Desember 2026');
+    expect(meta(true)).toContain(lang === 'en' ? 'Last updated 4 December 2026' : 'Terakhir diperbarui 4 Desember 2026');
     for (const open of [false, true]) expect(meta(open)).toContain(LEGAL_VERSION);
   });
 
