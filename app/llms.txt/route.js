@@ -20,7 +20,7 @@ const BODY = `# Efolusi
 
 ## Products
 Every product starts as an open-source command line (CLI) that runs on the user's own machine, for people and their AI agents. Desktop, mobile and web apps wrap the same CLI. Versions are the latest release tags.
-- Komando (${productById.komando.href}): one safe command line for servers, databases, caches, queues, storage, clusters and VPNs. Passwords stay in an encrypted vault the AI agent never sees. Open source (AGPL-3.0)${withRelease(releases.komando, 'release')}. Source: https://github.com/sgnd/komando
+- Komando (${productById.komando.href}): one safe command line for servers, databases, caches, queues, storage, clusters and VPNs. Passwords stay in an encrypted vault, and no komando command shows one to an AI agent; a program that runs as your own user can still read the vault's key (komando's docs, Settings, Limits). Open source (AGPL-3.0)${withRelease(releases.komando, 'release')}. Source: https://github.com/sgnd/komando
 - Toolips (${productById.toolips.href}): one local command line for PDFs, images, secret scans and TLS checks. Open source${withRelease(releases.toolips, 'release')}. Source: https://github.com/sgnd/toolips
 - Trady (${productById.trady.href}): one local command line that turns long recordings into short captioned clips. Not a trading product. Open source${withRelease(releases.trady, 'release')}. Source: https://github.com/sgnd/trady
 - Kongkow (${productById.kongkow.href}): one local command line to draft, schedule and publish social media posts. Open source${withRelease(releases.kongkow, 'release')}. Source: https://github.com/sgnd/kongkow

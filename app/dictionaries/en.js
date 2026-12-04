@@ -327,7 +327,7 @@ const en = {
         href: productById.komando.href,
         problem: 'Servers, databases, storage and clusters each come with their own logins and commands, and an AI agent given those passwords can break things.',
         solution: 'One command line in front of all of them. Passwords stay in an encrypted vault, it only reads unless you say otherwise, and every action is recorded.',
-        result: `Open source${withRelease(releases.komando, 'release')}. Desktop and mobile apps come next; there is no web app.`
+        result: `Open source${withRelease(releases.komando, 'release')}. The Komando apps for Mac, iPhone and iPad are built and in testing; there is no web app.`
       },
       {
         name: 'Toolips',
