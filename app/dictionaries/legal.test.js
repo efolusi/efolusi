@@ -113,8 +113,11 @@ describe('platform legal documents', () => {
     // 2026-12-04: the privacy notice says copies stay in backups for up to 30 days, not 14 (the off-region copy
     // is kept 30 days; the backups themselves do not change). Both newsletter states carry 4 December 2026.
     // Nobody is asked for anything new, so the version stays and only the date moves.
-    expect(en.terms.metaLine).toContain('2 December 2026');
-    expect(id.terms.metaLine).toContain('2 Desember 2026');
+    // 2026-12-04: the Komando line of the Terms says what komando does today (the vault key is readable by a program
+    // that runs as the person's own user; the apps are built and in testing). Nobody is asked for anything new, so the
+    // version stays and only the date moves.
+    expect(en.terms.metaLine).toContain('4 December 2026');
+    expect(id.terms.metaLine).toContain('4 Desember 2026');
     expect(en.privacy.metaLine).toContain('{newsletter.updated}');
     expect(id.privacy.metaLine).toContain('{newsletter.updated}');
     expect(en.privacy.newsletter.closed.updated).toBe('4 December 2026');
