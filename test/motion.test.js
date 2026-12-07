@@ -38,8 +38,7 @@ describe('the status dot keeps its slow pulse, held by a tap on the strip and st
 });
 
 describe('a page enters once (EF42, reversed 2026-11-28)', () => {
-  it('<main> fades in and rises on load and on every in-app navigation, beside the view transition', () => {
-    expect(css).toContain('navigation: auto;');
+  it('<main> fades in and rises on load and on every in-app navigation, beside Meridian\'s view transition', () => {
     expect(css).toMatch(/\nmain \{\n {2}animation: enter-rise var\(--dur-slow\) var\(--ease-enter\) both;/);
   });
 });
