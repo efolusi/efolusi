@@ -35,6 +35,15 @@ export async function liveCheck({ origin, sha, fetch = globalThis.fetch, attempt
   return { ok: false, attempts, problems };
 }
 
+/** The job's error when the pages never agree. The Worker is already deployed by then, so it says so. */
+export function failureMessage({ origin, sha, attempts, problems }) {
+  return [
+    `The deploy step finished, but ${origin} does not serve ${sha} on every page after ${attempts} tries, so the site may serve this release in part:`,
+    ...problems,
+    'To go back, run the Deploy workflow by hand on the previous tag.'
+  ].join('\n');
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const sha = process.env.RELEASE_SHA ?? '';
   const origin = process.env.LIVE_ORIGIN ?? 'https://efolusi.com';
@@ -48,7 +57,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   const result = await liveCheck({ origin, sha, log: (line) => console.log(line) });
   if (!result.ok) {
-    console.error(`${origin} does not serve ${sha} after ${result.attempts} tries:\n${result.problems.join('\n')}`);
+    console.error(failureMessage({ origin, sha, attempts: result.attempts, problems: result.problems }));
     process.exit(1);
   }
   console.log(`${origin} serves ${sha} on ${PAGES.join(', ')} (try ${result.attempts}).`);

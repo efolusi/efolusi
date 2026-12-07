@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { PAGES, liveCheck, markerOf } from '../scripts/live-check.mjs';
+import { PAGES, failureMessage, liveCheck, markerOf } from '../scripts/live-check.mjs';
 
 /* After a deploy, the job reads the live site: every page in PAGES answers 200 itself (no redirect) and carries the
    release marker of the commit that was deployed. The new version needs a moment to reach every edge, so the check
@@ -91,6 +91,18 @@ describe('liveCheck', () => {
     const result = await run(fetch, { attempts: 1 });
     expect(result.ok).toBe(false);
     expect(result.problems).toEqual(['/en: status 307', '/id: no release marker', '/en/token: fetch failed']);
+  });
+});
+
+describe('failureMessage', () => {
+  it('says the deploy went out, that the site may serve this release in part, and how to go back', () => {
+    const text = failureMessage({ origin: ORIGIN, sha: SHA, attempts: 12, problems: [`/en: release ${OLD}, expected ${SHA}`, '/en/token: status 500'] });
+    expect(text).toBe(
+      `The deploy step finished, but ${ORIGIN} does not serve ${SHA} on every page after 12 tries, so the site may serve this release in part:\n` +
+        `/en: release ${OLD}, expected ${SHA}\n` +
+        '/en/token: status 500\n' +
+        'To go back, run the Deploy workflow by hand on the previous tag.'
+    );
   });
 });
 
