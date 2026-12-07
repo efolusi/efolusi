@@ -41,3 +41,48 @@ describe('CHANGELOG.md is in step with package.json', () => {
     expect(changelog).not.toMatch(/[–—]/);
   });
 });
+
+/* From v0.0.27 an entry is also the body of its GitHub release, in the release-notes shape of the other web fronts:
+   a bold headline, one paragraph, the semver line, then New and/or Fixes, Checks and Rollback naming the release
+   before it. Versions are compared whole, so a minor or major release counts like a patch. An entry names no
+   private row id (letters then digits, as in the planning lists): the repository is public. */
+const rank = ([major, minor, patch]) => major * 1e12 + minor * 1e6 + patch;
+const releaseEntries = (text) =>
+  text.split(/^## /m).slice(1).map((body) => {
+    const [, ...parts] = parse(body.split('\n')[0]);
+    const numbers = parts.slice(0, 3).map(Number);
+    return { body, version: numbers.join('.'), rank: rank(numbers) };
+  });
+const PRIVATE_ID = /\b[A-Z]{2,}\d+\b/;
+
+describe('CHANGELOG.md entries from v0.0.27 are release notes', () => {
+  const entries = releaseEntries(changelog);
+  const recent = entries.map((entry, i) => ({ ...entry, previous: entries[i + 1]?.version })).filter(({ rank: r }) => r >= rank([0, 0, 27]));
+
+  it('has every release from v0.0.23 to v0.0.34, the last ones tagged before entries were written again', () => {
+    const versions = entries.map(({ version: v }) => v);
+    for (let patch = 23; patch <= 34; patch += 1) expect(versions).toContain(`0.0.${patch}`);
+    expect(entries[0].rank).toBeGreaterThanOrEqual(rank([0, 0, 34]));
+  });
+
+  it('compares whole versions: a minor release after v0.0.34 is the newest, not patch 0', () => {
+    const sample = releaseEntries('## v0.1.0 - 2026-12-20\n\ntext\n\n## v0.0.34 - 2026-12-08\n\ntext\n');
+    expect(sample.map(({ version: v }) => v)).toEqual(['0.1.0', '0.0.34']);
+    expect(sample[0].rank).toBeGreaterThan(sample[1].rank);
+    expect(sample[0].rank).toBeGreaterThanOrEqual(rank([0, 0, 27]));
+  });
+
+  it('the private-id check knows any prefix of letters', () => {
+    for (const id of ['EF121', 'SO417', 'PY285', 'MD312', 'DT12', 'KOM7']) expect(id).toMatch(PRIVATE_ID);
+    for (const text of ['v0.0.34', 'RFC 9116', 'a 200 answer', 'Meridian 2.12.0']) expect(text).not.toMatch(PRIVATE_ID);
+  });
+
+  it.each(recent.map(({ body, version: v, previous }) => [`v${v}`, body, previous]))('%s: headline, paragraph, New or Fixes, then Checks and Rollback to the release before', (_, body, previous) => {
+    expect(body).toMatch(/^v[\d.]+ - [\d-]+\n\n\*\*[^*\n]+\*\*\n\n[^#\n-][^\n]+\n/);
+    const sections = [...body.matchAll(/^### (.+)$/gm)].map(([, name]) => name);
+    expect(sections.some((name) => /New|Fixes/.test(name))).toBe(true);
+    expect(sections.slice(-2)).toEqual(['Checks', 'Rollback']);
+    expect(body.slice(body.indexOf('### Rollback'))).toContain(`v${previous}`);
+    expect(body).not.toMatch(PRIVATE_ID);
+  });
+});
