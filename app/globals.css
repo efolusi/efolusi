@@ -114,12 +114,6 @@ html {
   scroll-padding-top: calc(var(--nav-h) - 32px);
 }
 
-/* Smooth page-to-page: cross-document view transitions where supported, beside
-   the page-in of <main> (see Entrances, below). */
-@view-transition {
-  navigation: auto;
-}
-
 .wrap {
   max-width: var(--container-max);
   margin: 0 auto;
@@ -216,9 +210,10 @@ h2 {
 
    One page entrance: this rise. It is the entrance for the first load, for every
    in-app (Next link) navigation, where no view transition runs, and for browsers
-   without view transitions. The cross-document view transition above stays as it
-   was and only runs on a full page load in Chromium, together with the rise (both
-   250 ms, so they read as one fade with a small rise). Do not switch the rise off
+   without view transitions. The cross-document view transition is Meridian's
+   (tokens/base.css: opt-in, 200 ms on --ease-enter, 120 ms under reduced motion);
+   the site carries no rule of its own. It only runs on a full page load in
+   Chromium, together with this 250 ms rise. Do not switch the rise off
    while a transition is active (:root:active-view-transition): it comes back when
    the transition ends, so the page showed, vanished and faded in again (measured). */
 

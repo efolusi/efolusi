@@ -41,8 +41,16 @@ describe('page-in: main fades and rises once on the first load', () => {
     expect(keyframes).toBeTruthy();
   });
 
-  it('the cross-document view transition stays, and the page-in is not switched off while one is active (it blinked)', () => {
-    expect(css).toMatch(/@view-transition \{\s*navigation: auto;/);
+  it('the cross-document view transition is Meridian\'s one rule: the site carries none of its own', () => {
+    // Meridian's tokens/base.css (in the styles.css the layout imports) opts in and sets 200 ms on --ease-enter.
+    expect(read('app/[lang]/layout.js')).toContain("import '@efolusi/meridian/styles.css';");
+    const meridian = read('node_modules/@efolusi/meridian/tokens/base.css');
+    expect(meridian).toContain('@view-transition{navigation:auto}');
+    expect(meridian).toMatch(/::view-transition-group\(\*\)[^{]*\{animation-duration:var\(--dur-base\);animation-timing-function:var\(--ease-enter\)\}/);
+    expect(css.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/@view-transition|::view-transition/);
+  });
+
+  it('the page-in is not switched off while a view transition is active (it blinked)', () => {
     expect(css.replace(/\/\*[\s\S]*?\*\//g, '')).not.toContain(':active-view-transition');
   });
 });
