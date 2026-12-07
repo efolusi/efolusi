@@ -39,7 +39,10 @@ const nextConfig = {
   env: { NEXT_PUBLIC_RELEASE_SHA: releaseSha, EFOLUSI_PUBLIC_FILES: JSON.stringify(publicFiles), EFOLUSI_RELEASES: JSON.stringify(releases) },
   // app/global-not-found.js renders every unknown URL. The root layout sits
   // under [lang], so without it unknown URLs got an empty error shell.
-  experimental: { globalNotFound: true },
+  // Next does not shake a package's root barrel in the client graph, so one name imported from
+  // '@efolusi/meridian' shipped the whole library (an 894 KB chunk on /en/about, /en/brand, /en/careers
+  // and /en/token). This rewrites each root import to the module that exports the name.
+  experimental: { globalNotFound: true, optimizePackageImports: ['@efolusi/meridian'] },
   async headers() {
     return [
       {
