@@ -109,6 +109,11 @@ describe('the command line', () => {
     expect(cli({ RELEASE_SHA: 'abc' })).toMatchObject({ code: 2 });
   });
 
+  it('can be imported where there is no script path (node -e), without running the check', () => {
+    const out = execFileSync(process.execPath, ['-e', "import('./scripts/live-check.mjs').then((m) => console.log(m.PAGES.length))"], { encoding: 'utf8' });
+    expect(out.trim()).toBe('3');
+  });
+
   it('refuses an origin that is not https', () => {
     expect(cli({ RELEASE_SHA: SHA, LIVE_ORIGIN: 'http://efolusi.com' })).toMatchObject({ code: 2, stderr: expect.stringContaining('LIVE_ORIGIN') });
   });

@@ -35,7 +35,7 @@ export async function liveCheck({ origin, sha, fetch = globalThis.fetch, attempt
   return { ok: false, attempts, problems };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const sha = process.env.RELEASE_SHA ?? '';
   const origin = process.env.LIVE_ORIGIN ?? 'https://efolusi.com';
   if (!/^[0-9a-f]{40}$/.test(sha)) {
