@@ -196,6 +196,24 @@ stops when one is missing. `TURNSTILE_SECRET_KEY` and the four `BREVO_NEWSLETTER
 
 Every change lands through a pull request into the protected `main` branch.
 
+## Releasing
+
+1. The release pull request adds the version's entry at the top of `CHANGELOG.md` and
+   sets `version` in `package.json`. An entry is also the body of the GitHub release: a bold
+   headline, one paragraph, the semver line, New and/or Fixes, Checks, and Rollback naming
+   the previous tag. `test/changelog.test.js` holds the shape and the version.
+2. After it is merged, a repository admin creates the annotated tag `v0.0.N` on that `main`
+   commit and pushes it. The ruleset "Protect release tags" lets only admins create, move or
+   delete a `v*` tag, so the push prints `Bypassed rule violations for refs/tags/v0.0.N`:
+   that is the admin bypass the rule allows, not an error. A tag pushed with a workflow token
+   would not start the deploy.
+3. The tag push starts `deploy.yml`. After the deploy, `scripts/live-check.mjs` reads `/en`,
+   `/id` and `/en/token` until each answers 200 with the tagged commit in
+   `<meta name="release">`, for up to two minutes; the job fails when they never do.
+4. Publish the GitHub release: title `v0.0.N` alone, body the `CHANGELOG.md` entry.
+
+To roll back, run the deploy workflow by hand on the previous tag.
+
 ## Notes
 
 - Node.js is pinned to `26.13.1` in `.nvmrc`, `package.json`, and CI.
