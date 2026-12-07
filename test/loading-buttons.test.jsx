@@ -80,9 +80,19 @@ describe('a call-to-action link does not declare loading', () => {
   });
 
   it('while a Button that declares loading={false} swallows the second of two fast clicks (the wait contract)', async () => {
-    const onClick = vi.fn();
-    await render(createElement(Button, { type: 'button', loading: false, onClick }, 'Send'));
-    await clickTwice(host.querySelector('button'));
-    expect(onClick).toHaveBeenCalledTimes(1);
+    // The guard compares Date.now() of the two clicks with 300 ms. A loaded machine can take longer than that
+    // between two synchronous clicks in jsdom (measured: 563 ms), so the clock stands still here.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const onClick = vi.fn();
+      await render(createElement(Button, { type: 'button', loading: false, onClick }, 'Send'));
+      await clickTwice(host.querySelector('button'));
+      expect(onClick).toHaveBeenCalledTimes(1);
+      vi.setSystemTime(Date.now() + 301);
+      await act(async () => host.querySelector('button').click());
+      expect(onClick).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
