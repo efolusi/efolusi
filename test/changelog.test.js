@@ -41,3 +41,29 @@ describe('CHANGELOG.md is in step with package.json', () => {
     expect(changelog).not.toMatch(/[–—]/);
   });
 });
+
+/* From v0.0.27 an entry is also the body of its GitHub release, in the release-notes shape of the other web fronts:
+   a bold headline, one paragraph, the semver line, then New and/or Fixes, Checks and Rollback. Every patch from
+   v0.0.23 on has its entry, and an entry names no gaps row (the repository is public). */
+describe('CHANGELOG.md entries from v0.0.27 are release notes', () => {
+  const entries = changelog.split(/^## /m).slice(1).map((text) => ({ text, patch: Number(parse(text.split('\n')[0])[3]) }));
+  const recent = entries.filter(({ patch }) => patch >= 27);
+
+  it('reaches v0.0.34, the last tag deployed before entries were written again', () => {
+    expect(entries[0].patch).toBeGreaterThanOrEqual(34);
+  });
+
+  it('lists every patch from v0.0.23 to the newest once', () => {
+    const patches = entries.map(({ patch }) => patch);
+    expect(patches).toEqual(Array.from({ length: patches[0] - 22 }, (_, i) => patches[0] - i));
+  });
+
+  it.each(recent.map(({ text, patch }) => [`v0.0.${patch}`, text, patch]))('%s: headline, paragraph, New or Fixes, then Checks and Rollback', (_, text, patch) => {
+    expect(text).toMatch(/^v[\d.]+ - [\d-]+\n\n\*\*[^*\n]+\*\*\n\n[^#\n-][^\n]+\n/);
+    const sections = [...text.matchAll(/^### (.+)$/gm)].map(([, name]) => name);
+    expect(sections.some((name) => /New|Fixes/.test(name))).toBe(true);
+    expect(sections.slice(-2)).toEqual(['Checks', 'Rollback']);
+    expect(text.slice(text.indexOf('### Rollback'))).toContain(`v0.0.${patch - 1}`);
+    expect(text).not.toMatch(/\b(?:EF|SO|PY|MD)\d+\b/);
+  });
+});

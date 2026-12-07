@@ -1,5 +1,181 @@
 # Changelog
 
+## v0.0.34 - 2026-12-08
+
+**The heavy pages load less than half the JavaScript, and buttons answer your touch**
+
+The about, brand, careers and token pages no longer carry the whole design system to the browser, and the site moves to Meridian 2.12.0: presses, loading buttons and page changes now move.
+
+Semver level: PATCH.
+
+### ✨ New
+
+- **Lighter pages:** The about, brand, careers and token pages load about 660 KB of JavaScript instead of 1.58 MB (about 200 KB instead of 437 KB compressed). Next now imports each design-system component from its own file instead of the whole library.
+- **Motion:** An accordion row or a tag fills when pressed, and a full page change fades over 200 ms. People who ask their system for reduced motion get a shorter fade.
+- **Busy buttons:** The contact and newsletter buttons show their spinner only when sending takes longer than 300 ms, keep it at least 500 ms, and ignore a second press within 300 ms.
+
+### Checks
+
+828 unit tests, the production build, the Worker started locally with eight pages read, and a deploy dry run. The busy buttons were pictured before and after in light and dark with the form request held. After the deploy the release marker was read on four live pages.
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.0.33`. Nothing stored changes with this release.
+
+## v0.0.33 - 2026-12-04
+
+**What the site says about komando matches what komando does today**
+
+Three texts described komando's password vault and apps as they were planned, not as they are. They now say what is true.
+
+Semver level: PATCH.
+
+### 🐛 Fixes
+
+- **`llms.txt` and the Komando card:** The vault keeps passwords encrypted and no komando command shows one to an AI agent; the apps for Mac, iPhone and iPad are built and in testing.
+- **Terms:** The Komando section says the same, and the Terms are dated 4 December 2026.
+- **Privacy notice:** Copies of an account stay in backups for up to 30 days, not 14. The backups themselves did not change.
+
+### Checks
+
+The legal, privacy and product-link tests, then the deploy workflow on the tag: the whole unit suite and the build in the job, then the deploy (run 47312787389, passed).
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.0.32`. Text only; nothing stored changes.
+
+## v0.0.32 - 2026-12-03
+
+**The privacy notice says what is true whether the newsletter is open or closed**
+
+The notice now reads the same setting as the newsletter form, so it never describes a sign-up that is not running.
+
+Semver level: PATCH.
+
+### 🐛 Fixes
+
+- **Privacy notice:** While the newsletter is closed, the notice says the form takes no sign-ups and stores nothing; once it opens, it describes the double opt-in. The Indonesian wording uses the same word for the newsletter everywhere.
+
+### Checks
+
+The deploy workflow on the tag: the whole unit suite and the build in the job, then the deploy (run 47037363822, passed).
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.0.31`. Text only; nothing stored changes.
+
+## v0.0.31 - 2026-12-03
+
+**One confirmation mail per language, and Meridian 2.11.0**
+
+Someone who signs up in Indonesian gets the confirmation mail in Indonesian, and in English otherwise.
+
+Semver level: PATCH.
+
+### ✨ New
+
+- **Newsletter mail in two languages:** One Brevo template for Indonesian and one for English. The newsletter opens only when the list, both templates and the return address are set.
+- **Meridian 2.11.0:** Exact pin. The site keeps its own header, so nothing visible changes.
+
+### Checks
+
+The deploy workflow on the tag: the whole unit suite and the build in the job, then the deploy (run 47032482817, passed).
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.0.30`. Nothing stored changes.
+
+## v0.0.30 - 2026-12-03
+
+**The newsletter signs people up by double opt-in**
+
+The newsletter form asks Brevo for a confirmation mail; an address joins the list only after its owner clicks the link in it.
+
+Semver level: PATCH.
+
+### ✨ New
+
+- **Double opt-in:** The form sends the address to Brevo's double opt-in endpoint. The form shows only while every setting it needs is present; otherwise the home page says one sentence and the route answers 503.
+
+### 🐛 Fixes
+
+- **Contact form log:** When a message cannot be sent, the log says why in a short code.
+
+### Checks
+
+The deploy workflow on the tag: the whole unit suite and the build in the job, then the deploy (run 47018803280, passed).
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.0.29`. Nothing stored changes.
+
+## v0.0.29 - 2026-12-02
+
+**The phone menu lies over the page, and the product cards share one colour scale**
+
+Opening the menu on a phone no longer pushes the page down, and the eight product cards read as one family.
+
+Semver level: PATCH.
+
+### 🐛 Fixes
+
+- **Phone menu:** The open menu hangs from the bar over a scrim and moves nothing. Escape, a tap outside, the close button or a link closes it, and focus goes back to the menu button.
+- **Product cards:** One copper-to-brown scale of eight design-system tokens, lightest to deepest in portfolio order, in light and dark.
+
+### Checks
+
+The deploy workflow on the tag: the whole unit suite and the build in the job, then the deploy (run 46953243929, passed).
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.0.28`. Nothing stored changes.
+
+## v0.0.28 - 2026-12-02
+
+**The legal pages name only products that exist, and Meridian 2.10.0**
+
+The Terms and the privacy notice named four products that are not on the site. They are gone, in English and Indonesian.
+
+Semver level: PATCH.
+
+### 🐛 Fixes
+
+- **Legal pages:** Relay, Loop, Runa and Sanctum are removed from both documents. The payment service is "Efolusi Pay" wherever it is named, and the company is "PT Efolusi Dunia Teknologi" without a dot.
+- **Meridian 2.10.0:** Exact pin. No page text, route or setting changes.
+
+### Checks
+
+The deploy workflow on the tag: the whole unit suite and the build in the job, then the deploy (run 46846989577, passed).
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.0.27`. Text only; nothing stored changes.
+
+## v0.0.27 - 2026-12-02
+
+**A human check on the forms, and dependency updates for published advisories**
+
+The contact and newsletter forms ask Cloudflare Turnstile whether a person is sending, and the server checks the answer.
+
+Semver level: PATCH.
+
+### ✨ New
+
+- **Turnstile:** Both form routes check a Turnstile token after the same-origin and rate-limit checks and before reading the message. A token works once and must name its form. The check box is in the first HTML, so the forms do not grow when it loads.
+- **Privacy notice:** It says what Efolusi receives when someone signs in with Google or GitHub, and that a provider can be disconnected.
+
+### 🐛 Fixes
+
+- **Dependencies:** next 15.5.29 and the OpenNext adapter 1.20.19 for published advisories, and CI now stops on a new advisory against a production dependency.
+
+### Checks
+
+The deploy workflow on the tag: the whole unit suite and the build in the job, then the deploy (run 46803840112, passed).
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.0.26`. Nothing stored changes.
+
 ## v0.0.26 - 2026-11-29
 
 Semver level: PATCH.

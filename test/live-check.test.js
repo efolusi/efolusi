@@ -1,0 +1,138 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+
+import { PAGES, liveCheck, markerOf } from '../scripts/live-check.mjs';
+
+/* After a deploy, the job reads the live site: every page in PAGES answers 200 itself (no redirect) and carries the
+   release marker of the commit that was deployed. The new version needs a moment to reach every edge, so the check
+   tries again; it fails the job only when the pages never agree. No test here calls the network: fetch is a fake. */
+
+const SHA = 'a'.repeat(40);
+const OLD = 'b'.repeat(40);
+const ORIGIN = 'https://efolusi.com';
+const page = (sha) => `<!DOCTYPE html><html><head><meta charSet="utf-8"/><meta name="release" content="${sha}"/></head><body></body></html>`;
+const answer = (status, body = '') => ({ status, text: async () => body });
+
+/* A fake fetch: `serve(url, call)` gives the answer for each request; every request is recorded. */
+function fakeFetch(serve) {
+  const calls = [];
+  const fetch = vi.fn(async (url, init) => {
+    calls.push({ url, init });
+    return serve(url, calls.filter((c) => c.url === url).length);
+  });
+  return { fetch, calls };
+}
+
+const run = (fetch, extra = {}) => liveCheck({ origin: ORIGIN, sha: SHA, fetch, attempts: 3, pauseMs: 1, sleep: async () => {}, ...extra });
+
+describe('markerOf', () => {
+  it('reads the 40-character sha of <meta name="release">', () => {
+    expect(markerOf(page(SHA))).toBe(SHA);
+  });
+
+  it('is null when the page has no marker or a malformed one', () => {
+    expect(markerOf('<html><head></head></html>')).toBeNull();
+    expect(markerOf('<meta name="release" content="abc"/>')).toBeNull();
+  });
+});
+
+describe('the pages it reads', () => {
+  it('are three pages in both languages, the heaviest one among them', () => {
+    expect(PAGES).toEqual(['/en', '/id', '/en/token']);
+  });
+});
+
+describe('liveCheck', () => {
+  it('passes on the first try when every page answers 200 with the deployed sha', async () => {
+    const { fetch, calls } = fakeFetch(() => answer(200, page(SHA)));
+    const result = await run(fetch);
+    expect(result).toEqual({ ok: true, attempts: 1, problems: [] });
+    expect(calls.map((c) => c.url)).toEqual(PAGES.map((path) => `${ORIGIN}${path}`));
+  });
+
+  it('asks without following redirects and without a cached copy', async () => {
+    const { fetch, calls } = fakeFetch(() => answer(200, page(SHA)));
+    await run(fetch);
+    for (const { init } of calls) {
+      expect(init.redirect).toBe('manual');
+      expect(init.headers['cache-control']).toBe('no-cache');
+      expect(init.signal).toBeInstanceOf(AbortSignal);
+    }
+  });
+
+  it('tries again while a page still serves the previous release, and passes once all agree', async () => {
+    const { fetch } = fakeFetch((url, nth) => answer(200, page(url.endsWith('/id') && nth === 1 ? OLD : SHA)));
+    const sleep = vi.fn(async () => {});
+    const result = await run(fetch, { sleep });
+    expect(result.ok).toBe(true);
+    expect(result.attempts).toBe(2);
+    expect(sleep).toHaveBeenCalledTimes(1);
+  });
+
+  it('fails after the last try and names each page and what it found', async () => {
+    const { fetch } = fakeFetch((url) => (url.endsWith('/en/token') ? answer(500) : answer(200, page(OLD))));
+    const result = await run(fetch);
+    expect(result.ok).toBe(false);
+    expect(result.attempts).toBe(3);
+    expect(result.problems).toEqual([
+      `/en: release ${OLD}, expected ${SHA}`,
+      `/id: release ${OLD}, expected ${SHA}`,
+      '/en/token: status 500'
+    ]);
+  });
+
+  it('counts a redirect, a page without a marker and a network error as problems, never as a pass or a crash', async () => {
+    const { fetch } = fakeFetch((url) => {
+      if (url.endsWith('/en')) return answer(307);
+      if (url.endsWith('/id')) return answer(200, '<html></html>');
+      throw new TypeError('fetch failed');
+    });
+    const result = await run(fetch, { attempts: 1 });
+    expect(result.ok).toBe(false);
+    expect(result.problems).toEqual(['/en: status 307', '/id: no release marker', '/en/token: fetch failed']);
+  });
+});
+
+describe('the command line', () => {
+  const cli = (env) => {
+    try {
+      execFileSync(process.execPath, ['scripts/live-check.mjs'], { env: { PATH: process.env.PATH, ...env }, encoding: 'utf8', stdio: 'pipe' });
+      return { code: 0 };
+    } catch (error) {
+      return { code: error.status, stderr: error.stderr };
+    }
+  };
+
+  it('refuses to run without a 40-character sha, before any request', () => {
+    expect(cli({})).toMatchObject({ code: 2, stderr: expect.stringContaining('RELEASE_SHA') });
+    expect(cli({ RELEASE_SHA: 'abc' })).toMatchObject({ code: 2 });
+  });
+
+  it('refuses an origin that is not https', () => {
+    expect(cli({ RELEASE_SHA: SHA, LIVE_ORIGIN: 'http://efolusi.com' })).toMatchObject({ code: 2, stderr: expect.stringContaining('LIVE_ORIGIN') });
+  });
+});
+
+describe('the deploy workflow runs it after the deploy', () => {
+  const deploy = readFileSync('.github/workflows/deploy.yml', 'utf8');
+  const steps = deploy.split(/\n(?= {6}- )/);
+  const at = (pattern) => steps.findIndex((step) => pattern.test(step));
+
+  it('has a live-check step right after the deploy step, before the cleanup that always runs', () => {
+    const deployStep = at(/opennextjs-cloudflare deploy/);
+    const check = at(/node scripts\/live-check\.mjs/);
+    const cleanup = at(/rm -f "\$RUNNER_TEMP\/worker-secrets\.json"/);
+    expect(deployStep).toBeGreaterThan(-1);
+    expect(check).toBe(deployStep + 1);
+    expect(cleanup).toBe(check + 1);
+    expect(steps[cleanup]).toMatch(/if: always\(\)/);
+  });
+
+  it('gives the step the deployed sha and no secret', () => {
+    const step = steps[at(/node scripts\/live-check\.mjs/)];
+    expect(step).toContain('RELEASE_SHA: ${{ github.sha }}');
+    expect(step).not.toMatch(/secrets\./);
+    expect(step).toMatch(/timeout-minutes: \d+/);
+  });
+});
