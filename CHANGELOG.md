@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.0.36 - 2026-12-20
+
+**The Terms of service and the Privacy notice are now version 2026-12-20**
+
+Both pages start with a base text written for every Efolusi product, followed by the parts for efolusi.com, the Efolusi account, Komando and Efolusi Pay. Their top line now reads Version 2026-12-20, last updated 20 December 2026, where it read Version 2026-10-16, last updated 4 December 2026.
+
+Semver level: PATCH.
+
+### ✨ New
+
+- **One base text:** In English and Indonesian, the base adds sections on software that runs on your device, open-source licences, services of other companies, output and advice, the legal basis for each use of personal data, transfers to other countries, and your rights under the GDPR and under Indonesian law (Law No. 27 of 2022).
+- **Accepting the new version:** When the account service switches to this version, my.efolusi.com asks you on your account page to read and accept it. The Terms say that until you accept it, the version you accepted before keeps applying to your account.
+- **For product sites:** `docs/legal-base.md` says how a product site takes the base text at a commit and adds its own part.
+
+### 🐛 Fixes
+
+- **What the texts cover:** The platform payments and refunds section, the Komando monitors and the description of the old Kongkow service are gone; they described things the products do not do today. Kongkow's own terms and privacy notice are linked instead. The refund rules of Efolusi Pay stay, in its own section.
+- **Cookies:** The Privacy notice lists each cookie that efolusi.com and my.efolusi.com set and how long it lasts, including the theme cookie `efolusi_theme`.
+- **Account details:** Deleting an account that has no password needs a sign-in from the last five minutes, and the records of a linked wallet's EFO balance are deleted after 120 days, as the account service does.
+- **Names:** The footer links read "Terms of service" and "Ketentuan layanan" instead of "Platform terms" and "Ketentuan platform". `llms.txt` describes the two pages the same way.
+- **Licence:** The README and `package.json` named the MIT licence. They now name the Efolusi Reference License in `LICENSE`.
+
+### Checks
+
+On this commit: 892 unit tests, the production audit and the production build passed, and the built Worker, run locally, served the four legal pages with Version 2026-12-20 and the new footer names. CI passed on main for the legal text change. One test fails when a cookie this site or Meridian sets is missing from the cookie section in either language; another fails when the English and Indonesian texts of a section hold different numbers, links or names. The deploy's live check reads the release marker on `/en`, `/id` and `/en/token`.
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.0.35`; the two pages then show version 2026-10-16 again. Nothing stored on this site changes. Once my.efolusi.com asks accounts to accept 2026-12-20, fix forward instead: a rollback would leave accepted versions that the site no longer shows.
+
 ## v0.0.35 - 2026-12-19
 
 **The product cards and the legal links say what is true today**
