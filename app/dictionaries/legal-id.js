@@ -43,7 +43,7 @@ export const terms = {
         {
           ul: [
             'Trady: [ketentuan](https://trady.efolusi.com/{lang}/terms) dan [kebijakan privasi](https://trady.efolusi.com/{lang}/privacy)',
-            'Cuwan: [ketentuan](https://cuwan.efolusi.com/terms), [kebijakan privasi](https://cuwan.efolusi.com/privacy), dan [pengungkapan risiko](https://cuwan.efolusi.com/risk)',
+            'Cuwan: [ketentuan](https://cuwan.efolusi.com/terms), [kebijakan privasi](https://cuwan.efolusi.com/privacy), dan [pengungkapan risiko](https://cuwan.efolusi.com/{lang}/risk)',
             'Toolips: [ketentuan](https://toolips.efolusi.com/{lang}/terms) dan [kebijakan privasi](https://toolips.efolusi.com/{lang}/privacy)',
             'Kongkow: [ketentuan](https://kongkow.efolusi.com/terms) dan [kebijakan privasi](https://kongkow.efolusi.com/privacy), dalam bahasa Inggris'
           ]

@@ -334,14 +334,14 @@ const en = {
         href: productById.toolips.href,
         problem: 'Small file jobs like converting and compressing always end up on some ad-filled site you have never heard of.',
         solution: 'A local command line for PDFs, images, secret scans and TLS checks, so the files never leave your machine.',
-        result: `Open source${withRelease(releases.toolips, 'first release')}. A web app and desktop app are planned.`
+        result: `Open source${withRelease(releases.toolips, 'release')}. A web app and desktop app are planned.`
       },
       {
         name: 'Trady',
         href: productById.trady.href,
         problem: 'One long video holds a week of content, but cutting it by hand eats an entire evening.',
         solution: 'A local command line: long recording in, short captioned clips out, rendered on your own machine.',
-        result: `Open source${withRelease(releases.trady, 'first release')}. A desktop app for local rendering is planned.`
+        result: `Open source${withRelease(releases.trady, 'release')}. A desktop app for local rendering is planned.`
       },
       {
         name: 'Kongkow',
