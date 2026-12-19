@@ -1,132 +1,88 @@
 /*
- * Ketentuan Platform Efolusi dan Pemberitahuan Privasi Platform, Bahasa
- * Indonesia. Isinya harus sama dengan legal-en.js: id bagian yang sama,
- * fakta yang sama. Lihat komentar di legal-en.js.
+ * Ketentuan layanan dan Pemberitahuan privasi efolusi.com, Bahasa Indonesia: teks dasar (legal-base-id.js)
+ * dan bagian situs ini. Isinya harus sama dengan legal-en.js: id bagian yang sama, fakta yang sama.
  */
 
-import { LEGAL_VERSION } from './legal-en.js';
+import { ADDRESS, EMAIL, ENTITY } from './legal-base-en.js';
+import { privacy as basePrivacy, terms as baseTerms } from './legal-base-id.js';
+import { composeLegal } from '../lib/legal-compose.js';
 
-const ENTITY = 'PT Efolusi Dunia Teknologi';
-const ADDRESS = 'Bumi Cikande Indah, Blok D12 No 15, Cikande, Kab. Serang, Banten 42186, Indonesia';
-const EMAIL = '[hi@efolusi.com](mailto:hi@efolusi.com)';
-const META_LINE = `${ENTITY} · Versi ${LEGAL_VERSION} · Terakhir diperbarui 4 Desember 2026`;
+const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' };
 const PAGE_META_LINE = `${ENTITY} · Terakhir diperbarui 28 November 2026`;
 const DRAFT = '**Draf: belum ditinjau hukum dan belum berlaku.**';
 
-export const terms = {
+export const terms = composeLegal(baseTerms, {
+  links: LINKS,
   meta: {
-    title: 'Ketentuan platform · Efolusi',
-    description:
-      'Ketentuan untuk akun Efolusi Anda di my.efolusi.com, untuk efolusi.com, dan untuk produk Efolusi yang tidak punya ketentuan sendiri.'
+    title: 'Ketentuan layanan · Efolusi',
+    description: 'Ketentuan untuk produk Efolusi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, akun Efolusi, Komando, dan Efolusi Pay.'
   },
-  title: 'Ketentuan platform Efolusi',
-  metaLine: META_LINE,
-  contentsHead: 'Daftar isi',
-  intro: [
-    `Ketentuan ini adalah perjanjian antara Anda dan ${ENTITY} ("Efolusi", "kami"), ${ADDRESS}. Dengan membuat akun Efolusi, atau dengan menggunakan efolusi.com atau produk mana pun yang dicakup ketentuan ini, Anda menerimanya.`,
-    'Cara kami menangani data pribadi dijelaskan dalam [Pemberitahuan Privasi Platform](/{lang}/privacy), yang merupakan bagian dari ketentuan ini.'
+  title: 'Ketentuan layanan Efolusi',
+  scope: [
+    {
+      ul: [
+        '**efolusi.com**, situs ini. Lihat [efolusi.com](#site) dan [Token $EFO](#token).',
+        '**Akun Efolusi** di my.efolusi.com. Lihat [Akun Efolusi](#account).',
+        '**Komando.** Lihat [Komando](#komando).',
+        '**Efolusi Pay**, layanan pembayaran untuk produk Efolusi. Lihat [Efolusi Pay](#pay).'
+      ]
+    },
+    'Trady, Cuwan, Toolips, dan Kongkow menerbitkan ketentuan dan pemberitahuan privasinya sendiri di situs masing-masing. Bila berbeda dengan halaman ini untuk urusan produk itu, halaman produk itulah yang diutamakan.',
+    {
+      ul: [
+        'Trady: [ketentuan](https://trady.efolusi.com/{lang}/terms) dan [pemberitahuan privasi](https://trady.efolusi.com/{lang}/privacy)',
+        'Cuwan: [ketentuan](https://cuwan.efolusi.com/terms), [pemberitahuan privasi](https://cuwan.efolusi.com/privacy), dan [pengungkapan risiko](https://cuwan.efolusi.com/{lang}/risk)',
+        'Toolips: [ketentuan](https://toolips.efolusi.com/{lang}/terms) dan [pemberitahuan privasi](https://toolips.efolusi.com/{lang}/privacy)',
+        'Kongkow: [ketentuan](https://kongkow.efolusi.com/terms) dan [pemberitahuan privasi](https://kongkow.efolusi.com/privacy), dalam bahasa Inggris'
+      ]
+    },
+    'Meridian, design system kami, bersifat open source di bawah Apache License 2.0, dan lisensi itulah yang mengatur penggunaannya.'
   ],
   sections: [
     {
-      id: 'scope',
-      head: 'Cakupan ketentuan ini',
-      blocks: [
-        'Ketentuan ini mencakup:',
-        {
-          ul: [
-            '**Akun Efolusi Anda** di my.efolusi.com, satu akun yang Anda pakai untuk masuk ke produk-produk Efolusi.',
-            '**efolusi.com**, situs ini.',
-            '**Komando.** Produk ini tidak punya ketentuan sendiri. Fungsinya dan aturan yang hanya berlaku untuknya ada di [lampiran produk](#schedule) di akhir halaman ini.'
-          ]
-        },
-        'Trady, Cuwan, Toolips, dan Kongkow punya ketentuan dan kebijakan privasinya sendiri. Saat Anda memakai salah satunya, ketentuan produk itu yang berlaku, dan bila berbeda dengan ketentuan ini, ketentuan produk itulah yang diutamakan untuk produk tersebut. Ketentuan ini tetap berlaku untuk akun Efolusi yang Anda pakai untuk masuk.',
-        {
-          ul: [
-            'Trady: [ketentuan](https://trady.efolusi.com/{lang}/terms) dan [kebijakan privasi](https://trady.efolusi.com/{lang}/privacy)',
-            'Cuwan: [ketentuan](https://cuwan.efolusi.com/terms), [kebijakan privasi](https://cuwan.efolusi.com/privacy), dan [pengungkapan risiko](https://cuwan.efolusi.com/{lang}/risk)',
-            'Toolips: [ketentuan](https://toolips.efolusi.com/{lang}/terms) dan [kebijakan privasi](https://toolips.efolusi.com/{lang}/privacy)',
-            'Kongkow: [ketentuan](https://kongkow.efolusi.com/terms) dan [kebijakan privasi](https://kongkow.efolusi.com/privacy), dalam bahasa Inggris'
-          ]
-        },
-        'Meridian, design system kami, bersifat open source di bawah Apache License 2.0, dan lisensi itulah yang mengatur penggunaannya. Efolusi Pay adalah layanan pembayaran yang dipakai produk kami untuk menerima pembayaran; layanan ini tidak ditawarkan ke publik sebagai produk tersendiri.'
-      ]
-    },
-    {
       id: 'account',
-      head: 'Akun Efolusi Anda',
+      head: 'Akun Efolusi',
       blocks: [
-        'Anda harus berusia minimal 18 tahun untuk membuat akun Efolusi dan memakai produk kami. Isi data yang benar saat mendaftar dan jaga agar alamat email Anda tetap aktif, karena lewat email itulah kami menghubungi Anda.',
-        'Komando dan Kongkow mengarahkan Anda ke my.efolusi.com untuk masuk dan tidak pernah meminta kata sandi Efolusi Anda sendiri. Saat Anda masuk ke sebuah produk, my.efolusi.com memberi tahu produk itu siapa Anda: id akun, alamat email, nama, dan foto profil Anda. Halaman akun Anda menampilkan produk yang terhubung ke akun Anda dan memungkinkan Anda mencabut aksesnya.',
-        `Jaga kerahasiaan kata sandi Anda, dan aktifkan verifikasi dua langkah dengan aplikasi autentikator di halaman akun Anda. Anda bertanggung jawab atas semua yang terjadi lewat akun Anda. Kalau Anda menduga ada orang lain yang bisa mengakses akun Anda, ganti kata sandi dan kabari kami di ${EMAIL}.`
+        'Akun Efolusi di my.efolusi.com adalah satu akun untuk layanan Efolusi yang menyediakan fitur masuk. Akun ini gratis.',
+        'Anda wajib berusia minimal 18 tahun untuk membuat akun. Isi data yang benar saat mendaftar dan jaga agar alamat email Anda tetap aktif, karena lewat email itulah kami menghubungi Anda.',
+        'Saat Anda masuk ke sebuah layanan dengan akun Anda, my.efolusi.com memberi tahu layanan itu siapa Anda. [Pemberitahuan privasi](/{lang}/privacy#account) menjelaskan apa yang dibagikannya.',
+        `Jaga kerahasiaan kata sandi Anda, dan aktifkan verifikasi dua langkah dengan aplikasi autentikator. Anda bertanggung jawab atas semua yang terjadi lewat akun Anda. Bila Anda menduga ada orang lain yang bisa mengakses akun Anda, ganti kata sandi dan kabari kami di ${EMAIL}.`,
+        'Untuk menutup akun, masuk di [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete) lalu konfirmasi. Akun dihapus 7 hari kemudian, dan sampai saat itu Anda bisa membatalkannya lewat tautan yang kami kirim lewat email. Setelah itu penghapusan tidak bisa dibatalkan. [Pemberitahuan privasi](/{lang}/privacy#deletion) menjelaskan apa yang dihapus dan apa yang disimpan.',
+        'Kami bisa menangguhkan atau menutup akun yang melanggar ketentuan ini, yang wajib kami tutup menurut hukum, atau yang membahayakan layanan kami maupun orang lain. Kecuali dalam keadaan mendesak atau bila dilarang hukum, kami memberi tahu Anda lebih dulu.'
       ]
     },
     {
-      id: 'use',
-      head: 'Memakai produk secara wajar',
+      id: 'komando',
+      head: 'Komando',
       blocks: [
-        'Anda dilarang, dan dilarang membiarkan siapa pun yang memakai akun Anda:',
-        {
-          ul: [
-            'melanggar hukum, atau memakai produk untuk membantu orang lain melanggarnya;',
-            'mengunggah, membuat, atau membagikan konten yang melanggar hukum, melanggar hak orang lain, mengandung eksploitasi seksual anak, atau mengancam, melecehkan, maupun menghasut kebencian terhadap siapa pun;',
-            'menyamar sebagai orang lain, atau menipu dan mencurangi orang;',
-            'mengirim spam atau pesan massal yang tidak diminta lewat produk mana pun;',
-            'mengakali batas paket, batas laju, kuota, atau kontrol keamanan, atau mencoba menjangkau data yang bukan milik Anda;',
-            'menguji, memindai, atau menyerang sistem kami maupun sistem orang lain lewat sebuah produk;',
-            'menyimpan atau menyebarkan malware, atau memakai produk untuk menambang kripto;',
-            'menjual kembali produk atau menawarkannya kepada orang lain sebagai layanan Anda sendiri tanpa persetujuan tertulis dari kami;',
-            'melakukan scraping atau menyalin produk, kecuali sejauh diizinkan hukum.'
-          ]
-        },
-        'Beberapa produk mengirim lalu lintas ke alamat yang Anda pilih: monitor Komando serta webhook dan integrasi yang Anda tambahkan di Kongkow. Arahkan hanya ke host dan layanan milik Anda atau yang boleh Anda gunakan dengan cara itu. Lalu lintas tersebut berasal dari server kami, jadi bila pemilik target mengajukan keluhan, kami bisa meneruskannya kepada Anda dan menghentikan lalu lintas itu.',
-        'Bila Anda melanggar aturan ini, kami bisa menghapus konten, membatasi fitur, atau menangguhkan maupun menutup akun Anda. Bila memungkinkan, kami akan menjelaskan alasannya lebih dulu dan memberi Anda kesempatan menanggapi. Kami bisa melaporkan kegiatan yang melanggar hukum kepada pihak berwenang.'
+        'Komando adalah satu command line open source untuk server, database, cache, antrean, storage, cluster, dan VPN. Lisensinya GNU Affero General Public License versi 3 (AGPL-3.0). Anda dan agen AI Anda menjalankannya di komputer Anda sendiri, jadi bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya.',
+        'Kata sandi tersimpan di vault terenkripsi, dan tidak ada perintah komando yang menampilkannya kepada agen AI; program yang berjalan sebagai pengguna Anda sendiri tetap bisa membaca kunci vault itu (dokumentasi komando, Settings, Limits).',
+        'Aplikasi Komando untuk Mac, iPhone, dan iPad sedang diuji dan belum tersedia untuk publik. Tidak ada aplikasi web.',
+        'Pakai Komando hanya pada server dan layanan milik Anda atau yang boleh Anda kelola. Situsnya adalah [komando.efolusi.com](https://komando.efolusi.com).'
       ]
     },
     {
-      id: 'ai',
-      head: 'Fitur AI',
+      id: 'site',
+      head: 'efolusi.com',
       blocks: [
-        'Beberapa produk memakai model AI yang dijalankan perusahaan lain. Kongkow mengakses model tersebut lewat gateway AI kami. [Lampiran produk](#schedule) menjelaskan apa yang dikirim tiap produk.',
-        'Hasil AI bisa salah, tidak lengkap, atau usang, meskipun terdengar meyakinkan. Periksa dulu sebelum Anda mengandalkan, menerbitkan, atau menindaklanjutinya, dan jangan menjadikannya satu-satunya dasar keputusan hukum, medis, keuangan, atau keselamatan. Apa pun yang dihasilkan fitur AI bukan nasihat dari kami.',
-        'Tiap penyedia AI menangani permintaan yang diterimanya berdasarkan ketentuannya sendiri, dan Anda wajib mematuhi kebijakan penggunaannya saat memakai modelnya lewat produk kami. Kami tidak memakai konten Anda untuk melatih model AI.'
+        'Kami berupaya menjaga informasi di situs ini tetap akurat tetapi tidak menjaminnya.',
+        'Kode sumber situs ini diterbitkan di [github.com/efolusi/efolusi](https://github.com/efolusi/efolusi) di bawah Efolusi Reference License dalam berkas LICENSE-nya. Lisensi itu mengizinkan Anda membaca kode dan menjalankan situs di komputer Anda sendiri. Lisensi itu tidak mengizinkan Anda menyalin situs ke situs atau produk lain, dan tidak mencakup nama Efolusi, logo, maupun teksnya.'
       ]
     },
     {
-      id: 'content',
-      head: 'Konten Anda',
+      id: 'token',
+      head: 'Token $EFO',
       blocks: [
-        'Apa yang Anda masukkan ke sebuah produk tetap milik Anda, begitu juga apa yang dihasilkan produk untuk Anda, sejauh diizinkan hukum. Anda mengizinkan kami menyimpan, memproses, menyalin, dan menampilkan konten Anda hanya sejauh diperlukan untuk menjalankan produk bagi Anda, menjaga keamanannya, dan memenuhi kewajiban hukum kami. Izin ini berakhir saat konten dihapus, kecuali salinan di cadangan sampai cadangan itu kedaluwarsa.',
-        'Anda menyatakan berhak memberikan konten Anda kepada kami, dan konten itu tidak memuat data pribadi orang lain kecuali Anda memang boleh membagikannya.',
-        'Postingan dan profil publik di Kongkow bisa dilihat pengguna lain dan siapa pun yang membuka halaman publik, dan pengguna lain bisa membagikannya di dalam Kongkow.',
-        'Kalau Anda mengirim ide atau masukan, kami boleh memakainya tanpa kewajiban apa pun kepada Anda.'
-      ]
-    },
-    {
-      id: 'refunds',
-      head: 'Pembayaran dan pengembalian dana',
-      blocks: [
-        'Komando dan Kongkow gratis. Pembayaran diselesaikan lewat Efolusi Pay dan mitra pembayaran yang ditampilkan saat checkout.',
-        `Untuk meminta pengembalian dana, tulis ke ${EMAIL} dari alamat email akun Anda, sebutkan produk dan tanggal pembayarannya. Kalau Anda tertagih dua kali, tertagih dengan jumlah yang salah, atau sudah membayar paket yang tidak pernah aktif di akun Anda dan kami tidak bisa memperbaikinya, kami mengembalikan pembayaran itu sepenuhnya. Permintaan lain kami tinjau satu per satu. Pengembalian dana yang disetujui diproses lewat Efolusi Pay.`,
-        'Bagian ini tidak membatasi hak pengembalian dana yang diberikan hukum perlindungan konsumen kepada Anda, termasuk Undang-Undang Nomor 8 Tahun 1999 tentang Perlindungan Konsumen.',
-        'Pembelian di Trady, Cuwan, dan Toolips mengikuti ketentuan tagihan dan pengembalian dana produk masing-masing.',
-        { h3: 'Refund dan chargeback Efolusi Pay', id: 'pay-refunds' },
-        `${DRAFT} Kebijakan refund dan chargeback Efolusi Pay:`,
-        {
-          ul: [
-            '**Refund:** Refund diproses melalui gateway asal. Refund tidak melebihi jumlah dibayar dikurangi yang sudah direfund (guard anti over-refund). Refund parsial dan penuh didukung dan bersifat idempoten.',
-            '**Waktu pemrosesan:** Waktu dana kembali mengikuti gateway dan penerbit kartu, umumnya beberapa hari kerja.',
-            '**Chargeback / dispute:** Dispute yang dibuka gateway diikuti jendela bukti; hasil (won/lost) diposting ke ledger. Kehilangan dispute membalik dana sesuai jumlah.',
-            '**Biaya:** Biaya refund/chargeback dari gateway dapat diteruskan sesuai perjanjian.',
-            '**Sengketa:** Sengketa terkait transaksi merchant-pelanggan diselesaikan antara para pihak; Pay menyediakan data pendukung.'
-          ]
-        }
+        '$EFO adalah token milik Efolusi sendiri di BNB Smart Chain. Ia bukan saham, sekuritas, atau produk investasi, dan tidak ada yang di situs ini merupakan penawaran untuk menjual atau ajakan untuk membeli instrumen keuangan apa pun. Tidak ada yang di sini merupakan nasihat keuangan.',
+        'Aset digital bersifat volatil dan membawa risiko kerugian total: Anda bisa kehilangan semua yang Anda tanamkan. Lakukan riset sendiri dan patuhi hukum di tempat tinggal Anda sebelum berinteraksi dengan aset digital apa pun.',
+        'Satu-satunya alamat kontrak resmi adalah yang diterbitkan di [halaman token](/{lang}/token). Alamat apa pun yang diterbitkan di tempat lain bukan milik kami. Kami tidak pernah mengirim pesan duluan, tidak pernah meminta seed phrase Anda, dan tidak pernah mengumumkan airdrop atau presale di luar situs ini.'
       ]
     },
     {
       id: 'pay',
       head: 'Efolusi Pay',
       blocks: [
-        'Bagian ini memuat ketentuan Efolusi Pay, layanan pembayaran yang dipakai produk kami, untuk produk dan merchant Efolusi. Dalam bagian ini, "Ketentuan ini" dan "dokumen ini" berarti ketentuan Efolusi Pay yang menyusul.',
+        'Bagian ini memuat ketentuan Efolusi Pay, layanan pembayaran untuk produk dan merchant Efolusi. Dalam bagian ini, "Ketentuan ini" dan "dokumen ini" berarti ketentuan Efolusi Pay yang menyusul.',
         `${DRAFT} Dokumen ini mengatur pemakaian Pay ("Layanan") oleh produk/merchant ("Anda") milik Efolusi.`,
         { h3: 'Penerimaan', id: 'pay-acceptance' },
         'Dengan mengakses atau memakai Layanan, Anda menyetujui Ketentuan ini beserta [Privacy Policy](/{lang}/privacy#pay), [DPA](/{lang}/dpa), dan [AUP](/{lang}/aup) yang menjadi bagian tak terpisahkan.',
@@ -142,6 +98,17 @@ export const terms = {
         },
         { h3: 'Biaya', id: 'pay-fees' },
         'Biaya mengikuti halaman Harga dan/atau perjanjian tertulis. Fee gateway diteruskan sesuai tarif provider.',
+        { h3: 'Refund dan chargeback', id: 'pay-refunds' },
+        `${DRAFT} Kebijakan refund dan chargeback Efolusi Pay:`,
+        {
+          ul: [
+            '**Refund:** Refund diproses melalui gateway asal. Refund tidak melebihi jumlah dibayar dikurangi yang sudah direfund (guard anti over-refund). Refund parsial dan penuh didukung dan bersifat idempoten.',
+            '**Waktu pemrosesan:** Waktu dana kembali mengikuti gateway dan penerbit kartu, umumnya beberapa hari kerja.',
+            '**Chargeback / dispute:** Dispute yang dibuka gateway diikuti jendela bukti; hasil (won/lost) diposting ke ledger. Kehilangan dispute membalik dana sesuai jumlah.',
+            '**Biaya:** Biaya refund/chargeback dari gateway dapat diteruskan sesuai perjanjian.',
+            '**Sengketa:** Sengketa terkait transaksi merchant-pelanggan diselesaikan antara para pihak; Pay menyediakan data pendukung.'
+          ]
+        },
         { h3: 'Penangguhan dan penghentian', id: 'pay-suspension' },
         'Kami dapat menangguhkan akses jika terjadi pelanggaran, risiko fraud, atau permintaan regulator, dengan pemberitahuan wajar sepanjang memungkinkan.',
         { h3: 'Batasan tanggung jawab', id: 'pay-liability' },
@@ -151,212 +118,117 @@ export const terms = {
         { h3: 'Hukum yang berlaku', id: 'pay-law' },
         'Tunduk pada hukum Republik Indonesia. **Catatan §10: status PJP (Bank Indonesia) wajib divalidasi legal sebelum go-live.**'
       ]
-    },
-    {
-      id: 'availability',
-      head: 'Ketersediaan dan perubahan produk',
-      blocks: [
-        'Produk kami dijalankan oleh tim kecil di server yang kami kelola. Kami berusaha menjaga produk tetap tersedia, tetapi kami tidak menjanjikan produk selalu berjalan tanpa gangguan atau tanpa galat, dan sesekali kami menghentikannya sementara untuk pemeliharaan. Simpan sendiri salinan apa pun yang penting.',
-        'Kami bisa mengubah, membatasi, atau menghentikan sebuah produk atau fitur. Bila kami menghentikan fitur berbayar di tengah periode yang sudah Anda bayar, kami mengembalikan bagian yang belum terpakai.'
-      ]
-    },
-    {
-      id: 'ending',
-      head: 'Menutup akun Anda',
-      blocks: [
-        'Anda bisa berhenti memakai produk kapan saja. Untuk menutup akun Efolusi, masuk di [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete) lalu konfirmasi. Akun dihapus 7 hari kemudian, dan sampai saat itu Anda bisa membatalkannya lewat tautan yang kami kirim lewat email. Setelah itu penghapusan tidak bisa dibatalkan.',
-        `Setelah akun terhapus, Anda tidak bisa lagi memakainya untuk masuk ke produk mana pun. Pada saat itu kami memberi tahu setiap produk yang pernah Anda pakai untuk menghapus data yang disimpannya tentang Anda, dan kami selalu memberi tahu Efolusi Pay. Produk yang tidak pernah Anda pakai tidak diberi tahu. Kalau sebuah produk belum bisa menerima pemberitahuan itu, tulis ke ${EMAIL} dari alamat email yang sama dan sebutkan produknya. [Pemberitahuan Privasi](/{lang}/privacy#deletion) menjelaskan apa yang dihapus dan apa yang disimpan.`,
-        'Kami bisa menangguhkan atau menutup akun yang melanggar ketentuan ini, yang wajib kami tutup menurut hukum, atau yang membahayakan produk maupun orang lain. Kecuali dalam keadaan mendesak atau bila dilarang hukum, kami akan memberi tahu Anda lebih dulu.'
-      ]
-    },
-    {
-      id: 'liability',
-      head: 'Penafian dan tanggung jawab',
-      blocks: [
-        'Produk dan situs ini disediakan "sebagaimana adanya" dan "sebagaimana tersedia". Sejauh diizinkan hukum, kami tidak memberikan jaminan selain yang tertulis dalam ketentuan ini. Kami berupaya menjaga informasi di situs ini tetap akurat tetapi tidak menjaminnya, dan tidak ada isi situs ini yang merupakan nasihat keuangan, hukum, atau profesional.',
-        'Sejauh diizinkan hukum, kami tidak bertanggung jawab atas kerugian tidak langsung atau kerugian lanjutan, atas hilangnya laba, pendapatan, atau data, atas kerugian akibat hasil AI atau tindakan agen, maupun atas kerugian akibat layanan pihak ketiga yang dihubungi produk untuk Anda. Total tanggung jawab kami atas semua klaim dalam periode 12 bulan mana pun dibatasi sebesar jumlah yang Anda bayarkan kepada kami untuk produk terkait dalam 12 bulan sebelum klaim.',
-        'Tidak ada isi ketentuan ini yang membatasi tanggung jawab yang menurut hukum tidak boleh dibatasi, seperti tanggung jawab atas penipuan, kesengajaan, atau kelalaian berat, ataupun menghilangkan hak Anda sebagai konsumen menurut hukum Indonesia.'
-      ]
-    },
-    {
-      id: 'token',
-      head: 'Token $EFO',
-      blocks: [
-        '$EFO adalah token milik Efolusi sendiri di BNB Smart Chain. Ia bukan saham, sekuritas, atau produk investasi, dan tidak ada yang di situs ini merupakan penawaran untuk menjual atau ajakan untuk membeli instrumen keuangan apa pun. Tidak ada yang di sini merupakan nasihat keuangan.',
-        'Aset digital bersifat volatil dan membawa risiko kerugian total: Anda bisa kehilangan semua yang Anda tanamkan. Lakukan riset sendiri dan patuhi hukum di tempat tinggal Anda sebelum berinteraksi dengan aset digital apa pun.',
-        'Satu-satunya alamat kontrak resmi adalah yang diterbitkan di [halaman token](/{lang}/token). Alamat apa pun yang diterbitkan di tempat lain bukan milik kami. Kami tidak pernah mengirim pesan duluan, tidak pernah meminta seed phrase Anda, dan tidak pernah mengumumkan airdrop atau presale di luar situs ini.'
-      ]
-    },
-    {
-      id: 'trademarks',
-      head: 'Konten dan merek dagang',
-      blocks: [
-        `Nama Efolusi, maskot owl, dan nama-nama produk adalah milik ${ENTITY}. Kode sumber situs ini open source di bawah lisensi MIT di [github.com/efolusi/efolusi](https://github.com/efolusi/efolusi); lisensi MIT tidak mencakup nama-nama atau maskot. Di luar proyek open source, produk kami beserta perangkat lunak dan desainnya tetap milik kami.`
-      ]
-    },
-    {
-      id: 'law',
-      head: 'Hukum yang berlaku dan sengketa',
-      blocks: [
-        'Ketentuan ini tunduk pada hukum Negara Republik Indonesia.',
-        `Bila Anda punya keluhan atau sengketa, tulis dulu ke ${EMAIL}. Kami akan berusaha menyelesaikannya bersama Anda dalam 30 hari.`,
-        'Tidak ada isi ketentuan ini yang menghilangkan hak Anda sebagai konsumen untuk memakai jalur penyelesaian sengketa yang diberikan hukum Indonesia, seperti Badan Penyelesaian Sengketa Konsumen (BPSK).'
-      ]
-    },
-    {
-      id: 'changes',
-      head: 'Perubahan ketentuan ini',
-      blocks: [
-        'Kami memperbarui ketentuan ini seiring perubahan produk. Tiap versi memuat nomor versi dan tanggal yang tertera di bagian atas halaman ini. Bila sebuah perubahan penting bagi Anda, misalnya ada kewajiban baru, aturan pembayaran baru, atau perubahan cara kami menangani data, halaman akun Anda di my.efolusi.com akan menampilkan pemberitahuan agar Anda membaca dan menyetujui versi baru.',
-        'Ketentuan ini diterbitkan dalam Bahasa Indonesia dan Bahasa Inggris. Bila keduanya berbeda, versi Bahasa Indonesia yang berlaku bagi pengguna di Indonesia dan versi Bahasa Inggris bagi pengguna lainnya.'
-      ]
-    },
-    {
-      id: 'contact',
-      head: 'Kontak',
-      blocks: [`${ENTITY}, ${ADDRESS}.`, `Pertanyaan soal ketentuan ini, pengembalian dana, laporan keamanan, dan keluhan: ${EMAIL}.`]
-    },
-    {
-      id: 'schedule',
-      head: 'Lampiran produk',
-      blocks: [
-        'Tiap entri menjelaskan fungsi produk, data yang diprosesnya, dan penyedia AI yang terlibat. Aturan dalam sebuah entri hanya berlaku untuk produk itu. Rincian lengkap soal data dan lama penyimpanannya ada di [Pemberitahuan Privasi](/{lang}/privacy#products).',
-        { h3: 'Akun Efolusi (my.efolusi.com)', id: 'my' },
-        {
-          ul: [
-            '**Fungsinya:** pendaftaran, masuk, atur ulang kata sandi, verifikasi dua langkah, aplikasi terhubung, ekspor data, dan penghapusan akun untuk produk-produk Efolusi.',
-            '**Data yang diproses:** alamat email, nama, dan foto profil Anda, kata sandi dalam bentuk hash, rahasia verifikasi dua langkah, sesi beserta alamat IP dan browser, peristiwa keamanan, versi ketentuan dan pemberitahuan privasi yang Anda setujui, serta alamat dompet bila Anda menautkannya.',
-            '**Penyedia AI:** tidak ada.',
-            '**Harga:** gratis.'
-          ]
-        },
-        { h3: 'Komando (komando.efolusi.com)', id: 'komando' },
-        {
-          ul: [
-            '**Fungsinya:** satu command line open source untuk server, database, cache, antrean, storage, cluster, dan VPN, yang Anda dan agen AI Anda jalankan di komputer Anda sendiri. Kata sandi tersimpan di vault terenkripsi, dan tidak ada perintah komando yang menampilkannya kepada agen AI; program yang berjalan sebagai pengguna Anda sendiri tetap bisa membaca key vault itu (dokumentasi komando, Settings, Limits). Aplikasi Komando untuk Mac, iPhone, dan iPad sudah dibuat dan sedang diuji; tidak ada aplikasi web. Komando tidak mengirim peringatan.',
-            '**Data yang diproses:** monitor yang Anda tambahkan beserta targetnya, hasil pemeriksaan 30 hari terakhir (status, waktu respons, kode status, dan pesan yang bisa memuat alamat IP hasil resolusi target), serta catatan inventaris. Inventaris tidak menyimpan kata sandi atau kunci, hanya referensi yang Anda pilih.',
-            '**Penyedia AI:** tidak ada.',
-            '**Aturan:** pantau hanya host, domain, dan endpoint milik Anda atau yang Anda diberi izin untuk memantaunya. Pemeriksaan dikirim dari server kami dengan user agent komando-monitor/1.0. Tiap akun bisa punya hingga 50 monitor, dan sebuah monitor paling sering dijadwalkan sekali per menit. Jangan memakai Komando untuk memindai port atau membanjiri target dengan lalu lintas.',
-            '**Harga:** gratis.'
-          ]
-        },
-        { h3: 'Kongkow (kongkow.efolusi.com)', id: 'kongkow' },
-        {
-          ul: [
-            '**Ketentuan sendiri:** Kongkow punya [ketentuan layanan](https://kongkow.efolusi.com/terms) dan [kebijakan privasi](https://kongkow.efolusi.com/privacy) sendiri. Bila berbeda dengan ketentuan ini untuk urusan Kongkow, ketentuan Kongkow yang diutamakan. Entri ini hanya ringkasan.',
-            '**Fungsinya:** jejaring sosial dengan feed, postingan, komentar, story, pesan langsung, grup, dan API bot. Kongkow juga tempat menerbitkan: Anda bisa mengirim postingan ke kanal media sosial yang Anda hubungkan, langsung atau pada waktu yang Anda jadwalkan. Postingan terjadwal dikirim saat waktunya tiba, dan postingan yang terlambat lebih dari 24 jam, misalnya setelah gangguan layanan, tidak diterbitkan tetapi ditandai terlewat agar Anda bisa memutuskan apakah akan memostingnya lagi.',
-            '**Penyedia AI:** Enhance dan Explain mengirim teks yang Anda berikan lewat gateway AI kami ke sebuah model bahasa (bawaannya Anthropic Claude Haiku), hanya saat Anda memakainya.',
-            '**Aturan:** dilarang melecehkan, menyebar kebencian, mengancam, konten seksual yang melibatkan anak, gambar intim yang dibagikan tanpa persetujuan, spam, menyamar sebagai orang lain, atau menyebarkan data pribadi orang lain tanpa izinnya. Hubungkan hanya kanal yang Anda kendalikan atau boleh Anda isi, dan ikuti aturan tiap platform untuk apa yang Anda terbitkan di sana.',
-            '**Harga:** gratis. Fitur dompet Solana, tip, dan postingan berbayar Kongkow yang lama sudah dihentikan.'
-          ]
-        }
-      ]
     }
   ]
-};
+});
 
-export const privacy = {
+export const privacy = composeLegal(basePrivacy, {
+  links: LINKS,
   meta: {
-    title: 'Pemberitahuan privasi platform · Efolusi',
-    description:
-      'Cara PT Efolusi Dunia Teknologi menangani data pribadi di akun Efolusi Anda, di efolusi.com, dan di produk Efolusi yang tidak punya kebijakan privasi sendiri.'
+    title: 'Pemberitahuan privasi · Efolusi',
+    description: 'Cara PT Efolusi Dunia Teknologi menangani data pribadi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, akun Efolusi, Komando, dan Efolusi Pay.'
   },
-  /* The three places the newsletter changes the notice (EF114). See legal-en.js. The closed text is the notice as it was
-     before the newsletter was built. */
+  title: 'Pemberitahuan privasi Efolusi',
+  /* Tiga tempat yang berubah menurut status langganan. Lihat legal-en.js. */
   newsletter: {
     closed: {
       website: '**Formulir langganan:** saat ini belum menerima pendaftaran. Apa yang Anda ketik di sana tidak disimpan dan tidak dikirim ke mana pun.',
       brevo: 'email formulir kontak',
-      retention: '',
-      updated: '4 Desember 2026'
+      retention: ''
     },
     open: {
-      website: `**Formulir langganan:** alamat email Anda, hanya dipakai untuk mengirim peluncuran produk dan kabar perusahaan Efolusi beberapa kali setahun. Alamat itu dikirim ke Brevo, yang mengirim tautan konfirmasi ke email Anda. Anda baru masuk daftar langganan setelah membuka tautan itu, jadi tidak ada yang bisa mendaftarkan Anda hanya dengan alamat email Anda, dan kalau tautan tidak dibuka, email langganan tidak dikirim. Setiap email langganan memuat tautan untuk berhenti berlangganan, dan Anda juga bisa menulis ke ${EMAIL}.`,
+      website: `**Formulir langganan:** alamat email Anda, hanya dipakai untuk mengirim peluncuran produk dan kabar perusahaan Efolusi beberapa kali setahun. Alamat itu dikirim ke Brevo, yang mengirim tautan konfirmasi ke email Anda. Anda baru masuk daftar langganan setelah membuka tautan itu, jadi tidak ada yang bisa mendaftarkan Anda hanya dengan alamat email Anda, dan bila tautan tidak dibuka, email langganan tidak dikirim. Setiap email langganan memuat tautan untuk berhenti berlangganan, dan Anda juga bisa menulis ke ${EMAIL}. Dasar pemrosesan: persetujuan Anda, yang Anda berikan dengan membuka tautan itu.`,
       brevo: 'email formulir kontak dan email langganan, yang diproses Brevo atas nama kami sebagai pemroses data',
-      retention: 'Alamat langganan: sampai Anda berhenti berlangganan. Setelah itu alamat hanya kami simpan sebagai entri "berhenti berlangganan", supaya kami tidak mengirim email lagi, kecuali Anda meminta kami menghapusnya.',
-      updated: '4 Desember 2026'
+      retention: 'Alamat langganan: sampai Anda berhenti berlangganan. Setelah itu alamat hanya kami simpan sebagai entri "berhenti berlangganan", supaya kami tidak mengirim email lagi, kecuali Anda meminta kami menghapusnya.'
     }
   },
-  title: 'Pemberitahuan privasi platform Efolusi',
-  metaLine: `${ENTITY} · Versi ${LEGAL_VERSION} · Terakhir diperbarui {newsletter.updated}`,
-  contentsHead: 'Daftar isi',
-  intro: [
-    `Pemberitahuan ini menjelaskan data pribadi apa yang dikumpulkan ${ENTITY} ("Efolusi", "kami"), untuk apa, dengan siapa kami membagikannya, berapa lama kami menyimpannya, dan bagaimana Anda bisa mengendalikannya. Kami bertanggung jawab atas data itu sebagai pengendalinya. Kami tidak menjual data pribadi.`
+  scope: [
+    {
+      ul: [
+        '**efolusi.com**, situs ini. Lihat [efolusi.com](#website).',
+        '**Akun Efolusi** di my.efolusi.com. Lihat [Akun Efolusi](#account).',
+        '**Komando.** Lihat [Komando](#komando).',
+        '**Efolusi Pay.** Lihat [Efolusi Pay](#pay).'
+      ]
+    },
+    'Trady, Cuwan, Toolips, dan Kongkow menerbitkan pemberitahuan privasinya sendiri, yang diutamakan untuk produk tersebut: [Trady](https://trady.efolusi.com/{lang}/privacy), [Cuwan](https://cuwan.efolusi.com/privacy), [Toolips](https://toolips.efolusi.com/{lang}/privacy), dan [Kongkow](https://kongkow.efolusi.com/privacy).'
   ],
   sections: [
-    {
-      id: 'scope',
-      head: 'Cakupan pemberitahuan ini',
-      blocks: [
-        'Pemberitahuan ini mencakup akun Efolusi Anda di my.efolusi.com, situs ini (efolusi.com), serta Komando.',
-        'Trady, Cuwan, Toolips, dan Kongkow punya kebijakan privasinya sendiri, yang diutamakan untuk produk tersebut: [Trady](https://trady.efolusi.com/{lang}/privacy), [Cuwan](https://cuwan.efolusi.com/privacy), [Toolips](https://toolips.efolusi.com/{lang}/privacy), dan [Kongkow](https://kongkow.efolusi.com/privacy). Pemberitahuan ini tetap mencakup akun Efolusi yang Anda pakai untuk masuk ke produk-produk itu.',
-        'Kami memproses data pribadi sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.'
-      ]
-    },
-    {
-      id: 'account-data',
-      head: 'Akun Efolusi Anda',
-      blocks: [
-        {
-          ul: [
-            '**Profil:** alamat email, nama, dan foto profil. Foto yang Anda unggah disimpan di penyimpanan objek kami.',
-            '**Masuk:** kata sandi dalam bentuk hash, rahasia verifikasi dua langkah dan kode cadangan, serta sesi beserta alamat IP dan browser asalnya. Satu sesi berlaku 30 hari.',
-            '**Masuk dengan Google atau GitHub (hanya bila Anda memakainya):** kami menerima nama, alamat email, foto profil, dan id akun Anda dari penyedia itu, serta keterangan apakah penyedia sudah memverifikasi email Anda. Kami juga menyimpan token masuk dari penyedia dalam bentuk terenkripsi, dan memakainya hanya untuk proses masuk. Kami tidak pernah menerima kata sandi Google atau GitHub Anda. Kami tidak membaca atau mengirim hal lain di akun itu. Anda dapat memutus sambungan penyedia di halaman keamanan akun, selama masih ada cara masuk lain ke akun Anda.',
-            '**Peristiwa keamanan:** proses masuk, perubahan kata sandi dan email, perubahan verifikasi dua langkah, serta tindakan administratif. Catatan ini bisa memuat alamat email dan disimpan selama dua tahun.',
-            '**Aplikasi terhubung:** produk yang pernah Anda masuki dan akses yang Anda berikan kepadanya.',
-            '**Persetujuan:** versi Ketentuan Platform dan pemberitahuan ini yang Anda setujui, serta kapan.',
-            '**Dompet, bila Anda menautkannya:** alamat dompet BNB Smart Chain Anda, dan catatan harian saldo EFO publiknya, yang menentukan tingkat keanggotaan EFO Anda.'
-          ]
-        },
-        'Saat Anda masuk ke sebuah produk, my.efolusi.com membagikan id akun, alamat email, nama, dan foto profil Anda kepada produk itu.',
-        'Saat Anda membuat atau mengganti kata sandi, kami mencocokkannya dengan daftar kata sandi bocor milik Have I Been Pwned. Hanya lima karakter pertama dari hash kata sandi yang keluar dari server kami, tidak pernah kata sandinya sendiri.',
-        'Email akun, seperti verifikasi email, atur ulang kata sandi, dan perubahan email, dikirim lewat Resend.'
-      ]
-    },
     {
       id: 'website',
       head: 'efolusi.com',
       blocks: [
         {
           ul: [
-            '**Formulir kontak:** nama, alamat email, dan pesan Anda, dikirim kepada kami lewat email melalui Brevo supaya kami bisa membaca dan membalasnya.',
+            '**Formulir kontak:** nama, alamat email, dan pesan Anda, dikirim kepada kami lewat email melalui Brevo supaya kami bisa membaca dan membalasnya. Dasar pemrosesan: kepentingan yang sah, untuk menjawab Anda.',
             '{newsletter.website}',
-            '**Bahasa:** cookie bernama lang mengingat apakah Anda membaca situs dalam Bahasa Indonesia atau Inggris, selama satu tahun.',
-            '**Tema:** pilihan terang atau gelap Anda hanya disimpan di browser.',
-            '**Status masuk:** situs ini bertanya ke my.efolusi.com apakah Anda sedang masuk, supaya header bisa menampilkan akun Anda. Cookie akun Anda ikut terkirim dalam permintaan itu, dan efolusi.com tidak menyimpan apa pun darinya.',
-            '**Log server:** situs ini dilayani lewat Cloudflare, yang memproses data permintaan standar seperti alamat IP dan browser Anda untuk mengirimkan dan melindungi situs.'
+            '**Pemeriksaan bot:** formulir kontak dan formulir langganan memakai Cloudflare Turnstile, yang memeriksa peramban Anda untuk membedakan manusia dari bot sebelum formulir dikirim. Dasar pemrosesan: kepentingan yang sah, untuk menjaga formulir dari penyalahgunaan.',
+            '**Permintaan dan keamanan:** situs ini dilayani lewat Cloudflare, yang memproses data permintaan seperti alamat IP dan peramban Anda untuk mengirimkan dan melindungi situs. Situs ini juga memakai alamat IP Anda untuk membatasi seberapa sering formulir bisa dikirim. Dasar pemrosesan: kepentingan yang sah, untuk menjalankan dan melindungi situs.',
+            '**Statistik kunjungan:** halaman situs ini mengizinkan skrip Web Analytics milik Cloudflare. Bila skrip itu diaktifkan untuk situs ini, skrip itu melaporkan kunjungan halaman dan waktu muat halaman kepada Cloudflare. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs dipakai dan seberapa cepat situs dimuat.',
+            '**Bahasa:** cookie bernama lang mengingat apakah Anda membaca situs dalam Bahasa Indonesia atau Inggris. Dasar pemrosesan: kepentingan yang sah, untuk menampilkan situs dalam bahasa Anda.',
+            '**Tema:** saat Anda memilih terang atau gelap, cookie bernama efolusi_theme menyimpan pilihan Anda untuk efolusi.com dan subdomainnya selama satu tahun, dan penyimpanan peramban Anda juga menyimpannya. Dasar pemrosesan: kepentingan yang sah, untuk menampilkan situs dengan tampilan yang Anda pilih.'
           ]
-        }
+        },
+        'Lama penyimpanan:',
+        { ul: ['Cookie bahasa dan tema: satu tahun.', '{newsletter.retention}'] },
+        'Penyedia layanan untuk efolusi.com: Cloudflare (pengiriman, perlindungan, pemeriksaan bot, dan statistik kunjungan) dan Brevo ({newsletter.brevo}).'
       ]
     },
     {
-      id: 'products',
-      head: 'Data di tiap produk',
+      id: 'account',
+      head: 'Akun Efolusi',
       blocks: [
-        'Selain akun Anda, tiap produk memproses data di bawah ini. Bila kami menyebut Anda bisa menghapus sesuatu sendiri, itulah yang tersedia di produk saat ini.',
-        { h3: 'Komando', id: 'komando-data' },
         {
           ul: [
-            'Monitor Anda beserta targetnya, hasil pemeriksaan (status, waktu respons, kode status, dan pesan yang bisa memuat alamat IP hasil resolusi target), serta catatan inventaris. Inventaris tidak menyimpan kata sandi atau kunci.',
-            'Riwayat pemeriksaan yang lebih lama dari 30 hari dihapus setiap jam. Anda bisa menghapus monitor dan item inventaris sendiri, dan menghapus monitor ikut menghapus riwayatnya.',
-            'Komando tidak memakai AI dan tidak mengirim peringatan. Pemeriksaannya hanya menghubungi target yang Anda tambahkan.',
-            'Komando belum punya ekspor data maupun penghapusan akun sendiri. Tulis ke kami untuk keduanya.'
+            '**Profil:** alamat email, nama, dan foto profil. Foto yang Anda unggah disimpan di penyimpanan pada server kami sendiri. Dasar pemrosesan: kontrak. Disimpan sampai Anda menghapus akun.',
+            '**Masuk:** kata sandi dalam bentuk hash, rahasia verifikasi dua langkah dan kode cadangan, serta sesi beserta alamat IP dan peramban asalnya. Satu sesi berlaku 30 hari dan diperpanjang selama Anda memakainya. Dasar pemrosesan: kontrak.',
+            '**Masuk dengan Google atau GitHub, bila Anda memakainya:** id akun Anda di sana, serta nama, alamat email, dan foto yang dibagikan penyedia untuk proses masuk. Kami menyimpan token masuk dari penyedia dalam bentuk terenkripsi. Kami tidak pernah menerima kata sandi Google atau GitHub Anda. Dasar pemrosesan: kontrak.',
+            '**Peristiwa keamanan:** proses masuk, perubahan kata sandi, email, dan verifikasi dua langkah, serta tindakan administratif. Catatan ini bisa memuat alamat email. Dasar pemrosesan: kepentingan yang sah, untuk melindungi akun. Disimpan selama dua tahun.',
+            '**Layanan terhubung:** layanan yang pernah Anda masuki dan akses yang Anda berikan kepadanya. Dasar pemrosesan: kontrak.',
+            '**Catatan persetujuan:** versi ketentuan dan pemberitahuan ini yang Anda setujui, serta kapan. Dasar pemrosesan: kepentingan yang sah, untuk menunjukkan apa yang Anda setujui.',
+            '**Dompet, bila Anda menautkannya:** alamat dompet BNB Smart Chain Anda, dan catatan saldo EFO publiknya, yang menentukan tingkat keanggotaan EFO Anda. Dasar pemrosesan: kontrak. Catatan saldo dihapus setelah 120 hari.',
+            '**Pemeriksaan bot:** pendaftaran, proses masuk, dan atur ulang kata sandi memakai Cloudflare Turnstile. Dasar pemrosesan: kepentingan yang sah, untuk menjaga akun dari penyalahgunaan otomatis.'
           ]
         },
-        { h3: 'Kongkow', id: 'kongkow-data' },
+        'Saat Anda masuk ke sebuah layanan dengan akun Anda, my.efolusi.com membagikan kepada layanan itu id akun Anda dan data yang dimintanya: alamat email Anda dan apakah alamat itu sudah diverifikasi, nama dan foto profil Anda, organisasi dan peran Anda di layanan itu bila ada, dan, bila layanan itu memintanya, kapan terakhir Anda memasukkan kode verifikasi dua langkah dalam proses masuk itu. Sebuah layanan juga bisa menanyakan tingkat keanggotaan EFO Anda selama Anda masuk.',
+        'Saat Anda membuat atau mengganti kata sandi, kami mencocokkannya dengan daftar kata sandi bocor milik Have I Been Pwned. Hanya lima karakter pertama dari hash kata sandi yang keluar dari server kami, tidak pernah kata sandinya sendiri.',
+        'Email akun, seperti verifikasi email, atur ulang kata sandi, dan perubahan email, dikirim lewat Resend.',
+        'Layanan akun berjalan di server yang kami kelola, di belakang Cloudflare. Basis data, foto profil, dan cadangannya disimpan di server itu, dan salinan cadangan disimpan di tempat kedua. Cadangan disimpan hingga 30 hari.',
+        'Penyedia layanan yang disebut dalam kode layanan akun: Cloudflare (pengiriman, perlindungan, dan pemeriksaan bot), Resend (email akun), dan Have I Been Pwned (pemeriksaan kata sandi bocor). Untuk membaca saldo dompet yang tertaut, kami bertanya ke node publik BNB Smart Chain. Google dan GitHub hanya terlibat bila Anda masuk lewat salah satunya, berdasarkan kebijakan privasi mereka sendiri.',
+        { h3: 'Menghapus akun Anda', id: 'deletion' },
+        'Anda bisa menghapus akun Efolusi di [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete). Masuk, lalu konfirmasi dengan kata sandi Anda. Bila akun Anda tidak punya kata sandi, permintaan itu wajib didahului proses masuk dalam lima menit terakhir. Dalam kedua cara itu, bila Anda memakai verifikasi dua langkah, Anda juga memasukkan kode dari aplikasi autentikator.',
+        'Akun dihapus 7 hari setelah Anda memintanya. Kami mengirim email berisi tanggalnya dan tautan untuk membatalkan. Sampai tanggal itu Anda bisa membatalkan di halaman yang sama atau lewat tautan tersebut. Sesi masuk Anda yang lain berakhir saat Anda meminta penghapusan, dan selama permintaan berjalan Anda tidak bisa mengubah alamat email, kata sandi, verifikasi dua langkah, atau penyedia masuk. Setelah 7 hari, profil, kata sandi, verifikasi dua langkah, sesi, layanan terhubung, keanggotaan produk, dompet tertaut, dan foto profil Anda ikut terhapus. Peristiwa keamanan tetap disimpan sampai masa dua tahunnya habis, catatan saldo dompet tetap ada sampai masa 120 harinya habis karena disimpan per alamat dompet, dan salinan tetap ada di cadangan hingga 30 hari.',
+        `Setelah 7 hari kami memberi tahu setiap layanan yang tertaut ke akun Anda untuk menghapus data yang disimpannya tentang Anda, dan Efolusi Pay, yang menyimpan catatan pembayaran, juga diberi tahu setelah disiapkan untuk menerima pemberitahuan itu. Kami mencoba lagi hingga 7 hari bila layanan tidak bisa dihubungi. Layanan yang tidak pernah Anda pakai tidak diberi tahu. Catatan keuangan tetap disimpan selama jangka waktu yang diwajibkan hukum. Bila sebuah layanan tidak bisa menerima pemberitahuan itu, tulis ke ${EMAIL} dari alamat email akun Anda dan sebutkan layanannya, dan kami akan mengabari Anda setelah selesai.`,
+        'Anda bisa mengunduh salinan data akun Anda sebagai berkas JSON lewat **Unduh data saya** di halaman akun.'
+      ]
+    },
+    {
+      id: 'komando',
+      head: 'Komando',
+      blocks: [
+        'Komando berjalan di komputer Anda sendiri, jadi bagian [Perangkat lunak di perangkat Anda](#device) berlaku untuknya. Server, kredensial, dan data lain yang Anda kelola dengannya tetap berada di komputer Anda dan di layanan yang Anda hubungkan.'
+      ]
+    },
+    {
+      id: 'cookies',
+      head: 'Cookie dan penyimpanan peramban',
+      blocks: [
+        'efolusi.com dan my.efolusi.com memakai cookie dan penyimpanan peramban hanya untuk menjaga Anda tetap masuk, melindungi proses masuk, dan mengingat pilihan Anda. Keduanya tidak memakai cookie iklan.',
         {
           ul: [
-            'Kongkow punya [kebijakan privasi](https://kongkow.efolusi.com/privacy) sendiri, yang diutamakan untuk Kongkow. Di sana dijelaskan apa yang disimpan Kongkow, apa yang dilakukannya dengan kanal media sosial yang Anda hubungkan, berapa lama data disimpan, serta cara mendapatkan salinan data atau menghapus akun Kongkow Anda.',
-            'Singkatnya: Kongkow menyimpan profil Anda, apa yang Anda posting dan kirim, serta catatan postingan yang Anda kirim ke kanal yang terhubung. Token akses kanal disimpan terenkripsi. Postingan dan profil publik bisa dilihat siapa saja, dan pesan langsung tidak dienkripsi end-to-end.'
+            'efolusi.com memasang cookie bernama lang yang mengingat bahasa Anda selama satu tahun. Saat Anda memilih terang atau gelap, situs ini memasang cookie bernama efolusi_theme untuk efolusi.com dan subdomainnya selama satu tahun, dan menyimpan pilihan yang sama di penyimpanan peramban Anda.',
+            'my.efolusi.com memasang cookie sesi untuk efolusi.com dan subdomainnya selama 30 hari, cookie yang menyimpan langkah verifikasi dua langkah selama 10 menit, cookie yang mengingat perangkat tepercaya selama 30 hari, cookie bernama efolusi_lang yang mengingat bahasa Anda selama satu tahun, cookie efolusi_theme yang sama saat Anda memilih terang atau gelap, dan cookie bernama efolusi-sidenav-collapsed yang mengingat selama satu tahun apakah menu samping diciutkan. Penyimpanan perambannya menyimpan pilihan tema dan menu samping, dan, sampai Anda menutup tab itu, catatan bahwa proses masuk baru saja dimulai, supaya proses itu tidak dimulai dua kali.',
+            'Cloudflare, yang melayani kedua situs, dan pemeriksaan Turnstile-nya bisa memasang cookie sendiri untuk melindungi situs dari bot dan penyalahgunaan.'
           ]
-        }
+        },
+        'Kebijakan cookie Efolusi Pay ada di halamannya sendiri: [Kebijakan cookie Efolusi Pay](/{lang}/cookie).'
       ]
     },
     {
       id: 'pay',
       head: 'Efolusi Pay',
       blocks: [
-        'Bagian ini memuat kebijakan privasi Efolusi Pay, layanan pembayaran yang dipakai produk kami. Dalam bagian ini, "kebijakan ini" berarti kebijakan Efolusi Pay yang menyusul.',
+        'Bagian ini memuat kebijakan privasi Efolusi Pay, layanan pembayaran untuk produk Efolusi. Dalam bagian ini, "kebijakan ini" berarti kebijakan Efolusi Pay yang menyusul.',
         `${DRAFT} Kebijakan ini menjelaskan pemrosesan data pribadi oleh Pay sesuai **UU No. 27 Tahun 2022 (UU PDP)** dan selaras dengan **GDPR** untuk subjek data di UE.`,
         { h3: 'Data yang diproses', id: 'pay-data-processed' },
         'Metadata transaksi, email/nama pelanggan (bila dikirim produk), alamat IP, dan data teknis. Pay **tidak menyimpan data kartu** (hosted checkout/tokenization gateway, PCI DSS SAQ-A).',
@@ -375,112 +247,9 @@ export const privacy = {
         { h3: 'Kontak', id: 'pay-contact' },
         `Pertanyaan privasi: ${EMAIL}. **Catatan §10: konsultasi legal wajib sebelum go-live.**`
       ]
-    },
-    {
-      id: 'ai',
-      head: 'Penyedia AI',
-      blocks: [
-        'Saat Anda memakai Enhance atau Explain di Kongkow, teks yang Anda berikan dikirim lewat gateway AI kami ke penyedia AI, yang memprosesnya untuk menghasilkan respons. Secara bawaan, Kongkow memakai Claude Haiku dari Anthropic.',
-        'Sebagian besar penyedia ini berbasis di Amerika Serikat, dan masing-masing menangani permintaan berdasarkan ketentuan dan kebijakan privasinya sendiri. Kami tidak memakai konten Anda untuk melatih model AI.'
-      ]
-    },
-    {
-      id: 'sharing',
-      head: 'Dengan siapa kami berbagi data',
-      blocks: [
-        'Kami membagikan data pribadi hanya sejauh diperlukan untuk menjalankan produk:',
-        {
-          ul: [
-            '**Penyedia layanan:** Cloudflare (pengiriman dan perlindungan jaringan), Resend (email akun dan produk), Brevo ({newsletter.brevo}), Have I Been Pwned (pemeriksaan kata sandi bocor), dan layanan pembayaran kami Efolusi Pay beserta mitra pembayarannya saat Anda membeli paket: Mayar untuk pembayaran di Indonesia dan NOWPayments untuk pembayaran kripto. Lihat [halaman kepercayaan Efolusi Pay](/{lang}/trust#sub-processors).',
-            '**Penyedia AI:** seperti dijelaskan di bagian Penyedia AI.',
-            '**Penyedia masuk:** Google dan GitHub, hanya bila Anda memilih masuk lewat salah satunya. Penyedia itu tahu bahwa Anda masuk ke Efolusi. Data yang mereka simpan mengikuti kebijakan privasi mereka sendiri.',
-            '**Pihak ketiga yang Anda tuju lewat produk:** situs, API, host, webhook, dan kanal yang Anda atur.',
-            '**Produk Efolusi lain:** saat Anda masuk ke sebuah produk, atau memberi satu produk akses ke produk lain.',
-            '**Node publik BNB Smart Chain:** bila Anda menautkan dompet, alamatnya dicek di sana.',
-            '**Pihak berwenang:** bila diwajibkan hukum.'
-          ]
-        },
-        'Sebagian penyedia ini berada di luar Indonesia, termasuk di Amerika Serikat. Kami tidak menjual data pribadi dan tidak memakainya untuk iklan.'
-      ]
-    },
-    {
-      id: 'retention',
-      head: 'Berapa lama kami menyimpan data',
-      blocks: [
-        'Kami menyimpan data selama akun Anda atau data produknya masih ada, dan selama jangka waktu yang disebutkan di atas. Ringkasnya:',
-        {
-          ul: [
-            'Sesi akun: 30 hari. Peristiwa keamanan akun: dua tahun.',
-            'Riwayat pemeriksaan Komando: 30 hari.',
-            '{newsletter.retention}',
-            'Cadangan akun Efolusi: hingga 30 hari. Data yang sudah dihapus bisa tetap ada di cadangan sampai cadangan itu kedaluwarsa.'
-          ]
-        }
-      ]
-    },
-    {
-      id: 'deletion',
-      head: 'Menghapus akun dan data Anda',
-      blocks: [
-        'Anda bisa menghapus akun Efolusi di [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete). Masuk, lalu konfirmasi dengan kata sandi Anda, ditambah kode dari aplikasi autentikator jika Anda memakai verifikasi dua langkah. Kalau akun Anda tidak punya kata sandi, konfirmasi dengan masuk ulang lewat Google.',
-        'Akun dihapus 7 hari setelah Anda memintanya. Kami mengirim email berisi tanggalnya dan tautan untuk membatalkan. Sampai tanggal itu Anda bisa membatalkan di halaman yang sama atau lewat tautan tersebut. Sesi masuk Anda yang lain berakhir saat Anda meminta penghapusan, dan selama permintaan berjalan Anda tidak bisa mengubah alamat email, kata sandi, atau verifikasi dua langkah. Setelah 7 hari, profil, kata sandi, verifikasi dua langkah, sesi, aplikasi terhubung, keanggotaan produk, dompet tertaut, dan foto profil Anda ikut terhapus. Catatan keamanan tetap disimpan sampai masa dua tahunnya habis, catatan saldo dompet harian tetap ada karena disimpan per alamat dompet, dan salinan tetap ada di cadangan hingga 30 hari.',
-        `Setelah 7 hari kami memberi tahu setiap produk yang pernah Anda pakai untuk menghapus data yang disimpannya tentang Anda. Kami mencoba lagi hingga 7 hari kalau produk tidak bisa dihubungi. Kami selalu memberi tahu Efolusi Pay, yang menyimpan catatan pembayaran. Catatan keuangan tetap disimpan selama jangka waktu yang diwajibkan hukum. Produk yang tidak pernah Anda pakai tidak diberi tahu. Produk yang belum terhubung ke pemberitahuan ini tidak bisa menerimanya: untuk produk itu, tulis ke ${EMAIL} dari alamat email akun Anda dan sebutkan produknya, dan kami akan mengabari Anda setelah selesai.`,
-        'Anda bisa mengunduh salinan data akun Anda sebagai berkas JSON lewat **Unduh data saya** di halaman akun.'
-      ]
-    },
-    {
-      id: 'rights',
-      head: 'Hak Anda',
-      blocks: [
-        `Menurut hukum Indonesia, Anda bisa meminta untuk melihat data pribadi yang kami simpan tentang Anda dan mendapatkan salinannya, meminta data itu diperbaiki, dihapus, atau diberikan dalam format yang bisa dipindahkan, menarik persetujuan yang pernah Anda berikan, serta menolak atau membatasi sebagian pemrosesan. Tulis ke ${EMAIL} dari alamat email akun Anda. Kami mungkin meminta Anda membuktikan bahwa itu memang Anda, dan kami membalas dalam jangka waktu yang diwajibkan hukum.`,
-        'Kalau menurut Anda kami belum menangani data Anda dengan benar, beri tahu kami lebih dulu supaya bisa kami perbaiki. Anda juga bisa mengadu ke lembaga Indonesia yang berwenang di bidang pelindungan data pribadi.'
-      ]
-    },
-    {
-      id: 'security',
-      head: 'Keamanan',
-      blocks: [
-        'Koneksi ke situs kami dienkripsi. Kata sandi akun disimpan dalam bentuk hash, verifikasi dua langkah tersedia untuk setiap akun, dan token kanal di Kongkow disimpan terenkripsi. Tidak ada sistem yang aman sepenuhnya. Bila terjadi kebocoran data pribadi yang menyangkut Anda, kami akan memberi tahu Anda dan pihak berwenang sesuai ketentuan hukum Indonesia.'
-      ]
-    },
-    {
-      id: 'cookies',
-      head: 'Cookie dan penyimpanan browser',
-      blocks: [
-        'Kami memakai cookie dan penyimpanan browser hanya untuk menjaga Anda tetap masuk dan mengingat pilihan Anda. Kami tidak memakai cookie iklan atau pelacakan.',
-        {
-          ul: [
-            'my.efolusi.com memasang cookie sesi untuk akun Anda di efolusi.com dan subdomainnya, serta cookie bernama efolusi_lang dan efolusi_theme yang mengingat bahasa dan tema Anda selama satu tahun.',
-            'Tiap produk memasang cookie sesinya sendiri saat Anda masuk, ditambah cookie berumur pendek yang melindungi langkah masuk.',
-            'efolusi.com memasang cookie lang selama satu tahun dan menyimpan tema Anda di penyimpanan browser.',
-            'Cloudflare bisa memasang cookie yang diperlukannya untuk melindungi situs dari bot dan penyalahgunaan.'
-          ]
-        },
-        'Kebijakan cookie Efolusi Pay ada di halamannya sendiri: [Kebijakan cookie Efolusi Pay](/{lang}/cookie).'
-      ]
-    },
-    {
-      id: 'children',
-      head: 'Anak-anak',
-      blocks: [
-        'Produk kami ditujukan untuk orang berusia 18 tahun ke atas. Kami tidak dengan sengaja mengumpulkan data anak-anak. Kalau Anda yakin ada anak yang punya akun, tulis ke kami dan kami akan menghapusnya.'
-      ]
-    },
-    {
-      id: 'changes',
-      head: 'Perubahan pemberitahuan ini',
-      blocks: [
-        'Saat kami memperbarui pemberitahuan ini, versi barunya kami terbitkan di sini dengan nomor versi dan tanggal baru. Bila sebuah perubahan penting bagi Anda, halaman akun Anda di my.efolusi.com akan meminta Anda membaca dan menyetujuinya.',
-        'Pemberitahuan ini diterbitkan dalam Bahasa Indonesia dan Bahasa Inggris. Bila keduanya berbeda, versi Bahasa Indonesia yang berlaku bagi pengguna di Indonesia dan versi Bahasa Inggris bagi pengguna lainnya.'
-      ]
-    },
-    {
-      id: 'contact',
-      head: 'Kontak',
-      blocks: [`${ENTITY}, ${ADDRESS}.`, `Pertanyaan dan permintaan soal privasi: ${EMAIL}.`]
     }
   ]
-};
+});
 
 /*
  * Dokumen Efolusi Pay. Dipindahkan dari pay.efolusi.com pada 2026-11-28 (PY87, PY109): teksnya milik

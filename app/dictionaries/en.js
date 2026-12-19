@@ -39,7 +39,7 @@ const en = {
       efoToken: '$EFO token',
       bscscan: 'BscScan',
       privacy: 'Privacy notice',
-      terms: 'Platform terms',
+      terms: 'Terms of service',
       dpa: 'Efolusi Pay DPA',
       sla: 'Efolusi Pay SLA',
       aup: 'Efolusi Pay acceptable use',

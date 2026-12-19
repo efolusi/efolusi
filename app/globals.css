@@ -2274,7 +2274,7 @@ main[tabindex='-1']:focus {
   margin-top: 28px;
 }
 
-/* Section anchors (/terms#refunds) land below the sticky header. */
+/* Section anchors (/terms#pay) land below the sticky header. */
 .legal-page [id] {
   /* html already pads by --nav-h minus 32px; this adds the rest. */
   scroll-margin-top: 48px;
