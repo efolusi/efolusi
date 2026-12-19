@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-import { LEGAL_VERSION } from '../app/dictionaries/legal-en.js';
+import { LEGAL_VERSION } from '../app/dictionaries/legal-base-en.js';
 import { getDictionary, locales } from '../app/dictionaries/config.js';
 import { newsletterOpen } from '../app/api/_lib/newsletter.js';
 import { withNewsletter } from '../app/lib/legal-newsletter.js';
@@ -67,11 +67,16 @@ describe.each(locales)('the privacy notice (%s)', (lang) => {
     expect(noticeText(lang, true)).toMatch(lang === 'en' ? /newsletter list/ : /daftar langganan/);
   });
 
-  it('shows the same "Last updated" date, 4 December 2026, in both states; the version stays', () => {
+  it('shows the version and date of the base text in both states', () => {
     const meta = (open) => withNewsletter(privacy, open).metaLine;
-    expect(meta(false)).toContain(lang === 'en' ? 'Last updated 4 December 2026' : 'Terakhir diperbarui 4 Desember 2026');
-    expect(meta(true)).toContain(lang === 'en' ? 'Last updated 4 December 2026' : 'Terakhir diperbarui 4 Desember 2026');
-    for (const open of [false, true]) expect(meta(open)).toContain(LEGAL_VERSION);
+    for (const open of [false, true]) {
+      expect(meta(open)).toContain(lang === 'en' ? 'Last updated 20 December 2026' : 'Terakhir diperbarui 20 Desember 2026');
+      expect(meta(open)).toContain(LEGAL_VERSION);
+    }
+  });
+
+  it('names consent as the legal basis of the newsletter once it is open', () => {
+    expect(noticeText(lang, true)).toMatch(lang === 'en' ? /Legal basis: your consent/ : /Dasar pemrosesan: persetujuan Anda/);
   });
 
   it('open: names the address, the purpose, Brevo and its role, double opt-in, unsubscribing and the retention', () => {

@@ -1,10 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { legalLinks, parseInline } from '../lib/legal-inline.js';
+import * as baseEn from './legal-base-en.js';
+import * as baseId from './legal-base-id.js';
 import * as en from './legal-en.js';
 import * as id from './legal-id.js';
 
 const DOCS = { en, id };
+const BASES = { en: baseEn, id: baseId };
 const KINDS = ['terms', 'privacy', 'dpa', 'sla', 'aup', 'cookie', 'trust'];
 const PAY_KINDS = ['dpa', 'sla', 'aup', 'cookie', 'trust'];
 const ENTITY = 'PT Efolusi Dunia Teknologi';
@@ -24,49 +28,89 @@ const allText = (value) =>
         ? Object.values(value).flatMap(allText)
         : [];
 
-describe('platform legal documents', () => {
+const section = (doc, key) => allText(doc.sections.find((x) => x.id === key)).join(' ');
+
+/* The Efolusi Pay text is a draft carried as it is, marked as not in effect; checks of the base and the site part leave it out. */
+const withoutPay = (doc) => ({ ...doc, sections: doc.sections.filter((s) => s.id !== 'pay') });
+
+describe('the base text every product uses', () => {
+  it('has the same sections in English and Indonesian', () => {
+    for (const kind of ['terms', 'privacy']) {
+      for (const half of ['before', 'after']) {
+        expect(baseId[kind][half].map((s) => s.id), `${kind} ${half}`).toEqual(baseEn[kind][half].map((s) => s.id));
+      }
+    }
+  });
+
+  it('can be copied to a product site: the two files import nothing but each other', () => {
+    for (const file of ['legal-base-en.js', 'legal-base-id.js']) {
+      const source = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8');
+      const imports = [...source.matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1]);
+      expect(imports.filter((path) => !/^\.\/legal-base-(en|id)\.js$/.test(path)), file).toEqual([]);
+    }
+  });
+
+  it('names no product, site or account, so it is true on every product site', () => {
+    for (const [lang, base] of Object.entries(BASES)) {
+      const text = allText([base.terms, base.privacy]).join('\n');
+      // hi@efolusi.com is the company's address and may stand in the base; a site address may not.
+      expect(text.match(/\b(Komando|Kongkow|Trady|Cuwan|Toolips|Meridian|Glamor)\b|(?<!@)\b[\w.]*efolusi\.com/gi) ?? [], lang).toEqual([]);
+    }
+  });
+
+  it('holds no payment, price or refund clause, because no plan is for sale', () => {
+    for (const [lang, base] of Object.entries(BASES)) {
+      const text = allText([base.terms, base.privacy]).join('\n');
+      expect(text.match(/refund|pengembalian dana|price|harga|subscription|langganan berbayar|checkout|billing|tagihan/gi) ?? [], lang).toEqual([]);
+    }
+  });
+
+  it('says what software that runs on your device means for your data', () => {
+    expect(section({ sections: baseEn.terms.before }, 'device')).toMatch(/we receive none of the data/);
+    expect(section({ sections: baseId.terms.before }, 'device')).toMatch(/kami tidak menerima data/);
+    expect(section({ sections: baseEn.privacy.before }, 'device')).toMatch(/We do not receive it/);
+    expect(section({ sections: baseId.privacy.before }, 'device')).toMatch(/Kami tidak menerimanya/);
+  });
+
+  it('gives the legal bases, the transfer safeguard and the GDPR rights', () => {
+    const privacy = { sections: [...baseEn.privacy.before, ...baseEn.privacy.after] };
+    expect(section(privacy, 'bases')).toMatch(/Contract[\s\S]*Legitimate interests[\s\S]*Consent[\s\S]*Legal obligation/);
+    expect(section(privacy, 'bases')).toMatch(/Article 6\(1\)/);
+    expect(section(privacy, 'transfers')).toMatch(/standard contractual clauses/);
+    expect(section(privacy, 'rights')).toMatch(/GDPR/);
+    expect(section(privacy, 'rights')).toMatch(/data protection authority/);
+    const privacyId = { sections: [...baseId.privacy.before, ...baseId.privacy.after] };
+    expect(section(privacyId, 'transfers')).toMatch(/klausul kontrak standar/);
+  });
+
+  it('tells people to report a security issue privately, never in a public issue', () => {
+    expect(section({ sections: baseEn.terms.after }, 'contact')).toMatch(/privately[\s\S]*public issue/);
+    expect(section({ sections: baseEn.privacy.after }, 'security')).toMatch(/privately[\s\S]*public issue/);
+    expect(section({ sections: baseId.terms.after }, 'contact')).toMatch(/secara pribadi[\s\S]*issue publik/);
+  });
+});
+
+describe('the efolusi.com pages: the base text and the parts of this site', () => {
   it('ships the same sections and anchors in English and Indonesian', () => {
     for (const kind of KINDS) {
       expect(ids(id[kind]), kind).toEqual(ids(en[kind]));
     }
   });
 
-  it('states how account deletion reaches the products (sso-cloud#46)', () => {
-    const sections = (lang, doc, key) => allText(doc.sections.find((x) => x.id === key));
-    const facts = {
-      en: [/each product you (have )?used/i, /7 days/, /always tell Efolusi Pay/i, /Financial records are kept/, /never used are not told/i],
-      id: [/setiap produk yang pernah Anda pakai/i, /7 hari/, /selalu memberi tahu Efolusi Pay/i, /Catatan keuangan tetap disimpan/, /tidak pernah Anda pakai tidak diberi tahu/i]
-    };
+  it('puts every base section on the page, in the base order, with the parts in between', () => {
     for (const [lang, docs] of Object.entries(DOCS)) {
-      const deletion = sections(lang, docs.privacy, 'deletion').join(' ');
-      for (const fact of facts[lang]) expect(deletion, `${lang} ${fact}`).toMatch(fact);
-      const ending = sections(lang, docs.terms, 'ending').join(' ');
-      expect(ending, `${lang} ending`).not.toMatch(/does not yet delete|belum menghapus data/);
-    }
-  });
-
-  it('describes account deletion with its 7-day delay and cancel link (SO53)', () => {
-    const text = (lang, doc, key) => allText(doc.sections.find((x) => x.id === key)).join(' ');
-    const facts = {
-      en: [/my\.efolusi\.com\/account\/delete/, /7 days after you ask/, /link to cancel/, /two-step verification/, /Security events stay/, /backups for up to 30 days/],
-      id: [/my\.efolusi\.com\/account\/delete/, /7 hari setelah Anda memintanya/, /tautan untuk membatalkan/, /verifikasi dua langkah/, /Catatan keamanan tetap disimpan/, /cadangan hingga 30 hari/]
-    };
-    const gone = { en: /Deletion is immediate|deleted straight away|Delete account\*\*|not yet removed automatically/, id: /Penghapusan langsung berlaku|langsung terhapus|Hapus akun\*\*|belum terhapus otomatis/ };
-    for (const [lang, docs] of Object.entries(DOCS)) {
-      const deletion = text(lang, docs.privacy, 'deletion');
-      for (const fact of facts[lang]) expect(deletion, `${lang} privacy ${fact}`).toMatch(fact);
-      const ending = text(lang, docs.terms, 'ending');
-      expect(ending, `${lang} terms`).toMatch(/7/);
-      expect(ending, `${lang} terms link`).toMatch(/my\.efolusi\.com\/account\/delete/);
-      for (const part of [deletion, ending]) expect(part, `${lang} old wording`).not.toMatch(gone[lang]);
+      for (const kind of ['terms', 'privacy']) {
+        const page = docs[kind].sections.map((s) => s.id);
+        const { before, after } = BASES[lang][kind];
+        expect(page.slice(0, before.length), `${lang} ${kind}`).toEqual(before.map((s) => s.id));
+        expect(page.slice(page.length - after.length), `${lang} ${kind}`).toEqual(after.map((s) => s.id));
+      }
     }
   });
 
   it('keeps the anchors other pages and products link to', () => {
-    expect(ids(en.terms)).toEqual(
-      expect.arrayContaining(['scope', 'account', 'refunds', 'ending', 'law', 'schedule', 'my', 'komando', 'kongkow'])
-    );
-    expect(ids(en.privacy)).toEqual(expect.arrayContaining(['products', 'deletion', 'rights', 'cookies']));
+    expect(ids(en.terms)).toEqual(expect.arrayContaining(['scope', 'account', 'komando', 'pay', 'law', 'contact']));
+    expect(ids(en.privacy)).toEqual(expect.arrayContaining(['account', 'deletion', 'rights', 'cookies', 'pay']));
   });
 
   it('resolves every in-page and cross-page anchor', () => {
@@ -81,6 +125,7 @@ describe('platform legal documents', () => {
             expect(cross[1]).toBe(lang);
             if (cross[3]) expect(own[cross[2]], `${lang} ${kind} ${href}`).toContain(cross[3]);
           }
+          expect(href, `${lang} ${kind}`).not.toMatch(/\{(terms|privacy)\}/);
         }
       }
     }
@@ -95,35 +140,14 @@ describe('platform legal documents', () => {
     }
   });
 
-  it('carries the 2026-10-16 version that sso must be configured with', () => {
-    expect(en.LEGAL_VERSION).toBe('2026-10-16');
-    for (const docs of Object.values(DOCS)) {
-      for (const kind of ['terms', 'privacy']) expect(docs[kind].metaLine).toContain('2026-10-16');
+  it('carries the 2026-12-20 version that my.efolusi.com must be configured with', () => {
+    expect(baseEn.LEGAL_VERSION).toBe('2026-12-20');
+    for (const [lang, docs] of Object.entries(DOCS)) {
+      for (const kind of ['terms', 'privacy']) {
+        expect(docs[kind].metaLine, `${lang} ${kind}`).toContain('2026-12-20');
+        expect(docs[kind].metaLine, `${lang} ${kind}`).toContain(lang === 'en' ? '20 December 2026' : '20 Desember 2026');
+      }
     }
-    // 2026-11-19: Sentry left the provider list. Removing a provider asks no one to accept again,
-    // so the version stays and only the date moves.
-    // 2026-11-22: account deletion takes 7 days with a cancel link (SO53). The text now says what the
-    // product does and adds no new obligation, so again the version stays and only the date moves.
-    // 2026-11-28: the Efolusi Pay documents moved here from pay.efolusi.com (PY87, PY109). The accounts of
-    // people are not asked for anything new, so the version stays and only the date moves.
-    // 2026-12-02: Relay, Loop, Runa and Sanctum left both documents (EF100). Nobody is asked for anything new,
-    // so the version stays and only the date moves.
-    // 2026-12-03: the privacy notice carries its date in the newsletter texts (EF114): the old date while the
-    // newsletter is closed, 3 December 2026 from the day it is open. The version stays.
-    // 2026-12-04: the privacy notice says copies stay in backups for up to 30 days, not 14 (the off-region copy
-    // is kept 30 days; the backups themselves do not change). Both newsletter states carry 4 December 2026.
-    // Nobody is asked for anything new, so the version stays and only the date moves.
-    // 2026-12-04: the Komando line of the Terms says what komando does today (the vault key is readable by a program
-    // that runs as the person's own user; the apps are built and in testing). Nobody is asked for anything new, so the
-    // version stays and only the date moves.
-    expect(en.terms.metaLine).toContain('4 December 2026');
-    expect(id.terms.metaLine).toContain('4 Desember 2026');
-    expect(en.privacy.metaLine).toContain('{newsletter.updated}');
-    expect(id.privacy.metaLine).toContain('{newsletter.updated}');
-    expect(en.privacy.newsletter.closed.updated).toBe('4 December 2026');
-    expect(en.privacy.newsletter.open.updated).toBe('4 December 2026');
-    expect(id.privacy.newsletter.closed.updated).toBe('4 Desember 2026');
-    expect(id.privacy.newsletter.open.updated).toBe('4 Desember 2026');
     expect(JSON.stringify(DOCS)).not.toMatch(/sentry/i);
   });
 
@@ -141,8 +165,7 @@ describe('platform legal documents', () => {
 
   it('points to the product-specific pages that prevail', () => {
     for (const [lang, docs] of Object.entries(DOCS)) {
-      const links = legalLinks(docs.terms, lang);
-      expect(links).toEqual(
+      expect(legalLinks(docs.terms, lang)).toEqual(
         expect.arrayContaining([
           `https://trady.efolusi.com/${lang}/terms`,
           'https://cuwan.efolusi.com/terms',
@@ -161,12 +184,75 @@ describe('platform legal documents', () => {
     }
   });
 
-  it('lists Kongkow with the products that have their own terms, not the ones without', () => {
+  it('lists Kongkow with the products that have their own pages', () => {
     for (const docs of Object.values(DOCS)) {
-      const scope = allText(docs.terms.sections.find((s) => s.id === 'scope')).join('\n');
-      expect(scope).not.toMatch(/\*\*Komando[^*]*Kongkow/);
-      expect(scope).toMatch(/Toolips,? (and|dan) Kongkow/);
-      expect(allText(docs.terms).join('\n')).not.toMatch(/(does not publish anywhere|belum menerbitkan)/);
+      expect(section(docs.terms, 'scope')).toMatch(/Toolips,? (and|dan) Kongkow/);
+    }
+  });
+
+  it('describes account deletion as my.efolusi.com does it: 7 days, a cancel link, who is told', () => {
+    const facts = {
+      en: [/my\.efolusi\.com\/account\/delete/, /7 days after you ask/, /link to cancel/, /two-step verification/, /sign-in from the last five minutes/, /Security events stay/, /backups for up to 30 days/, /120 days/, /Efolusi Pay/, /never used are not told/, /Financial records are kept/],
+      id: [/my\.efolusi\.com\/account\/delete/, /7 hari setelah Anda memintanya/, /tautan untuk membatalkan/, /verifikasi dua langkah/, /masuk dalam lima menit terakhir/, /Catatan keamanan tetap disimpan/, /cadangan hingga 30 hari/, /120 hari/, /Efolusi Pay/, /tidak pernah Anda pakai tidak diberi tahu/, /Catatan keuangan tetap disimpan/]
+    };
+    for (const [lang, docs] of Object.entries(DOCS)) {
+      const deletion = section(docs.privacy, 'account');
+      for (const fact of facts[lang]) expect(deletion, `${lang} privacy ${fact}`).toMatch(fact);
+      expect(deletion, `${lang} privacy`).not.toMatch(/Google sign-in|masuk ulang lewat Google/);
+      const account = section(docs.terms, 'account');
+      expect(account, `${lang} terms`).toMatch(/7/);
+      expect(account, `${lang} terms`).toMatch(/my\.efolusi\.com\/account\/delete/);
+    }
+  });
+
+  it('gives a legal basis for each kind of data the site and the account process', () => {
+    for (const [lang, docs] of Object.entries(DOCS)) {
+      for (const key of ['website', 'account']) {
+        const lists = docs.privacy.sections.find((s) => s.id === key).blocks.filter((b) => b && b.ul);
+        const labelled = lists[0].ul.filter((item) => item.startsWith('**'));
+        expect(labelled.length, `${lang} ${key}`).toBeGreaterThan(3);
+        for (const item of labelled) {
+          expect(item, `${lang} ${key}`).toMatch(
+            lang === 'en' ? /Legal basis: |never reaches us|not stored or sent anywhere|\{newsletter\./ : /Dasar pemrosesan: |tidak pernah sampai ke kami|tidak disimpan dan tidak dikirim ke mana pun|\{newsletter\./
+          );
+        }
+      }
+    }
+  });
+
+  it('says only what is true today: no platform refunds, no hosted Komando, no old Kongkow, the real site licence', () => {
+    for (const [lang, docs] of Object.entries(DOCS)) {
+      const text = allText([withoutPay(docs.terms), withoutPay(docs.privacy)]).join('\n');
+      const gone = [
+        /refund|pengembalian dana/i,
+        /monitor/i,
+        /komando-monitor/,
+        /Enhance|Explain|AI gateway|gateway AI/,
+        /direct messages|pesan langsung/,
+        /\bMIT\b/,
+        /whether you are signed in|apakah Anda sedang masuk/,
+        /efolusi_theme/,
+        /NOWPayments|Mayar/,
+        /\bplatform\b/i
+      ];
+      for (const pattern of gone) expect(text.match(pattern) ?? [], `${lang} ${pattern}`).toEqual([]);
+      expect(text, lang).toMatch(/Efolusi Reference License/);
+    }
+  });
+
+  it('names the licence of this site that LICENSE, package.json and the README name', () => {
+    const file = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+    expect(file('LICENSE').split('\n')[0]).toBe('Efolusi Reference License');
+    expect(JSON.parse(file('package.json')).license).toBe('SEE LICENSE IN LICENSE');
+    const readme = file('README.md').split('## License')[1];
+    expect(readme).toMatch(/Efolusi Reference License/);
+    expect(readme).not.toMatch(/\bMIT\b/);
+  });
+
+  it('claims no lawyer read and no certification or compliance, outside the Efolusi Pay draft', () => {
+    for (const [lang, docs] of Object.entries(DOCS)) {
+      const text = allText([withoutPay(docs.terms), withoutPay(docs.privacy)]).join('\n');
+      expect(text.match(/lawyer|counsel|legal review|reviewed by|pengacara|ditinjau hukum|compliant|complies|certified|certification|sesuai standar|ISO\s?\d|SOC 2|PCI/gi) ?? [], lang).toEqual([]);
     }
   });
 
@@ -175,6 +261,9 @@ describe('platform legal documents', () => {
       for (const text of allText(KINDS.map((kind) => docs[kind]))) {
         expect(text).not.toMatch(/\[(PLACEHOLDER|DECISION|FIX)|TODO|—|–|--/);
       }
+    }
+    for (const base of Object.values(BASES)) {
+      for (const text of allText([base.terms, base.privacy])) expect(text).not.toMatch(/\[(PLACEHOLDER|DECISION|FIX)|TODO|—|–|--/);
     }
   });
 });
@@ -192,20 +281,16 @@ describe('Efolusi Pay legal documents (moved from pay.efolusi.com)', () => {
   });
 
   it('keeps the owner text of the merged sections: Pay terms, Pay privacy, refunds and chargebacks', () => {
-    const text = (doc, key) => allText(doc.sections.find((x) => x.id === key)).join('\n');
-    expect(text(en.terms, 'pay')).toMatch(/Pay is not a bank and does not hold customer funds/);
-    expect(text(id.terms, 'pay')).toMatch(/Pay bukan bank dan bukan penyimpan dana nasabah/);
-    expect(text(en.privacy, 'pay')).toMatch(/within 3×24 hours/);
-    expect(text(id.privacy, 'pay')).toMatch(/≤ 3×24 jam/);
-    expect(text(en.terms, 'refunds')).toMatch(/anti over-refund guard[\s\S]*lost dispute reverses funds/);
-    expect(text(id.terms, 'refunds')).toMatch(/guard anti over-refund[\s\S]*Kehilangan dispute membalik dana/);
+    expect(section(en.terms, 'pay')).toMatch(/Pay is not a bank and does not hold customer funds/);
+    expect(section(id.terms, 'pay')).toMatch(/Pay bukan bank dan bukan penyimpan dana nasabah/);
+    expect(section(en.privacy, 'pay')).toMatch(/within 3×24 hours/);
+    expect(section(id.privacy, 'pay')).toMatch(/≤ 3×24 jam/);
+    expect(section(en.terms, 'pay')).toMatch(/anti over-refund guard[\s\S]*lost dispute reverses funds/);
+    expect(section(id.terms, 'pay')).toMatch(/guard anti over-refund[\s\S]*Kehilangan dispute membalik dana/);
   });
 
-  it('names the payment sub-processors in the privacy notice and lists them on the trust page', () => {
+  it('lists the payment sub-processors on the trust page', () => {
     for (const [lang, docs] of Object.entries(DOCS)) {
-      const sharing = allText(docs.privacy.sections.find((x) => x.id === 'sharing')).join('\n');
-      expect(sharing, lang).toMatch(/Mayar/);
-      expect(sharing, lang).toMatch(/NOWPayments/);
       const table = docs.trust.sections.find((x) => x.id === 'sub-processors').blocks.find((b) => b.table).table;
       expect(table.rows.map((row) => row[0]), lang).toEqual(expect.arrayContaining(['Mayar', 'NOWPayments']));
       for (const row of table.rows) expect(row.length, lang).toBe(table.head.length);

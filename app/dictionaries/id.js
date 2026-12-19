@@ -39,7 +39,7 @@ const id = {
       efoToken: 'Token $EFO',
       bscscan: 'BscScan',
       privacy: 'Pemberitahuan privasi',
-      terms: 'Ketentuan platform',
+      terms: 'Ketentuan layanan',
       dpa: 'DPA Efolusi Pay',
       sla: 'SLA Efolusi Pay',
       aup: 'Penggunaan Efolusi Pay yang dapat diterima',

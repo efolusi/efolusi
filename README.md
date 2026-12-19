@@ -140,13 +140,16 @@ app/
   about|careers|brand|token/page.js
                         The subpages, each with its own copy at the top
   privacy|terms|dpa|sla|aup|cookie|trust/page.js
-                          The legal documents; the text is in dictionaries/legal-*.js
+                          The legal documents: the base text in dictionaries/legal-base-*.js,
+                          this site's parts in dictionaries/legal-en.js and legal-id.js
   components/             Shared header, footer and theme toggle
   sitemap.js, robots.js, llms.txt/route.js
                         SEO and AI-answer-engine metadata routes
   globals.css             Marketing-page styles on top of Meridian tokens
   layout.js               Metadata, JSON-LD, Meridian stylesheet, theme init
   page.js                 Main marketing site
+docs/
+  legal-base.md           How a product site takes the base Terms and Privacy notice
 public/
   efolusi/logo-owl.png    Site icon and brand asset
   og-image.png            Social share image
@@ -221,4 +224,4 @@ To roll back, run the deploy workflow by hand on the previous tag.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The Efolusi name and the owl mark are not covered by the MIT grant; do not use them to brand derived sites.
+Efolusi Reference License, see [LICENSE](LICENSE). You may read the code and run the site on your own machine; you may not copy the site, or a substantial part of it, into another site, template, theme or product. The Efolusi name, logo and text are not part of the grant. Meridian and the `@efolusi/meridian` package stay under the Apache License 2.0.

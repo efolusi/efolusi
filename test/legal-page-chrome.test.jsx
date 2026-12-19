@@ -91,8 +91,17 @@ describe('legal titles are sentence case', () => {
     }
   });
 
+  it.each(locales)('%s footer names the terms and the privacy notice as their tab titles do', (lang) => {
+    const d = getDictionary(lang);
+    expect(d.common.footer.terms).toBe(d.terms.meta.title.split(' · ')[0]);
+    expect(d.common.footer.privacy).toBe(d.privacy.meta.title.split(' · ')[0]);
+  });
+
   it('llms.txt names the same titles', () => {
-    expect(read('app/llms.txt/route.js')).not.toMatch(/Platform Terms|Platform Privacy Notice/);
+    const llms = read('app/llms.txt/route.js');
+    expect(llms).not.toMatch(/Platform Terms|Platform Privacy Notice|platform terms|platform privacy|#refunds/);
+    expect(llms).toMatch(/Efolusi terms of service/);
+    expect(llms).toMatch(/Efolusi privacy notice/);
   });
 });
 

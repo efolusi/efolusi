@@ -30,7 +30,7 @@ Every product starts as an open-source command line (CLI) that runs on the user'
 - Design Tokens (${productById['design-tokens'].href}): shared design tokens for Meridian and Glamor (Apache-2.0).
 
 ## Shared platform
-- Efolusi SSO (https://my.efolusi.com) and Efolusi Pay: one account and one billing system shared by all products. They are not separate products.
+- The Efolusi account (https://my.efolusi.com): one account for the Efolusi services that offer sign-in. Efolusi Pay: the payment service for Efolusi products. Neither is a separate product.
 
 ## $EFO token
 - Official contract address: 0xb61a09e93b4f14585e9afbac3adaea626f25fb07
@@ -50,8 +50,8 @@ The site is available in English (/en) and Indonesian (/id); English URLs are li
 - https://efolusi.com/en/about: the company, how it operates, its leadership
 - https://efolusi.com/en/careers: open roles and what working here is like
 - https://efolusi.com/en/brand: the owl mark, the wordmark and the usage rules
-- https://efolusi.com/en/terms: Efolusi platform terms, covering the Efolusi account (my.efolusi.com), this site, Komando and Kongkow (refunds at #refunds, Efolusi Pay terms at #pay)
-- https://efolusi.com/en/privacy: Efolusi platform privacy notice for the same scope; Trady, Cuwan and Toolips have their own terms and privacy pages
+- https://efolusi.com/en/terms: Efolusi terms of service: the base text for every Efolusi product, with the parts for this site, the Efolusi account (my.efolusi.com), Komando, and Efolusi Pay (#pay)
+- https://efolusi.com/en/privacy: Efolusi privacy notice, with the same base text and parts; Trady, Cuwan, Toolips and Kongkow publish their own terms and privacy notice
 - https://efolusi.com/en/dpa: Efolusi Pay data processing agreement
 - https://efolusi.com/en/sla: Efolusi Pay service level agreement
 - https://efolusi.com/en/aup: Efolusi Pay acceptable use policy

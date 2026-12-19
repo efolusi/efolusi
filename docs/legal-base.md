@@ -1,0 +1,52 @@
+# The base Terms of service and Privacy notice
+
+The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have one base text, in English and Indonesian, that is true for every Efolusi product. Each product site shows the base and adds a part of its own. This repository holds the base and the part of efolusi.com.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `app/dictionaries/legal-base-en.js`, `legal-base-id.js` | The base: `LEGAL_VERSION`, the company's name, address and email, and `terms` and `privacy`. Each document has `intro`, `before` (sections placed before the product part) and `after` (sections placed after it). The two files import nothing but each other |
+| `app/lib/legal-compose.js` | `composeLegal(base, part)`: builds one page from the base and a part |
+| `app/lib/legal-inline.js` | The markup inside the text: `[label](href)` and `**strong**`; `{lang}` in a link becomes the page language |
+| `app/dictionaries/legal-en.js`, `legal-id.js` | The part of efolusi.com (this site, the Efolusi account, Komando, Efolusi Pay) and the Efolusi Pay documents. Read them as a worked example |
+
+## Take the base into a product site
+
+1. Copy `legal-base-en.js`, `legal-base-id.js`, `legal-compose.js` and `legal-inline.js` from `main` of `efolusi/efolusi` at one commit. Put that commit in a comment at the top of each copy, and do not edit the copies: a change to the base is made here first.
+2. Write the part, one per language:
+
+   ```js
+   import { privacy as base } from './legal-base-en.js';
+   import { composeLegal } from './legal-compose.js';
+
+   export const privacy = composeLegal(base, {
+     links: { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }, // where this site serves the two pages
+     meta: { title: 'Privacy notice · Example', description: '...' },
+     title: 'Example privacy notice',
+     scope: [{ ul: ['**Example**, a command line that runs on your device. See [Example](#example).'] }],
+     sections: [{ id: 'example', head: 'Example', blocks: ['Example runs on your own computer, so [Software on your device](#device) applies to it.'] }]
+   });
+   ```
+
+3. Render each page. A section is `{ id, head, blocks }`; a block is a paragraph string, `{ h3, id }`, `{ ul: [...] }` or `{ table: { head, rows } }`. `app/components/LegalDocument.jsx` shows one way.
+4. Test that both languages have the same section ids. `composeLegal` refuses a part section whose id the base already uses, and a `{terms}` or `{privacy}` link the part gives no address for.
+
+## What a part says
+
+- Whether the product runs only on the person's device. If it does, point to the base section `device` and promise no hosted service.
+- The licence of the product's code, and the licences of programs it runs that others made.
+- For each service it runs: what personal data, why, the legal basis (one of the four in the base section `bases`), how long it is kept, and which service providers process it.
+- A risk notice, or a link to the product's own risk page, where the product needs one.
+- Nothing that is not built yet. A part grows when the product does: a paid plan or an Efolusi sign-in is added to the part on the day it exists.
+
+## Ids the base uses
+
+| Document | `before` | `after` |
+|---|---|---|
+| Terms | `scope`, `device`, `licences`, `third-party`, `use`, `content`, `marks`, `output` | `availability`, `warranty`, `liability`, `ending`, `law`, `changes`, `contact` |
+| Privacy | `scope`, `device`, `bases` | `sharing`, `transfers`, `retention`, `rights`, `security`, `children`, `changes`, `contact` |
+
+## Version
+
+`LEGAL_VERSION` in `legal-base-en.js` is the version every page shows, with its date. A change that matters to people (a new rule, a new use of data) gets a new version and date. my.efolusi.com asks accounts to accept a new version when its settings `LEGAL_TERMS_VERSION` and `LEGAL_PRIVACY_VERSION` change, so the new text goes live on efolusi.com first, and the settings change after. A product site then copies the base at the new commit.
