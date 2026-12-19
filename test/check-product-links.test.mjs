@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { KNOWN_DOWN, checkLink, collectTargets, run } from '../scripts/check-product-links.mjs';
+import { checkLink, collectTargets, run } from '../scripts/check-product-links.mjs';
 
 /* A fake fetch: `routes` maps a URL to [status, location?]; an unlisted URL fails to connect. */
 const fakeFetch = (routes) => async (url) => {
@@ -64,27 +64,29 @@ describe('collectTargets', () => {
 
 describe('run: exit code and report', () => {
   const legal = 'https://cuwan.efolusi.com/risk https://trady.efolusi.com/{lang}/terms';
+  /* A sample list: the shipped KNOWN_DOWN may be empty, the rules for an entry stay the same. */
+  const knownDown = [{ url: 'https://cuwan.efolusi.com/risk', reason: 'sample: the page is not there' }];
   const all = collectTargets(() => legal);
   const answering = Object.fromEntries([...all.keys()].map((url) => [url, [200]]));
-  const down = Object.fromEntries(KNOWN_DOWN.flatMap((entry) => [...all.keys()].filter((url) => url === entry.url || (entry.host && new URL(url).host === entry.host))).map((url) => [url, null]));
+  const down = Object.fromEntries(knownDown.flatMap((entry) => [...all.keys()].filter((url) => url === entry.url || (entry.host && new URL(url).host === entry.host))).map((url) => [url, null]));
   const routes = Object.fromEntries(Object.entries(answering).filter(([url]) => !(url in down)));
 
   it('exit 0 when only the known-down addresses do not answer, and the report says KNOWN', async () => {
     const lines = [];
-    expect(await run({ fetchImpl: fakeFetch(routes), log: (line) => lines.push(line), readText: () => legal })).toBe(0);
+    expect(await run({ fetchImpl: fakeFetch(routes), log: (line) => lines.push(line), readText: () => legal, knownDown })).toBe(0);
     expect(lines.some((line) => line.startsWith('DOWN') && line.includes('cuwan.efolusi.com/risk') && line.includes('KNOWN:'))).toBe(true);
   });
 
   it('exit 1 when an unlisted address fails', async () => {
     const broken = { ...routes, 'https://kongkow.efolusi.com': [526] };
     const lines = [];
-    expect(await run({ fetchImpl: fakeFetch(broken), log: (line) => lines.push(line), readText: () => legal })).toBe(1);
+    expect(await run({ fetchImpl: fakeFetch(broken), log: (line) => lines.push(line), readText: () => legal, knownDown })).toBe(1);
     expect(lines.some((line) => line.startsWith('FAIL') && line.includes('kongkow.efolusi.com') && line.includes('answers 526'))).toBe(true);
   });
 
   it('exit 1 when a KNOWN_DOWN address answers 200 now: the entry is stale', async () => {
     const lines = [];
-    expect(await run({ fetchImpl: fakeFetch(answering), log: (line) => lines.push(line), readText: () => legal })).toBe(1);
+    expect(await run({ fetchImpl: fakeFetch(answering), log: (line) => lines.push(line), readText: () => legal, knownDown })).toBe(1);
     expect(lines.some((line) => line.startsWith('FAIL') && line.includes('remove the entry'))).toBe(true);
   });
 });

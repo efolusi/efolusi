@@ -334,14 +334,14 @@ const id = {
         href: productById.toolips.href,
         problem: 'Pekerjaan file kecil seperti konversi dan kompresi selalu berakhir di situs penuh iklan yang tidak Anda kenal.',
         solution: 'Command line lokal untuk PDF, gambar, pemindaian secret, dan cek TLS, jadi file tidak pernah keluar dari mesin Anda.',
-        result: `Open source${withRelease(releases.toolips, 'rilis pertama')}. Aplikasi web dan desktop direncanakan.`
+        result: `Open source${withRelease(releases.toolips, 'rilis')}. Aplikasi web dan desktop direncanakan.`
       },
       {
         name: 'Trady',
         href: productById.trady.href,
         problem: 'Satu video panjang berisi konten untuk seminggu, tapi memotongnya manual menghabiskan satu malam.',
         solution: 'Command line lokal: rekaman panjang masuk, klip pendek bertakarir keluar, dirender di mesin Anda sendiri.',
-        result: `Open source${withRelease(releases.trady, 'rilis pertama')}. Aplikasi desktop untuk render lokal direncanakan.`
+        result: `Open source${withRelease(releases.trady, 'rilis')}. Aplikasi desktop untuk render lokal direncanakan.`
       },
       {
         name: 'Kongkow',

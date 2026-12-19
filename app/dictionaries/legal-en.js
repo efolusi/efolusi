@@ -50,7 +50,7 @@ export const terms = {
         {
           ul: [
             'Trady: [terms](https://trady.efolusi.com/{lang}/terms) and [privacy policy](https://trady.efolusi.com/{lang}/privacy)',
-            'Cuwan: [terms](https://cuwan.efolusi.com/terms), [privacy policy](https://cuwan.efolusi.com/privacy) and [risk disclosure](https://cuwan.efolusi.com/risk)',
+            'Cuwan: [terms](https://cuwan.efolusi.com/terms), [privacy policy](https://cuwan.efolusi.com/privacy) and [risk disclosure](https://cuwan.efolusi.com/{lang}/risk)',
             'Toolips: [terms](https://toolips.efolusi.com/{lang}/terms) and [privacy policy](https://toolips.efolusi.com/{lang}/privacy)',
             'Kongkow: [terms](https://kongkow.efolusi.com/terms) and [privacy policy](https://kongkow.efolusi.com/privacy)'
           ]

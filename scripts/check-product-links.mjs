@@ -18,12 +18,10 @@ const LEGAL_FILES = ['app/dictionaries/legal-en.js', 'app/dictionaries/legal-id.
 /* Own subdomains that no product card links to: the account and billing hosts. */
 const EXTRA_HOSTS = ['my', 'pay'];
 
-/* What is known not to answer, with the reason and what it waits on. */
-export const KNOWN_DOWN = [
-  { url: 'https://cuwan.efolusi.com/risk', reason: 'answers 404: the legal text links Cuwan\'s risk disclosure here, and the page is not there' }
-];
+/* What is known not to answer, with the reason and what it waits on: { url | host, reason }. Empty: every address answers. */
+export const KNOWN_DOWN = [];
 
-const isKnown = (url) => KNOWN_DOWN.find((entry) => entry.url === url || (entry.host && new URL(url).host === entry.host));
+const findKnown = (knownDown, url) => knownDown.find((entry) => entry.url === url || (entry.host && new URL(url).host === entry.host));
 
 /* One address: follow redirects by hand, each hop on the first host. */
 export async function checkLink(url, fetchImpl = fetch) {
@@ -67,7 +65,8 @@ export function collectTargets(readText = (path) => readFileSync(new URL(`../${p
   return targets;
 }
 
-export async function run({ fetchImpl = fetch, log = console.log, readText } = {}) {
+export async function run({ fetchImpl = fetch, log = console.log, readText, knownDown = KNOWN_DOWN } = {}) {
+  const isKnown = (url) => findKnown(knownDown, url);
   const targets = collectTargets(readText);
   const results = await Promise.all([...targets].map(async ([url, source]) => ({ ...(await checkLink(url, fetchImpl)), source })));
   let failed = 0;
