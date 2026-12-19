@@ -4,14 +4,14 @@
 
 **The Terms of service and the Privacy notice are now version 2026-12-20**
 
-Both pages start with a base text written for every Efolusi product, followed by the parts for efolusi.com, the Efolusi account, Komando and Efolusi Pay. Their top line now reads Version 2026-12-20, last updated 20 December 2026, where it read Version 2026-10-16, last updated 4 December 2026.
+Both pages start with a base text written for every Efolusi product, followed by the parts for efolusi.com, the Efolusi account, Komando and Efolusi Pay, and in the Terms the $EFO token. Their top line now reads Version 2026-12-20, last updated 20 December 2026, where it read Version 2026-10-16, last updated 4 December 2026.
 
 Semver level: PATCH.
 
 ### ✨ New
 
-- **One base text:** In English and Indonesian, the base adds sections on software that runs on your device, open-source licences, services of other companies, output and advice, the legal basis for each use of personal data, transfers to other countries, and your rights under the GDPR and under Indonesian law (Law No. 27 of 2022).
-- **Accepting the new version:** When the account service switches to this version, my.efolusi.com asks you on your account page to read and accept it. The Terms say that until you accept it, the version you accepted before keeps applying to your account.
+- **One base text:** In English and Indonesian, the base adds sections on software that runs on your device, open-source licences, services of other companies, the legal basis for each use of personal data, and transfers to other countries. The section on AI output now covers the output of every product, and your rights name the GDPR beside Indonesian law.
+- **Until you accept:** The Terms now say that, until you accept a new version on your account page, the version you accepted before keeps applying to your account.
 - **For product sites:** `docs/legal-base.md` says how a product site takes the base text at a commit and adds its own part.
 
 ### 🐛 Fixes
@@ -20,11 +20,11 @@ Semver level: PATCH.
 - **Cookies:** The Privacy notice lists each cookie that efolusi.com and my.efolusi.com set and how long it lasts, including the theme cookie `efolusi_theme`.
 - **Account details:** Deleting an account that has no password needs a sign-in from the last five minutes, and the records of a linked wallet's EFO balance are deleted after 120 days, as the account service does.
 - **Names:** The footer links read "Terms of service" and "Ketentuan layanan" instead of "Platform terms" and "Ketentuan platform". `llms.txt` describes the two pages the same way.
-- **Licence:** The README and `package.json` named the MIT licence. They now name the Efolusi Reference License in `LICENSE`.
+- **Licence:** The README, `package.json` and the Terms called this site's code MIT. The README now names the Efolusi Reference License in `LICENSE`, `package.json` points to that file, and the Terms no longer call the code MIT.
 
 ### Checks
 
-On this commit: 892 unit tests, the production audit and the production build passed, and the built Worker, run locally, served the four legal pages with Version 2026-12-20 and the new footer names. CI passed on main for the legal text change. One test fails when a cookie this site or Meridian sets is missing from the cookie section in either language; another fails when the English and Indonesian texts of a section hold different numbers, links or names. The deploy's live check reads the release marker on `/en`, `/id` and `/en/token`.
+On the release branch, whose content the tag carries: 892 unit tests, the production audit and the production build passed, and the built Worker, run locally, served the four legal pages with Version 2026-12-20 and the new footer names. CI passed on main for the legal text change. One test fails when a cookie this site or Meridian sets is missing from the cookie section in either language; another fails when the English and Indonesian texts of a section hold different numbers, links or names. The deploy's live check reads the release marker on `/en`, `/id` and `/en/token`.
 
 ### Rollback
 
