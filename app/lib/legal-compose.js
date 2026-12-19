@@ -25,6 +25,9 @@ function fill(value, links) {
 
 export function composeLegal(base, part) {
   const { links, scope, sections, ...own } = part;
+  for (const [key, value] of [['scope', scope], ['sections', sections]]) {
+    if (!Array.isArray(value)) throw new Error(`The part has no ${key}: give a list, empty if the page adds none`);
+  }
   const before = base.before.map((section) => (section.id === 'scope' ? { ...section, blocks: [...section.blocks, ...scope] } : section));
   const all = [...before, ...sections, ...base.after];
   const seen = new Set();

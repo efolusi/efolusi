@@ -156,7 +156,8 @@ export const terms = {
       id: 'changes',
       head: 'Changes to these terms',
       blocks: [
-        'We update these terms as the products change. Each version has the version and date shown at the top of the page. When a change matters to you, we tell you before it applies.',
+        'We update these terms as the products change. Each version has the version and date shown at the top of the page, and takes effect on the day it is published on this page.',
+        'If you have an account with us and a new version changes your rights or duties, we ask you on your account page to read and accept it. Until you accept it, the version you accepted before keeps applying to your account.',
         language
       ]
     },
@@ -228,8 +229,8 @@ export const privacy = {
       id: 'transfers',
       head: 'Transfers to other countries',
       blocks: [
-        'Some of our service providers process data outside Indonesia and outside the European Economic Area (EEA), including in the United States.',
-        "When we send personal data of a person in the EEA or the United Kingdom to a country that the European Commission or the United Kingdom has not found to protect personal data adequately, we rely on the European Commission's standard contractual clauses, with the United Kingdom addendum where it applies, as included in the provider's data processing terms. You can ask us for a copy of the safeguard that applies.",
+        'Some of our service providers are outside Indonesia, including in the United States.',
+        "When personal data of a person in the European Economic Area (EEA) or the United Kingdom goes to a country that the European Commission or the United Kingdom has not found to protect personal data adequately, the GDPR requires a safeguard, such as the European Commission's standard contractual clauses. You can ask us which safeguard applies to a provider.",
         'When we send personal data out of Indonesia, we do so as Law No. 27 of 2022 allows.'
       ]
     },
@@ -257,7 +258,7 @@ export const privacy = {
         },
         'Where we rely on your consent, you can withdraw it at any time.',
         'If you are in the EEA or the United Kingdom, these rights come from the GDPR. If you are in Indonesia, they come from Law No. 27 of 2022. Some rights have limits set by law.',
-        `To use a right, write to ${EMAIL}. If you have an account with us, write from the email address on it. We may ask you to confirm who you are. We answer within one month, or sooner where the law requires it.`,
+        `To use a right, write to ${EMAIL}. If you have an account with us, write from the email address on it. We may ask you to confirm it is you, and we reply within the time the law requires.`,
         'If you think we have not handled your data properly, tell us first so we can put it right. You can also complain to a data protection authority: in the EEA or the United Kingdom, the authority where you live or work; in Indonesia, the authority responsible for personal data protection.'
       ]
     },
@@ -273,14 +274,14 @@ export const privacy = {
       id: 'children',
       head: 'Children',
       blocks: [
-        'Our products are not meant for children. We do not knowingly collect personal data from anyone under 18. If you believe a child has given us personal data, write to us and we will delete it.'
+        'Our products are not meant for children. We do not knowingly collect personal data from anyone under 18 years old. If you believe a child has given us personal data, write to us and we will delete it.'
       ]
     },
     {
       id: 'changes',
       head: 'Changes to this notice',
       blocks: [
-        'When we change this notice, we publish the new version on this page with a new version and date. When a change matters to you, we tell you before it applies.',
+        'When we change this notice, we publish the new version on this page with a new version and date, and it takes effect on that day. If you have an account with us and a change matters to you, we ask you on your account page to read and accept it.',
         language
       ]
     },

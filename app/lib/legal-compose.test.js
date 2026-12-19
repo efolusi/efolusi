@@ -61,6 +61,11 @@ describe('composeLegal', () => {
     expect(() => composeLegal(base, { ...part, sections: [{ id: 'use', head: 'Again', blocks: [] }] })).toThrow(/use/);
   });
 
+  it.each(['scope', 'sections'])('names the missing %s of a part instead of failing on it later', (key) => {
+    const { [key]: _left, ...rest } = part;
+    expect(() => composeLegal(base, rest)).toThrow(new RegExp(`part has no ${key}`));
+  });
+
   it('refuses a link token the part gives no address for', () => {
     expect(() => composeLegal(base, { ...part, links: { terms: '/terms' } })).toThrow(/privacy/);
   });

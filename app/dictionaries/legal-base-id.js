@@ -69,7 +69,7 @@ export const terms = {
           ]
         },
         'Anda bertanggung jawab mematuhi hukum yang berlaku bagi Anda di tempat Anda memakai produk, termasuk aturan tentang pajak, perdagangan, dan posting otomatis.',
-        'Bila Anda melanggar aturan ini, kami bisa menghentikan pemakaian Anda atas layanan daring yang kami jalankan, dan kami bisa melaporkan kegiatan yang melanggar hukum kepada pihak berwenang. Bila memungkinkan, kami menjelaskan alasannya lebih dulu dan memberi Anda kesempatan menanggapi.'
+        'Bila Anda melanggar aturan ini, kami bisa menghentikan pemakaian Anda atas layanan daring yang kami jalankan, dan kami bisa melaporkan kegiatan yang melanggar hukum kepada pihak berwenang. Bila wajar, kami menjelaskan alasannya lebih dulu dan memberi Anda kesempatan menanggapi.'
       ]
     },
     {
@@ -86,14 +86,14 @@ export const terms = {
       id: 'marks',
       head: 'Nama dan merek kami',
       blocks: [
-        `Nama Efolusi, maskot owl, dan nama-nama produk adalah milik ${ENTITY}. Lisensi open source mencakup kode, bukan nama-nama ini atau maskotnya. Di luar apa yang kami terbitkan di bawah lisensi open source, produk kami beserta perangkat lunak dan desainnya tetap milik kami.`
+        `Nama Efolusi, logo burung hantu, dan nama-nama produk adalah milik ${ENTITY}. Lisensi open source mencakup kode, bukan nama-nama ini atau logo itu. Di luar apa yang kami terbitkan di bawah lisensi open source, produk kami beserta perangkat lunak dan desainnya tetap milik kami.`
       ]
     },
     {
       id: 'output',
       head: 'Hasil produk dan nasihat',
       blocks: [
-        'Sebuah produk bisa menghasilkan keluaran yang salah, tidak lengkap, atau usang, termasuk keluaran dari model machine learning. Periksa dulu sebelum Anda mengandalkan, menerbitkan, atau menindaklanjutinya.',
+        'Sebuah produk bisa menghasilkan keluaran yang salah, tidak lengkap, atau usang, termasuk keluaran dari model pemelajaran mesin. Periksa dulu sebelum Anda mengandalkan, menerbitkan, atau menindaklanjutinya.',
         'Tidak ada yang ditampilkan produk atau situs web kami yang merupakan nasihat keuangan, investasi, hukum, pajak, atau nasihat profesional lain. Bagian produk bisa menambahkan pemberitahuan risikonya sendiri. Bacalah sebelum Anda memakai produk itu.'
       ]
     }
@@ -110,7 +110,7 @@ export const terms = {
       id: 'warranty',
       head: 'Tanpa jaminan',
       blocks: [
-        'Produk dan situs web kami disediakan "sebagaimana adanya" dan "sebagaimana tersedia". Sejauh diizinkan hukum, kami tidak memberikan jaminan apa pun, tersurat maupun tersirat, termasuk bahwa sebuah produk cocok untuk tujuan tertentu, berjalan tanpa galat atau gangguan, atau tidak akan kehilangan data. Perangkat lunak open source juga tunduk pada ketentuan jaminan dalam lisensinya sendiri.'
+        'Produk dan situs web kami disediakan "sebagaimana adanya" dan "sebagaimana tersedia". Sejauh diizinkan hukum, kami tidak memberikan jaminan apa pun, tersurat maupun tersirat, termasuk bahwa sebuah produk cocok untuk tujuan tertentu, berjalan tanpa kesalahan atau gangguan, atau tidak akan kehilangan data. Perangkat lunak open source juga tunduk pada ketentuan jaminan dalam lisensinya sendiri.'
       ]
     },
     {
@@ -144,7 +144,8 @@ export const terms = {
       id: 'changes',
       head: 'Perubahan ketentuan ini',
       blocks: [
-        'Kami memperbarui ketentuan ini seiring perubahan produk. Tiap versi memuat nomor versi dan tanggal yang tertera di bagian atas halaman. Bila sebuah perubahan penting bagi Anda, kami memberi tahu Anda sebelum perubahan itu berlaku.',
+        'Kami memperbarui ketentuan ini seiring perubahan produk. Tiap versi memuat nomor versi dan tanggal yang tertera di bagian atas halaman, dan berlaku sejak hari versi itu diterbitkan di halaman ini.',
+        'Bila Anda punya akun di kami dan versi baru mengubah hak atau kewajiban Anda, kami meminta Anda membaca dan menyetujuinya di halaman akun Anda. Sampai Anda menyetujuinya, versi yang sudah Anda setujui sebelumnya tetap berlaku untuk akun Anda.',
         language
       ]
     },
@@ -188,7 +189,7 @@ export const privacy = {
           ul: [
             '**Kontrak:** untuk menyediakan layanan yang Anda minta, atau untuk menjalankan langkah yang Anda minta sebelum Anda memakainya.',
             '**Kepentingan yang sah:** untuk menjalankan, mengamankan, dan memperbaiki situs web dan layanan kami, selama kepentingan kami tidak dikalahkan oleh hak Anda. Anda bisa menolak pemrosesan ini.',
-            '**Persetujuan:** bila Anda menyetujuinya, misalnya untuk menerima kabar berkala kami. Anda bisa menarik persetujuan kapan saja. Penarikan itu tidak memengaruhi apa yang sudah kami lakukan sebelumnya.',
+            '**Persetujuan:** bila Anda menyetujuinya, misalnya untuk menerima email langganan kami. Anda bisa menarik persetujuan kapan saja. Penarikan itu tidak memengaruhi apa yang sudah kami lakukan sebelumnya.',
             '**Kewajiban hukum:** untuk memenuhi kewajiban yang dibebankan hukum kepada kami, seperti menyimpan catatan keuangan.'
           ]
         },
@@ -216,8 +217,8 @@ export const privacy = {
       id: 'transfers',
       head: 'Transfer ke negara lain',
       blocks: [
-        'Sebagian penyedia layanan kami memproses data di luar Indonesia dan di luar Kawasan Ekonomi Eropa (EEA), termasuk di Amerika Serikat.',
-        'Bila kami mengirim data pribadi orang yang berada di EEA atau Britania Raya ke negara yang belum dinyatakan Komisi Eropa atau Britania Raya melindungi data pribadi secara memadai, kami berpegang pada klausul kontrak standar (standard contractual clauses) dari Komisi Eropa, ditambah adendum Britania Raya bila berlaku, sebagaimana tercantum dalam ketentuan pemrosesan data milik penyedia itu. Anda bisa meminta salinan pelindungan yang berlaku.',
+        'Sebagian penyedia layanan kami berada di luar Indonesia, termasuk di Amerika Serikat.',
+        'Bila data pribadi orang yang berada di Kawasan Ekonomi Eropa (EEA) atau Britania Raya dikirim ke negara yang belum dinyatakan Komisi Eropa atau Britania Raya melindungi data pribadi secara memadai, GDPR mewajibkan adanya pelindungan, seperti klausul kontrak standar (standard contractual clauses) dari Komisi Eropa. Anda bisa menanyakan kepada kami pelindungan mana yang berlaku untuk sebuah penyedia.',
         'Bila kami mengirim data pribadi ke luar Indonesia, kami melakukannya sejauh diizinkan Undang-Undang Nomor 27 Tahun 2022.'
       ]
     },
@@ -245,8 +246,8 @@ export const privacy = {
         },
         'Bila kami bersandar pada persetujuan Anda, Anda bisa menariknya kapan saja.',
         'Bila Anda berada di EEA atau Britania Raya, hak-hak ini berasal dari GDPR. Bila Anda berada di Indonesia, hak-hak ini berasal dari Undang-Undang Nomor 27 Tahun 2022. Sebagian hak punya batas yang ditetapkan hukum.',
-        `Untuk memakai sebuah hak, tulis ke ${EMAIL}. Bila Anda punya akun di kami, tulislah dari alamat email akun itu. Kami mungkin meminta Anda memastikan identitas Anda. Kami menjawab dalam satu bulan, atau lebih cepat bila hukum mewajibkannya.`,
-        'Kalau menurut Anda kami belum menangani data Anda dengan benar, beri tahu kami lebih dulu supaya bisa kami perbaiki. Anda juga bisa mengadu ke otoritas pelindungan data: di EEA atau Britania Raya, otoritas di tempat Anda tinggal atau bekerja; di Indonesia, lembaga yang berwenang di bidang pelindungan data pribadi.'
+        `Untuk memakai sebuah hak, tulis ke ${EMAIL}. Bila Anda punya akun di kami, tulislah dari alamat email akun itu. Kami mungkin meminta Anda membuktikan bahwa itu memang Anda, dan kami membalas dalam jangka waktu yang diwajibkan hukum.`,
+        'Bila menurut Anda kami belum menangani data Anda dengan benar, beri tahu kami lebih dulu supaya bisa kami perbaiki. Anda juga bisa mengadu ke otoritas pelindungan data: di EEA atau Britania Raya, otoritas di tempat Anda tinggal atau bekerja; di Indonesia, lembaga yang berwenang di bidang pelindungan data pribadi.'
       ]
     },
     {
@@ -261,14 +262,14 @@ export const privacy = {
       id: 'children',
       head: 'Anak-anak',
       blocks: [
-        'Produk kami tidak ditujukan untuk anak-anak. Kami tidak dengan sengaja mengumpulkan data pribadi dari siapa pun yang berusia di bawah 18 tahun. Kalau Anda yakin ada anak yang memberikan data pribadi kepada kami, tulis ke kami dan kami akan menghapusnya.'
+        'Produk kami tidak ditujukan untuk anak-anak. Kami tidak dengan sengaja mengumpulkan data pribadi dari siapa pun yang berusia di bawah 18 tahun. Bila Anda yakin ada anak yang memberikan data pribadi kepada kami, tulis ke kami dan kami akan menghapusnya.'
       ]
     },
     {
       id: 'changes',
       head: 'Perubahan pemberitahuan ini',
       blocks: [
-        'Saat kami mengubah pemberitahuan ini, versi barunya kami terbitkan di halaman ini dengan nomor versi dan tanggal baru. Bila sebuah perubahan penting bagi Anda, kami memberi tahu Anda sebelum perubahan itu berlaku.',
+        'Saat kami mengubah pemberitahuan ini, versi barunya kami terbitkan di halaman ini dengan nomor versi dan tanggal baru, dan versi itu berlaku sejak hari tersebut. Bila Anda punya akun di kami dan sebuah perubahan penting bagi Anda, kami meminta Anda membaca dan menyetujuinya di halaman akun Anda.',
         language
       ]
     },

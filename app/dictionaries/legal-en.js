@@ -165,13 +165,13 @@ export const privacy = composeLegal(basePrivacy, {
             '{newsletter.website}',
             '**Bot check:** the contact and newsletter forms use Cloudflare Turnstile, which checks your browser to tell people from bots before a form is sent. Legal basis: legitimate interests, to keep the forms free of abuse.',
             '**Requests and security:** the site is served through Cloudflare, which processes request data such as your IP address and browser to deliver and protect the site. The site also uses your IP address to limit how often a form can be sent. Legal basis: legitimate interests, to run and protect the site.',
-            '**Visit statistics:** Cloudflare adds its Web Analytics script to the pages, which reports page views and page load times to Cloudflare. Legal basis: legitimate interests, to see how the site is used and how fast it loads.',
+            "**Visit statistics:** the pages allow Cloudflare's Web Analytics script. When it is switched on for the site, it reports page views and page load times to Cloudflare. Legal basis: legitimate interests, to see how the site is used and how fast it loads.",
             '**Language:** a cookie named lang remembers whether you read the site in English or Indonesian. Legal basis: legitimate interests, to show the site in your language.',
-            '**Theme:** your light or dark choice is kept in your browser storage and never reaches us.'
+            '**Theme:** when you choose light or dark, a cookie named efolusi_theme keeps your choice for efolusi.com and its subdomains for one year, and your browser storage keeps it too. Legal basis: legitimate interests, to show the site in the look you chose.'
           ]
         },
         'How long:',
-        { ul: ['Language cookie: one year.', '{newsletter.retention}'] },
+        { ul: ['Language and theme cookies: one year.', '{newsletter.retention}'] },
         'Service providers for efolusi.com: Cloudflare (delivery, protection, the bot check and visit statistics) and Brevo ({newsletter.brevo}).'
       ]
     },
@@ -191,15 +191,15 @@ export const privacy = composeLegal(basePrivacy, {
             '**Bot check:** sign-up, sign-in and password reset use Cloudflare Turnstile. Legal basis: legitimate interests, to keep accounts safe from automated abuse.'
           ]
         },
-        'When you sign in to a service with your account, my.efolusi.com shares with it your account id and the details that service asks for: your email address, name and profile picture, and your role in that service where it has roles.',
+        'When you sign in to a service with your account, my.efolusi.com shares with it your account id and the details that service asks for: your email address and whether it is verified, your name and profile picture, your organisation and role in that service where it has them, and, where the service asks for it, when you last entered a two-step verification code in that sign-in. A service can also ask for your EFO membership tier while you are signed in.',
         'When you set or change a password, we check it against the Have I Been Pwned list of breached passwords. Only the first five characters of a hash of the password leave our server, never the password itself.',
         'Account emails, such as email verification, password reset and email change, are sent through Resend.',
-        'Service providers for the account: Cloudflare (delivery, protection and the bot check), Resend (account emails) and Have I Been Pwned (the breached password check). To read the balance of a linked wallet, we ask public BNB Smart Chain nodes. Google and GitHub take part only if you sign in with them, under their own privacy policies.',
-        'Backups of the account database are kept for up to 30 days.',
+        'The account service runs on a server we operate, behind Cloudflare. Its database, the profile pictures and the backups are kept on that server, and a copy of the backups is kept in a second place. Backups are kept for up to 30 days.',
+        'Service providers named in the code of the account service: Cloudflare (delivery, protection and the bot check), Resend (account emails) and Have I Been Pwned (the breached password check). To read the balance of a linked wallet, we ask public BNB Smart Chain nodes. Google and GitHub take part only if you sign in with them, under their own privacy policies.',
         { h3: 'Deleting your account', id: 'deletion' },
-        'You can delete your Efolusi account at [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete). Sign in and confirm with your password, plus a code from your authenticator app if you use two-step verification. If your account has no password, the request must follow a sign-in from the last five minutes.',
+        'You can delete your Efolusi account at [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete). Sign in and confirm with your password. If your account has no password, the request must follow a sign-in from the last five minutes. In both cases, if you use two-step verification, you also enter a code from your authenticator app.',
         'Deletion happens 7 days after you ask. We email you the date and a link to cancel. Until then you can cancel on the same page or with that link. Your other sign-ins end when you ask, and while the request is pending you cannot change your email address, password, two-step verification or sign-in providers. At the end of the 7 days we remove your profile, password, two-step verification, sessions, connected services, product memberships, linked wallet and profile picture. Security events stay for their two-year period, wallet balance records stay until their 120 days end because they are kept by wallet address, and copies stay in backups for up to 30 days.',
-        `At the end of the 7 days we tell each service linked to your account to delete the data it holds for you, and we tell Efolusi Pay, which keeps payment records. We retry for up to 7 days if a service cannot be reached. Services you have never used are not told. Financial records are kept for the time the law requires. If a service cannot receive the notice, write to ${EMAIL} from your account email address and tell us which one, and we will confirm when it is done.`,
+        `At the end of the 7 days we tell each service linked to your account to delete the data it holds for you, and Efolusi Pay, which keeps payment records, is told as well once it is set up to receive the notice. We retry for up to 7 days if a service cannot be reached. Services you have never used are not told. Financial records are kept for the time the law requires. If a service cannot receive the notice, write to ${EMAIL} from your account email address and tell us which one, and we will confirm when it is done.`,
         'You can download a copy of your account data as a JSON file with **Download my data** on your account page.'
       ]
     },
@@ -217,8 +217,8 @@ export const privacy = composeLegal(basePrivacy, {
         'efolusi.com and my.efolusi.com use cookies and browser storage only to keep you signed in, to protect sign-in and to remember your choices. They use no advertising cookies.',
         {
           ul: [
-            'efolusi.com sets one cookie, lang, for one year, and keeps your theme in your browser storage.',
-            'my.efolusi.com sets a session cookie for efolusi.com and its subdomains for 30 days, a cookie that holds the two-step verification step for 10 minutes, a cookie that remembers a trusted device for 30 days, and a cookie named efolusi_lang that remembers your language for one year.',
+            'efolusi.com sets a cookie named lang that remembers your language for one year. When you choose light or dark, it sets a cookie named efolusi_theme for efolusi.com and its subdomains for one year, and keeps the same choice in your browser storage.',
+            'my.efolusi.com sets a session cookie for efolusi.com and its subdomains for 30 days, a cookie that holds the two-step verification step for 10 minutes, a cookie that remembers a trusted device for 30 days, a cookie named efolusi_lang that remembers your language for one year, the same efolusi_theme cookie when you choose light or dark, and a cookie named efolusi-sidenav-collapsed that remembers for one year whether the side menu is collapsed. Its browser storage keeps the theme and side menu choices, and, until you close the tab, a note that a sign-in has just started, so it is not started twice.',
             'Cloudflare, which serves both sites, and its Turnstile check can set cookies of their own to protect the sites against bots and abuse.'
           ]
         },

@@ -14,6 +14,8 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
 ## Take the base into a product site
 
 1. Copy `legal-base-en.js`, `legal-base-id.js`, `legal-compose.js` and `legal-inline.js` from `main` of `efolusi/efolusi` at one commit. Put that commit in a comment at the top of each copy, and do not edit the copies: a change to the base is made here first.
+
+   Licence: in this repository the four files fall under the Efolusi Reference License in `LICENSE`, which does not allow copying them into another product. PT Efolusi Dunia Teknologi holds the copyright and puts them in its own product repositories, but the licence the copies carry there, for example in a repository under the AGPL, is not decided yet. Until it is, add no licence header to the copies.
 2. Write the part, one per language:
 
    ```js
@@ -24,13 +26,13 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
      links: { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }, // where this site serves the two pages
      meta: { title: 'Privacy notice · Example', description: '...' },
      title: 'Example privacy notice',
-     scope: [{ ul: ['**Example**, a command line that runs on your device. See [Example](#example).'] }],
-     sections: [{ id: 'example', head: 'Example', blocks: ['Example runs on your own computer, so [Software on your device](#device) applies to it.'] }]
+     scope: [{ ul: ['**Example**, a command line that runs on your device. See [Example](#example).'] }], // required, may be []
+     sections: [{ id: 'example', head: 'Example', blocks: ['Example runs on your own computer, so [Software on your device](#device) applies to it.'] }] // required, may be []
    });
    ```
 
 3. Render each page. A section is `{ id, head, blocks }`; a block is a paragraph string, `{ h3, id }`, `{ ul: [...] }` or `{ table: { head, rows } }`. `app/components/LegalDocument.jsx` shows one way.
-4. Test that both languages have the same section ids. `composeLegal` refuses a part section whose id the base already uses, and a `{terms}` or `{privacy}` link the part gives no address for.
+4. Test that both languages have the same section ids and the same facts. `composeLegal` refuses a part without `scope` or `sections` (both are required; give `[]` when the page adds none), a part section whose id the base already uses, and a `{terms}` or `{privacy}` link the part gives no address for.
 
 ## What a part says
 
@@ -49,4 +51,4 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
 
 ## Version
 
-`LEGAL_VERSION` in `legal-base-en.js` is the version every page shows, with its date. A change that matters to people (a new rule, a new use of data) gets a new version and date. my.efolusi.com asks accounts to accept a new version when its settings `LEGAL_TERMS_VERSION` and `LEGAL_PRIVACY_VERSION` change, so the new text goes live on efolusi.com first, and the settings change after. A product site then copies the base at the new commit.
+`LEGAL_VERSION` in `legal-base-en.js` is the version every page shows, with its date. A version takes effect on the day it is published on a page (the "changes" sections say so). A change that matters to people (a new rule, a new use of data) gets a new version and date. my.efolusi.com shows a banner on the account page that asks the person to accept a new version once its settings `LEGAL_TERMS_VERSION` and `LEGAL_PRIVACY_VERSION` change; until then the version the account accepted earlier keeps applying to it. So the new text goes live on efolusi.com first, and the settings change after. A product site then copies the base at the new commit.

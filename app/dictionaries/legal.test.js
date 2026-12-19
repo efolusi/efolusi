@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { legalLinks, parseInline } from '../lib/legal-inline.js';
@@ -27,6 +27,12 @@ const allText = (value) =>
       : value && typeof value === 'object'
         ? Object.values(value).flatMap(allText)
         : [];
+
+const walk = (dir) =>
+  readdirSync(new URL(`../../${dir}/`, import.meta.url)).flatMap((name) => {
+    const rel = `${dir}/${name}`;
+    return statSync(new URL(`../../${rel}`, import.meta.url)).isDirectory() ? walk(rel) : [rel];
+  });
 
 const section = (doc, key) => allText(doc.sections.find((x) => x.id === key)).join(' ');
 
@@ -192,8 +198,8 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
 
   it('describes account deletion as my.efolusi.com does it: 7 days, a cancel link, who is told', () => {
     const facts = {
-      en: [/my\.efolusi\.com\/account\/delete/, /7 days after you ask/, /link to cancel/, /two-step verification/, /sign-in from the last five minutes/, /Security events stay/, /backups for up to 30 days/, /120 days/, /Efolusi Pay/, /never used are not told/, /Financial records are kept/],
-      id: [/my\.efolusi\.com\/account\/delete/, /7 hari setelah Anda memintanya/, /tautan untuk membatalkan/, /verifikasi dua langkah/, /masuk dalam lima menit terakhir/, /Catatan keamanan tetap disimpan/, /cadangan hingga 30 hari/, /120 hari/, /Efolusi Pay/, /tidak pernah Anda pakai tidak diberi tahu/, /Catatan keuangan tetap disimpan/]
+      en: [/my\.efolusi\.com\/account\/delete/, /7 days after you ask/, /link to cancel/, /two-step verification/, /sign-in from the last five minutes/, /In both cases, if you use two-step verification, you also enter a code/, /Security events stay/, /backups for up to 30 days/, /120 days/, /Efolusi Pay/, /never used are not told/, /Financial records are kept/],
+      id: [/my\.efolusi\.com\/account\/delete/, /7 hari setelah Anda memintanya/, /tautan untuk membatalkan/, /verifikasi dua langkah/, /masuk dalam lima menit terakhir/, /Peristiwa keamanan tetap disimpan/, /cadangan hingga 30 hari/, /120 hari/, /Efolusi Pay/, /tidak pernah Anda pakai tidak diberi tahu/, /Catatan keuangan tetap disimpan/]
     };
     for (const [lang, docs] of Object.entries(DOCS)) {
       const deletion = section(docs.privacy, 'account');
@@ -213,7 +219,7 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
         expect(labelled.length, `${lang} ${key}`).toBeGreaterThan(3);
         for (const item of labelled) {
           expect(item, `${lang} ${key}`).toMatch(
-            lang === 'en' ? /Legal basis: |never reaches us|not stored or sent anywhere|\{newsletter\./ : /Dasar pemrosesan: |tidak pernah sampai ke kami|tidak disimpan dan tidak dikirim ke mana pun|\{newsletter\./
+            lang === 'en' ? /Legal basis: |not stored or sent anywhere|\{newsletter\./ : /Dasar pemrosesan: |tidak disimpan dan tidak dikirim ke mana pun|\{newsletter\./
           );
         }
       }
@@ -231,12 +237,58 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
         /direct messages|pesan langsung/,
         /\bMIT\b/,
         /whether you are signed in|apakah Anda sedang masuk/,
-        /efolusi_theme/,
+        /choice is kept in your browser storage and never|penyimpanan peramban dan tidak pernah sampai/,
         /NOWPayments|Mayar/,
         /\bplatform\b/i
       ];
       for (const pattern of gone) expect(text.match(pattern) ?? [], `${lang} ${pattern}`).toEqual([]);
       expect(text, lang).toMatch(/Efolusi Reference License/);
+    }
+  });
+
+  it('names every cookie the code of efolusi.com, Meridian and my.efolusi.com sets, in both languages', () => {
+    const file = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+    // This site: only the middleware writes a cookie. A new writer anywhere under app/ fails here until it is named.
+    const writers = ['middleware.ts', ...walk('app')].filter((path) => !/\.test\./.test(path) && /cookies\.set\(|document\.cookie\s*=/.test(file(path)));
+    expect(writers).toEqual(['middleware.ts']);
+    const own = file('middleware.ts').match(/const COOKIE = '([^']+)'/)[1];
+    // Meridian's theme switch, rendered in the header of both sites.
+    const theme = file('node_modules/@efolusi/meridian/marketing/ThemeToggle.js').match(/const THEME_COOKIE = '([^']+)'/)[1];
+    // my.efolusi.com, read from sso at origin/main e834752: apps/web/middleware.ts:19 and apps/web/lib/rail-state.ts:10.
+    const account = ['efolusi_lang', 'efolusi-sidenav-collapsed'];
+    for (const [lang, docs] of Object.entries(DOCS)) {
+      const cookies = section(docs.privacy, 'cookies');
+      for (const name of [own, theme, ...account]) expect(cookies, `${lang} ${name}`).toMatch(new RegExp(`(?<![{\\w-])${name}(?![}\\w-])`));
+    }
+  });
+
+  it('holds the same periods, numbers, links and names per section in English and Indonesian', () => {
+    // Periods are matched in lower case, so "Nomor 27 Tahun 2022" is a law, not a period.
+    // Sees: digits, periods ("30 days" against "30 hari", number words one to seven), link targets, cookie and
+    // provider names. Does not see: what a sentence says around them, or a number written as a word in another place.
+    const words = { one: 1, two: 2, three: 3, five: 5, seven: 7, satu: 1, dua: 2, tiga: 3, lima: 5, tujuh: 7 };
+    const units = { minute: 'min', minutes: 'min', menit: 'min', hour: 'h', hours: 'h', jam: 'h', day: 'd', days: 'd', hari: 'd', month: 'mo', months: 'mo', bulan: 'mo', year: 'y', years: 'y', tahun: 'y' };
+    const NAMES = /efolusi[_-][a-z-]+|(?<![{\w])lang(?![}\w])|Cloudflare|Turnstile|Web Analytics|Brevo|Resend|Have I Been Pwned|Google|GitHub|BNB Smart Chain|Efolusi Pay|GDPR|AGPL-3\.0|Apache License 2\.0|Efolusi Reference License|JSON/g;
+    const facts = (lang, text) => {
+      const periods = [...text.matchAll(/\b(\d+|one|two|three|five|seven|satu|dua|tiga|lima|tujuh)[ -](minutes?|hours?|days?|months?|years?|menit|jam|hari|bulan|tahun)/g)].map(
+        (m) => `${words[m[1].toLowerCase()] ?? m[1]}${units[m[2].toLowerCase()]}`
+      );
+      return {
+        periods: periods.sort(),
+        digits: (text.match(/\d+/g) ?? []).sort(),
+        links: legalLinks(text, lang).map((href) => href.replace(`/${lang}/`, '/L/')).sort(),
+        names: [...new Set(text.match(NAMES) ?? [])].sort()
+      };
+    };
+    for (const kind of ['terms', 'privacy']) {
+      const pairs = [
+        ['intro', en[kind].intro, id[kind].intro],
+        ...en[kind].sections.map((s, i) => [s.id, s, id[kind].sections[i]])
+      ];
+      if (kind === 'privacy') pairs.push(['newsletter', en.privacy.newsletter, id.privacy.newsletter]);
+      for (const [key, a, b] of pairs) {
+        expect(facts('id', allText(b).join('\n')), `${kind} ${key}`).toEqual(facts('en', allText(a).join('\n')));
+      }
     }
   });
 
