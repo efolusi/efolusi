@@ -8,6 +8,8 @@ overrides:
   # GHSA-37g9-w4hg-h9qr (via wrangler > miniflare) clears at ws 8.23.0; GHSA-6jpm-p5cq-9q44 (via @opennextjs/aws > @node-minify/terser) at terser 5.51.3.
   ws: ^8.23.0
   terser: ^5.51.3
+  # GHSA-rfgr-cjwv-66j6 (via next > sharp and wrangler > miniflare > sharp) clears at semver 7.8.6.
+  semver: ^7.8.6
 allowBuilds:
   esbuild: true
   sharp: true
