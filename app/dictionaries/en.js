@@ -99,7 +99,7 @@ const en = {
       headA: "What would you",
       headEm: "like to do",
       headB: "?",
-      lede: "Run your servers, clip a video, schedule posts or run a trading bot. Each one is a command line you and your AI agent can use. All of them use one Efolusi account to sign in and Efolusi Pay for billing."
+      lede: "Run your servers, clip a video, schedule posts or run a trading bot. Each one is an open-source command line that runs on your own machine, for you and your AI agent."
     },
     products: {
       komando: {
