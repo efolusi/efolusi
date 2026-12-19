@@ -1,5 +1,29 @@
 # Changelog
 
+## v0.0.35 - 2026-12-19
+
+**The product cards and the legal links say what is true today**
+
+Two product cards called the newest release a first release, and the link to Cuwan's risk page in the Terms led to a page that is not there. Both are corrected, and this build reads the newest release of every product again.
+
+Semver level: PATCH.
+
+### 🐛 Fixes
+
+- **Product cards:** The Toolips and Trady cards say "release" instead of "first release", like the Komando and Kongkow cards. Toolips has had several releases.
+- **Cuwan risk link:** The Terms link Cuwan's risk page in the reader's language (`/en/risk`, `/id/risk`). The old link answered 404.
+- **Release numbers:** The cards and `llms.txt` read each product's newest release when the site is built. The last build was on 2026-12-08, so they showed older numbers.
+- **Link check:** The list of links known to be down is empty; every own-product address answers.
+- **Dependencies:** semver is at 7.8.6 or newer, which clears GHSA-rfgr-cjwv-66j6 in the production audit.
+
+### Checks
+
+The unit tests, the production audit and the production build in CI on both pull requests. The link check against the live sites: 23 addresses, none failing. After the deploy the release marker and the product cards were read on the live pages.
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.0.34`. Nothing stored changes with this release.
+
 ## v0.0.34 - 2026-12-08
 
 **The heavy pages load less than half the JavaScript, and buttons answer your touch**
