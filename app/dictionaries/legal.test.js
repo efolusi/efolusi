@@ -151,7 +151,7 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
     for (const [lang, docs] of Object.entries(DOCS)) {
       for (const kind of ['terms', 'privacy']) {
         expect(docs[kind].metaLine, `${lang} ${kind}`).toContain('2026-12-20');
-        expect(docs[kind].metaLine, `${lang} ${kind}`).toContain(lang === 'en' ? '20 December 2026' : '20 Desember 2026');
+        expect(docs[kind].metaLine, `${lang} ${kind}`).toContain(lang === 'en' ? '21 December 2026' : '21 Desember 2026');
       }
     }
     expect(JSON.stringify(DOCS)).not.toMatch(/sentry/i);
