@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.0.37 - 2026-12-21
+
+**The Terms of service and the Privacy notice are now version 2026-12-21**
+
+The legal pages name who holds the open-source command lines, the product names and the apps and services, which court hears a dispute that is not a consumer dispute, where the account service runs and how long its web server keeps access logs. The home and portfolio pages no longer say that every product shares one account and billing.
+
+Semver level: PATCH.
+
+### ✨ New
+
+- **Who holds what:** The open-source command lines are published by their author, who holds the copyright; the apps, the online services and the websites are made by PT Efolusi Dunia Teknologi, which uses the command lines with his permission. The names of the command lines and of the products built on them are his; the Efolusi name, the owl mark, the names of the design systems and of app-only products are the company's. No name is claimed as a registered mark.
+- **Disputes and liability:** A dispute that is not a consumer dispute goes to the district court of the company's registered seat; consumer law and its dispute channels stay untouched. The limit of liability is the greater of the amount paid in the last 12 months and USD 100.
+- **Hosting and logs:** The account service runs on a server at Contabo in Germany, with a second copy of its backups stored with Cloudflare in Europe. Its web server keeps access logs, with IP addresses, for 14 days.
+- **Web Analytics:** The Privacy notice says Cloudflare Web Analytics runs on efolusi.com and sets no cookie.
+- **Security reports:** Security issues are reported to security@efolusi.com, in the legal pages and in `SECURITY.md`.
+- **For product sites:** `LICENSE` lets repositories of PT Efolusi Dunia Teknologi carry the legal base files, and `docs/legal-base.md` gives the header and the README sentence a copy carries.
+
+### 🐛 Fixes
+
+- **Shared account and billing:** The home and portfolio pages said every product uses one Efolusi account and Efolusi Pay; none does today. They now say each of the four jobs is an open-source command line that runs on your own machine.
+
+### Checks
+
+On the release branch, whose content the tag carries: CI ran the unit tests, the production audit and the production build. The four legal pages are looked at after the deploy, in both languages, before my.efolusi.com asks accounts to accept version 2026-12-21.
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.0.36`; the two pages then show version 2026-12-20 again. Nothing stored on this site changes. Once my.efolusi.com asks accounts to accept 2026-12-21, fix forward instead.
+
 ## v0.0.36 - 2026-12-20
 
 **The Terms of service and the Privacy notice are now version 2026-12-20**

@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-If you find a security issue in this website or its API endpoints, email **hi@efolusi.com** with the details. Please do not open a public issue for security reports.
+If you find a security issue in this website or its API endpoints, email **security@efolusi.com** with the details. Please do not open a public issue for security reports.
 
 We aim to acknowledge reports within 72 hours.
 
