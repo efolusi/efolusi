@@ -27,7 +27,7 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
     */
    ```
 
-   The section "License" of the product's README carries this sentence, with the paths of the copies and the product's own licence (for example AGPL-3.0) filled in: "The files `<paths>` are copied from efolusi/efolusi and stay under the Efolusi Reference License; the `<product licence>` does not cover them. They may stay, unchanged, in this repository and its forks, and may not be used for another product, site or service."
+   The section "License" of the product's README carries this sentence, with the paths of the copies and the product's own licence (for example AGPL-3.0) filled in: "The files `<paths>` are copied from efolusi/efolusi and stay under the Efolusi Reference License; the `<product licence>` does not cover them. They may stay, unchanged, in this repository and its forks, and may not be used for another product, site or service." Where the product's own licence is the Efolusi Reference License too, leave out the half about the product licence: "The files `<paths>` are copied from efolusi/efolusi. They may stay, unchanged, in this repository and its forks, and may not be used for another product, site or service."
 
 2. Write the part, one per language:
 
