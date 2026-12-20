@@ -99,7 +99,7 @@ const en = {
       headA: "What would you",
       headEm: "like to do",
       headB: "?",
-      lede: "Run your servers, clip a video, schedule posts or run a trading bot. Each one is an open-source command line that runs on your own machine, for you and your AI agent."
+      lede: "Run your servers, clip a video, schedule posts or run a trading bot. Each of these is an open-source command line that runs on your own machine, for you and your AI agent."
     },
     products: {
       komando: {
