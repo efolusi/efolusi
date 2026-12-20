@@ -20,9 +20,11 @@ repository that PT Efolusi Dunia Teknologi owns and publishes (for
 example under github.com/efolusi) may carry and adapt a copy of the
 legal base files (app/dictionaries/legal-base-en.js,
 app/dictionaries/legal-base-id.js, app/lib/legal-compose.js and
-app/lib/legal-inline.js). Nobody else may: whoever forks or
-redistributes such a repository removes or replaces the copies. A copy
-stays under this license, whatever license the rest of that repository
+app/lib/legal-inline.js). Whoever receives such a repository may keep
+those copies, unchanged and in place, while using, forking or
+redistributing that repository. Nobody may use the copies, or the legal
+text in them, for any other product, site or service. A copy stays
+under this license, whatever license the rest of that repository
 carries.
 
 Apart from the exception above, the product name, logo, and text are
