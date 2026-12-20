@@ -146,26 +146,39 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
     }
   });
 
-  it('carries the 2026-12-20 version that my.efolusi.com must be configured with', () => {
-    expect(baseEn.LEGAL_VERSION).toBe('2026-12-20');
+  it('carries the 2026-12-21 version that my.efolusi.com must be configured with', () => {
+    expect(baseEn.LEGAL_VERSION).toBe('2026-12-21');
     for (const [lang, docs] of Object.entries(DOCS)) {
       for (const kind of ['terms', 'privacy']) {
-        expect(docs[kind].metaLine, `${lang} ${kind}`).toContain('2026-12-20');
+        expect(docs[kind].metaLine, `${lang} ${kind}`).toContain('2026-12-21');
         expect(docs[kind].metaLine, `${lang} ${kind}`).toContain(lang === 'en' ? '21 December 2026' : '21 Desember 2026');
       }
     }
     expect(JSON.stringify(DOCS)).not.toMatch(/sentry/i);
   });
 
-  it('names the published entity, address and contact, and no other inbox', () => {
+  it('names the published entity, address, the contact inbox and the security inbox, and no other', () => {
     for (const docs of Object.values(DOCS)) {
       for (const kind of ['terms', 'privacy']) {
         const text = allText(docs[kind]).join('\n');
         expect(text).toContain(ENTITY);
         expect(text).toContain(ADDRESS);
         expect(text).toContain('hi@efolusi.com');
-        expect([...new Set(text.match(/[\w.+-]+@[\w-]+\.[\w.]+/g))]).toEqual(['hi@efolusi.com']);
+        expect(text).toContain('security@efolusi.com');
+        expect([...new Set(text.match(/[\w.+-]+@[\w-]+\.[\w.]+/g))].sort()).toEqual(['hi@efolusi.com', 'security@efolusi.com']);
       }
+    }
+  });
+
+  it('names the court, the liability floor, the hosts and the log period in both languages', () => {
+    const facts = {
+      en: [/district court \(Pengadilan Negeri\)/, /USD 100/, /Contabo in Germany/, /Cloudflare in Europe/, /access logs[^.]*14 days/, /Web Analytics runs on the site\. It reports [^.]*and sets no cookie/],
+      id: [/pengadilan negeri yang berwenang/, /USD 100/, /Contabo di Jerman/, /Cloudflare di Eropa/, /log aksesnya[^.]*14 hari/, /Web Analytics milik Cloudflare berjalan di situs ini\. [^.]*tidak memasang cookie/]
+    };
+    for (const [lang, docs] of Object.entries(DOCS)) {
+      const text = allText([docs.terms, docs.privacy]).join('\n');
+      for (const fact of facts[lang]) expect(text, `${lang} ${fact}`).toMatch(fact);
+      expect(text, lang).not.toMatch(/switched on|diaktifkan untuk situs/);
     }
   });
 
