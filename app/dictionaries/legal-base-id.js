@@ -87,7 +87,7 @@ export const terms = {
       id: 'marks',
       head: 'Nama dan merek',
       blocks: [
-        `Nama Efolusi dan logo burung hantu adalah milik ${ENTITY}, juga bila nama itu menjadi bagian dari nama produk. Nama command line dan nama produk yang dibangun di atasnya adalah milik Sugeng Agung Suganda, dan kami memakainya dengan izin pemiliknya. Lisensi open source mencakup kode, bukan nama-nama ini atau logo itu. Di luar apa yang diterbitkan di bawah lisensi open source, aplikasi, layanan daring, dan situs web beserta desainnya tetap milik kami.`
+        `Nama Efolusi, logo burung hantu, dan nama design system adalah milik ${ENTITY}, juga bila nama Efolusi menjadi bagian dari nama produk. Nama command line dan nama produk yang dibangun di atasnya adalah milik Sugeng Agung Suganda, dan kami memakainya dengan izin pemiliknya. Lisensi open source mencakup kode, bukan nama-nama ini atau logo itu. Di luar apa yang diterbitkan di bawah lisensi open source, aplikasi, layanan daring, dan situs web beserta desainnya tetap milik kami.`
       ]
     },
     {

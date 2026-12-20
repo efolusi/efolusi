@@ -99,7 +99,7 @@ export const terms = {
       id: 'marks',
       head: 'Names and marks',
       blocks: [
-        `The Efolusi name and the owl mark belong to ${ENTITY}, also where the name is part of a product name. The names of the command lines, and of the products built on them, belong to Sugeng Agung Suganda, and we use them with his permission. An open-source licence covers code, not these names or the mark. Apart from what is published under an open-source licence, the apps, the online services, the websites and their design remain ours.`
+        `The Efolusi name, the owl mark and the names of the design systems belong to ${ENTITY}, also where the name Efolusi is part of a product name. The names of the command lines, and of the products built on them, belong to Sugeng Agung Suganda, and we use them with his permission. An open-source licence covers code, not these names or the mark. Apart from what is published under an open-source licence, the apps, the online services, the websites and their design remain ours.`
       ]
     },
     {
