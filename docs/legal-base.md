@@ -15,16 +15,19 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
 
 1. Copy `legal-base-en.js`, `legal-base-id.js`, `legal-compose.js` and `legal-inline.js` from `main` of `efolusi/efolusi` at one commit. Put that commit in a comment at the top of each copy, and do not edit the copies: a change to the base is made here first.
 
-   Licence: the four files fall under the Efolusi Reference License in `LICENSE`. Its one exception lets a repository owned by PT Efolusi Dunia Teknologi carry and adapt a copy of them; nobody else may copy them. A copy stays under that licence, also in a repository whose own code is open source (for example under the AGPL): the product's licence does not cover the copy. So each copy starts with this header, with the commit filled in:
+   Licence: the four files fall under the Efolusi Reference License in `LICENSE`. Its one exception lets a repository that PT Efolusi Dunia Teknologi owns and publishes carry and adapt a copy of them; nobody else may copy them, and whoever forks or redistributes a product repository removes or replaces the copies. A copy stays under that licence, also in a repository whose own code is open source (for example under the AGPL): the product's licence does not cover the copy. So each copy starts with this header, with the commit filled in:
 
    ```js
    /*
+    * SPDX-License-Identifier: LicenseRef-Efolusi-Reference-License
     * Copied from efolusi/efolusi at <commit>. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
-    * Efolusi Reference License: not covered by the license of this repository. Do not copy.
+    * Licensed under the Efolusi Reference License, https://github.com/efolusi/efolusi/blob/<commit>/LICENSE,
+    * not under the license of this repository.
     */
    ```
 
-   The product's README or licence note names the copies as the files its open-source licence does not cover.
+   The section "License" of the product's README carries this sentence, with the paths of the copies and the product's own licence filled in: "The files … are copied from efolusi/efolusi and stay under the Efolusi Reference License; the AGPL-3.0 does not cover them, and a fork removes or replaces them."
+
 2. Write the part, one per language:
 
    ```js
