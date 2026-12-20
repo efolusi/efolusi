@@ -5,7 +5,7 @@
 
 import { ADDRESS, EMAIL, ENTITY, LEGAL_VERSION } from './legal-base-en.js';
 
-const META_LINE = `${ENTITY} · Versi ${LEGAL_VERSION} · Terakhir diperbarui 20 Desember 2026`;
+const META_LINE = `${ENTITY} · Versi ${LEGAL_VERSION} · Terakhir diperbarui 21 Desember 2026`;
 
 const SECURITY_REPORT = `Untuk melaporkan masalah keamanan, kirim email ke ${EMAIL} secara pribadi beserta rinciannya. Jangan melaporkannya di issue publik atau forum.`;
 
@@ -16,7 +16,7 @@ export const terms = {
   metaLine: META_LINE,
   contentsHead: 'Daftar isi',
   intro: [
-    `Ketentuan ini adalah perjanjian antara Anda dan ${ENTITY} ("Efolusi", "kami"), sebuah perusahaan di Indonesia. Ketentuan ini berlaku saat Anda memakai perangkat lunak, situs web, dan layanan daring yang kami terbitkan ("produk"). Cara kami menangani data pribadi dijelaskan dalam [pemberitahuan privasi]({privacy}) kami, yang merupakan bagian dari ketentuan ini.`,
+    `Ketentuan ini adalah perjanjian antara Anda dan ${ENTITY} ("Efolusi", "kami"), sebuah perusahaan di Indonesia. Ketentuan ini berlaku saat Anda memakai perangkat lunak, situs web, dan layanan daring Efolusi ("produk"), termasuk command line open source yang diterbitkan pembuatnya. Cara kami menangani data pribadi dijelaskan dalam [pemberitahuan privasi]({privacy}) kami, yang merupakan bagian dari ketentuan ini.`,
     'Dengan memakai sebuah produk, Anda menerima ketentuan ini. Bila Anda memakai produk untuk sebuah organisasi, Anda menerimanya atas nama organisasi itu dan menyatakan bahwa Anda berwenang melakukannya.'
   ],
   before: [
@@ -40,7 +40,8 @@ export const terms = {
       id: 'licences',
       head: 'Lisensi open source',
       blocks: [
-        'Bila kami menerbitkan kode sumber sebuah produk di bawah lisensi open source, bagian produk menyebut lisensi itu, dan lisensi itulah yang mengatur cara Anda memakai, menyalin, mengubah, dan membagikan kode tersebut. Tidak ada isi ketentuan ini yang membatasi hak yang diberikan lisensi open source kepada Anda.',
+        'Bila kode sumber sebuah produk diterbitkan di bawah lisensi open source, bagian produk menyebut lisensi itu, dan lisensi itulah yang mengatur cara Anda memakai, menyalin, mengubah, dan membagikan kode tersebut. Tidak ada isi ketentuan ini yang membatasi hak yang diberikan lisensi open source kepada Anda.',
+        `Command line open source diterbitkan oleh Sugeng Agung Suganda, pemegang hak ciptanya, kecuali kode buatan pihak lain yang disertakan di dalamnya. Aplikasi, layanan daring, dan situs web dibuat oleh ${ENTITY}, pemegang hak atasnya, yang menjalankan layanan daring itu dan memakai command line itu dengan izin pemegang hak ciptanya.`,
         'Bila sebuah produk menjalankan atau menyertakan program buatan pihak lain, program itu tunduk pada lisensinya sendiri.'
       ]
     },
@@ -84,9 +85,9 @@ export const terms = {
     },
     {
       id: 'marks',
-      head: 'Nama dan merek kami',
+      head: 'Nama dan merek',
       blocks: [
-        `Nama Efolusi, logo burung hantu, dan nama-nama produk adalah milik ${ENTITY}. Lisensi open source mencakup kode, bukan nama-nama ini atau logo itu. Di luar apa yang kami terbitkan di bawah lisensi open source, produk kami beserta perangkat lunak dan desainnya tetap milik kami.`
+        `Nama Efolusi, logo burung hantu, dan nama design system adalah milik ${ENTITY}, juga bila nama Efolusi menjadi bagian dari nama produk. Nama command line dan nama produk yang dibangun di atasnya adalah milik Sugeng Agung Suganda, dan kami memakainya dengan izin pemiliknya. Lisensi open source mencakup kode, bukan nama-nama ini atau logo itu. Di luar apa yang diterbitkan di bawah lisensi open source, aplikasi, layanan daring, dan situs web beserta desainnya tetap milik kami.`
       ]
     },
     {
@@ -128,7 +129,7 @@ export const terms = {
       blocks: [
         'Anda bisa berhenti memakai produk kapan saja, dan Anda bisa menghapus perangkat lunak yang berjalan di perangkat Anda kapan saja.',
         'Kami bisa berhenti menyediakan layanan daring kepada Anda bila Anda melanggar ketentuan ini, bila hukum mewajibkannya, atau bila pemakaian Anda membahayakan layanan atau orang lain. Kecuali dalam keadaan mendesak atau bila dilarang hukum, kami memberi tahu Anda lebih dulu.',
-        'Bagian tentang konten Anda, nama dan merek kami, tanpa jaminan, batas tanggung jawab kami, dan hukum yang berlaku tetap berlaku setelah Anda berhenti.'
+        'Bagian tentang konten Anda, nama dan merek, tanpa jaminan, batas tanggung jawab kami, dan hukum yang berlaku tetap berlaku setelah Anda berhenti.'
       ]
     },
     {

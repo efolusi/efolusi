@@ -27,7 +27,7 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
     */
    ```
 
-   The section "License" of the product's README carries this sentence, with the paths of the copies and the product's own licence (for example AGPL-3.0) filled in: "The files `<paths>` are copied from efolusi/efolusi and stay under the Efolusi Reference License; the `<product licence>` does not cover them. They may stay, unchanged, in this repository and its forks, and may not be used for another product, site or service."
+   The section "License" of the product's README carries this sentence, with the paths of the copies filled in: "The files `<paths>` are copied from efolusi/efolusi and stay under the Efolusi Reference License of that repository. They may stay, unchanged, in this repository and its forks, and may not be used for another product, site or service." Where the product's own licence is a different one (for example AGPL-3.0), add: "The `<product licence>` does not cover them."
 
 2. Write the part, one per language:
 
@@ -64,4 +64,4 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
 
 ## Version
 
-`LEGAL_VERSION` in `legal-base-en.js` is the version every page shows, with its date. A version takes effect on the day it is published on a page (the "changes" sections say so). A change that matters to people (a new rule, a new use of data) gets a new version and date. my.efolusi.com shows a banner on the account page that asks the person to accept a new version once its settings `LEGAL_TERMS_VERSION` and `LEGAL_PRIVACY_VERSION` change; until then the version the account accepted earlier keeps applying to it. So the new text goes live on efolusi.com first, and the settings change after. A product site then copies the base at the new commit.
+`LEGAL_VERSION` in `legal-base-en.js` is the version every page shows, with its date. A version takes effect on the day it is published on a page (the "changes" sections say so). A change that matters to people (a new rule, a new use of data) gets a new version and date. A correction that changes no rule, no duty and no use of data keeps the version and moves only the "Last updated" date in the top line; accounts are not asked again. my.efolusi.com shows a banner on the account page that asks the person to accept a new version once its settings `LEGAL_TERMS_VERSION` and `LEGAL_PRIVACY_VERSION` change; until then the version the account accepted earlier keeps applying to it. So the new text goes live on efolusi.com first, and the settings change after. A product site then copies the base at the new commit.
