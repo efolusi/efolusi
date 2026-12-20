@@ -15,7 +15,16 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
 
 1. Copy `legal-base-en.js`, `legal-base-id.js`, `legal-compose.js` and `legal-inline.js` from `main` of `efolusi/efolusi` at one commit. Put that commit in a comment at the top of each copy, and do not edit the copies: a change to the base is made here first.
 
-   Licence: in this repository the four files fall under the Efolusi Reference License in `LICENSE`, which does not allow copying them into another product. PT Efolusi Dunia Teknologi holds the copyright and puts them in its own product repositories, but the licence the copies carry there, for example in a repository under the AGPL, is not decided yet. Until it is, add no licence header to the copies.
+   Licence: the four files fall under the Efolusi Reference License in `LICENSE`. Its one exception lets a repository owned by PT Efolusi Dunia Teknologi carry and adapt a copy of them; nobody else may copy them. A copy stays under that licence, also in a repository whose own code is open source (for example under the AGPL): the product's licence does not cover the copy. So each copy starts with this header, with the commit filled in:
+
+   ```js
+   /*
+    * Copied from efolusi/efolusi at <commit>. Copyright (c) 2026 PT Efolusi Dunia Teknologi.
+    * Efolusi Reference License: not covered by the license of this repository. Do not copy.
+    */
+   ```
+
+   The product's README or licence note names the copies as the files its open-source licence does not cover.
 2. Write the part, one per language:
 
    ```js
