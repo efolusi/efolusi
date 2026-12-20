@@ -40,7 +40,8 @@ export const terms = {
       id: 'licences',
       head: 'Lisensi open source',
       blocks: [
-        'Bila kami menerbitkan kode sumber sebuah produk di bawah lisensi open source, bagian produk menyebut lisensi itu, dan lisensi itulah yang mengatur cara Anda memakai, menyalin, mengubah, dan membagikan kode tersebut. Tidak ada isi ketentuan ini yang membatasi hak yang diberikan lisensi open source kepada Anda.',
+        'Bila kode sumber sebuah produk diterbitkan di bawah lisensi open source, bagian produk menyebut lisensi itu, dan lisensi itulah yang mengatur cara Anda memakai, menyalin, mengubah, dan membagikan kode tersebut. Tidak ada isi ketentuan ini yang membatasi hak yang diberikan lisensi open source kepada Anda.',
+        `Command line open source diterbitkan oleh Sugeng Agung Suganda, pemegang hak ciptanya. Aplikasi, layanan daring, dan situs web dibuat dan dijalankan oleh ${ENTITY}, pemegang hak atasnya, yang memakai command line itu dengan lisensi dari pemegang hak ciptanya.`,
         'Bila sebuah produk menjalankan atau menyertakan program buatan pihak lain, program itu tunduk pada lisensinya sendiri.'
       ]
     },
@@ -86,7 +87,7 @@ export const terms = {
       id: 'marks',
       head: 'Nama dan merek kami',
       blocks: [
-        `Nama Efolusi, logo burung hantu, dan nama-nama produk adalah milik ${ENTITY}. Lisensi open source mencakup kode, bukan nama-nama ini atau logo itu. Di luar apa yang kami terbitkan di bawah lisensi open source, produk kami beserta perangkat lunak dan desainnya tetap milik kami.`
+        `Nama Efolusi dan logo burung hantu adalah milik ${ENTITY}. Nama-nama produk adalah milik Sugeng Agung Suganda, dan kami memakainya dengan lisensi dari pemiliknya. Lisensi open source mencakup kode, bukan nama-nama ini atau logo itu. Di luar apa yang diterbitkan di bawah lisensi open source, aplikasi, layanan daring, dan situs web beserta desainnya tetap milik kami.`
       ]
     },
     {

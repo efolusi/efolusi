@@ -52,7 +52,8 @@ export const terms = {
       id: 'licences',
       head: 'Open-source licences',
       blocks: [
-        'Where we publish the source code of a product under an open-source licence, the product part names that licence, and it governs how you may use, copy, change and share that code. Nothing in these terms limits the rights an open-source licence gives you.',
+        'Where the source code of a product is published under an open-source licence, the product part names that licence, and it governs how you may use, copy, change and share that code. Nothing in these terms limits the rights an open-source licence gives you.',
+        `The open-source command lines are published by Sugeng Agung Suganda, who holds the copyright in them. The apps, the online services and the websites are made and run by ${ENTITY}, which holds the rights in them and uses the command lines under a licence from him.`,
         'Where a product runs or includes a program made by someone else, that program comes under its own licence.'
       ]
     },
@@ -98,7 +99,7 @@ export const terms = {
       id: 'marks',
       head: 'Our names and marks',
       blocks: [
-        `The Efolusi name, the owl mark and the product names belong to ${ENTITY}. An open-source licence covers code, not these names or the mark. Apart from what we publish under an open-source licence, the products, their software and their design remain ours.`
+        `The Efolusi name and the owl mark belong to ${ENTITY}. The names of the products belong to Sugeng Agung Suganda, and we use them under a licence from him. An open-source licence covers code, not these names or the mark. Apart from what is published under an open-source licence, the apps, the online services, the websites and their design remain ours.`
       ]
     },
     {
