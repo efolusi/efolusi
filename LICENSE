@@ -15,7 +15,20 @@ You may not copy this site, or a substantial part of it, into another
 site, template, theme, or product, and you may not publish, sell, or
 sublicense it.
 
-The product name, logo, and text are not part of this grant.
+One exception, for PT Efolusi Dunia Teknologi's own repositories: a
+repository that PT Efolusi Dunia Teknologi owns and publishes (for
+example under github.com/efolusi) may carry and adapt a copy of the
+legal base files (app/dictionaries/legal-base-en.js,
+app/dictionaries/legal-base-id.js, app/lib/legal-compose.js and
+app/lib/legal-inline.js). Whoever receives such a repository may keep
+those copies, unchanged and in place, while using, forking or
+redistributing that repository. Nobody may use the copies, or the legal
+text in them, for any other product, site or service. A copy stays
+under this license, whatever license the rest of that repository
+carries.
+
+Apart from the exception above, the product name, logo, and text are
+not part of this grant.
 
 Meridian stays under the Apache License 2.0. Files copied from
 Meridian, and the @efolusi/meridian package, keep the license that
