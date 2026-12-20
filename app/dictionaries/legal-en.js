@@ -165,7 +165,7 @@ export const privacy = composeLegal(basePrivacy, {
             '{newsletter.website}',
             '**Bot check:** the contact and newsletter forms use Cloudflare Turnstile, which checks your browser to tell people from bots before a form is sent. Legal basis: legitimate interests, to keep the forms free of abuse.',
             '**Requests and security:** the site is served through Cloudflare, which processes request data such as your IP address and browser to deliver and protect the site. The site also uses your IP address to limit how often a form can be sent. Legal basis: legitimate interests, to run and protect the site.',
-            "**Visit statistics:** the pages allow Cloudflare's Web Analytics script. When it is switched on for the site, it reports page views and page load times to Cloudflare. Legal basis: legitimate interests, to see how the site is used and how fast it loads.",
+            "**Visit statistics:** Cloudflare Web Analytics runs on the site. It reports page views and page load times to Cloudflare and sets no cookie. Legal basis: legitimate interests, to see how the site is used and how fast it loads.",
             '**Language:** a cookie named lang remembers whether you read the site in English or Indonesian. Legal basis: legitimate interests, to show the site in your language.',
             '**Theme:** when you choose light or dark, a cookie named efolusi_theme keeps your choice for efolusi.com and its subdomains for one year, and your browser storage keeps it too. Legal basis: legitimate interests, to show the site in the look you chose.'
           ]
@@ -181,21 +181,22 @@ export const privacy = composeLegal(basePrivacy, {
       blocks: [
         {
           ul: [
-            '**Profile:** email address, name and profile picture. Pictures you upload are kept in storage on our own server. Legal basis: contract. Kept until you delete the account.',
+            '**Profile:** email address, name and profile picture. Pictures you upload are kept on the server of the account service. Legal basis: contract. Kept until you delete the account.',
             '**Sign-in:** a hashed password, your two-step verification secret and backup codes, and sessions with the IP address and browser they came from. A session lasts 30 days and is extended while you use it. Legal basis: contract.',
             '**Sign-in with Google or GitHub, if you use it:** the id of your account there, and the name, email address and picture the provider shares for sign-in. We store the sign-in tokens from the provider in encrypted form. We never receive your Google or GitHub password. Legal basis: contract.',
             '**Security events:** sign-ins, password, email and two-step verification changes, and administrative actions. They can include email addresses. Legal basis: legitimate interests, to protect accounts. Kept for two years.',
             '**Connected services:** the services you have signed in to and the access you gave them. Legal basis: contract.',
             '**Acceptance records:** which version of the terms and of this notice you accepted, and when. Legal basis: legitimate interests, to show what you accepted.',
             '**Wallet, if you link one:** your BNB Smart Chain wallet address, and records of its public EFO balance, which set your EFO membership tier. Legal basis: contract. Balance records are deleted after 120 days.',
-            '**Bot check:** sign-up, sign-in and password reset use Cloudflare Turnstile. Legal basis: legitimate interests, to keep accounts safe from automated abuse.'
+            '**Bot check:** sign-up, sign-in and password reset use Cloudflare Turnstile. Legal basis: legitimate interests, to keep accounts safe from automated abuse.',
+            '**Web server logs:** the web server of the account service keeps access logs, which hold IP addresses. Legal basis: legitimate interests, to run and protect the service. Kept for 14 days.'
           ]
         },
         'When you sign in to a service with your account, my.efolusi.com shares with it your account id and the details that service asks for: your email address and whether it is verified, your name and profile picture, your organisation and role in that service where it has them, and, where the service asks for it, when you last entered a two-step verification code in that sign-in. A service can also ask for your EFO membership tier while you are signed in.',
         'When you set or change a password, we check it against the Have I Been Pwned list of breached passwords. Only the first five characters of a hash of the password leave our server, never the password itself.',
         'Account emails, such as email verification, password reset and email change, are sent through Resend.',
-        'The account service runs on a server we operate, behind Cloudflare. Its database, the profile pictures and the backups are kept on that server, and a copy of the backups is kept in a second place. Backups are kept for up to 30 days.',
-        'Service providers named in the code of the account service: Cloudflare (delivery, protection and the bot check), Resend (account emails) and Have I Been Pwned (the breached password check). To read the balance of a linked wallet, we ask public BNB Smart Chain nodes. Google and GitHub take part only if you sign in with them, under their own privacy policies.',
+        'The account service runs on a server at Contabo in Germany, behind Cloudflare. Its database, the profile pictures and the backups are kept on that server, and a second copy of the backups is stored with Cloudflare in Europe. Backups are kept for up to 30 days.',
+        'Service providers of the account service: Contabo (the server), Cloudflare (delivery, protection, the bot check and the second backup copy), Resend (account emails) and Have I Been Pwned (the breached password check). To read the balance of a linked wallet, we ask public BNB Smart Chain nodes. Google and GitHub take part only if you sign in with them, under their own privacy policies.',
         { h3: 'Deleting your account', id: 'deletion' },
         'You can delete your Efolusi account at [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete). Sign in and confirm with your password. If your account has no password, the request must follow a sign-in from the last five minutes. In both cases, if you use two-step verification, you also enter a code from your authenticator app.',
         'Deletion happens 7 days after you ask. We email you the date and a link to cancel. Until then you can cancel on the same page or with that link. Your other sign-ins end when you ask, and while the request is pending you cannot change your email address, password, two-step verification or sign-in providers. At the end of the 7 days we remove your profile, password, two-step verification, sessions, connected services, product memberships, linked wallet and profile picture. Security events stay for their two-year period, wallet balance records stay until their 120 days end because they are kept by wallet address, and copies stay in backups for up to 30 days.',
