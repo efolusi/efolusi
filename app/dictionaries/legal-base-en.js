@@ -150,8 +150,8 @@ export const terms = {
       head: 'Governing law and disputes',
       blocks: [
         'These terms are governed by the laws of the Republic of Indonesia.',
-        'A dispute that is not a consumer dispute goes to the district court (Pengadilan Negeri) that has jurisdiction over the registered seat of the company.',
         `If you have a complaint or a dispute, write to ${EMAIL} first. We will try to resolve it with you within 30 days.`,
+        'A dispute that is not a consumer dispute goes to the district court (Pengadilan Negeri) that has jurisdiction over our registered seat.',
         'Nothing here takes away the protection that the mandatory consumer law of the country where you live gives you, or your right to use the dispute channels that law offers, such as the Consumer Dispute Settlement Body (BPSK) in Indonesia.'
       ]
     },

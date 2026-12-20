@@ -181,20 +181,21 @@ export const privacy = composeLegal(basePrivacy, {
       blocks: [
         {
           ul: [
-            '**Profile:** email address, name and profile picture. Pictures you upload are kept in storage on our own server. Legal basis: contract. Kept until you delete the account.',
+            '**Profile:** email address, name and profile picture. Pictures you upload are kept on the server of the account service. Legal basis: contract. Kept until you delete the account.',
             '**Sign-in:** a hashed password, your two-step verification secret and backup codes, and sessions with the IP address and browser they came from. A session lasts 30 days and is extended while you use it. Legal basis: contract.',
             '**Sign-in with Google or GitHub, if you use it:** the id of your account there, and the name, email address and picture the provider shares for sign-in. We store the sign-in tokens from the provider in encrypted form. We never receive your Google or GitHub password. Legal basis: contract.',
             '**Security events:** sign-ins, password, email and two-step verification changes, and administrative actions. They can include email addresses. Legal basis: legitimate interests, to protect accounts. Kept for two years.',
             '**Connected services:** the services you have signed in to and the access you gave them. Legal basis: contract.',
             '**Acceptance records:** which version of the terms and of this notice you accepted, and when. Legal basis: legitimate interests, to show what you accepted.',
             '**Wallet, if you link one:** your BNB Smart Chain wallet address, and records of its public EFO balance, which set your EFO membership tier. Legal basis: contract. Balance records are deleted after 120 days.',
-            '**Bot check:** sign-up, sign-in and password reset use Cloudflare Turnstile. Legal basis: legitimate interests, to keep accounts safe from automated abuse.'
+            '**Bot check:** sign-up, sign-in and password reset use Cloudflare Turnstile. Legal basis: legitimate interests, to keep accounts safe from automated abuse.',
+            '**Web server logs:** the web server of the account service keeps access logs, which hold IP addresses. Legal basis: legitimate interests, to run and protect the service. Kept for 14 days.'
           ]
         },
         'When you sign in to a service with your account, my.efolusi.com shares with it your account id and the details that service asks for: your email address and whether it is verified, your name and profile picture, your organisation and role in that service where it has them, and, where the service asks for it, when you last entered a two-step verification code in that sign-in. A service can also ask for your EFO membership tier while you are signed in.',
         'When you set or change a password, we check it against the Have I Been Pwned list of breached passwords. Only the first five characters of a hash of the password leave our server, never the password itself.',
         'Account emails, such as email verification, password reset and email change, are sent through Resend.',
-        'The account service runs on a server at Contabo in Germany, behind Cloudflare. Its database, the profile pictures and the backups are kept on that server, and a second copy of the backups is stored with Cloudflare in Europe. Backups are kept for up to 30 days. The web server of the account service keeps its access logs, which hold IP addresses, for 14 days.',
+        'The account service runs on a server at Contabo in Germany, behind Cloudflare. Its database, the profile pictures and the backups are kept on that server, and a second copy of the backups is stored with Cloudflare in Europe. Backups are kept for up to 30 days.',
         'Service providers of the account service: Contabo (the server), Cloudflare (delivery, protection, the bot check and the second backup copy), Resend (account emails) and Have I Been Pwned (the breached password check). To read the balance of a linked wallet, we ask public BNB Smart Chain nodes. Google and GitHub take part only if you sign in with them, under their own privacy policies.',
         { h3: 'Deleting your account', id: 'deletion' },
         'You can delete your Efolusi account at [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete). Sign in and confirm with your password. If your account has no password, the request must follow a sign-in from the last five minutes. In both cases, if you use two-step verification, you also enter a code from your authenticator app.',

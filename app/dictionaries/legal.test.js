@@ -59,7 +59,7 @@ describe('the base text every product uses', () => {
   it('names no product, site or account, so it is true on every product site', () => {
     for (const [lang, base] of Object.entries(BASES)) {
       const text = allText([base.terms, base.privacy]).join('\n');
-      // hi@efolusi.com is the company's address and may stand in the base; a site address may not.
+      // hi@efolusi.com and security@efolusi.com are the company's addresses and may stand in the base; a site address may not.
       expect(text.match(/\b(Komando|Kongkow|Trady|Cuwan|Toolips|Meridian|Glamor)\b|(?<!@)\b[\w.]*efolusi\.com/gi) ?? [], lang).toEqual([]);
     }
   });
@@ -172,8 +172,8 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
 
   it('names the court, the liability floor, the hosts and the log period in both languages', () => {
     const facts = {
-      en: [/district court \(Pengadilan Negeri\)/, /USD 100/, /Contabo in Germany/, /Cloudflare in Europe/, /access logs[^.]*14 days/, /Web Analytics runs on the site\. It reports [^.]*and sets no cookie/],
-      id: [/pengadilan negeri yang berwenang/, /USD 100/, /Contabo di Jerman/, /Cloudflare di Eropa/, /log aksesnya[^.]*14 hari/, /Web Analytics milik Cloudflare berjalan di situs ini\. [^.]*tidak memasang cookie/]
+      en: [/district court \(Pengadilan Negeri\)/, /USD 100/, /Contabo in Germany/, /Cloudflare in Europe/, /access logs, which hold IP addresses[^*]*Kept for 14 days/, /Web Analytics runs on the site\. It reports [^.]*and sets no cookie/],
+      id: [/pengadilan negeri yang berwenang/, /USD 100/, /Contabo di Jerman/, /Cloudflare di Eropa/, /log akses, yang memuat alamat IP[^*]*Disimpan selama 14 hari/, /Web Analytics milik Cloudflare berjalan di situs ini\. [^.]*tidak memasang cookie/]
     };
     for (const [lang, docs] of Object.entries(DOCS)) {
       const text = allText([docs.terms, docs.privacy]).join('\n');

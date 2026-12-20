@@ -137,8 +137,8 @@ export const terms = {
       head: 'Hukum yang berlaku dan sengketa',
       blocks: [
         'Ketentuan ini tunduk pada hukum Negara Republik Indonesia.',
-        'Sengketa yang bukan sengketa konsumen diselesaikan di pengadilan negeri yang berwenang atas tempat kedudukan perusahaan.',
         `Bila Anda punya keluhan atau sengketa, tulis dulu ke ${EMAIL}. Kami akan berusaha menyelesaikannya bersama Anda dalam 30 hari.`,
+        'Sengketa yang bukan sengketa konsumen diselesaikan di pengadilan negeri yang berwenang atas tempat kedudukan kami.',
         'Tidak ada isi ketentuan ini yang menghilangkan pelindungan yang diberikan hukum konsumen yang bersifat memaksa di negara tempat Anda tinggal, atau hak Anda untuk memakai jalur penyelesaian sengketa yang disediakan hukum itu, seperti Badan Penyelesaian Sengketa Konsumen (BPSK) di Indonesia.'
       ]
     },
