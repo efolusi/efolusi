@@ -4,23 +4,26 @@
 
 **efolusi.com is redesigned**
 
-The site has new home, products, about, security and contact pages in English and Indonesian, built from the approved design. Every product shows with its mark, its newest release or "Coming soon", and a link to its own site. The token, brand, careers and legal pages keep their content in the new header and footer.
+The site has new home, products, about, security and contact pages in English and Indonesian, built from the approved design. Every product shows with its newest release or "Coming soon", and a product with a site links to it. The token, brand, careers and legal pages keep their content in the new header and footer.
 
 Semver level: PATCH.
 
 ### ✨ New
 
 - **Pages:** Home, products, about, security and contact, each in both languages, at phone, tablet and desktop widths, in light and dark.
-- **Products:** All products in two lines (security and operations, content), with their release tags read when the site is built.
-- **Pictures and motion:** Drawn scenes for each product line, a statement that lights as you read, and quiet hover and press states. Every moving picture has a pause button and stays still when your system asks for reduced motion.
-- **Security:** A security page and a trust section that show the published security.txt as it is served.
+- **Products:** The products page lists every product by group; the home page shows the two product lines (security and operations, content). Release tags are read when the site is built.
+- **Pictures and motion:** Drawn scenes for each product line, a statement that lights as you read, and quiet hover and press states. Every picture that moves has a pause button, and nothing moves when your system asks for reduced motion.
+- **Security:** A security page on how to report a flaw, and a trust section on the home page that shows the published security.txt as it is served.
 - **llms.txt:** Lists every product and page of today.
+- **Accessibility:** The copy button of the token address tells screen readers that it copied.
+- **Design system:** The site uses Meridian 2.16.0.
 
 ### 🐛 Fixes
 
 - **Old addresses:** The portfolio page moved to the products page; its old addresses redirect there.
 - **Contrast:** The italic word on the cream band of the token, brand and careers pages is readable.
 - **Release tags:** A second build within an hour no longer shows every product as "Coming soon".
+- **zoyya:** Its card names the systems it runs on: macOS, Linux and Windows.
 
 ### Checks
 
