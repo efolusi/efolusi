@@ -92,9 +92,41 @@ describe('touch targets on a phone (760 px and down)', () => {
     expect(phone(chrome)).toContain('.foot-col a,.foot-bottom a,.logo{min-height:44px;display:inline-flex;align-items:center}');
   });
 
+  it('the lanes of about, still on a phone, carry no pause button there, so no dead target', () => {
+    expect(site).toMatch(/@media \(max-width:760px\)\{[^@]*\.lanes \.art-pause\{display:none\}/);
+  });
+
   it('the links of the pages are at least 44 px tall, and the picture pause buttons 44 px', () => {
     expect(phone(site)).toContain('.close .mails a,p > a.link,.tier .link,.table td a,.mailbox a{min-height:44px;display:inline-flex;align-items:center}');
     expect(phone(site)).toMatch(/\.art-pause\{right:12px;bottom:auto;top:12px;width:44px;height:44px\}/);
+  });
+});
+
+describe('layout rules found by the overflow walk', () => {
+  /* The text of the @media block that starts with `head`, braces matched. */
+  const block = (css, head) => {
+    const at = css.indexOf(head);
+    if (at === -1) return '';
+    let depth = 0;
+    for (let i = at + head.length - 1; i < css.length; i += 1) {
+      if (css[i] === '{') depth += 1;
+      if (css[i] === '}') depth -= 1;
+      if (depth === 0) return css.slice(at + head.length, i);
+    }
+    return '';
+  };
+
+  it('from 761 to 1080 px product cards stand two a row, the App column under Experiments, the four rules two a row', () => {
+    /* The approved rule. The group classes (.span-3 and .span-4 four and three across, .col-s8 beside .col-s4) beat the
+       plain .pcard rule, so at 768 the cards stood three and four across and the App card ran 19 px past the edge. */
+    const tablet = block(site, '@media (max-width:1080px) and (min-width:761px){');
+    expect(tablet).toContain('.span-3>.pcard,.span-4>.pcard,.span-12>.pcard{grid-column:span 6}');
+    expect(tablet).toContain('.wrap.pgrid>.col-s8,.wrap.pgrid>.col-s4{grid-column:1/-1}');
+    expect(tablet).toContain('.feats>.col-s3{grid-column:span 6}');
+  });
+
+  it('a product row whose badge does not fit wraps it to the next line (at 320 px it stood 4 px past the edge)', () => {
+    expect(site).toMatch(/\.prow \.name\{[^}]*display:flex;flex-wrap:wrap;/);
   });
 });
 
