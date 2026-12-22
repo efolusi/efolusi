@@ -19,7 +19,7 @@ export default function SiteFooter({ lang }) {
         <div className="wrap">
           <div className="foot-top">
             <div className="foot-brand">
-              <a className="logo" href={`/${lang}`}><img src="/efolusi/logo-owl-240.png" width="32" height="32" alt="" />Efolusi</a>
+              <a className="logo" href={`/${lang}`}><img src="/efolusi/logo-owl-64.png" width="32" height="32" alt="" />Efolusi</a>
               <p className="t-small foot-tag">{t.footer.tagline}</p>
               <div className="socials">
                 {SOCIALS.map(([label, href, icon]) => (

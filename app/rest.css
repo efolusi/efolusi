@@ -1,0 +1,167 @@
+/* efolusi.com: the parts the token, brand, careers, legal, newsletter and 404 pages add on top of site.css, as approved
+   on 2026-12-23. Values are Meridian tokens and the site.css rhythm (multiples of 8px); nothing here changes a part of
+   the five pages of 2026-12-22. */
+
+/* ---------- legal pages: hero */
+.legal-hero{padding-block:72px 64px}
+.legal-hero .ph-copy{grid-column:1/span 8}
+.legal-hero .t-display{font-size:var(--text-6xl)}
+.doc-meta{grid-column:9/span 4;align-self:end;list-style:none;display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:var(--radius-lg);background:var(--surface-card);border:1px solid var(--border-default);box-shadow:var(--shadow-sm)}
+.doc-meta li{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;font-size:var(--text-md);line-height:1.4;color:var(--text-secondary)}
+.doc-meta li + li{border-top:1px solid var(--border-default)}
+.doc-meta svg{width:18px;height:18px;color:var(--accent-edge)}
+
+/* ---------- legal pages: one reading column and the sticky "On this page" list */
+.legal-sec{padding-block:64px var(--sec)}
+.legal-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:start}
+.toc-side{grid-column:1/span 3;position:sticky;top:96px;max-height:calc(100vh - 120px);overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 16px 4px;margin-left:-4px;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+.toc-side::-webkit-scrollbar{width:8px}
+.toc-side::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:999px;border:2px solid var(--surface-page)}
+.toc-side::-webkit-scrollbar-track{background:transparent}
+.toc-head{display:flex;align-items:center;gap:8px;margin:0 0 12px 12px}
+.toc-head svg{width:16px;height:16px;color:var(--accent-edge)}
+.toc-list,.toc-sub{list-style:none}
+.toc-list a{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:start;min-height:40px;padding:9px 12px;border-radius:10px;font:500 var(--text-md)/1.45 var(--font-sans);color:var(--text-secondary);overflow-wrap:anywhere;transition:background-color var(--dur-fast),color var(--dur-fast)}
+.toc-n{font:500 var(--text-xs)/1.7 var(--font-mono);font-variant-numeric:tabular-nums;color:var(--text-muted)}
+.toc-list a:focus-visible{outline-offset:-2px}
+@media (hover:hover){.toc-list a:hover{background:var(--surface-sunken);color:var(--text-primary)}}
+.toc-list li.is-current > a{background:var(--accent-subtle);color:var(--accent-subtle-fg);font-weight:600}
+.toc-list li.is-current > a .toc-n{color:var(--accent-subtle-fg)}
+.toc-sub{margin:4px 0 8px 23px;padding-left:12px;border-left:1px solid var(--border-default)}
+.toc-sub a{display:block;min-height:32px;padding:6px 12px;font-size:var(--text-sm);font-weight:500}
+/* only the section in view shows its subsections (LegalToc marks it; the first one before any scroll) */
+.toc-side .toc-list > li:not(.is-current) > .toc-sub{display:none}
+/* the same list on a phone and a tablet: a collapsible panel above the text */
+.toc-m{margin-bottom:40px;border:1px solid var(--border-default);border-radius:var(--radius-lg);background:var(--surface-card);box-shadow:var(--shadow-sm)}
+.toc-m summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;cursor:pointer;font:600 var(--text-lg)/1.3 var(--font-sans);border-radius:var(--radius-lg)}
+.toc-m summary::-webkit-details-marker{display:none}
+.toc-m summary svg{width:18px;height:18px;color:var(--accent-edge)}
+.toc-m summary svg:last-child{margin-left:auto;width:20px;height:20px;color:var(--text-muted);transition:transform var(--dur-base) var(--ease-enter)}
+.toc-m[open] summary svg:last-child{transform:rotate(180deg)}
+.toc-m summary:focus-visible{outline:2px solid var(--focus-ring-color);outline-offset:2px}
+.toc-m nav{padding:8px;border-top:1px solid var(--border-default);max-height:60vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+.toc-m .toc-list a{min-height:44px}
+.toc-m .toc-sub a{min-height:40px}
+.legal-grid .toc-m{display:none}
+
+.legal-body{grid-column:5/span 7;min-width:0}
+.legal-body p,.legal-body li{font-size:var(--text-xl);line-height:1.65;color:var(--text-primary);text-wrap:pretty;overflow-wrap:break-word}
+.legal-body p + p,.legal-body p + ul,.legal-body ul + p,.legal-body .legal-table + p{margin-top:16px}
+.legal-body ul{margin-top:16px;padding-left:24px;display:flex;flex-direction:column;gap:8px}
+.legal-body li::marker{color:var(--accent-edge)}
+.legal-body strong{font-weight:650;color:var(--text-primary)}
+.legal-body > section{margin-top:64px;scroll-margin-top:96px}
+.legal-h2{font:650 var(--text-3xl)/1.25 var(--font-display);letter-spacing:-.015em;margin-bottom:16px;text-wrap:balance}
+.legal-h3{font:600 var(--text-2xl)/1.3 var(--font-display);letter-spacing:-.01em;margin:40px 0 12px;scroll-margin-top:96px}
+.legal-body p + .legal-h3,.legal-body ul + .legal-h3{margin-top:40px}
+.legal-table{margin-top:24px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
+.legal-table:focus-visible{outline:2px solid var(--focus-ring-color);outline-offset:2px}
+.legal-table .table{min-width:520px}
+.legal-table .table th,.legal-table .table td{font-size:var(--text-md);line-height:1.5}
+.legal-table .table tbody th{font-weight:600}
+.tlink{color:var(--text-link);font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--text-link) 45%,transparent);transition:text-decoration-color var(--dur-fast),text-decoration-thickness var(--dur-fast);border-radius:4px}
+@media (hover:hover){.tlink:hover{text-decoration-color:currentColor;text-decoration-thickness:2px}}
+
+/* ---------- token */
+.token-hero-addr{margin-top:32px;max-width:560px}
+.page-hero .ph-copy .actions{margin-top:24px}
+.dd-addr{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:var(--text-sm)!important;overflow-wrap:anywhere}
+.dd-addr .icon-btn{flex-shrink:0}
+.meters{list-style:none;display:flex;flex-direction:column;gap:28px}
+.meter-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.meter-label{font:600 var(--text-lg)/1.3 var(--font-sans);color:var(--text-primary)}
+.meter-label svg{width:16px;height:16px;color:var(--accent-edge)}
+.meter-val{font:650 var(--text-lg)/1.3 var(--font-sans);font-variant-numeric:tabular-nums;color:var(--text-primary)}
+.meter-sub{font-weight:400;font-size:var(--text-sm);color:var(--text-muted)}
+.meter-track{height:12px;margin:10px 0 8px;border-radius:999px;background:var(--surface-sunken);overflow:hidden}
+.meter-track i{display:block;height:100%;width:var(--w);border-radius:999px;background:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent-edge) 40%,transparent)}
+.bb-note{display:flex;align-items:center;gap:8px;margin-top:24px;font-size:var(--text-sm);color:var(--text-muted)}
+.bb-note svg{width:16px;height:16px}
+.bb-note.ok svg{color:var(--status-success-text)}
+.bb-note.err{color:var(--status-warning-text)}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wallets{margin-top:24px;padding-top:8px;border-top:1px solid var(--border-default)}
+.wallets dt{margin-top:16px;font:600 var(--text-sm)/1.4 var(--font-sans);color:var(--text-muted)}
+.wallets dd a{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:var(--text-sm);color:var(--text-link);overflow-wrap:anywhere;word-break:break-all;border-radius:6px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color var(--dur-fast)}
+.wallets dd a svg{width:14px;height:14px;flex-shrink:0;transition:transform var(--dur-base) var(--ease-enter)}
+@media (hover:hover){.wallets dd a:hover{text-decoration-color:currentColor}.wallets dd a:hover svg{transform:translate(2px,-2px)}}
+.sunken .card.bb{box-shadow:var(--shadow-md)}
+
+/* ---------- brand */
+/* the owl is the largest paint of the page: like the headings, it rises and sharpens in but is never transparent */
+html.m-enter [data-enter] .brand-art{opacity:1}
+.brand-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:400px;padding:48px}
+.brand-stage img{width:200px;height:200px;filter:drop-shadow(0 16px 32px rgba(46,41,34,.18))}
+.brand-wordmark{font:650 var(--text-5xl)/1 var(--font-display);letter-spacing:-.02em;color:var(--text-primary)}
+.brand-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.asset{display:flex;flex-direction:column;gap:24px}
+.asset-preview{height:200px;border-radius:14px;display:grid;place-items:center;background:var(--surface-stage);border:1px solid var(--accent-subtle-border)}
+.asset-preview img{width:120px;height:120px}
+.asset .btn,.mtile .btn{align-self:flex-start}
+.marks-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.mtile{display:flex;flex-direction:column;gap:16px}
+.mark-l{width:72px;height:72px;border-radius:16px}
+.mark-l svg{width:44px;height:44px}
+.rules{display:flex;flex-direction:column;gap:8px}
+.rules h3 svg{width:20px;height:20px}
+.rules-do h3 svg,.rules-do .checks svg{color:var(--status-success-text)}
+.rules-dont h3 svg,.rules-dont .checks svg{color:var(--status-danger-text)}
+.rules .checks li{font-size:var(--text-lg);color:var(--text-primary)}
+
+/* ---------- careers */
+.disc-s{width:36px;height:36px;border-radius:10px}.disc-s svg{width:18px;height:18px}
+.roles-list{border-top:0}
+.roles-list a{min-height:72px;gap:16px;padding-inline:8px;margin-inline:-8px;border-radius:12px;transition:color var(--dur-fast),background-color var(--dur-fast)}
+.roles-list a:last-child{border-bottom:0}
+.roles-list a > .row-12{font:600 var(--text-lg)/1.3 var(--font-sans);color:inherit}
+.roles-list a > .row-8{font-weight:400;font-size:var(--text-sm);color:var(--text-muted);white-space:nowrap}
+.roles-list a svg{width:16px;height:16px}
+.roles-list a > .row-8 svg{transition:transform var(--dur-base) var(--ease-enter)}
+@media (hover:hover){.roles-list a:hover{background:var(--surface-sunken);color:var(--text-link)}.roles-list a:hover > .row-8 svg{transform:translateX(2px);color:var(--text-primary)}}
+.roles-list a:focus-visible{outline-offset:-2px}
+
+/* ---------- 404 and newsletter confirmation: the hero owns the screen */
+.short-hero .crumb{margin-bottom:24px}
+
+
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.roles-list a,.toc-list a,.wallets dd a svg{transition:none}}
+
+/* tablet: the list becomes a collapsible panel above the text */
+@media (max-width:1080px){
+  .toc-side{display:none}
+  .legal-grid .toc-m{display:block}
+  .legal-body{grid-column:1/-1;max-width:690px}
+  .legal-hero .ph-copy,.doc-meta{grid-column:1/-1}
+  .doc-meta{margin-top:32px;align-self:start;max-width:560px}
+  .marks-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feats .feat.col-s3{grid-column:span 6}
+}
+@media (max-width:1080px) and (min-width:761px){.split > .card{margin-top:40px}.split > .facts{margin-top:40px}}
+/* phone */
+@media (max-width:760px){
+  .legal-hero{padding-block:40px 40px}
+  .legal-hero .t-display{font-size:var(--text-5xl)}
+  .legal-sec{padding-top:40px}
+  .legal-body p,.legal-body li{font-size:var(--text-lg);line-height:1.6}
+  .legal-body > section{margin-top:48px}
+  .legal-h2{font-size:var(--text-2xl)}
+  .legal-h3{font-size:var(--text-xl);margin-top:32px}
+  .toc-m{margin-bottom:32px}
+  .brand-pair{grid-template-columns:minmax(0,1fr);gap:16px}
+  .brand-stage{min-height:280px;padding:32px}
+  .brand-stage img{width:140px;height:140px}
+  .brand-wordmark{font-size:var(--text-4xl)}
+  .marks-grid{gap:16px}
+  .mtile{padding:16px}
+  .mtile .btn{align-self:stretch}
+  .mark-l{width:56px;height:56px}.mark-l svg{width:34px;height:34px}
+  .asset .btn{align-self:stretch;height:44px}
+  .mtile .btn{height:44px}
+  .roles-list a{flex-direction:column;align-items:flex-start;justify-content:center;padding-block:12px;gap:4px}
+  .roles-list a > .row-8{padding-left:48px}
+  .split > .card,.split > .facts{margin-top:32px}
+  .dd-addr{align-items:flex-start}
+  .wallets dd a{min-height:44px}
+  .doc-meta{margin-top:24px}
+}

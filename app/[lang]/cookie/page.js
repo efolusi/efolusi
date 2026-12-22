@@ -9,5 +9,5 @@ export function generateMetadata({ params }) {
 export default async function CookiePage({ params }) {
   const { lang } = await params;
   const d = getDictionary(lang);
-  return <LegalDocument doc={d.cookie} lang={d.htmlLang} />;
+  return <LegalDocument name="cookie" doc={d.cookie} lang={lang} />;
 }

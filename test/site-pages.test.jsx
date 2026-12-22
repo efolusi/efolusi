@@ -2,9 +2,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-/* The five redesigned pages, rendered in both languages: every product with its mark, its newest tag or "Coming soon"
-   and its link; every link on a page lands on a page or an anchor that exists; one h1 and no skipped heading level;
-   and the routes that moved answer with a permanent redirect. */
+/* Every page, rendered in both languages: on the products page every product with its mark, its newest tag or
+   "Coming soon" and its link; on every page each link lands on a page, a file or an anchor that exists, one h1 and no
+   skipped heading level, and every picture and control has a name; and the routes that moved answer with a permanent
+   redirect. */
 
 const RELEASES = { komando: 'v0.33.0', cops: 'v1.0.0-rc.2', meridian: 'v2.16.0' };
 vi.hoisted(() => {
@@ -26,7 +27,23 @@ const PAGES = {
   '/products': (await import('../app/[lang]/products/page.js')).default,
   '/about': (await import('../app/[lang]/about/page.js')).default,
   '/security': (await import('../app/[lang]/security/page.js')).default,
-  '/contact': (await import('../app/[lang]/contact/page.js')).default
+  '/contact': (await import('../app/[lang]/contact/page.js')).default,
+  '/token': (await import('../app/[lang]/token/page.js')).default,
+  '/brand': (await import('../app/[lang]/brand/page.js')).default,
+  '/careers': (await import('../app/[lang]/careers/page.js')).default,
+  '/terms': (await import('../app/[lang]/terms/page.js')).default,
+  '/privacy': (await import('../app/[lang]/privacy/page.js')).default,
+  '/dpa': (await import('../app/[lang]/dpa/page.js')).default,
+  '/sla': (await import('../app/[lang]/sla/page.js')).default,
+  '/aup': (await import('../app/[lang]/aup/page.js')).default,
+  '/cookie': (await import('../app/[lang]/cookie/page.js')).default,
+  '/trust': (await import('../app/[lang]/trust/page.js')).default,
+  '/newsletter/confirmed': (await import('../app/[lang]/newsletter/confirmed/page.js')).default,
+  // The 404 has no route of its own: /nope stands for any address no page claims.
+  '/nope': async ({ params }) => {
+    const { default: NotFoundView } = await import('../app/components/NotFoundView.jsx');
+    return <NotFoundView lang={(await params).lang} />;
+  }
 };
 const { default: nextConfig } = await import('../next.config.mjs');
 const { default: sitemap } = await import('../app/sitemap.js');
@@ -45,7 +62,7 @@ const text = (markup) => markup.replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[
 const ids = (markup) => new Set([...markup.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 const routeExists = (path) => {
   const clean = path.replace(/[#?].*$/, '');
-  if (clean === '/.well-known/security.txt') return existsSync(new URL('../public/.well-known/security.txt', import.meta.url));
+  if (/\.[a-z0-9]+$/.test(clean)) return existsSync(new URL(`../public${clean}`, import.meta.url));
   const m = /^\/(en|id)(\/.*)?$/.exec(clean);
   if (!m) return false;
   return existsSync(new URL(`../app/[lang]${m[2] ?? ''}/page.js`, import.meta.url));
@@ -99,6 +116,8 @@ describe.each(Object.keys(PAGES).flatMap((path) => ['en', 'id'].map((lang) => `/
         if (!ids(page).has(href.slice(1))) broken.push(href);
         continue;
       }
+      // The 404's language link keeps the asked address: the same 404 in the other language.
+      if (url.endsWith('/nope') && /^\/(en|id)\/nope$/.test(href)) continue;
       if (!routeExists(href)) broken.push(href);
       const [path, anchor] = href.split('#');
       if (anchor && html[path] && !ids(html[path]).has(anchor)) broken.push(href);
@@ -109,14 +128,32 @@ describe.each(Object.keys(PAGES).flatMap((path) => ['en', 'id'].map((lang) => `/
   it('every picture and control has a name', () => {
     const page = html[url];
     for (const [tag] of page.matchAll(/<img\b[^>]*>/g)) expect(tag).toMatch(/\salt="/);
-    for (const [tag] of page.matchAll(/<svg class="art[^"]*"[^>]*>/g)) expect(tag).toMatch(/role="img" aria-label="[^"]{20,}"/);
+    // A picture that shows a fact has its name; the 404 and newsletter pictures say nothing the text does not, so
+    // they are hidden from screen readers.
+    for (const [tag] of page.matchAll(/<svg class="art[^"]*"[^>]*>/g)) {
+      if (/art-(lost|confirmed)/.test(tag)) expect(tag).toContain('aria-hidden="true"');
+      else expect(tag).toMatch(/role="img" aria-label="[^"]{20,}"/);
+    }
     for (const [whole, attrs, inner] of page.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)) {
       expect(/aria-label="[^"]+"/.test(attrs) || text(inner).trim().length > 0, whole.slice(0, 120)).toBe(true);
     }
   });
 
-  it('says nothing is "planned", "early" or "in testing"', () => {
+  // The legal text is the lawyers' text, word for word (test/legal-text.test.jsx); this rule is for the site's copy.
+  it.skipIf(/\/(terms|privacy|dpa|sla|aup|cookie|trust)$/.test(url))('says nothing is "planned", "early" or "in testing"', () => {
     expect(text(html[url])).not.toMatch(/\b(planned|early access|in testing|beta)\b|direncanakan|uji coba/i);
+  });
+});
+
+describe.each(['en', 'id'])('the brand page (%s)', (lang) => {
+  it('offers the owl and the eight family marks as real downloads of files that exist', () => {
+    const page = html[`/${lang}/brand`];
+    const downloads = [...page.matchAll(/<a\b[^>]*\shref="([^"]+\.(?:png|svg))"[^>]*>/g)];
+    expect(downloads.map(([, href]) => href)).toEqual(['/efolusi/logo-owl.png', ...['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', 'glamor', 'design-tokens'].map((id) => `/${id}.svg`)]);
+    for (const [tag, href] of downloads) {
+      expect(tag, href).toMatch(/\sdownload="[^"]+"/);
+      expect(routeExists(href), href).toBe(true);
+    }
   });
 });
 

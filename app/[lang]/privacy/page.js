@@ -15,5 +15,5 @@ export default async function PrivacyPage({ params }) {
   // Rendered per request, like the home page: the newsletter settings are read at request time, never frozen at
   // build time (the deploy builds before any secret exists). The notice is true in both states (EF114).
   await connection();
-  return <LegalDocument doc={withNewsletter(d.privacy, newsletterOpen())} lang={d.htmlLang} />;
+  return <LegalDocument name="privacy" doc={withNewsletter(d.privacy, newsletterOpen())} lang={lang} />;
 }

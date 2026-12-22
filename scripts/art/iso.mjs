@@ -4,11 +4,14 @@
 // (24px grid, 2px stroke); product marks are the official 64px marks from each product's site.
 // Copied from the approved design (2026-12-22); only the two file readers below differ.
 import { readFileSync } from 'node:fs';
-import { SVGS } from '@efolusi/meridian/icons/_svg.js';
+import { SVGS as MERIDIAN } from '@efolusi/meridian/icons/_svg.js';
+import { EXTRA_SVGS } from '../../app/lib/extra-icons.js';
 const C = Math.cos(Math.PI / 6), S = 0.5;
 const r = (n) => Math.round(n * 10) / 10;
 
-// The glyphs come from the installed Meridian package, the same table its Icon component draws from.
+// The glyphs come from the installed Meridian package, the same table its Icon component draws from, and the few
+// glyphs it lacks (app/lib/extra-icons.js).
+const SVGS = { ...MERIDIAN, ...EXTRA_SVGS };
 export const iconInner = (name) => {
   const s = SVGS[name];
   if (!s) throw new Error(`not a Meridian icon: ${name}`);

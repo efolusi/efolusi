@@ -54,10 +54,11 @@ const nextConfig = {
   env: { NEXT_PUBLIC_RELEASE_SHA: releaseSha, EFOLUSI_PUBLIC_FILES: JSON.stringify(publicFiles), EFOLUSI_RELEASES: JSON.stringify(releases), EFOLUSI_SECURITY_TXT: JSON.stringify(securityTxt) },
   // app/global-not-found.js renders every unknown URL. The root layout sits
   // under [lang], so without it unknown URLs got an empty error shell.
-  // Next does not shake a package's root barrel in the client graph, so one name imported from
-  // '@efolusi/meridian' shipped the whole library (an 894 KB chunk on /en/about, /en/brand, /en/careers
-  // and /en/token). This rewrites each root import to the module that exports the name.
-  experimental: { globalNotFound: true, optimizePackageImports: ['@efolusi/meridian'] },
+  experimental: { globalNotFound: true },
+  // Every client gets the title, description and share tags in <head>, not streamed into <body> after it: the
+  // metadata is static, so blocking on it costs nothing, and a crawler or link preview missing from Next's own list
+  // of bots (Lighthouse 13's agent among them) still finds them where it looks.
+  htmlLimitedBots: /.*/,
   async headers() {
     return [
       {

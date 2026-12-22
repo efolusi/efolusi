@@ -139,18 +139,18 @@ app/
     newsletter/route.js   Newsletter signup endpoint (Brevo double opt-in), closed until its four settings exist
   [lang]/page.js, [lang]/products|about|security|contact/page.js
                           The five main pages, built from components/SiteParts.jsx and app/site.css
-  [lang]/careers|brand|token/page.js
-                          The other subpages, on app/globals.css
+  [lang]/careers|brand|token/page.js, [lang]/newsletter/confirmed/page.js
+                          The other pages, on the same parts plus app/rest.css
   privacy|terms|dpa|sla|aup|cookie|trust/page.js
-                          The legal documents: the base text in dictionaries/legal-base-*.js,
-                          this site's parts in dictionaries/legal-en.js and legal-id.js
+                          The legal documents (components/LegalDocument.jsx): the base text in
+                          dictionaries/legal-base-*.js, this site's parts in legal-en.js and legal-id.js
   components/             Header, footer, the page parts, the forms and the picture frames
   sitemap.js, robots.js, llms.txt/route.js
                         SEO and AI-answer-engine metadata routes
   chrome.css              Header, footer and buttons, on every page
-  site.css                The five main pages
-  globals.css             The token, brand, careers, legal, 404 and newsletter pages
-  [lang]/layout.js        Metadata, JSON-LD, Meridian stylesheet, theme init
+  site.css                Every page but the header and footer
+  rest.css                What the token, brand, careers, legal, 404 and newsletter pages add
+  [lang]/layout.js        Metadata, JSON-LD, Meridian tokens, theme init
 scripts/
   art/, build-art.mjs     The isometric pictures and the script that writes them
 docs/

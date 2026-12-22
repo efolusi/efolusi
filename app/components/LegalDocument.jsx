@@ -1,8 +1,22 @@
-import '@efolusi/meridian/components.css';
-import '../globals.css';
+/* The page of every legal document (terms, privacy, dpa, sla, aup, cookie, trust), as approved on 2026-12-23: the
+   document facts beside the title, one reading column, the "On this page" list (sticky beside the text on a wide
+   screen, a panel above it up to 1080 px) and the other legal documents at the end.
+   `doc` comes from the dictionaries (app/dictionaries/legal-*.js), used word for word: intro blocks plus sections,
+   each with the id other pages and products link to (/terms#pay, /privacy#pay-refunds). A block is a paragraph,
+   { h3, id }, { ul } or { table: { head, rows } }. */
+import { LOCALES } from '../dictionaries/site.mjs';
+import { getDictionary } from '../dictionaries/config.js';
 import { parseInline } from '../lib/legal-inline.js';
-import SiteHeader from './SiteHeader.jsx';
-import SiteFooter from './SiteFooter.jsx';
+import SitePage from './SitePage.jsx';
+// After SitePage, so rest.css comes after site.css and wins where both set a value.
+import '../rest.css';
+import { TocPhone, TocSide } from './LegalToc.jsx';
+import Roving from './Roving.jsx';
+import { Icon } from './SiteParts.jsx';
+
+export const LEGAL = ['terms', 'privacy', 'dpa', 'sla', 'aup', 'cookie', 'trust'];
+// terms and privacy cover every product; the others are the documents of Efolusi Pay.
+const FOR_ALL = new Set(['terms', 'privacy']);
 
 function Inline({ text, lang }) {
   return parseInline(text, lang).map((part, i) => {
@@ -10,7 +24,7 @@ function Inline({ text, lang }) {
     if (part.type === 'link') {
       const external = /^https?:\/\//.test(part.href);
       return (
-        <a key={i} href={part.href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+        <a key={i} className="tlink" href={part.href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
           {part.text}
         </a>
       );
@@ -18,99 +32,92 @@ function Inline({ text, lang }) {
     return part.text;
   });
 }
+const plain = (text, lang) => parseInline(text, lang).map((part) => part.text).join('');
 
 function Block({ block, lang }) {
-  if (typeof block === 'string') {
-    return (
-      <p>
-        <Inline text={block} lang={lang} />
-      </p>
-    );
-  }
-  if (block.h3) {
-    return (
-      <h3 id={block.id}>
-        <Inline text={block.h3} lang={lang} />
-      </h3>
-    );
-  }
+  if (typeof block === 'string') return <p><Inline text={block} lang={lang} /></p>;
+  if (block.h3) return <h3 id={block.id} className="legal-h3"><Inline text={block.h3} lang={lang} /></h3>;
   if (block.table) {
+    const { head, rows } = block.table;
     return (
-      <div className="legal-table">
-        <table>
-          <thead>
-            <tr>
-              {block.table.head.map((cell) => (
-                <th key={cell} scope="col">
-                  {cell}
-                </th>
-              ))}
-            </tr>
-          </thead>
+      // A table wider than a phone scrolls sideways inside its own region, which the keyboard can reach.
+      <div className="legal-table card card-flush" tabIndex={0} role="region" aria-label={head.join(', ')}>
+        <table className="table">
+          <thead><tr>{head.map((cell) => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
           <tbody>
-            {block.table.rows.map((row) => (
-              <tr key={row[0]}>
-                {row.map((cell, i) => (
-                  <td key={i}>{cell}</td>
-                ))}
-              </tr>
+            {rows.map((row) => (
+              <tr key={row[0]}>{row.map((cell, i) => (i ? <td key={i}>{cell}</td> : <th key={i} scope="row">{cell}</th>))}</tr>
             ))}
           </tbody>
         </table>
       </div>
     );
   }
+  return <ul>{block.ul.map((item) => <li key={item}><Inline text={item} lang={lang} /></li>)}</ul>;
+}
+
+/* The meta line ("Efolusi · Version 2026-12-21 · Updated 21 December 2026") as one row per fact. */
+function DocMeta({ line }) {
+  const parts = line.split(' · ');
+  const icons = parts.length === 3 ? ['house', 'file-text', 'calendar'] : ['house', 'calendar'];
   return (
-    <ul>
-      {block.ul.map((item) => (
-        <li key={item}>
-          <Inline text={item} lang={lang} />
-        </li>
-      ))}
+    <ul className="doc-meta enter enter-art" aria-label={line}>
+      {parts.map((part, i) => <li key={part}><Icon name={icons[i] ?? 'calendar'} size={18} /><span>{part}</span></li>)}
     </ul>
   );
 }
 
-/*
- * Shared page of every legal document (terms, privacy, dpa, sla, aup, cookie, trust), inside the same header and footer as
- * every other page of the site. `doc` comes from the dictionaries
- * (app/dictionaries/legal-*.js): intro blocks plus sections, each with an id
- * that other pages and products link to (for example /terms#pay). A block is a
- * paragraph, { h3, id }, { ul } or { table: { head, rows } }.
- */
-export default function LegalDocument({ doc, lang }) {
+export default function LegalDocument({ name, doc, lang }) {
+  const t = LOCALES[lang];
+  const d = getDictionary(lang);
+  const sections = doc.sections.map((s) => ({
+    id: s.id,
+    head: s.head,
+    subs: s.blocks.filter((b) => b?.h3).map((b) => ({ id: b.id, text: plain(b.h3, lang) }))
+  }));
+  const others = LEGAL.filter((n) => n !== name);
+
   return (
-    <>
-      <SiteHeader lang={lang} skipTo="#top" />
-      <main id="top" tabIndex={-1} className="legal-page">
-        <h1 className="ef-page-title">{doc.title}</h1>
-        <p className="legal-meta">{doc.metaLine}</p>
+    <SitePage lang={lang}>
+      <section className="page-hero legal-hero" data-enter="">
+        <div className="wrap">
+          <div className="ph-copy">
+            <p className="crumb enter"><Icon name="file-text" size={16} />Efolusi / {t.rest.crumbLegal}</p>
+            <h1 className="t-display enter">{doc.title}</h1>
+          </div>
+          <DocMeta line={doc.metaLine} />
+        </div>
+      </section>
 
-        {doc.intro.map((block, i) => (
-          <Block key={i} block={block} lang={lang} />
-        ))}
-
-        <nav className="legal-toc" aria-label={doc.contentsHead}>
-          <p className="legal-toc-head">{doc.contentsHead}</p>
-          <ol>
-            {doc.sections.map((section) => (
-              <li key={section.id}>
-                <a href={`#${section.id}`}>{section.head}</a>
-              </li>
+      <div className="sec legal-sec">
+        <div className="wrap legal-grid">
+          <TocSide sections={sections} label={doc.contentsHead} icon={<Icon name="list-todo" size={16} />} />
+          <div className="legal-body">
+            <TocPhone sections={sections} label={doc.contentsHead} icon={<Icon name="list-todo" size={18} />} chevron={<Icon name="chevron-down" size={20} />} />
+            <div className="legal-intro">{doc.intro.map((b, i) => <Block key={i} block={b} lang={lang} />)}</div>
+            {doc.sections.map((s) => (
+              <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`}>
+                <h2 className="legal-h2" id={`${s.id}-h`}>{s.head}</h2>
+                {s.blocks.map((b, i) => <Block key={i} block={b} lang={lang} />)}
+              </section>
             ))}
-          </ol>
-        </nav>
+          </div>
+        </div>
+      </div>
 
-        {doc.sections.map((section) => (
-          <section key={section.id} aria-labelledby={section.id}>
-            <h2 id={section.id}>{section.head}</h2>
-            {section.blocks.map((block, i) => (
-              <Block key={i} block={block} lang={lang} />
+      <section className="sec sunken" id="documents" aria-labelledby="documents-h">
+        <div className="wrap">
+          <div className="sec-head"><h2 className="t-h2 t-h2-s" id="documents-h">{t.security.legalH}</h2></div>
+          <Roving className="legal-list sec-body">
+            {others.map((n) => (
+              <a key={n} href={`/${lang}/${n}`}>
+                <span className="row-12"><Icon name="file-text" size={18} /><span>{d[n].title}<br /><span>{FOR_ALL.has(n) ? t.rest.allProducts : 'Efolusi Pay'}</span></span></span>
+                <Icon name="arrow-right" size={16} />
+              </a>
             ))}
-          </section>
-        ))}
-      </main>
-      <SiteFooter lang={lang} />
-    </>
+          </Roving>
+        </div>
+      </section>
+    </SitePage>
   );
 }

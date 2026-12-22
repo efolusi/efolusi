@@ -1,11 +1,13 @@
 // Writes app/lib/site-art.generated.js: the isometric pictures of every page in both languages, and the path
-// data of every product mark. Run `node scripts/build-art.mjs` after a label in app/dictionaries/site.mjs or a
-// drawing in scripts/art/ changes; never edit the generated file by hand.
+// data of every product mark. Run `node scripts/build-art.mjs` after a label in app/dictionaries/ or a drawing in
+// scripts/art/ changes; never edit the generated file by hand.
 import { writeFileSync } from 'node:fs';
 import { LOCALES, PRODUCTS } from '../app/dictionaries/site.mjs';
 import { markPaths } from './art/iso.mjs';
 import { heroArt, platformArt, aboutArt, securityArt, contactArt } from './art/scenes.mjs';
 import { trustArt } from './art/trust.mjs';
+import { tokenArt, careersArt, lostArt, confirmedArt } from './art/scenes-rest.mjs';
+import { getDictionary } from '../app/dictionaries/config.js';
 
 // Each picture as the parts of its <svg>, so a page renders the element itself with the drawing inside it.
 const parts = (svg) => {
@@ -13,6 +15,18 @@ const parts = (svg) => {
   if (!m) throw new Error('unexpected svg head');
   return { className: m[1], viewBox: m[2], label: m[3].replace(/&quot;/g, '"'), body: m[4] };
 };
+// The token and careers pictures take their labels from the pages' own copy; the 404 and newsletter pictures have
+// none and are hidden from screen readers.
+function restArt(lang, words) {
+  const d = getDictionary(lang);
+  const wallets = d.token.bbWallets;
+  return {
+    token: parts(tokenArt({ revenue: d.token.bbRevenue, pool: d.token.facts[6][1], dev: wallets[0][0], burn: wallets[2][0], alt: words.tokenAlt })),
+    careers: parts(careersArt({ roles: d.careers.roles.map(([role]) => role), alt: words.careersAlt })),
+    lost: parts(lostArt()),
+    confirmed: parts(confirmedArt())
+  };
+}
 const art = {};
 for (const [lang, t] of Object.entries(LOCALES)) {
   art[lang] = {
@@ -21,7 +35,8 @@ for (const [lang, t] of Object.entries(LOCALES)) {
     trust: parts(trustArt(t.home.trustArt)),
     about: parts(aboutArt(t.about.art)),
     security: parts(securityArt(t.security.art)),
-    contact: parts(contactArt(t.contact.art))
+    contact: parts(contactArt(t.contact.art)),
+    ...restArt(lang, t.rest)
   };
 }
 const marks = Object.fromEntries(PRODUCTS.filter((p) => p.mark).map((p) => [p.id, markPaths(p.mark)]));

@@ -1,53 +1,40 @@
-import '@efolusi/meridian/components.css';
-import '../../../globals.css';
+import { LOCALES } from '../../../dictionaries/site.mjs';
 import { getDictionary } from '../../../dictionaries/config.js';
-import { socialMeta } from '../../../lib/page-meta.js';
-import CtaLink from '../../../components/CtaLink.jsx';
-import SiteHeader from '../../../components/SiteHeader.jsx';
-import SiteFooter from '../../../components/SiteFooter.jsx';
+import { pageMetadata } from '../../../lib/page-meta.js';
+import SitePage from '../../../components/SitePage.jsx';
+// After SitePage, so rest.css comes after site.css and wins where both set a value.
+import '../../../rest.css';
+import { ArtFrame, Icon, plainHead } from '../../../components/SiteParts.jsx';
 
-/* Where the link in the newsletter confirmation mail ends (EF79). The address the mail service redirects to is the
+/* Where the link in the newsletter confirmation mail ends. The address the mail service redirects to is the
    BREVO_NEWSLETTER_REDIRECT_URL setting; it is not listed in the sitemap and crawlers are told to stay out. */
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const d = getDictionary(lang);
-  return {
-    title: d.newsletterConfirmed.meta.title,
-    description: d.newsletterConfirmed.meta.description,
-    robots: { index: false, follow: false },
-    alternates: {
-      canonical: `/${lang}/newsletter/confirmed`,
-      languages: { en: '/en/newsletter/confirmed', id: '/id/newsletter/confirmed', 'x-default': '/en/newsletter/confirmed' }
-    },
-    ...socialMeta(lang, '/newsletter/confirmed', d.newsletterConfirmed.meta.title, d.newsletterConfirmed.meta.description)
-  };
+  const { meta } = getDictionary(lang).newsletterConfirmed;
+  return { ...pageMetadata(lang, '/newsletter/confirmed', meta.title, meta.description), robots: { index: false, follow: false } };
 }
 
 export default async function NewsletterConfirmedPage({ params }) {
   const { lang } = await params;
-  const dict = getDictionary(lang);
-  const d = dict.newsletterConfirmed;
+  const t = LOCALES[lang];
+  const d = getDictionary(lang).newsletterConfirmed;
 
   return (
-    <>
-      <SiteHeader lang={lang} skipTo="#top" />
-      <main id="top" tabIndex={-1} className="newsletter-confirmed">
-        <section className="page-hero">
-          <div className="wrap">
-            <h1>
-              {d.heroA} <span className="script accent">{d.heroEm}</span>
-              {d.heroB}
-            </h1>
-            <p className="page-lede">{d.lede}</p>
-            <div className="hero-actions">
-              <CtaLink variant="primary" href={`/${lang}`}>
-                {d.home}
-              </CtaLink>
+    <SitePage lang={lang}>
+      <section className="hero short-hero" data-enter="">
+        <div className="wrap">
+          <div className="hero-copy">
+            <p className="crumb enter"><Icon name="inbox" size={16} />Efolusi / {t.rest.crumbNews}</p>
+            <h1 className="t-display t-hero enter">{plainHead(d.heroA, d.heroEm, d.heroB)}</h1>
+            <p className="t-lead enter">{d.lede}</p>
+            <div className="actions enter">
+              <a className="btn btn-primary" href={`/${lang}`}><Icon name="house" size={18} />{d.home}</a>
+              <a className="btn btn-secondary" href={`/${lang}/products`}><Icon name="layout-dashboard" size={18} />{t.home.cta}</a>
             </div>
           </div>
-        </section>
-      </main>
-      <SiteFooter lang={lang} />
-    </>
+          <div className="hero-art enter enter-art"><ArtFrame t={t} art="confirmed" /></div>
+        </div>
+      </section>
+    </SitePage>
   );
 }

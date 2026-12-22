@@ -25,7 +25,7 @@ export function trustArt(L) {
   // the person who found the flaw
   laptop(a, 1.6, 8.2, 1, 4.0, 'right');
   a.label(L.file, [5.4, 2.0, 4.85], 0, -60, { align: 'middle' });
-  a.label(L.inbox, [15.0, 6.2, 2.6], 10, -70, { align: 'middle' });
+  a.label(L.inbox, [15.0, 6.2, 2.6], 10, -100, { align: 'middle' });
   a.label(L.you, [1.6, 12.2, 1.35], -10, 70, { align: 'middle' });
   return a.svg('', L.alt, 'art-trust');
 }

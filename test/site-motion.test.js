@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+const { ENTRANCE } = await import('../app/components/SitePage.jsx');
 
 /* The motion of the redesigned pages (the approved motion spec of 2026-12-22): the hero enters once, every control
    answers the pointer, the loops pause and stop, and under reduced motion everything rests and nothing stays hidden.
@@ -28,7 +29,42 @@ const reduced = (css) => {
 describe('the hero enters once on load', () => {
   it('starts hidden only once the script has marked the page, so without script it is there at once', () => {
     expect(site).toContain('html.m-enter [data-enter] .enter{opacity:0;transform:translateY(12px);filter:blur(4px)}');
-    expect(read('app/components/SitePage.jsx')).toContain("document.documentElement.classList.add('m-enter')");
+    expect(read('app/components/SitePage.jsx')).toContain("d.classList.add('m-enter')");
+  });
+
+  /* A transparent element is no paint for LCP: the faded heading was counted only once it showed, after the fonts
+     (Lighthouse mobile 3.2 to 3.9 s on the hero pages, 1.2 to 1.7 s with the heading painted from the first frame). */
+  it('paints the heading from the first frame: it rises and sharpens, it does not fade', () => {
+    expect(site).toContain('html.m-enter [data-enter] h1.enter{opacity:1}');
+    const at = site.indexOf('html.m-enter [data-enter] h1.enter{opacity:1}');
+    expect(at).toBeGreaterThan(site.indexOf('html.m-enter [data-enter] .enter{opacity:0;'));
+  });
+
+  /* The heading is the largest paint of most pages: it may stay hidden for the first painted frame only (it waited
+     700 ms before, which held LCP back by as much). The script runs here against a stand-in page and frame clock. */
+  it('reveals the hero on the second frame after the first paint, and by a timer when no frame comes', () => {
+    const run = () => {
+      const classes = new Set();
+      const frames = [];
+      const timers = [];
+      const env = {
+        document: { documentElement: { classList: { add: (c) => classes.add(c) } } },
+        requestAnimationFrame: (fn) => frames.push(fn),
+        setTimeout: (fn, ms) => timers.push([fn, ms])
+      };
+      new Function('document', 'requestAnimationFrame', 'setTimeout', ENTRANCE)(env.document, env.requestAnimationFrame, env.setTimeout);
+      return { classes, frames, timers };
+    };
+    const a = run();
+    expect([...a.classes]).toEqual(['m-enter']);
+    a.frames.shift()();
+    expect(a.classes.has('m-enter-done')).toBe(false);
+    a.frames.shift()();
+    expect(a.classes.has('m-enter-done')).toBe(true);
+    const b = run();
+    expect(b.timers.map(([, ms]) => ms)).toEqual([1000]);
+    b.timers[0][0]();
+    expect(b.classes.has('m-enter-done')).toBe(true);
   });
 
   it('shows heading, lead, actions and facts 100 ms apart in 300 ms, the picture at 200 ms', () => {

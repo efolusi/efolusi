@@ -7,13 +7,20 @@ import { LOCALES } from '../app/dictionaries/site.mjs';
 import LegalDocument from '../app/components/LegalDocument.jsx';
 
 vi.mock('next/navigation', () => ({ usePathname: () => globalThis.__pathname }));
+// SitePage reads the request headers (the nonce); outside a request it is the header, <main id="main"> and footer.
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
+vi.mock('../app/components/SitePage.jsx', async () => {
+  const { default: SiteHeader } = await import('../app/components/SiteHeader.jsx');
+  const { default: SiteFooter } = await import('../app/components/SiteFooter.jsx');
+  return { default: ({ lang, children }) => <><SiteHeader lang={lang} /><main id="main">{children}</main><SiteFooter lang={lang} /></> };
+});
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 function render(lang, kind) {
   globalThis.__pathname = `/${lang}/${kind}`;
   const dict = getDictionary(lang);
-  return renderToStaticMarkup(<LegalDocument doc={dict[kind]} lang={lang} />);
+  return renderToStaticMarkup(<LegalDocument name={kind} doc={dict[kind]} lang={lang} />);
 }
 
 afterEach(() => vi.useRealTimers());
@@ -26,7 +33,7 @@ describe.each(locales)('legal pages carry the site chrome (%s)', (lang) => {
     it('renders the site header, the footer and the page body', () => {
       expect(html).toContain('<header class="nav site-header">');
       expect(html).toContain('<footer class="closing site-footer">');
-      expect(html).toContain('<h1 class="ef-page-title">');
+      expect(html).toContain(`<h1 class="t-display enter">${getDictionary(lang)[kind].title}</h1>`);
     });
 
     it('has the theme buttons, in the page language', () => {
@@ -43,8 +50,19 @@ describe.each(locales)('legal pages carry the site chrome (%s)', (lang) => {
     });
 
     it('puts the page body in the skip link target', () => {
-      expect(html).toContain('<a class="skip" href="#top">');
-      expect(html).toMatch(/<main[^>]*id="top"[^>]*tabindex="-1"/);
+      expect(html).toContain('<a class="skip" href="#main">');
+      expect(html).toContain('<main id="main">');
+    });
+
+    it('lists every section in both "On this page" lists, numbered, and the six other documents at the end', () => {
+      const doc = getDictionary(lang)[kind];
+      for (const s of doc.sections) expect(html.split(`href="#${s.id}" data-sec="${s.id}"`).length - 1, s.id).toBe(2);
+      expect(html).toContain(`<nav aria-label="${doc.contentsHead}">`);
+      const others = ['privacy', 'terms', 'dpa', 'sla', 'aup', 'cookie', 'trust'].filter((k) => k !== kind);
+      const at = html.indexOf('class="legal-list sec-body"');
+      const list = html.slice(at, html.indexOf('</section>', at));
+      for (const k of others) expect(list).toContain(`href="/${lang}/${k}"`);
+      expect(list).not.toContain(`href="/${lang}/${kind}"`);
     });
 
     it('links the legal column of the footer to every legal page but the Efolusi Pay trust page, which the security page links', () => {

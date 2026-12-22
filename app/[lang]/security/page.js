@@ -78,7 +78,7 @@ export default async function SecurityPage({ params }) {
                     <tr key={address}>
                       <th scope="row">
                         <span className="tcell">
-                          <span className="mark">{p ? <Mark p={p} size={20} /> : <img src="/efolusi/logo-owl-240.png" width="20" height="20" alt="" />}</span>
+                          <span className="mark">{p ? <Mark p={p} size={20} /> : <img src="/efolusi/logo-owl-64.png" width="20" height="20" alt="" />}</span>
                           {name}
                         </span>
                       </th>

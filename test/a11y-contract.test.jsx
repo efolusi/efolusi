@@ -14,8 +14,9 @@ const read = (relativePath) => readFileSync(fileURLToPath(new URL(relativePath, 
 const chrome = read('../app/chrome.css');
 const site = read('../app/site.css');
 
-/* The pages kept from before the redesign: their <main> is #top, and they tell the header so. */
-const keptPages = [
+/* Every page outside the five of 2026-12-22 sits in the same frame: SitePage, whose <main id="main"> the skip link
+   reaches. */
+const framedPages = [
   '../app/components/NotFoundView.jsx',
   '../app/components/LegalDocument.jsx',
   '../app/[lang]/brand/page.js',
@@ -38,11 +39,10 @@ describe('skip link', () => {
     expect(read('../app/components/SitePage.jsx')).toContain('<main id="main">{children}</main>');
   });
 
-  it.each(keptPages)('%s points the skip link at its <main id="top" tabIndex={-1}>', (path) => {
+  it.each(framedPages)('%s renders inside SitePage, with no <main> or skip target of its own', (path) => {
     const source = read(path);
-    expect(source).toContain('<SiteHeader lang={lang} skipTo="#top" />');
-    // Without tabIndex the browser scrolls but leaves focus in the header.
-    expect(source).toMatch(/<main id="top" tabIndex=\{-1\}/);
+    expect(source).toContain('<SitePage lang={lang}>');
+    expect(source).not.toMatch(/<main\b|skipTo=/);
   });
 });
 
@@ -154,25 +154,11 @@ describe('a touch never leaves a hover look behind', () => {
   });
 });
 
-describe('the italic word in the cream band of the token, brand and careers pages', () => {
-  /* It was painted brand-300 inline, made for the dark band of Meridian 1.x: 1.57:1 on the cream band of 2.x (axe,
-     serious; it is on the live site too). It now takes the site's accent word, the accent edge. */
-  const tokens = readFileSync(fileURLToPath(new URL('../node_modules/@efolusi/meridian/tokens/colors.css', import.meta.url)), 'utf8');
-  const hex = (name) => tokens.match(new RegExp(`--${name}: (#[0-9A-Fa-f]{6});`))[1];
-  const channel = (v) => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
-  const lum = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b); };
-  const contrast = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
-
-  it.each(['token', 'brand', 'careers'])('%s uses the accent class and no inline colour', (page) => {
-    const source = read(`../app/[lang]/${page}/page.js`);
-    expect(source).toContain('<span className="script accent">{d.closerEm}</span>');
-    expect(source).not.toContain("var(--brand-300)");
-  });
-
-  it('the accent edge on the light band (brand-600 on brand-100) clears 3:1 for its 46 px text', () => {
-    expect(read('../app/globals.css')).toContain('--accent-word: var(--accent-edge);');
-    expect(contrast(hex('brand-600'), hex('brand-100'))).toBeGreaterThanOrEqual(3);
-    expect(contrast(hex('brand-300'), hex('brand-100'))).toBeLessThan(3);
+describe('headings of the older copy are one plain line', () => {
+  /* The copy writes some headings around an accent word (heroA, heroEm, heroB). The approved design has no italic
+     accent word, so every page joins the parts into one line (plainHead) and no page paints a script word. */
+  it('no page or component renders the old script accent', () => {
+    for (const path of [...framedPages, '../app/components/SiteParts.jsx']) expect(read(path)).not.toMatch(/script accent|className="script/);
   });
 });
 

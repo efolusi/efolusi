@@ -1,15 +1,26 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import nextConfig from '../next.config.mjs';
 
-// Next does not shake a package's root barrel in the client graph: a client component that
-// imports one name from '@efolusi/meridian' ships every component of the library (on the
-// /en/token page, 1,583,826 B of first-load JavaScript without this setting, 669,653 B with it).
-// optimizePackageImports rewrites each root import to the file that holds the name.
+// Next does not shake a package's root barrel in the client graph: a client component that imported one name from
+// '@efolusi/meridian' shipped every component of the library (669,653 B of first-load JavaScript on /en/token even with
+// optimizePackageImports). The pages take Meridian's tokens, theme script and icon table by their own paths, and draw
+// their parts with the site's own markup.
+const appFiles = (dir) => readdirSync(new URL(`../${dir}/`, import.meta.url), { withFileTypes: true }).flatMap((e) =>
+  e.isDirectory() ? appFiles(`${dir}/${e.name}`) : /\.(jsx?|mjs)$/.test(e.name) && !/\.test\./.test(e.name) ? [`${dir}/${e.name}`] : []);
+
 describe('package imports', () => {
-  it('lets Next rewrite imports from the Meridian root to the files that hold them', () => {
-    expect(nextConfig.experimental?.optimizePackageImports).toContain('@efolusi/meridian');
+  it.each(appFiles('app'))('%s imports no Meridian component: neither the package root nor components.css', (file) => {
+    const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    expect(source).not.toMatch(/from '@efolusi\/meridian'|@efolusi\/meridian\/components\.css|@efolusi\/meridian\/styles\.css/);
+  });
+
+  it('puts the metadata in <head> for every client, not only for the bots on Next\'s list', () => {
+    expect(nextConfig.htmlLimitedBots).toBeInstanceOf(RegExp);
+    for (const agent of ['Mozilla/5.0 (Linux; Android 11; moto g power (2022)) Chrome/159.0.0.0 Mobile Safari/537.36', 'Googlebot/2.1', '']) {
+      expect(nextConfig.htmlLimitedBots.test(agent), agent).toBe(true);
+    }
   });
 
   it('keeps the global not-found page', () => {
@@ -30,12 +41,8 @@ describe('Meridian stylesheets', () => {
     expect(layout).not.toContain("@efolusi/meridian/components.css");
   });
 
-  it.each(['app/[lang]/token/page.js', 'app/[lang]/brand/page.js', 'app/[lang]/careers/page.js', 'app/[lang]/newsletter/confirmed/page.js', 'app/components/LegalDocument.jsx', 'app/components/NotFoundView.jsx'])(
-    '%s, a kept page with Meridian components, loads components.css before its own stylesheet',
-    (file) => {
-      const source = read(file);
-      expect(source.indexOf("import '@efolusi/meridian/components.css';")).toBe(0);
-      expect(source).toMatch(/^import '@efolusi\/meridian\/components\.css';\nimport '[./]+globals\.css';/);
-    }
-  );
+  it('the 404, which has no layout above it, loads the same tokens in the same order', () => {
+    const page = read('app/global-not-found.js');
+    expect([...page.matchAll(/import '@efolusi\/meridian\/tokens\/([a-z]+)\.css';/g)].map((m) => m[1])).toEqual(order);
+  });
 });

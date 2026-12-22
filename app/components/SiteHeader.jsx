@@ -1,6 +1,6 @@
 /* The header of every page (approved design of 2026-12-22): the owl, five links, the language, the theme,
    Sign in and Contact us; up to 1080 px wide the links and buttons move into the menu panel. Every link is a
-   plain <a>, so each page loads its own stylesheet (app/site.css or app/globals.css). */
+   plain <a>, so each page loads its own stylesheets (app/site.css, and app/rest.css where a page needs it). */
 import { LOCALES } from '../dictionaries/site.mjs';
 import { HeaderMenu, MenuButton, MenuPanel } from './HeaderMenu.jsx';
 import LangLink from './LangLink.jsx';
@@ -33,7 +33,7 @@ export default function SiteHeader({ lang, skipTo = '#main' }) {
       <header className="nav site-header">
         <div className="wrap">
           <a className="skip" href={skipTo}>{t.skip}</a>
-          <a className="logo" href={`/${lang}`}><img src="/efolusi/logo-owl-240.png" width="32" height="32" alt="" />Efolusi</a>
+          <a className="logo" href={`/${lang}`}><img src="/efolusi/logo-owl-64.png" width="32" height="32" alt="" />Efolusi</a>
           <NavLinks className="nav-links" label={lang === 'id' ? 'Utama' : 'Main'} items={items} />
           <div className="head-actions">
             <LangLink className="icon-btn lang hide-s" lang={t.other} label={t.otherName}><Icon name="globe" size={16} />{t.otherLabel}</LangLink>

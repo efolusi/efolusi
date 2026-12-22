@@ -1,5 +1,6 @@
 // The copy of the five redesigned pages (home, products, about, security, contact) and their header and footer, English
-// and Indonesian, as approved on 2026-12-22. After a label of a picture changes, run `node scripts/build-art.mjs`.
+// and Indonesian, as approved on 2026-12-22; `rest` holds the few words the other pages added on 2026-12-23 (their own
+// copy stays in app/dictionaries/en.js and id.js). After a label of a picture changes, run `node scripts/build-art.mjs`.
 // Product data is shared; each product's copy sits in the locale objects under the same id.
 export const LIVE = 'https://efolusi.com';
 export const STATUS = 'https://stats.uptimerobot.com/SrVLCmD6V7';
@@ -186,6 +187,12 @@ const en = {
     },
     newsH: 'Company news by email', newsBody: 'Product launches and company news, a few times a year, with a link to leave in every mail.', newsLabel: 'Email for the newsletter', subscribe: 'Subscribe',
   },
+  rest: {
+    crumbLegal: 'Legal', crumbBrand: 'Brand', crumbNews: 'Newsletter', allProducts: 'All products', do: 'Do', dont: 'Don\u2019t',
+    owlAlt: 'The Efolusi owl mark',
+    tokenAlt: 'Isometric drawing: the revenue wallet funds the dev wallet, which buys EFO back in the EFO/USDT pool and sends it to the burn address.',
+    careersAlt: 'Isometric drawing: three remote desks, one for each open role, ship their work into one release.',
+  },
 };
 
 const id = {
@@ -351,6 +358,12 @@ const id = {
       newsFailed: 'Belum bisa mendaftarkan Anda. Coba lagi sebentar lagi.', newsClosed: 'Langganan belum dibuka. Silakan cek lagi nanti.',
     },
     newsH: 'Kabar perusahaan lewat email', newsBody: 'Peluncuran produk dan kabar perusahaan, beberapa kali setahun, dengan tautan berhenti di setiap email.', newsLabel: 'Email untuk buletin', subscribe: 'Berlangganan',
+  },
+  rest: {
+    crumbLegal: 'Legal', crumbBrand: 'Brand', crumbNews: 'Buletin', allProducts: 'Semua produk', do: 'Lakukan', dont: 'Jangan',
+    owlAlt: 'Logo burung hantu Efolusi',
+    tokenAlt: 'Gambar isometrik: wallet pendapatan mendanai dev wallet, yang membeli kembali EFO di pool EFO/USDT lalu mengirimnya ke alamat burn.',
+    careersAlt: 'Gambar isometrik: tiga meja kerja jarak jauh, satu untuk tiap posisi terbuka, mengirim hasilnya ke satu rilis.',
   },
 };
 

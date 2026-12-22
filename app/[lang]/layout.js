@@ -1,5 +1,5 @@
-// Meridian's tokens and base styles for every page, as its styles.css has them but without components.css: the five
-// redesigned pages use none of its components. The kept pages that do load components.css themselves.
+// Meridian's tokens and base styles for every page, as its styles.css has them but without components.css: the pages
+// use none of its components (app/site.css and app/rest.css draw every part).
 import '@efolusi/meridian/tokens/layers.css';
 import '@efolusi/meridian/tokens/fonts.css';
 import '@efolusi/meridian/tokens/colors.css';
