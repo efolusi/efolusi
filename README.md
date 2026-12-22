@@ -182,8 +182,14 @@ All user-facing copy is bilingual. The five main pages (home, products, about, s
 and the footer take theirs from `app/dictionaries/site.mjs`, English and Indonesian side by side; the token,
 brand, careers, legal, 404 and newsletter pages from `app/dictionaries/en.js` and `id.js`. Keep both languages in
 step (`test/site-pages.test.jsx` checks the keys of `site.mjs`). The product list (id, name, mark, group, link)
-is `PRODUCTS` in `site.mjs`; adding a product is one row there plus its copy in both languages. The release tag on
-each card is read from GitHub at build time (`app/lib/latest-releases.mjs`), never written in the source.
+is `PRODUCTS` in `site.mjs`. The release tag on each card is read from GitHub at build time, never written in the
+source. Adding a product takes three steps:
+
+1. One row in `PRODUCTS` and its copy under `p` in both languages of `app/dictionaries/site.mjs`.
+2. Its repository in `releaseRepos` in `app/lib/latest-releases.mjs`, once it publishes releases (until then the
+   card says "Coming soon").
+3. Its 64 by 64 mark in `brand/logos/` (a family mark) or `scripts/art/marks/` (another site's mark), then
+   `node scripts/build-art.mjs`. A product with no mark shows its Meridian icon and skips this step.
 
 The pictures are isometric drawings made in code: `scripts/art/` holds the drawing kit and the scenes, and
 `node scripts/build-art.mjs` writes them, with the product marks, to `app/lib/site-art.generated.js`. Run it after
