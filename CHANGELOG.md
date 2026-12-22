@@ -1,5 +1,35 @@
 # Changelog
 
+## v0.0.38 - 2026-12-22
+
+**efolusi.com is redesigned**
+
+The site has new home, products, about, security and contact pages in English and Indonesian, built from the approved design. Every product shows with its mark, its newest release or "Coming soon", and a link to its own site. The token, brand, careers and legal pages keep their content in the new header and footer.
+
+Semver level: PATCH.
+
+### ✨ New
+
+- **Pages:** Home, products, about, security and contact, each in both languages, at phone, tablet and desktop widths, in light and dark.
+- **Products:** All products in two lines (security and operations, content), with their release tags read when the site is built.
+- **Pictures and motion:** Drawn scenes for each product line, a statement that lights as you read, and quiet hover and press states. Every moving picture has a pause button and stays still when your system asks for reduced motion.
+- **Security:** A security page and a trust section that show the published security.txt as it is served.
+- **llms.txt:** Lists every product and page of today.
+
+### 🐛 Fixes
+
+- **Old addresses:** The portfolio page moved to the products page; its old addresses redirect there.
+- **Contrast:** The italic word on the cream band of the token, brand and careers pages is readable.
+- **Release tags:** A second build within an hour no longer shows every product as "Coming soon".
+
+### Checks
+
+On the release branch, whose content the tag carries: CI ran the unit tests and the production build. Before the merge, the redesign was walked page by page at 1440, 820 and 390 px by keyboard and with reduced motion, compared against the approved renders, and checked for accessibility with no violations.
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.0.37`; the previous pages come back. Nothing stored on this site changes.
+
 ## v0.0.37 - 2026-12-21
 
 **The Terms of service and the Privacy notice are now version 2026-12-21**
