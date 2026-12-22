@@ -1,6 +1,6 @@
 # Efolusi
 
-The open-source marketing site for [Efolusi](https://efolusi.com), a software studio from Indonesia. It covers the product portfolio, the $EFO ecosystem token, the company, careers, brand assets and the contact and newsletter forms, styled entirely with the [Meridian design system](https://github.com/efolusi/meridian).
+The open-source marketing site for [Efolusi](https://efolusi.com), a software company from Indonesia. It covers every Efolusi product, security, the company, contact, the $EFO ecosystem token, careers, brand assets and the legal documents, styled with the [Meridian design system](https://github.com/efolusi/meridian).
 
 Repository: <https://github.com/efolusi/efolusi>
 
@@ -105,7 +105,7 @@ Both forms are gated with Cloudflare Turnstile, checked on the server in `app/ap
 - `TURNSTILE_SECRET_KEY`, a Worker secret. It is the roll-out switch: the check is on when it is set and off when it is not.
 - `TURNSTILE_SITE_KEY`, public, in `vars` in `wrangler.jsonc`.
 
-The home page reads the site key on the server (`publicSiteKey()` in `app/[lang]/page.js`) and shows the widget only when it gets one, which is only while the check is on; the widget's box is then in the first HTML, so the forms do not grow. The widget's token travels in the `X-Turnstile-Token` header and is checked once with Cloudflare for the action (`contact` or `newsletter`) and the hostname of `EFOLUSI_EXTERNAL_ORIGIN`. Answers: 403 `turnstile_failed` (no, wrong or spent token), 503 `turnstile_unavailable` (Cloudflare did not answer, or the setup is wrong). A secret without a site key, or without `EFOLUSI_EXTERNAL_ORIGIN`, refuses every request.
+The contact page reads the site key on the server (`publicSiteKey()` in `app/[lang]/contact/page.js`) and shows the widget only when it gets one, which is only while the check is on; the widget's box is then in the first HTML, so the forms do not grow. The widget's token travels in the `X-Turnstile-Token` header and is checked once with Cloudflare for the action (`contact` or `newsletter`) and the hostname of `EFOLUSI_EXTERNAL_ORIGIN`. Answers: 403 `turnstile_failed` (no, wrong or spent token), 503 `turnstile_unavailable` (Cloudflare did not answer, or the setup is wrong). A secret without a site key, or without `EFOLUSI_EXTERNAL_ORIGIN`, refuses every request.
 
 Turning it on: set the GitHub secret `TURNSTILE_SECRET_KEY` in the `production` environment and deploy; the deploy uploads it only when it is set. Turning it off: the upload is additive (`wrangler`'s `--secrets-file` never deletes a secret the file leaves out), so removing the GitHub secret does not turn the check off. Run `wrangler secret delete TURNSTILE_SECRET_KEY` on the Worker `efolusi`.
 
@@ -117,7 +117,7 @@ The page CSP allows `https://challenges.cloudflare.com` in `script-src` and `fra
 
 The newsletter form posts to `app/api/newsletter/route.js`, which asks Brevo's double opt-in endpoint (`POST /v3/contacts/doubleOptinConfirmation`, [documentation](https://developers.brevo.com/reference/createdoicontact)) to mail the person a confirmation link. The person is on the list only after opening it, and then lands on `/en/newsletter/confirmed` or `/id/newsletter/confirmed`. The route answers the same for a new address and one that is already a contact.
 
-Four Worker secrets open the newsletter, all optional in the deploy. Until all four are set and valid the route answers 503 `newsletter_closed` without reading the body, and the home page shows one sentence in place of the form (both read `readNewsletterConfig` in `app/api/_lib/newsletter.js`, so the form is never shown for a route that cannot work).
+Four Worker secrets open the newsletter, all optional in the deploy. Until all four are set and valid the route answers 503 `newsletter_closed` without reading the body, and the contact page draws the field and the button disabled under "Coming soon" (both read `readNewsletterConfig` in `app/api/_lib/newsletter.js`, so the form is never live for a route that cannot work).
 
 - `BREVO_NEWSLETTER_LIST_ID`, the id of the Brevo list the confirmed contacts join
 - `BREVO_NEWSLETTER_TEMPLATE_ID_ID`, the id of the Indonesian double opt-in template; its body holds the tag `{{ params.DOIurl }}`
@@ -137,17 +137,22 @@ app/
     _lib/turnstile.js     Turnstile check on the server (the gate of both forms)
     contact/route.js      Contact form endpoint (Brevo transactional email)
     newsletter/route.js   Newsletter signup endpoint (Brevo double opt-in), closed until its four settings exist
-  about|careers|brand|token/page.js
-                        The subpages, each with its own copy at the top
+  [lang]/page.js, [lang]/products|about|security|contact/page.js
+                          The five main pages, built from components/SiteParts.jsx and app/site.css
+  [lang]/careers|brand|token/page.js
+                          The other subpages, on app/globals.css
   privacy|terms|dpa|sla|aup|cookie|trust/page.js
                           The legal documents: the base text in dictionaries/legal-base-*.js,
                           this site's parts in dictionaries/legal-en.js and legal-id.js
-  components/             Shared header, footer and theme toggle
+  components/             Header, footer, the page parts, the forms and the picture frames
   sitemap.js, robots.js, llms.txt/route.js
                         SEO and AI-answer-engine metadata routes
-  globals.css             Marketing-page styles on top of Meridian tokens
-  layout.js               Metadata, JSON-LD, Meridian stylesheet, theme init
-  page.js                 Main marketing site
+  chrome.css              Header, footer and buttons, on every page
+  site.css                The five main pages
+  globals.css             The token, brand, careers, legal, 404 and newsletter pages
+  [lang]/layout.js        Metadata, JSON-LD, Meridian stylesheet, theme init
+scripts/
+  art/, build-art.mjs     The isometric pictures and the script that writes them
 docs/
   legal-base.md           How a product site takes the base Terms and Privacy notice
 public/
@@ -173,11 +178,17 @@ bypass.
 
 ## Content Updates
 
-All user-facing copy is bilingual and lives in `app/dictionaries/en.js` and
-`app/dictionaries/id.js`; the two files must always stay in sync. Structural product data
-(ids, marks, tints, links) lives in `productMeta` in `app/components/HomeClient.jsx`, and
-the AI-answer-engine catalog in `app/llms.txt/route.js`. Site metadata and JSON-LD live in
-`app/[lang]/layout.js`.
+All user-facing copy is bilingual. The five main pages (home, products, about, security, contact), the header
+and the footer take theirs from `app/dictionaries/site.mjs`, English and Indonesian side by side; the token,
+brand, careers, legal, 404 and newsletter pages from `app/dictionaries/en.js` and `id.js`. Keep both languages in
+step (`test/site-pages.test.jsx` checks the keys of `site.mjs`). The product list (id, name, mark, group, link)
+is `PRODUCTS` in `site.mjs`; adding a product is one row there plus its copy in both languages. The release tag on
+each card is read from GitHub at build time (`app/lib/latest-releases.mjs`), never written in the source.
+
+The pictures are isometric drawings made in code: `scripts/art/` holds the drawing kit and the scenes, and
+`node scripts/build-art.mjs` writes them, with the product marks, to `app/lib/site-art.generated.js`. Run it after
+a label of a picture changes; never edit the generated file. The AI-answer-engine catalog is in
+`app/llms.txt/route.js`; site metadata and JSON-LD in `app/[lang]/layout.js`.
 
 The canonical product lineup, domains and taglines come from `company/FACTS.md` in the
 Efolusi monorepo. If a surface here disagrees with that file, this surface is wrong.
