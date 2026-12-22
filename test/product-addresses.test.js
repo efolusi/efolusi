@@ -1,18 +1,20 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { productMeta } from '../app/lib/products.js';
+import { PRODUCTS } from '../app/dictionaries/site.mjs';
 
 /* Owner, 2026-11-29: "banyak informasi ke link yang lama, kita sekarang pakai subdomain dari efolusi.com".
    Every address of an Efolusi product is https://<id>.efolusi.com. The old domains (toolips.xyz, cuwan.xyz,
    kongkow.xyz, zoyya.xyz) answer 526 and must not appear in a link, a legal line or any other text of the site. */
 
-const OWN_IDS = ['toolips', 'cuwan', 'kongkow', 'trady', 'komando', 'meridian', 'my', 'pay'];
+const OWN_IDS = ['toolips', 'cuwan', 'kongkow', 'trady', 'komando', 'cops', 'zoyya', 'meridian', 'my', 'pay'];
 const ALLOWED_HOSTS = new Set([...OWN_IDS.map((id) => `${id}.efolusi.com`), 'efolusi.com', 'www.efolusi.com']);
 /* Names that mark a host as one of ours; any host containing one must be on the allow-list. */
-const OWN_NAMES = ['toolips', 'cuwan', 'kongkow', 'trady', 'komando', 'meridian', 'glamor', 'efolusi'];
-/* The two products that live on GitHub, not on a subdomain. */
-const ON_GITHUB = ['glamor', 'design-tokens'];
+const OWN_NAMES = ['toolips', 'cuwan', 'kongkow', 'trady', 'komando', 'cops', 'zoyya', 'meridian', 'glamor', 'efolusi'];
+/* The products that live on GitHub, not on a subdomain (serv until its site is live), and those with no site yet. */
+const ON_GITHUB = { glamor: 'efolusi', 'design-tokens': 'efolusi', serv: 'sgnd' };
+const NO_SITE = ['kidstream', 'studio'];
+const SITES = PRODUCTS.filter((product) => !(product.id in ON_GITHUB) && !NO_SITE.includes(product.id));
 
 const walk = (dir) =>
   readdirSync(new URL(`../${dir}/`, import.meta.url)).flatMap((name) => {
@@ -24,19 +26,23 @@ const sources = walk('app').filter((file) => /\.(jsx?|mjs)$/.test(file) && !/\.t
 const DOMAIN = /\b(?:[a-z0-9-]+\.)+(?:xyz|com|id|io|app|dev|net|org)\b/gi;
 
 describe('every product address is its efolusi.com subdomain', () => {
-  it.each(productMeta.filter((product) => !ON_GITHUB.includes(product.id)))('$id: href is https://$id.efolusi.com', (product) => {
+  it.each(SITES)('$id: href is https://$id.efolusi.com', (product) => {
     expect(product.href).toBe(`https://${product.id}.efolusi.com`);
   });
 
-  it.each(productMeta.filter((product) => ON_GITHUB.includes(product.id)))('$id: href is its repository under github.com/efolusi', (product) => {
-    expect(product.href).toBe(`https://github.com/efolusi/${product.id}`);
+  it.each(PRODUCTS.filter((product) => product.id in ON_GITHUB))('$id: href is its repository on GitHub', (product) => {
+    expect(product.href).toBe(`https://github.com/${ON_GITHUB[product.id]}/${product.id}`);
+  });
+
+  it.each(NO_SITE)('%s has no link yet', (id) => {
+    expect(PRODUCTS.find((product) => product.id === id).href).toBeNull();
   });
 });
 
 describe('no link, legal line or text names a host of ours outside the allow-list', () => {
   it('the allow-list is the own-product subdomains plus efolusi.com and www', () => {
     expect([...ALLOWED_HOSTS].sort()).toEqual(
-      ['cuwan', 'komando', 'kongkow', 'meridian', 'my', 'pay', 'toolips', 'trady'].map((id) => `${id}.efolusi.com`).concat(['efolusi.com', 'www.efolusi.com']).sort()
+      ['cops', 'cuwan', 'komando', 'kongkow', 'meridian', 'my', 'pay', 'toolips', 'trady', 'zoyya'].map((id) => `${id}.efolusi.com`).concat(['efolusi.com', 'www.efolusi.com']).sort()
     );
   });
 
@@ -62,13 +68,13 @@ describe('no link, legal line or text names a host of ours outside the allow-lis
   });
 });
 
-describe('one place for product addresses: app/lib/products.js', () => {
-  it('no other file under app/ writes the address of a product that products.js holds', () => {
+describe('one place for product addresses: PRODUCTS in app/dictionaries/site.mjs', () => {
+  it('no other file under app/ writes the address of a product that PRODUCTS holds', () => {
     const repeated = [];
     for (const file of sources) {
-      if (file === 'app/lib/products.js' || /dictionaries\/legal-(en|id)\.js$/.test(file)) continue;
+      if (file === 'app/dictionaries/site.mjs' || /dictionaries\/legal-(en|id)\.js$/.test(file)) continue;
       const text = read(file);
-      for (const { id, href } of productMeta) {
+      for (const { id, href } of PRODUCTS.filter((product) => product.href)) {
         if (text.includes(`'${href}'`) || text.includes(`"${href}"`) || text.includes(`${href}\``) || text.includes(`(${href})`)) repeated.push(`${file} ${id}`);
       }
     }

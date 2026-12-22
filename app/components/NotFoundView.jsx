@@ -1,4 +1,5 @@
-import Link from 'next/link';
+import '@efolusi/meridian/components.css';
+import '../globals.css';
 import { getDictionary } from '../dictionaries/config.js';
 import CtaLink from './CtaLink.jsx';
 import SiteHeader from './SiteHeader.jsx';
@@ -8,11 +9,11 @@ import SiteFooter from './SiteFooter.jsx';
    every unknown URL) and app/[lang]/not-found.js (client navigation). */
 export default function NotFoundView({ lang }) {
   const dict = getDictionary(lang);
-  const t = dict.common.notFound;
+  const t = dict.notFound;
 
   return (
     <>
-      <SiteHeader lang={lang} t={dict.common} />
+      <SiteHeader lang={lang} skipTo="#top" />
       <main id="top" tabIndex={-1} className="not-found">
         <section className="page-hero">
           <div className="wrap">
@@ -22,17 +23,17 @@ export default function NotFoundView({ lang }) {
             </h1>
             <p className="page-lede">{t.body}</p>
             <div className="hero-actions">
-              <CtaLink variant="primary" as={Link} href={`/${lang}`}>
+              <CtaLink variant="primary" href={`/${lang}`}>
                 {t.home}
               </CtaLink>
-              <CtaLink variant="secondary" as={Link} href={`/${lang}/portfolio`}>
-                {t.portfolio}
+              <CtaLink variant="secondary" href={`/${lang}/products`}>
+                {t.products}
               </CtaLink>
             </div>
           </div>
         </section>
       </main>
-      <SiteFooter lang={lang} t={dict.common} />
+      <SiteFooter lang={lang} />
     </>
   );
 }

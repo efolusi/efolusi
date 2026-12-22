@@ -1,5 +1,4 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { forwardRef } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
@@ -24,13 +23,12 @@ describe('the call-to-action buttons are Meridian buttons, with no local pill CS
     }
   });
 
-  it('the 13 buttons are CtaLink, 6 on the home page, 2 on the 404, 1 on token and about and brand, 2 on careers', () => {
+  it('the kept pages hold 7 of them: 2 on the 404, 1 on token, brand and the newsletter confirmation, 2 on careers', () => {
     const count = (file) => (read(file).match(/<CtaLink\b/g) ?? []).length;
-    expect(count('app/components/HomeClient.jsx')).toBe(6);
     expect(count('app/components/NotFoundView.jsx')).toBe(2);
     expect(count('app/[lang]/token/page.js')).toBe(1);
-    expect(count('app/[lang]/about/page.js')).toBe(1);
     expect(count('app/[lang]/brand/page.js')).toBe(1);
+    expect(count('app/[lang]/newsletter/confirmed/page.js')).toBe(1);
     expect(count('app/[lang]/careers/page.js')).toBe(2);
   });
 });
@@ -67,16 +65,9 @@ describe('CtaLink', () => {
     expect(source).not.toMatch(/buttonVariants|ef-btn__bubble|data-turn/);
   });
 
-  it('as: a router link gets the button classes and the bubble and keeps its own href', () => {
-    const Link = forwardRef(function Link({ href, ...props }, ref) {
-      return <a ref={ref} href={`/en${href}`} data-router="" {...props} />;
-    });
-    const html = renderToStaticMarkup(<CtaLink variant="secondary" as={Link} href="/portfolio">Go</CtaLink>);
-    expect(html).toContain('data-router=""');
-    expect(html).toContain('href="/en/portfolio"');
-    expect(html).toContain('class="ef-btn ef-btn--secondary ef-btn--xl ef-btn--pill"');
-    const primary = renderToStaticMarkup(<CtaLink as={Link} href="/">Go</CtaLink>);
-    expect(primary).toContain('ef-btn__bubble');
+  it('has no `as` option: it is always a plain link, which loads the page with its own stylesheet', () => {
+    expect(read('app/components/CtaLink.jsx')).not.toMatch(/\bas:|<Tag\b/);
+    expect(renderToStaticMarkup(<CtaLink href="/en/products">Go</CtaLink>)).toMatch(/^<a [^>]*href="\/en\/products"/);
   });
 
   it('a blocked link does not navigate: disabled sets aria-disabled="true" and tabindex="-1"', () => {

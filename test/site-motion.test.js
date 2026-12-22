@@ -1,0 +1,119 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+/* The motion of the redesigned pages (the approved motion spec of 2026-12-22): the hero enters once, every control
+   answers the pointer, the loops pause and stop, and under reduced motion everything rests and nothing stays hidden.
+   No section fades or slides in on scroll. */
+const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const site = read('app/site.css');
+const chrome = read('app/chrome.css');
+/* The text of every @media (prefers-reduced-motion:reduce) block, braces matched. */
+const reduced = (css) => {
+  const head = '@media (prefers-reduced-motion:reduce){';
+  const blocks = [];
+  for (let at = css.indexOf(head); at !== -1; at = css.indexOf(head, at + 1)) {
+    let depth = 0;
+    for (let i = at + head.length - 1; i < css.length; i += 1) {
+      if (css[i] === '{') depth += 1;
+      if (css[i] === '}') depth -= 1;
+      if (depth === 0) {
+        blocks.push(css.slice(at + head.length, i));
+        break;
+      }
+    }
+  }
+  return blocks.join('\n');
+};
+
+describe('the hero enters once on load', () => {
+  it('starts hidden only once the script has marked the page, so without script it is there at once', () => {
+    expect(site).toContain('html.m-enter [data-enter] .enter{opacity:0;transform:translateY(12px);filter:blur(4px)}');
+    expect(read('app/components/SitePage.jsx')).toContain("document.documentElement.classList.add('m-enter')");
+  });
+
+  it('shows heading, lead, actions and facts 100 ms apart in 300 ms, the picture at 200 ms', () => {
+    expect(site).toContain('transition:opacity 300ms var(--ease-enter),transform 300ms var(--ease-enter),filter 300ms var(--ease-enter)');
+    expect(site).toContain('html.m-enter-done [data-enter] .enter:nth-child(2){transition-delay:100ms}');
+    expect(site).toContain('html.m-enter-done [data-enter] .enter:nth-child(3){transition-delay:200ms}');
+    expect(site).toContain('html.m-enter-done [data-enter] .enter:nth-child(4){transition-delay:300ms}');
+    expect(site).toContain('html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}');
+  });
+
+  it('under reduced motion the hero is shown at once', () => {
+    expect(reduced(site)).toContain('html.m-enter [data-enter] .enter{opacity:1;transform:none;filter:none}');
+  });
+
+  it('the inline script carries the request nonce', () => {
+    expect(read('app/components/SitePage.jsx')).toContain('<script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ENTRANCE }} />');
+  });
+});
+
+describe('nothing moves because the page scrolled, except the one moment in its own section', () => {
+  it('no component reveals a section on scroll', () => {
+    for (const file of ['app/components/SiteParts.jsx', 'app/components/SitePage.jsx', 'app/components/AnimFrame.jsx', 'app/[lang]/page.js']) {
+      expect(read(file), file).not.toMatch(/IntersectionObserver|\breveal\b/);
+    }
+  });
+
+  it('the statement moment rests in full ink without script and under reduced motion', () => {
+    expect(site).toContain('.mo-wh .mo-w{color:color-mix(in oklab,var(--ink) 50%,var(--bg));transition:color 160ms ease}');
+    expect(site).toContain('@media (prefers-reduced-motion:reduce){.mo-wh .mo-w{color:var(--ink);transition:none}.mo-wh strong .mo-w{color:var(--accent)}}');
+    const moment = read('app/components/WordHighlight.jsx');
+    // The half-ink look needs the class the script adds after mount; the server render has none.
+    expect(moment).toContain("className={`mo-wh__text${live ? ' mo-wh' : ''}`}");
+    expect(moment).toContain('useState(false)');
+  });
+});
+
+describe('the loops (pulses on the pictures and diagrams)', () => {
+  const loops = ['.art .flow', '.art .float', '.wire', '.tree-trunk', '.tree-bar::before', '.lane + .lane::before', '.b-wires i'];
+
+  it('cycle in 3.2 s', () => {
+    expect(site).toContain('animation:flow 3.2s linear infinite');
+    expect(site).toContain('animation:bob 3.2s var(--ease-standard) infinite alternate');
+    expect(site).toContain('animation:wire 3.2s linear infinite');
+  });
+
+  it.each(loops)('%s stops under reduced motion', (selector) => {
+    expect(reduced(site)).toContain(selector);
+  });
+
+  it.each(loops)('%s pauses inside a paused frame', (selector) => {
+    const paused = [...site.matchAll(/\[data-paused\][^{]*\{animation-play-state:paused\}/g)].map((m) => m[0]).join(' ');
+    expect(paused).toContain(`[data-paused] ${selector.replace('.art ', '')}`);
+  });
+
+  it('every frame stops by itself after 30 s unless the pointer is on it, and its button says whether it is paused', () => {
+    const frame = read('app/components/AnimFrame.jsx');
+    expect(frame).toContain('const STOP_AFTER_MS = 30000;');
+    expect(frame).toContain("if (!ref.current?.matches(':hover')) setPaused(true);");
+    expect(frame).toContain("aria-pressed={paused ? 'true' : 'false'}");
+  });
+});
+
+describe('every control answers the pointer', () => {
+  it('buttons lift 1 px on hover and press to 0.96, never when disabled', () => {
+    expect(chrome).toContain('.btn:not(:disabled):active{transform:scale(.96)}');
+    expect(chrome).toMatch(/@media \(hover:hover\)\{\.btn-primary:hover\{background:var\(--accent-hover\);transform:translateY\(-1px\)\}/);
+  });
+
+  it('linked cards lift 2 px and their arrow moves up and right', () => {
+    expect(site).toContain('@media (hover:hover){a.card:hover,.lift:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--border-strong)}}');
+    expect(site).toContain('@media (hover:hover){a.pcard:hover .foot svg{transform:translate(2px,-2px)}}');
+  });
+
+  it('text links draw their underline from the left', () => {
+    expect(chrome).toContain('@media (hover:hover){.link:hover{background-size:100% 1.5px}}');
+  });
+
+  it('the phone menu fades in from 8 px above in 250 ms, and only fades under reduced motion', () => {
+    expect(chrome).toContain('.mnav:not([hidden]){animation:menu-in var(--dur-slow) var(--ease-enter)}');
+    expect(chrome).toContain('@keyframes menu-in{from{opacity:0;transform:translateY(-8px)}}');
+    expect(chrome).toContain('@media (prefers-reduced-motion:reduce){.mnav:not([hidden]){animation:menu-fade var(--dur-base) linear}');
+  });
+
+  it('under reduced motion the cards and buttons keep their colour change and drop the movement', () => {
+    expect(reduced(site)).toContain('a.card,.lift,.tchip{transition:none}');
+    expect(chrome).toContain('@media (prefers-reduced-motion:reduce){.btn{transition:none}}');
+  });
+});

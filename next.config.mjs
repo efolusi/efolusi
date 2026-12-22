@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,6 +18,13 @@ const securityHeaders = [
 const releaseSha = process.env.GITHUB_SHA ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 if (!/^[0-9a-f]{40}$/.test(releaseSha)) throw new Error('release sha is not 40 lowercase hex characters');
 
+// The fields of public/.well-known/security.txt, shown as a file on the home page (SecurityTxt), read here so the
+// page always shows the file that is served.
+const securityTxt = readFileSync(new URL('./public/.well-known/security.txt', import.meta.url), 'utf8')
+  .split('\n')
+  .filter((line) => /^[A-Za-z-]+: /.test(line))
+  .map((line) => [line.slice(0, line.indexOf(':')), line.slice(line.indexOf(':') + 2)]);
+
 // Every file in public/ as a URL path. Middleware cannot read the disk, so it gets this list through env.
 const publicDir = fileURLToPath(new URL('./public', import.meta.url));
 const publicFiles = readdirSync(publicDir, { recursive: true, withFileTypes: true })
@@ -26,17 +33,25 @@ const publicFiles = readdirSync(publicDir, { recursive: true, withFileTypes: tru
   .map((entry) => `/${relative(publicDir, `${entry.parentPath}/${entry.name}`)}`);
 
 // The newest release tag of each product, read from GitHub on every build so the cards cannot go stale.
-// A failed lookup leaves that product without a version and says so in the build log.
+// A failed lookup leaves that product on "Coming soon" and says so in the build log.
+// `next build` evaluates this file in several processes (four in Next 15). The first one asks GitHub and hands the
+// answer to the processes it starts through EFOLUSI_RELEASES_READ, so one build asks once per repository: eleven
+// calls of the sixty an hour GitHub allows without a token, not forty-four.
 // Tests import this file, so they skip the network (VITEST) and see no versions.
-const releases = process.env.VITEST ? {} : await latestReleases(releaseRepos).then(({ tags, failed }) => {
-  if (failed.length) console.warn(`WARNING: release lookup failed for ${failed.join(', ')}; the site shows no version for them.`);
+async function readReleases() {
+  if (process.env.VITEST) return {};
+  if (process.env.EFOLUSI_RELEASES_READ) return JSON.parse(process.env.EFOLUSI_RELEASES_READ);
+  const { tags, failed } = await latestReleases(releaseRepos);
+  if (failed.length) console.warn(`WARNING: release lookup failed for ${failed.join(', ')}; the site shows "Coming soon" for them.`);
+  process.env.EFOLUSI_RELEASES_READ = JSON.stringify(tags);
   return tags;
-});
+}
+const releases = await readReleases();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
-  env: { NEXT_PUBLIC_RELEASE_SHA: releaseSha, EFOLUSI_PUBLIC_FILES: JSON.stringify(publicFiles), EFOLUSI_RELEASES: JSON.stringify(releases) },
+  env: { NEXT_PUBLIC_RELEASE_SHA: releaseSha, EFOLUSI_PUBLIC_FILES: JSON.stringify(publicFiles), EFOLUSI_RELEASES: JSON.stringify(releases), EFOLUSI_SECURITY_TXT: JSON.stringify(securityTxt) },
   // app/global-not-found.js renders every unknown URL. The root layout sits
   // under [lang], so without it unknown URLs got an empty error shell.
   // Next does not shake a package's root barrel in the client graph, so one name imported from
@@ -68,12 +83,13 @@ const nextConfig = {
     // The old unprefixed content URLs moved permanently to their English
     // equivalents. `/` is NOT here: it is the language gateway, and these
     // redirects run before middleware, which would make the guess unreachable.
-    const moved = ['about', 'careers', 'portfolio', 'token', 'brand', 'privacy', 'terms'];
-    return moved.map((path) => ({
-      source: `/${path}`,
-      destination: `/en/${path}`,
-      permanent: true
-    }));
+    const moved = ['about', 'careers', 'token', 'brand', 'privacy', 'terms'];
+    return [
+      ...moved.map((path) => ({ source: `/${path}`, destination: `/en/${path}`, permanent: true })),
+      // The portfolio page became the products page (2026-12-22 redesign).
+      { source: '/portfolio', destination: '/en/products', permanent: true },
+      ...['en', 'id'].map((lang) => ({ source: `/${lang}/portfolio`, destination: `/${lang}/products`, permanent: true }))
+    ];
   }
 };
 

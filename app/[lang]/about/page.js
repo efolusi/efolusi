@@ -1,179 +1,67 @@
-import { Avatar, AvatarFallback, Icon } from '@efolusi/meridian';
-import { getDictionary } from '../../dictionaries/config.js';
-import { socialMeta } from '../../lib/page-meta.js';
-import CtaLink from '../../components/CtaLink.jsx';
-import SiteHeader from '../../components/SiteHeader.jsx';
-import SiteFooter from '../../components/SiteFooter.jsx';
-import { SocialIcon } from '../../lib/social-icons.js';
+import { LOCALES } from '../../dictionaries/site.mjs';
+import { pageMetadata } from '../../lib/page-meta.js';
+import AnimFrame from '../../components/AnimFrame.jsx';
+import SitePage from '../../components/SitePage.jsx';
+import { ArtFrame, Close, Icon, PageHero, PauseIcons, Ready, Soon, ext, to } from '../../components/SiteParts.jsx';
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const d = getDictionary(lang);
-  return {
-    title: d.about.meta.title,
-    description: d.about.meta.description,
-    alternates: {
-      canonical: `/${lang}/about`,
-      languages: { en: '/en/about', id: '/id/about', 'x-default': '/en/about' }
-    },
-    ...socialMeta(lang, '/about', d.about.meta.title, d.about.meta.description)
-  };
+  const d = LOCALES[lang].about;
+  return pageMetadata(lang, '/about', d.title, d.desc);
 }
-
-const leadership = [
-  [
-    'Sugeng Agung Suganda',
-    'Founder & Chief Executive Officer',
-    [
-      ['LinkedIn', 'https://linkedin.com/in/sgnd'],
-      ['GitHub', 'https://github.com/sgnd']
-    ]
-  ],
-  [
-    'Rakha Febryza Rasendriya',
-    'Co-founder',
-    [
-      ['LinkedIn', 'https://www.linkedin.com/in/rakha-fr/'],
-      ['GitHub', 'https://github.com/RakhaFe21']
-    ]
-  ]
-];
 
 export default async function AboutPage({ params }) {
   const { lang } = await params;
-  const dict = getDictionary(lang);
-  const d = dict.about;
+  const t = LOCALES[lang];
+  const d = t.about;
 
   return (
-    <>
-      <SiteHeader lang={lang} t={dict.common} />
-    <main id="top" tabIndex={-1}>
-      <section className="page-hero">
-        <div className="wrap">
-          <h1>
-            {d.heroA} <span className="script accent">{d.heroEm}</span>
-            {d.heroB}
-          </h1>
-          <p className="page-lede">{d.lede}</p>
-        </div>
-      </section>
+    <SitePage lang={lang}>
+      <PageHero d={d} art={<ArtFrame t={t} art="about" labels={d.art} />} />
 
-      <section className="csec csec--rule">
+      <section className="sec" id="goal" aria-labelledby="goal-h">
         <div className="wrap">
-          <div className="split-grid">
-            <div>
-              <h2 className="section-title">
-                {d.splitTitleA} <span className="script accent">{d.splitTitleEm}</span>
-              </h2>
-              <p className="big">{d.splitBig}</p>
-              <p className="body">{d.splitBody}</p>
-            </div>
-
-            <div className="values-panel">
-              {d.values.map((item, index) => (
-                <div className="check" key={item}>
-                  <span className={`tick tick--${['caramel', 'green', 'amber', 'coral'][index % 4]}`}>
-                    <Icon name="check" size={15} />
-                  </span>
-                  {item}
+          <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="goal-h">{d.goalH}</h2><p className="t-lead">{d.goalLead}</p></div>
+          <div className="sec-body">
+            <p className="t-label label-row"><Icon name="trending-up" size={16} />{d.lanesTitle}</p>
+            <AnimFrame className="lanes" pauseLabel={t.pause} pauseIcons={<PauseIcons />}>
+              {d.lanes.map(([icon, b, s, state]) => (
+                <div className="lane" key={b}>
+                  <div className="row"><span className="disc"><Icon name={icon} size={22} /></span>{state === 'free' ? <Ready t={t} /> : <Soon t={t} />}</div>
+                  <h3 className="t-h4">{b}</h3>
+                  <p className="t-small">{s}</p>
                 </div>
               ))}
-            </div>
+            </AnimFrame>
           </div>
         </div>
       </section>
 
-      <section className="band band-team">
+      <section className="sec sunken" id="values" aria-labelledby="values-h">
         <div className="wrap">
-          <p className="band-statement">
-            {d.bandA} <span className="script" style={{ color: 'var(--brand-300)' }}>{d.bandEm}</span> {d.bandB}
-          </p>
-        </div>
-      </section>
-
-      <section className="csec">
-        <div className="wrap">
-          <div className="csec-head">
-            <h2>
-              {d.foundersTitleA} <span className="script accent">{d.foundersTitleEm}</span>
-              {d.foundersTitleB}
-            </h2>
-            <p className="section-lede">{d.foundersLede}</p>
-          </div>
-
-          <div className="founders founders--light">
-            {leadership.map(([name, role, socials]) => (
-              <div className="founder" key={name}>
-                <span className="founder-blob">
-                  <Avatar size="lg" style={{ width: 84, height: 84 }}>
-                    <AvatarFallback>{name.split(' ').map((part) => part[0]).slice(0, 2).join('')}</AvatarFallback>
-                  </Avatar>
-                </span>
-                <span className="nm">{name}</span>
-                <span className="ro">{role}</span>
-                {socials ? (
-                  <span className="founder-socials">
-                    {socials.map(([label, href]) => (
-                      <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
-                        <SocialIcon name={label} />
-                      </a>
-                    ))}
-                  </span>
-                ) : null}
-              </div>
+          <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="values-h">{d.valuesH}</h2></div>
+          <div className="feats sec-body" data-align="feats">
+            {d.values.map(([icon, b, s]) => (
+              <div className="card feat col-s3" key={b}><span className="disc"><Icon name={icon} size={22} /></span><h3 className="t-h4">{b}</h3><p className="t-small">{s}</p></div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="csec csec--rule">
+      <section className="sec" id="team" aria-labelledby="team-h">
         <div className="wrap">
-          <div className="csec-head">
-            <h2>
-              {d.caseTitleA} <span className="script accent">{d.caseTitleEm}</span>
-              {d.caseTitleB}
-            </h2>
-            <p className="section-lede">{d.caseLede}</p>
-          </div>
-
-          <div className="ruled-cells case-cells" data-cols="3" style={{ marginTop: 40 }}>
-            {d.cases.map((c) => (
-              <div className="case-card" key={c.name}>
-                <a className="case-name" href={c.href} target="_blank" rel="noopener noreferrer">
-                  {c.name} <Icon name="arrow-up-right" size={14} />
-                </a>
-                <div className="case-k">{d.caseLabels.problem}</div>
-                <p className="case-p">{c.problem}</p>
-                <div className="case-k">{d.caseLabels.solution}</div>
-                <p className="case-p">{c.solution}</p>
-                <div className="case-k">{d.caseLabels.result}</div>
-                <p className="case-p">{c.result}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="csec csec--rule">
-        <div className="wrap">
-          <div className="csec-head">
-            <h2>
-              {d.paperTitleA} <span className="script accent">{d.paperTitleEm}</span>
-              {d.paperTitleB}
-            </h2>
-          </div>
-          <div className="token-facts" style={{ maxWidth: 640, margin: '36px auto 0' }}>
-            {d.facts.map(([k, v]) => (
-              <div className="token-fact" key={k}>
-                <div className="k">{k}</div>
-                <div className="v">
-                  {k === 'Email' ? <a href="mailto:hi@efolusi.com">{v}</a> : null}
-                  {k === 'Open source' ? (
-                    <a href="https://github.com/efolusi" target="_blank" rel="noopener noreferrer">
-                      {v}
-                    </a>
-                  ) : null}
-                  {k !== 'Email' && k !== 'Open source' ? v : null}
+          <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="team-h">{d.teamH}</h2><p className="t-lead">{d.teamLead}</p></div>
+          <div className="people sec-body">
+            {d.people.map(([initials, name, role, linkedin, github]) => (
+              <div className="card person" key={name}>
+                <span className="avatar" aria-hidden="true">{initials}</span>
+                <div>
+                  <h3 className="t-h3">{name}</h3>
+                  <p className="t-small">{role}</p>
+                  <div className="socials">
+                    <a className="icon-btn" href={linkedin} rel="noopener" aria-label={`${name}: LinkedIn`}><Icon name="linkedin" size={18} /></a>
+                    <a className="icon-btn" href={github} rel="noopener" aria-label={`${name}: GitHub`}><Icon name="github" size={18} /></a>
+                  </div>
                 </div>
               </div>
             ))}
@@ -181,23 +69,38 @@ export default async function AboutPage({ params }) {
         </div>
       </section>
 
-      <section className="band closer">
+      <section className="sec sunken" id="company" aria-labelledby="company-h">
+        <div className="wrap split ai-start">
+          <div className="s-copy"><h2 className="t-h2" id="company-h">{d.factsH}</h2></div>
+          <dl className="facts col-7-6">
+            {d.facts.flatMap(([icon, k, v]) => [
+              <dt key={`${k}-k`}><Icon name={icon} size={16} />{k}</dt>,
+              <dd key={`${k}-v`}>{v}</dd>
+            ])}
+          </dl>
+        </div>
+      </section>
+
+      <section className="sec" id="press" aria-labelledby="press-h">
         <div className="wrap">
-          <h2>
-            {d.closerA} <span className="script" style={{ color: 'var(--brand-300)' }}>{d.closerEm}</span>
-            {d.closerB}
-          </h2>
-          <p>{d.closerBody}</p>
-          <div className="closer-actions">
-            <CtaLink variant="band" href={`/${lang}/#products`}>
-              {d.closerCta}
-            </CtaLink>
+          <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="press-h">{d.pressH}</h2><p className="t-lead">{d.pressLead}</p></div>
+          <div className="feats sec-body" data-align="feats">
+            {d.press.map(([icon, b, s, cta, href]) => {
+              const target = to(lang, href);
+              return (
+                <a key={b} className="card feat" href={target} {...ext(target)}>
+                  <span className="disc"><Icon name={icon} size={22} /></span>
+                  <h3 className="t-h4">{b}</h3>
+                  <p className="t-small">{s}</p>
+                  <span className="link t-small mt-auto">{cta}</span>
+                </a>
+              );
+            })}
           </div>
         </div>
       </section>
-    </main>
 
-      <SiteFooter lang={lang} t={dict.common} />
-    </>
+      <Close t={t} lang={lang} h={d.closeH} lead={d.closeLead} cta={d.closeCta} href={`/${lang}/careers`} />
+    </SitePage>
   );
 }

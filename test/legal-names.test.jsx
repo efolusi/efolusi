@@ -13,13 +13,14 @@ vi.mock('../app/lib/social-icons.js', () => ({ SocialIcon: () => null }));
 /* Owner, 2026-12-02 (EF100): the legal pages name only products that exist ("ya hapus" for Relay, Loop, Runa and
    Sanctum), the payment service is "Efolusi Pay" ("efolusi pay"), and the legal name has no dot ("sesuai eyd itu
    tidak pake titik PT Efolusi Dunia Teknologi"). ZOYYA, the old product archived as zoyya-legacy on 2026-11-25, left the
-   same way (the chief's decision under the owner's ask rule, 2026-12-02). */
+   same way (the chief's decision under the owner's ask rule, 2026-12-02). The name came back for a new product, the
+   host firewall of the security and operations line (portfolio of 2026-12-19), so zoyya is no longer on the list. */
 
 const KINDS = ['terms', 'privacy', 'dpa', 'sla', 'aup', 'cookie', 'trust'];
 /* The product use. "relay" and "loop" in lower case are plain words, so those two match only as Relay or RELAY, Loop or LOOP.
-   "runa", "sanctum" and "zoyya" are no ordinary words, so they match in any case (a zoyya.efolusi.com link too). */
+   "runa" and "sanctum" are no ordinary words, so they match in any case. */
 const RETIRED_CASED = /\b(Relay|RELAY|Loop|LOOP)\b/g;
-const RETIRED_ANY_CASE = /\b(runa|sanctum|zoyya)\b/gi;
+const RETIRED_ANY_CASE = /\b(runa|sanctum)\b/gi;
 const retired = (value) => [...(value.match(RETIRED_CASED) ?? []), ...(value.match(RETIRED_ANY_CASE) ?? [])];
 const DOTTED = /\bPT\./g;
 /* "Pay" as the name of the service without "Efolusi" in front. "Payments" and "Pembayaran" are other words. */

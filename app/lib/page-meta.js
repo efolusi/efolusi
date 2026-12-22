@@ -34,3 +34,16 @@ export async function legalMetadata(kind, params) {
     ...socialMeta(lang, `/${kind}`, meta.title, meta.description)
   };
 }
+
+/* Metadata of a redesigned page: its title, description, canonical, hreflang and share tags. `path` is '' for home. */
+export function pageMetadata(lang, path, title, description) {
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: `/${lang}${path}`,
+      languages: { en: `/en${path}`, id: `/id${path}`, 'x-default': `/en${path}` }
+    },
+    ...socialMeta(lang, path, title, description)
+  };
+}

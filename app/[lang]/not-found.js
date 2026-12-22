@@ -1,14 +1,11 @@
-'use client';
-
-import { usePathname } from 'next/navigation';
-import { isLocale } from '../dictionaries/config.js';
+import { headers } from 'next/headers';
+import { defaultLocale, isLocale } from '../dictionaries/config.js';
 import NotFoundView from '../components/NotFoundView.jsx';
+import { LOCALE_HEADER } from '../_lib/locale-header.js';
 
-/* Reached on client-side navigation to a missing page. A full page load of an
-   unknown URL is rendered by app/global-not-found.js instead. not-found
-   boundaries receive no params, so the locale comes from the path. */
-export default function NotFound() {
-  const pathname = usePathname() || '';
-  const segment = pathname.split('/')[1];
-  return <NotFoundView lang={isLocale(segment) ? segment : 'en'} />;
+/* The 404 of a page under /en or /id that calls notFound(). An unknown URL is rendered by app/global-not-found.js.
+   not-found boundaries receive no params, so the locale comes from the header middleware.ts sets for the path. */
+export default async function NotFound() {
+  const lang = (await headers()).get(LOCALE_HEADER);
+  return <NotFoundView lang={isLocale(lang) ? lang : defaultLocale} />;
 }

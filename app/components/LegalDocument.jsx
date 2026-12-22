@@ -1,3 +1,5 @@
+import '@efolusi/meridian/components.css';
+import '../globals.css';
 import { parseInline } from '../lib/legal-inline.js';
 import SiteHeader from './SiteHeader.jsx';
 import SiteFooter from './SiteFooter.jsx';
@@ -74,13 +76,12 @@ function Block({ block, lang }) {
  * every other page of the site. `doc` comes from the dictionaries
  * (app/dictionaries/legal-*.js): intro blocks plus sections, each with an id
  * that other pages and products link to (for example /terms#pay). A block is a
- * paragraph, { h3, id }, { ul } or { table: { head, rows } }. `t` is
- * the dictionary's `common` block for the header and footer.
+ * paragraph, { h3, id }, { ul } or { table: { head, rows } }.
  */
-export default function LegalDocument({ doc, lang, t }) {
+export default function LegalDocument({ doc, lang }) {
   return (
     <>
-      <SiteHeader lang={lang} t={t} />
+      <SiteHeader lang={lang} skipTo="#top" />
       <main id="top" tabIndex={-1} className="legal-page">
         <h1 className="ef-page-title">{doc.title}</h1>
         <p className="legal-meta">{doc.metaLine}</p>
@@ -109,7 +110,7 @@ export default function LegalDocument({ doc, lang, t }) {
           </section>
         ))}
       </main>
-      <SiteFooter lang={lang} t={t} />
+      <SiteFooter lang={lang} />
     </>
   );
 }

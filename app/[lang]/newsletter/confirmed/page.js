@@ -1,4 +1,5 @@
-import Link from 'next/link';
+import '@efolusi/meridian/components.css';
+import '../../../globals.css';
 import { getDictionary } from '../../../dictionaries/config.js';
 import { socialMeta } from '../../../lib/page-meta.js';
 import CtaLink from '../../../components/CtaLink.jsx';
@@ -29,7 +30,7 @@ export default async function NewsletterConfirmedPage({ params }) {
 
   return (
     <>
-      <SiteHeader lang={lang} t={dict.common} />
+      <SiteHeader lang={lang} skipTo="#top" />
       <main id="top" tabIndex={-1} className="newsletter-confirmed">
         <section className="page-hero">
           <div className="wrap">
@@ -39,14 +40,14 @@ export default async function NewsletterConfirmedPage({ params }) {
             </h1>
             <p className="page-lede">{d.lede}</p>
             <div className="hero-actions">
-              <CtaLink variant="primary" as={Link} href={`/${lang}`}>
+              <CtaLink variant="primary" href={`/${lang}`}>
                 {d.home}
               </CtaLink>
             </div>
           </div>
         </section>
       </main>
-      <SiteFooter lang={lang} t={dict.common} />
+      <SiteFooter lang={lang} />
     </>
   );
 }

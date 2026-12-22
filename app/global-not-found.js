@@ -1,4 +1,5 @@
 import '@efolusi/meridian/styles.css';
+import './chrome.css';
 import './globals.css';
 import { cookies, headers } from 'next/headers';
 import { defaultLocale, getDictionary, isLocale } from './dictionaries/config.js';
@@ -28,7 +29,7 @@ async function resolveLang() {
 
 export async function generateMetadata() {
   const lang = await resolveLang();
-  return { title: getDictionary(lang).common.notFound.meta, robots: { index: false }, other: { release: RELEASE_SHA } };
+  return { title: getDictionary(lang).notFound.meta, robots: { index: false }, other: { release: RELEASE_SHA } };
 }
 
 export default async function GlobalNotFound() {

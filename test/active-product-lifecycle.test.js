@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 const activeProductSurfaces = [
   '../app/[lang]/layout.js',
-  '../app/components/HomeClient.jsx',
+  '../app/dictionaries/site.mjs',
   '../app/dictionaries/en.js',
   '../app/dictionaries/id.js',
   '../app/llms.txt/route.js'

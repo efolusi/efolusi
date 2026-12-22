@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-import { getDictionary, locales } from '../app/dictionaries/config.js';
+import { locales } from '../app/dictionaries/config.js';
+import { LOCALES } from '../app/dictionaries/site.mjs';
 import TurnstileWidget from '../app/components/TurnstileWidget.jsx';
 import { TURNSTILE_HEADER, TURNSTILE_SCRIPT_URL, loadTurnstile, postWithTurnstile, turnstileMessage, widgetSize, widgetTheme } from '../app/lib/turnstile-client.js';
 
@@ -54,26 +55,28 @@ describe('widgetSize: flexible needs 300px, so a narrower host gets the compact 
 });
 
 describe('the words, in every language the site has', () => {
+  const texts = (lang) => {
+    const f = LOCALES[lang].contact.forms;
+    return { contactLabel: f.checkLabel, newsletterLabel: f.newsCheckLabel, missing: f.checkMissing, failed: f.checkFailed, unavailable: f.checkDown };
+  };
+
   it.each(locales)('%s has the five texts, none empty, no dash', (lang) => {
-    const t = getDictionary(lang).home.turnstile;
-    expect(Object.keys(t).sort()).toEqual(['contactLabel', 'failed', 'missing', 'newsletterLabel', 'unavailable']);
-    for (const text of Object.values(t)) {
+    for (const text of Object.values(texts(lang))) {
       expect(text).toMatch(/\S/);
       expect(text).not.toMatch(/[–—]/);
     }
   });
 
   it('each widget is named for its form, so a list of groups can tell them apart', () => {
-    expect(getDictionary('en').home.turnstile.contactLabel).toBe('Security check for your message');
-    expect(getDictionary('en').home.turnstile.newsletterLabel).toBe('Security check for subscribing');
-    expect(getDictionary('id').home.turnstile.contactLabel).toBe('Pemeriksaan keamanan untuk pesan Anda');
-    expect(getDictionary('id').home.turnstile.newsletterLabel).toBe('Pemeriksaan keamanan untuk berlangganan');
+    expect(texts('en').contactLabel).toBe('Security check for your message');
+    expect(texts('en').newsletterLabel).toBe('Security check for subscribing');
+    expect(texts('id').contactLabel).toBe('Pemeriksaan keamanan untuk pesan Anda');
+    expect(texts('id').newsletterLabel).toBe('Pemeriksaan keamanan untuk berlangganan');
   });
 
   it.each(locales)('%s says what to do next in the missing and failed texts', (lang) => {
-    const t = getDictionary(lang).home.turnstile;
-    expect(t.missing.length).toBeGreaterThan(20);
-    expect(t.failed.length).toBeGreaterThan(20);
+    expect(texts(lang).missing.length).toBeGreaterThan(20);
+    expect(texts(lang).failed.length).toBeGreaterThan(20);
   });
 });
 
@@ -87,12 +90,12 @@ describe('TurnstileWidget markup', () => {
 
   it('reserves the widget height so the form does not move when the widget loads: 65px, 140px when compact', () => {
     expect(markup).toContain('class="turnstile"');
-    const css = read('app/globals.css');
+    const css = read('app/site.css');
     // The height comes from the width of the check's own box, from the first frame, by the same
     // 300px line widgetSize uses: 65px for the flexible widget, 140px for the compact one.
-    expect(css).toMatch(/\.turnstile \{[^}]*container-type: inline-size;/);
-    expect(css).toMatch(/\.turnstile > div \{[^}]*min-height: 65px;/);
-    expect(css).toMatch(/@container \(max-width: 299\.98px\) \{\s*\.turnstile > div \{[^}]*min-height: 140px;/);
+    expect(css).toMatch(/\.turnstile\{[^}]*container-type:inline-size;/);
+    expect(css).toMatch(/\.turnstile>div\{min-height:65px\}/);
+    expect(css).toMatch(/@container \(max-width:299\.98px\)\{\.turnstile>div\{min-height:140px\}\}/);
     expect(widgetSize(299).size).toBe('compact');
     expect(widgetSize(300).size).toBe('flexible');
   });
@@ -260,43 +263,47 @@ describe('postWithTurnstile', () => {
   });
 });
 
-describe('HomeClient wiring', () => {
-  const home = read('app/components/HomeClient.jsx');
+describe('the contact page wiring', () => {
+  const page = read('app/[lang]/contact/page.js');
+  const contact = read('app/components/ContactForm.jsx');
+  const news = read('app/components/NewsletterForm.jsx');
 
   it('takes the site key from the server render and asks no route for it', () => {
-    expect(home).not.toContain('/api/turnstile');
-    expect(read('app/[lang]/page.js')).toContain('turnstileSiteKey={publicSiteKey()}');
-    expect(home.match(/<TurnstileWidget/g)).toHaveLength(2);
-    expect(home).toContain('action="contact"');
-    expect(home).toContain('action="newsletter"');
+    for (const form of [contact, news]) expect(form).not.toContain('/api/turnstile');
+    expect(page).toContain('const siteKey = publicSiteKey();');
+    expect(page).toContain('<ContactForm d={d} lang={lang} siteKey={siteKey}');
+    expect(page).toContain('<NewsletterForm d={d} lang={lang} open={open} siteKey={siteKey}');
+    expect(contact.match(/<TurnstileWidget/g)).toHaveLength(1);
+    expect(news.match(/<TurnstileWidget/g)).toHaveLength(1);
+    expect(contact).toContain('action="contact"');
+    expect(news).toContain('action="newsletter"');
   });
 
   it('sends both forms through postWithTurnstile, with the widget of that form', () => {
-    expect(home.match(/postWithTurnstile\(/g)).toHaveLength(2);
-    expect(home).toMatch(/url: '\/api\/contact'[\s\S]*widget: contactWidget\.current/);
-    expect(home).toMatch(/url: '\/api\/newsletter'[\s\S]*widget: newsletterWidget\.current/);
+    expect(contact).toMatch(/url: '\/api\/contact'[\s\S]*widget: widget\.current/);
+    expect(news).toMatch(/url: '\/api\/newsletter'[\s\S]*widget: widget\.current/);
   });
 
   it('shows the missing-token text and maps the server codes through turnstileMessage, for both forms', () => {
-    expect(home.match(/turnstile\.missing/g)).toHaveLength(2);
-    expect(home.match(/turnstileMessage\(/g)).toHaveLength(2);
-    expect(home.match(/turnstileMessage\(result\.code, d\.turnstile, Boolean\(siteKey\)\)/g)).toHaveLength(2);
+    for (const form of [contact, news]) {
+      expect(form).toContain('f.checkMissing');
+      expect(form).toMatch(/turnstileMessage\(result\.code, texts, Boolean\(key\)\)/);
+    }
   });
 
   it('puts the newsletter widget before the Subscribe button, so the keyboard solves the check first', () => {
-    const form = home.slice(home.indexOf('onSubmit={handleNewsletterSubmit}'));
-    expect(form.indexOf('<TurnstileWidget')).toBeGreaterThan(-1);
-    expect(form.indexOf('<TurnstileWidget')).toBeLessThan(form.indexOf('<Button'));
-    // What the eye sees follows the DOM: field, check on its own line, then Subscribe. No CSS order,
-    // which would put focus out of step with the screen (WCAG 2.4.3).
-    const css = read('app/globals.css');
-    expect(css).toMatch(/\.news form > \.turnstile \{[^}]*flex: 1 0 100%;/);
-    expect(css).not.toMatch(/\.news form > \.turnstile \{[^}]*order:/);
+    const live = news.slice(news.indexOf('onSubmit={onSubmit}'));
+    expect(live.indexOf('<TurnstileWidget')).toBeGreaterThan(-1);
+    expect(live.indexOf('<TurnstileWidget')).toBeLessThan(live.indexOf('<button type="submit"'));
+    // What the eye sees follows the DOM: field, check on its own line, then Subscribe. No CSS order (WCAG 2.4.3).
+    const css = read('app/site.css');
+    expect(css).toMatch(/\.news \.form-status,\.news \.news-check\{flex:1 0 100%\}/);
+    expect(css).not.toMatch(/news-check[^}]*order:/);
   });
 
   it('keeps the honeypot field', () => {
-    expect(home).toContain('name="company"');
-    expect(home).toContain('className="hp"');
+    expect(contact).toContain('name="company"');
+    expect(contact).toContain('className="hp"');
   });
 });
 
@@ -315,23 +322,21 @@ describe('widgetTheme: the widget follows the site theme, not only the device', 
   });
 });
 
-describe('the first paint of the home page (EF95)', () => {
-  const home = read('app/components/HomeClient.jsx');
-
-  it('renders the home page per request by itself, so the key is never frozen at build time', () => {
-    const page = read('app/[lang]/page.js');
+describe('the first paint of the contact page', () => {
+  it('renders the contact page per request by itself, so the key is never frozen at build time', () => {
+    const page = read('app/[lang]/contact/page.js');
     expect(page).toContain("import { connection } from 'next/server';");
     expect(page.indexOf('await connection()')).toBeGreaterThan(-1);
     expect(page.indexOf('await connection()')).toBeLessThan(page.indexOf('publicSiteKey()'));
   });
 
-  it('takes the key as a prop from the server render, so the boxes are in the first HTML', () => {
-    expect(home).toMatch(/export default function HomeClient\(\{[^}]*turnstileSiteKey[^}]*\}\)/);
-    expect(home).not.toMatch(/setSiteKey|useState\(null\)/);
+  it('takes the key as a prop from the server render, so the check slot is in the first HTML', () => {
+    expect(read('app/components/ContactForm.jsx')).toMatch(/export default function ContactForm\(\{[^}]*siteKey[^}]*\}\)/);
+    expect(read('app/components/ContactForm.jsx')).not.toMatch(/setSiteKey|useState\(null\)/);
   });
 
   it('names each widget for its form', () => {
-    expect(home).toMatch(/action="contact"[^>]*label=\{d\.turnstile\.contactLabel\}/);
-    expect(home).toMatch(/action="newsletter"[^>]*label=\{d\.turnstile\.newsletterLabel\}/);
+    expect(read('app/components/ContactForm.jsx')).toMatch(/action="contact"[^>]*label=\{f\.checkLabel\}/);
+    expect(read('app/components/NewsletterForm.jsx')).toMatch(/action="newsletter"[^>]*label=\{f\.newsCheckLabel\}/);
   });
 });

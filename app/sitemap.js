@@ -2,7 +2,9 @@ const base = 'https://efolusi.com';
 
 const pages = [
   ['', 'monthly', 1],
-  ['/portfolio', 'monthly', 0.9],
+  ['/products', 'monthly', 0.9],
+  ['/security', 'monthly', 0.7],
+  ['/contact', 'yearly', 0.5],
   ['/token', 'weekly', 0.9],
   ['/about', 'monthly', 0.7],
   ['/careers', 'monthly', 0.7],

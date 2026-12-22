@@ -9,5 +9,5 @@ export function generateMetadata({ params }) {
 export default async function TrustPage({ params }) {
   const { lang } = await params;
   const d = getDictionary(lang);
-  return <LegalDocument doc={d.trust} lang={d.htmlLang} t={d.common} />;
+  return <LegalDocument doc={d.trust} lang={d.htmlLang} />;
 }

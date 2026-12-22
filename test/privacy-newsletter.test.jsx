@@ -130,12 +130,12 @@ describe('withNewsletter', () => {
 });
 
 describe('the page and the form agree', () => {
-  it('reads the same function as the home page, per request', () => {
+  it('reads the same function as the contact page, per request', () => {
     const page = read('app/[lang]/privacy/page.js');
     expect(page).toContain("import { newsletterOpen } from '../../api/_lib/newsletter.js'");
     expect(page).toContain('withNewsletter(d.privacy, newsletterOpen())');
     expect(page).toContain('await connection()');
-    expect(read('app/[lang]/page.js')).toContain('newsletterOpen={newsletterOpen()}');
+    expect(read('app/[lang]/contact/page.js')).toContain('const open = newsletterOpen();');
   });
 
   it.each([

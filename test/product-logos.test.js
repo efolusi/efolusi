@@ -2,24 +2,30 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import { productMeta } from '../app/lib/products.js';
+import { PRODUCTS } from '../app/dictionaries/site.mjs';
+
+/* The eight family marks of brand/logos/; cops, zoyya and serv carry their own sites' marks (scripts/art/marks/). */
+const FAMILY = ['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', 'glamor', 'design-tokens'];
 
 const path = (p) => new URL(p, import.meta.url);
 
 describe('product marks (EF21, EF24)', () => {
-  it('every product has its mark at /<id>.svg, and no mark carries a size ratio', () => {
-    for (const product of productMeta) {
-      expect(product.logo, product.id).toBe(`/${product.id}.svg`);
-      expect(product, product.id).not.toHaveProperty('logoRatio');
-      expect(existsSync(path(`../public${product.logo}`)), product.logo).toBe(true);
-    }
+  it('every family mark is at /<id>.svg', () => {
+    for (const id of FAMILY) expect(existsSync(path(`../public/${id}.svg`)), id).toBe(true);
     expect(existsSync(path('../public/meridian-mark.svg'))).toBe(false);
   });
 
   it('each public mark is a byte-for-byte copy of its source in brand/logos', () => {
-    for (const product of productMeta) {
-      const source = readFileSync(path(`../brand/logos/${product.id}.svg`));
-      expect(readFileSync(path(`../public/${product.id}.svg`)).equals(source), product.id).toBe(true);
+    for (const id of FAMILY) {
+      const source = readFileSync(path(`../brand/logos/${id}.svg`));
+      expect(readFileSync(path(`../public/${id}.svg`)).equals(source), id).toBe(true);
+    }
+  });
+
+  it('every product that shows a mark has its source: brand/logos for the family, scripts/art/marks for the rest', () => {
+    for (const product of PRODUCTS.filter((p) => p.mark)) {
+      const file = FAMILY.includes(product.mark) ? `../brand/logos/${product.mark}.svg` : `../scripts/art/marks/${product.mark}.svg`;
+      expect(existsSync(path(file)), product.id).toBe(true);
     }
   });
 

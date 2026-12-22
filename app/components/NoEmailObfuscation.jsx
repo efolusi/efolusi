@@ -14,9 +14,9 @@ const on = { __html: '<!--/email_off-->' };
 export default function NoEmailObfuscation({ children }) {
   return (
     <>
-      <span style={{ display: 'none' }} dangerouslySetInnerHTML={off} />
+      <span hidden dangerouslySetInnerHTML={off} />
       {children}
-      <span style={{ display: 'none' }} dangerouslySetInnerHTML={on} />
+      <span hidden dangerouslySetInnerHTML={on} />
     </>
   );
 }
