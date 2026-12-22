@@ -19,15 +19,30 @@ const BODY = `# Efolusi
 - Co-founder: Rakha Febryza Rasendriya
 
 ## Products
-Every product starts as an open-source command line (CLI) that runs on the user's own machine, for people and their AI agents. Desktop, mobile and web apps wrap the same CLI. Versions are the latest release tags.
-- Komando (${productById.komando.href}): one safe command line for servers, databases, caches, queues, storage, clusters and VPNs. Passwords stay in an encrypted vault, and no komando command shows one to an AI agent; a program that runs as your own user can still read the vault's key (komando's docs, Settings, Limits). Open source (AGPL-3.0)${withRelease(releases.komando, 'release')}. Source: https://github.com/sgnd/komando
-- Toolips (${productById.toolips.href}): one local command line for PDFs, images, secret scans and TLS checks. Open source${withRelease(releases.toolips, 'release')}. Source: https://github.com/sgnd/toolips
-- Trady (${productById.trady.href}): one local command line that turns long recordings into short captioned clips. Not a trading product. Open source${withRelease(releases.trady, 'release')}. Source: https://github.com/sgnd/trady
-- Kongkow (${productById.kongkow.href}): one local command line to draft, schedule and publish social media posts. Open source${withRelease(releases.kongkow, 'release')}. Source: https://github.com/sgnd/kongkow
-- Cuwan (${productById.cuwan.href}): one local command line for grid trading bots on crypto exchanges; the only trading product in the portfolio. Open source${withRelease(releases.cuwan, 'release')}. Source: https://github.com/sgnd/cuwan
-- Meridian (${productById.meridian.href}): the web design system, published as the npm package @efolusi/meridian (Apache-2.0).
-- Glamor (${productById.glamor.href}): the native design system for Mac, iPhone and iPad, built on SwiftUI (Apache-2.0).
-- Design Tokens (${productById['design-tokens'].href}): shared design tokens for Meridian and Glamor (Apache-2.0).
+Thirteen products in five groups. Every command line is open source and free, and runs on the user's own machine, for people and their AI agents. Paid desktop and phone apps and a cloud on the same core are coming soon; they sign in with one Efolusi account and bill through Efolusi Pay. Versions are the latest release tags.
+
+Security and operations:
+- Komando (${productById.komando.href}): one safe command line for servers, databases, caches, queues, storage, clusters and VPNs: your AI agent runs the command and you give the yes. Passwords stay in an encrypted vault, and no komando command shows one to an AI agent; a program that runs as your own user can still read the vault's key (komando's docs, Settings, Limits). Open source (AGPL-3.0)${withRelease(releases.komando, 'release')}. Source: https://github.com/sgnd/komando
+- cops (${productById.cops.href}): one command line that checks your code, secrets, dependencies and infrastructure (Dockerfile and CI settings) for security problems. Open source${withRelease(releases.cops, 'release')}. Source: https://github.com/sgnd/cops
+- zoyya (${productById.zoyya.href}): a firewall per program for macOS, Linux and Windows: it shows which program opens which connection and lets you allow or deny each one. Built in the open; coming soon. Source: https://github.com/sgnd/zoyya
+
+Content:
+- Trady (${productById.trady.href}): one local command line that turns what you say into posts and short clips: it finds the minutes worth sharing in a long recording, cuts them and captions them on your own computer, without uploading anything. Not a trading product. Open source${withRelease(releases.trady, 'release')}. Source: https://github.com/sgnd/trady
+- Kongkow (${productById.kongkow.href}): one local command line to draft, schedule and publish posts to Telegram, Mastodon, Bluesky and a folder. Open source${withRelease(releases.kongkow, 'release')}. Source: https://github.com/sgnd/kongkow
+- Toolips (${productById.toolips.href}): one local command line for PDFs, images and QR codes: it merges PDFs, resizes images and makes QR codes on your own computer, without uploading a file. Open source${withRelease(releases.toolips, 'release')}. Source: https://github.com/sgnd/toolips
+
+Experiments:
+- Cuwan (${productById.cuwan.href}): one local command line for grid trading bots on crypto exchanges, with your exchange keys staying on your own machine; the only trading product in the portfolio. Open source${withRelease(releases.cuwan, 'release')}. Source: https://github.com/sgnd/cuwan
+- serv (${productById.serv.href}): runs apps, databases, key-value stores and queues on a chain of nodes instead of one always-on server. Open source; its site is coming soon.
+
+App:
+- Kidstream: videos for children from a list their parents approve, in a player of its own, for iPhone, iPad and Android. Coming soon.
+
+Building blocks:
+- Meridian (${productById.meridian.href}): the web design system, published as the npm package @efolusi/meridian (Apache-2.0)${withRelease(releases.meridian, 'release')}.
+- Glamor (${productById.glamor.href}): the native design system for Mac, iPhone and iPad, built on SwiftUI (Apache-2.0)${withRelease(releases.glamor, 'release')}.
+- Design Tokens (${productById['design-tokens'].href}): the colour, type and spacing tokens Meridian and Glamor share, as one JSON source (Apache-2.0)${withRelease(releases['design-tokens'], 'release')}.
+- Studio: ready-to-use templates built on Meridian and Glamor, so a team only adds its own logic. Coming soon.
 
 ## Shared platform
 - The Efolusi account (https://my.efolusi.com): one account for the Efolusi services that offer sign-in. Efolusi Pay: the payment service for Efolusi products. Neither is a separate product.
@@ -45,9 +60,12 @@ Every product starts as an open-source command line (CLI) that runs on the user'
 
 ## Pages
 The site is available in English (/en) and Indonesian (/id); English URLs are listed below.
-- https://efolusi.com/en: the studio and its portfolio
+- https://efolusi.com/en: the company and its two product lines
+- https://efolusi.com/en/products: every product in five groups, each linked to its own site
 - https://efolusi.com/en/token: everything official about $EFO
 - https://efolusi.com/en/about: the company, how it operates, its leadership
+- https://efolusi.com/en/security: how Efolusi handles flaws, releases and data, and where to report a security problem
+- https://efolusi.com/en/contact: the contact form, the two mailboxes and the newsletter
 - https://efolusi.com/en/careers: open roles and what working here is like
 - https://efolusi.com/en/brand: the owl mark, the wordmark and the usage rules
 - https://efolusi.com/en/terms: Efolusi terms of service: the base text for every Efolusi product, with the parts for this site, the Efolusi account (my.efolusi.com), Komando, and Efolusi Pay (#pay)
