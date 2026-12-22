@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 const mount = async () => {
-  await act(async () => root.render(createElement(CopyButton, { value: '0xabc', label: 'Copy the address' })));
+  await act(async () => root.render(createElement(CopyButton, { value: '0xabc', label: 'Copy the address', copied: 'Copied' })));
   return host.querySelector('button');
 };
 
@@ -35,13 +35,19 @@ describe('the copy button', () => {
     vi.stubGlobal('navigator', { clipboard: { writeText: async (v) => written.push(v) } });
     const button = await mount();
     expect(button.getAttribute('aria-label')).toBe('Copy the address');
+    // the status line is there before anything happens, empty, so a screen reader hears it when it fills
+    const status = host.querySelector('[role="status"]');
+    expect(status.className).toBe('sr-only');
+    expect(status.textContent).toBe('');
     await act(async () => button.click());
     expect(written).toEqual(['0xabc']);
     expect(button.className).toBe('icon-btn done');
+    expect(status.textContent).toBe('Copied');
     await act(async () => vi.advanceTimersByTime(1599));
     expect(button.className).toBe('icon-btn done');
     await act(async () => vi.advanceTimersByTime(1));
     expect(button.className).toBe('icon-btn');
+    expect(status.textContent).toBe('');
   });
 
   it('stays as it was when the clipboard refuses', async () => {
@@ -49,5 +55,6 @@ describe('the copy button', () => {
     const button = await mount();
     await act(async () => button.click());
     expect(button.className).toBe('icon-btn');
+    expect(host.querySelector('[role="status"]').textContent).toBe('');
   });
 });

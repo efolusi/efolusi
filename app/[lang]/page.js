@@ -125,7 +125,7 @@ export default async function HomePage({ params }) {
               <span className="disc"><Icon name="coins" size={22} /></span>
               <h3 className="t-h3">{h.tokenH}</h3>
               <p className="t-small">{h.tokenBody}</p>
-              <div className="addr" data-ui="address"><span className="grow">{TOKEN}</span><CopyButton value={TOKEN} label={h.copy}><Icon name="copy" size={16} /></CopyButton></div>
+              <div className="addr" data-ui="address"><span className="grow">{TOKEN}</span><CopyButton value={TOKEN} label={h.copy} copied={h.copied}><Icon name="copy" size={16} /></CopyButton></div>
               <p><a className="link" href={`/${lang}/token`}>{h.tokenLink}</a></p>
             </div>
             <div className="card">
