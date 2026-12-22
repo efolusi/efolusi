@@ -9,5 +9,5 @@ export function generateMetadata({ params }) {
 export default async function SlaPage({ params }) {
   const { lang } = await params;
   const d = getDictionary(lang);
-  return <LegalDocument doc={d.sla} lang={d.htmlLang} t={d.common} />;
+  return <LegalDocument doc={d.sla} lang={d.htmlLang} />;
 }

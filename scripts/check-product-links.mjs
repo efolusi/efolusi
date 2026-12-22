@@ -1,5 +1,5 @@
 /* Link check for the own-product addresses of this site: `pnpm run check:links`.
-   Requests every product address (app/lib/products.js), the own-product subdomains that only the legal text or the header
+   Requests every product address (PRODUCTS in app/dictionaries/site.mjs), the own-product subdomains that only the legal text or the header
    link to, and every https://<name>.efolusi.com link in the legal text, in both languages.
    An address passes on 200, or on redirects that stay on the same host and end in 200. Anything else fails: another host,
    a 3xx without a Location, a 4xx or 5xx (the old toolips.xyz, cuwan.xyz and kongkow.xyz answered 526), no answer.
@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-import { productMeta } from '../app/lib/products.js';
+import { PRODUCTS } from '../app/dictionaries/site.mjs';
 
 const MAX_HOPS = 5;
 const TIMEOUT_MS = 15000;
@@ -53,8 +53,8 @@ export async function checkLink(url, fetchImpl = fetch) {
 export function collectTargets(readText = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')) {
   const targets = new Map();
   const add = (url, source) => { if (!targets.has(url)) targets.set(url, source); };
-  for (const { id, href } of productMeta) {
-    if (href.startsWith(`https://${id}.efolusi.com`)) add(href, `product ${id}`);
+  for (const { id, href } of PRODUCTS) {
+    if (href?.startsWith(`https://${id}.efolusi.com`)) add(href, `product ${id}`);
   }
   for (const id of EXTRA_HOSTS) add(`https://${id}.efolusi.com`, `host ${id}`);
   for (const file of LEGAL_FILES) {

@@ -1,11 +1,16 @@
+import '@efolusi/meridian/components.css';
+import '../../globals.css';
 import { Icon } from '@efolusi/meridian';
 import { getDictionary } from '../../dictionaries/config.js';
 import { socialMeta } from '../../lib/page-meta.js';
-import { productMeta } from '../../lib/products.js';
+import { productById } from '../../lib/products.js';
 import ProductLogo from '../../components/ProductLogo.jsx';
 import CtaLink from '../../components/CtaLink.jsx';
 import SiteHeader from '../../components/SiteHeader.jsx';
 import SiteFooter from '../../components/SiteFooter.jsx';
+
+/* The eight family marks of brand/logos/ (public/<id>.svg), in the order this page has always shown them. */
+const FAMILY_MARKS = ['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', 'glamor', 'design-tokens'];
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
@@ -28,7 +33,7 @@ export default async function BrandPage({ params }) {
 
   return (
     <>
-      <SiteHeader lang={lang} t={dict.common} />
+      <SiteHeader lang={lang} skipTo="#top" />
     <main id="top" tabIndex={-1}>
       <section className="page-hero">
         <div className="wrap">
@@ -84,15 +89,15 @@ export default async function BrandPage({ params }) {
             </h2>
           </div>
           <div className="brand-assets brand-assets--marks" style={{ marginTop: 36 }}>
-            {productMeta.filter((p) => p.logo).map((p) => (
+            {FAMILY_MARKS.map((id) => productById[id]).map((p) => (
               <div className="brand-tile" key={p.id}>
                 <div className="brand-preview brand-preview--mark">
                   <ProductLogo id={p.id} size={72} />
                 </div>
                 <div className="brand-meta">
-                  <div className="nm">{p.title}</div>
+                  <div className="nm">{p.name}</div>
                   <div className="ro">{d.marksMeta}</div>
-                  <a className="brand-download" href={p.logo} download={`${p.id}.svg`}>
+                  <a className="brand-download" href={`/${p.id}.svg`} download={`${p.id}.svg`}>
                     {d.download} <Icon name="download" size={14} />
                   </a>
                 </div>
@@ -143,7 +148,7 @@ export default async function BrandPage({ params }) {
       <section className="band closer">
         <div className="wrap">
           <h2>
-            {d.closerA} <span className="script" style={{ color: 'var(--brand-300)' }}>{d.closerEm}</span>
+            {d.closerA} <span className="script accent">{d.closerEm}</span>
             {d.closerB}
           </h2>
           <p>{d.closerBody}</p>
@@ -156,7 +161,7 @@ export default async function BrandPage({ params }) {
       </section>
     </main>
 
-      <SiteFooter lang={lang} t={dict.common} />
+      <SiteFooter lang={lang} />
     </>
   );
 }

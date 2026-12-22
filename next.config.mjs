@@ -26,12 +26,20 @@ const publicFiles = readdirSync(publicDir, { recursive: true, withFileTypes: tru
   .map((entry) => `/${relative(publicDir, `${entry.parentPath}/${entry.name}`)}`);
 
 // The newest release tag of each product, read from GitHub on every build so the cards cannot go stale.
-// A failed lookup leaves that product without a version and says so in the build log.
+// A failed lookup leaves that product on "Coming soon" and says so in the build log.
+// `next build` evaluates this file in several processes (four in Next 15). The first one asks GitHub and hands the
+// answer to the processes it starts through EFOLUSI_RELEASES_READ, so one build asks once per repository: eleven
+// calls of the sixty an hour GitHub allows without a token, not forty-four.
 // Tests import this file, so they skip the network (VITEST) and see no versions.
-const releases = process.env.VITEST ? {} : await latestReleases(releaseRepos).then(({ tags, failed }) => {
-  if (failed.length) console.warn(`WARNING: release lookup failed for ${failed.join(', ')}; the site shows no version for them.`);
+async function readReleases() {
+  if (process.env.VITEST) return {};
+  if (process.env.EFOLUSI_RELEASES_READ) return JSON.parse(process.env.EFOLUSI_RELEASES_READ);
+  const { tags, failed } = await latestReleases(releaseRepos);
+  if (failed.length) console.warn(`WARNING: release lookup failed for ${failed.join(', ')}; the site shows "Coming soon" for them.`);
+  process.env.EFOLUSI_RELEASES_READ = JSON.stringify(tags);
   return tags;
-});
+}
+const releases = await readReleases();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -68,12 +76,13 @@ const nextConfig = {
     // The old unprefixed content URLs moved permanently to their English
     // equivalents. `/` is NOT here: it is the language gateway, and these
     // redirects run before middleware, which would make the guess unreachable.
-    const moved = ['about', 'careers', 'portfolio', 'token', 'brand', 'privacy', 'terms'];
-    return moved.map((path) => ({
-      source: `/${path}`,
-      destination: `/en/${path}`,
-      permanent: true
-    }));
+    const moved = ['about', 'careers', 'token', 'brand', 'privacy', 'terms'];
+    return [
+      ...moved.map((path) => ({ source: `/${path}`, destination: `/en/${path}`, permanent: true })),
+      // The portfolio page became the products page (2026-12-22 redesign).
+      { source: '/portfolio', destination: '/en/products', permanent: true },
+      ...['en', 'id'].map((lang) => ({ source: `/${lang}/portfolio`, destination: `/${lang}/products`, permanent: true }))
+    ];
   }
 };
 

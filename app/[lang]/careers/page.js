@@ -1,3 +1,5 @@
+import '@efolusi/meridian/components.css';
+import '../../globals.css';
 import { Icon } from '@efolusi/meridian';
 import { getDictionary } from '../../dictionaries/config.js';
 import { socialMeta } from '../../lib/page-meta.js';
@@ -23,11 +25,11 @@ export default async function CareersPage({ params }) {
   const { lang } = await params;
   const dict = getDictionary(lang);
   const d = dict.careers;
-  const contact = `/${lang}/#contact`;
+  const contact = `/${lang}/contact`;
 
   return (
     <>
-      <SiteHeader lang={lang} t={dict.common} />
+      <SiteHeader lang={lang} skipTo="#top" />
     <main id="top" tabIndex={-1}>
       <section className="page-hero">
         <div className="wrap">
@@ -93,7 +95,7 @@ export default async function CareersPage({ params }) {
       <section className="band closer">
         <div className="wrap">
           <h2>
-            {d.closerA} <span className="script" style={{ color: 'var(--brand-300)' }}>{d.closerEm}</span>
+            {d.closerA} <span className="script accent">{d.closerEm}</span>
             {d.closerB}
           </h2>
           <p>{d.closerBody}</p>
@@ -106,7 +108,7 @@ export default async function CareersPage({ params }) {
       </section>
     </main>
 
-      <SiteFooter lang={lang} t={dict.common} />
+      <SiteFooter lang={lang} />
     </>
   );
 }
