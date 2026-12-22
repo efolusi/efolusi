@@ -34,9 +34,9 @@ describe('the hero enters once on load', () => {
 
   /* A transparent element is no paint for LCP: the faded heading was counted only once it showed, after the fonts
      (Lighthouse mobile 3.2 to 3.9 s on the hero pages, 1.2 to 1.7 s with the heading painted from the first frame). */
-  it('paints the heading from the first frame: it rises and sharpens, it does not fade', () => {
-    expect(site).toContain('html.m-enter [data-enter] h1.enter{opacity:1}');
-    const at = site.indexOf('html.m-enter [data-enter] h1.enter{opacity:1}');
+  it('paints the heading in its place from the first frame: no fade, no rise, no blur', () => {
+    expect(site).toContain('html.m-enter [data-enter] h1.enter{opacity:1;transform:none;filter:none}');
+    const at = site.indexOf('html.m-enter [data-enter] h1.enter{opacity:1;transform:none;filter:none}');
     expect(at).toBeGreaterThan(site.indexOf('html.m-enter [data-enter] .enter{opacity:0;'));
   });
 

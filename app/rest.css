@@ -89,7 +89,7 @@
 .sunken .card.bb{box-shadow:var(--shadow-md)}
 
 /* ---------- brand */
-/* the owl is the largest paint of the page: like the headings, it rises and sharpens in but is never transparent */
+/* the owl is the largest paint of the brand page: it rises and sharpens in with the picture but is never transparent */
 html.m-enter [data-enter] .brand-art{opacity:1}
 .brand-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:400px;padding:48px}
 .brand-stage img{width:200px;height:200px;filter:drop-shadow(0 16px 32px rgba(46,41,34,.18))}
