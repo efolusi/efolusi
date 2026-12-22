@@ -1,5 +1,6 @@
 /* The building blocks of the five redesigned pages, as server components. Each one renders the markup of the
    approved design (2026-12-22) with the classes of app/site.css; the icons are Meridian's own glyphs. */
+import { Fragment } from 'react';
 import { SVGS } from '@efolusi/meridian/icons/_svg.js';
 
 import { ART, MARKS } from '../lib/site-art.generated.js';
@@ -103,10 +104,10 @@ export function ProductRow({ p, t }) {
   return (
     <a className="prow" href={p.href} rel="noopener">
       <span className="mark mark-s"><Mark p={p} size={22} /></span>
-      <span>
+      <div>
         <span className="name">{p.name}<Icon name="arrow-up-right" size={16} /><Ver p={p} t={t} /></span>
         <p className="t-small">{t.p[p.id].short}</p>
-      </span>
+      </div>
     </a>
   );
 }
@@ -161,12 +162,17 @@ export function Blocks({ labels, t }) {
   );
 }
 
-/* The real security.txt of efolusi.com (public/.well-known/security.txt). */
-export function SecurityTxt({ title }) {
+/* The security.txt of efolusi.com as it is served (public/.well-known/security.txt). next.config.mjs reads the file
+   when the site is built and hands its lines over in EFOLUSI_SECURITY_TXT, so a renewed Expires shows here too. */
+const SECURITY_TXT = JSON.parse(process.env.EFOLUSI_SECURITY_TXT ?? '[]');
+
+export function SecurityTxt({ title, lines = SECURITY_TXT }) {
   return (
     <figure className="file" data-ui="security-txt">
       <div className="file-head"><Icon name="file-text" size={16} /><span>{title}</span><span className="badge badge-ready"><Icon name="check" size={12} />200</span></div>
-      <pre className="file-body"><code><b>Contact:</b> mailto:security@efolusi.com{'\n'}<b>Expires:</b> 2027-11-29T00:00:00.000Z{'\n'}<b>Preferred-Languages:</b> id, en{'\n'}<b>Canonical:</b> https://efolusi.com/.well-known/security.txt</code></pre>
+      <pre className="file-body"><code>{lines.map(([field, value], i) => (
+        <Fragment key={field}>{i ? '\n' : null}<b>{field}:</b> {value}</Fragment>
+      ))}</code></pre>
     </figure>
   );
 }

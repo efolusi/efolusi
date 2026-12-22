@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -17,6 +17,13 @@ const securityHeaders = [
 // A build without a valid sha stops, so no page ships a wrong marker.
 const releaseSha = process.env.GITHUB_SHA ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 if (!/^[0-9a-f]{40}$/.test(releaseSha)) throw new Error('release sha is not 40 lowercase hex characters');
+
+// The fields of public/.well-known/security.txt, shown as a file on the home page (SecurityTxt), read here so the
+// page always shows the file that is served.
+const securityTxt = readFileSync(new URL('./public/.well-known/security.txt', import.meta.url), 'utf8')
+  .split('\n')
+  .filter((line) => /^[A-Za-z-]+: /.test(line))
+  .map((line) => [line.slice(0, line.indexOf(':')), line.slice(line.indexOf(':') + 2)]);
 
 // Every file in public/ as a URL path. Middleware cannot read the disk, so it gets this list through env.
 const publicDir = fileURLToPath(new URL('./public', import.meta.url));
@@ -44,7 +51,7 @@ const releases = await readReleases();
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
-  env: { NEXT_PUBLIC_RELEASE_SHA: releaseSha, EFOLUSI_PUBLIC_FILES: JSON.stringify(publicFiles), EFOLUSI_RELEASES: JSON.stringify(releases) },
+  env: { NEXT_PUBLIC_RELEASE_SHA: releaseSha, EFOLUSI_PUBLIC_FILES: JSON.stringify(publicFiles), EFOLUSI_RELEASES: JSON.stringify(releases), EFOLUSI_SECURITY_TXT: JSON.stringify(securityTxt) },
   // app/global-not-found.js renders every unknown URL. The root layout sits
   // under [lang], so without it unknown URLs got an empty error shell.
   // Next does not shake a package's root barrel in the client graph, so one name imported from
