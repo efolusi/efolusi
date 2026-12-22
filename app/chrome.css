@@ -9,7 +9,7 @@
 .site-header .wrap,.site-footer .wrap{width:min(1200px,100% - 32px);max-width:none;margin-inline:auto;padding:0}
 :is(.site-header,.site-footer) :is(a,button):focus-visible{outline:2px solid var(--focus-ring-color);outline-offset:2px}
 svg.i{flex-shrink:0;display:block}
-.site-header .wrap{position:relative}
+.site-header > .wrap{position:relative}
 .skip{min-height:44px;display:inline-flex;align-items:center;position:absolute;left:0;top:-64px;z-index:20;background:var(--surface-card);padding:12px 16px;border-radius:10px;box-shadow:var(--shadow-md);font-weight:600}
 .skip:focus{top:12px}
 .t-small{font-size:var(--text-md);line-height:1.5;color:var(--text-secondary)}
@@ -26,7 +26,8 @@ svg.i{flex-shrink:0;display:block}
 @media (hover:hover){.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px)}.btn-secondary:hover{border-color:var(--text-muted);transform:translateY(-1px)}}
 /* header */
 .site-header{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--border-default);background:color-mix(in srgb,var(--surface-page) 92%,transparent);backdrop-filter:saturate(1.4) blur(10px)}
-.site-header .wrap{height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+/* the bar only: the menu panel below it has a .wrap of its own (in the approved HTML this rule also laid the open panel out as one 72 px row) */
+.site-header > .wrap{height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .logo{display:flex;align-items:center;gap:10px;font:650 22px/1 var(--font-display);letter-spacing:-.02em}
 .logo img{width:32px;height:32px}
 .nav-links{display:flex;gap:4px}
@@ -65,7 +66,7 @@ svg.theme-dark-only{display:none}
 /* tablet (761-1080px): the header takes the phone menu */
 @media (max-width:1080px) and (min-width:761px){.nav-links,.head-actions .hide-s{display:none}.menu-btn{display:inline-flex}}
 @media (max-width:760px){
-  .site-header .wrap{height:64px}
+  .site-header > .wrap{height:64px}
   .nav-links,.head-actions .hide-s{display:none}
   .menu-btn{display:inline-flex;width:44px;height:44px}
   .icon-btn{width:44px;height:44px}

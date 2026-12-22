@@ -143,3 +143,15 @@ describe('the italic word in the cream band of the token, brand and careers page
     expect(contrast(hex('brand-300'), hex('brand-100'))).toBeLessThan(3);
   });
 });
+
+describe('the phone menu panel', () => {
+  /* The open panel has a .wrap of its own; a bar rule written as `.site-header .wrap` laid it out as one 72 px row of
+     links and buttons over the page (seen in the walk at 390 and 820). The bar rules name the bar's own .wrap. */
+  it('the bar rules reach only the bar, so the panel stacks its links and actions', () => {
+    expect(chrome).toContain('.site-header > .wrap{height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}');
+    expect(chrome).toContain('.site-header > .wrap{height:64px}');
+    expect(chrome).not.toMatch(/\.site-header \.wrap\{[^}]*(height|display)/);
+    expect(chrome).toContain('.mnav nav{display:flex;flex-direction:column}');
+    expect(chrome).toContain('.mnav-actions{display:flex;flex-direction:column;gap:12px;margin-top:24px}');
+  });
+});
