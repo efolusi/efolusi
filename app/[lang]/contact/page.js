@@ -1,0 +1,89 @@
+import { connection } from 'next/server';
+import { LOCALES } from '../../dictionaries/site.mjs';
+import { pageMetadata } from '../../lib/page-meta.js';
+import { publicSiteKey } from '../../api/_lib/turnstile.js';
+import { newsletterOpen } from '../../api/_lib/newsletter.js';
+import ContactForm from '../../components/ContactForm.jsx';
+import NewsletterForm from '../../components/NewsletterForm.jsx';
+import SitePage from '../../components/SitePage.jsx';
+import { ArtFrame, Icon, PageHero, Soon } from '../../components/SiteParts.jsx';
+
+export async function generateMetadata({ params }) {
+  const { lang } = await params;
+  const d = LOCALES[lang].contact;
+  return pageMetadata(lang, '/contact', d.title, d.desc);
+}
+
+export default async function ContactPage({ params }) {
+  const { lang } = await params;
+  const t = LOCALES[lang];
+  const d = t.contact;
+  // Rendered per request (connection), so the Turnstile key is read at request time, never frozen at build time:
+  // null while the check is off. The newsletter form is live only while its route can work.
+  await connection();
+  const siteKey = publicSiteKey();
+  const open = newsletterOpen();
+  const icons = {
+    send: <Icon name="send" size={18} />,
+    sending: <Icon name="loader-circle" size={16} />,
+    ok: <Icon name="circle-check" size={16} />,
+    alert: <Icon name="circle-alert" size={16} />
+  };
+
+  return (
+    <SitePage lang={lang}>
+      <PageHero d={d} art={<ArtFrame t={t} art="contact" labels={d.art} />} />
+
+      <section className="sec" id="write" aria-labelledby="form-h">
+        <div className="wrap split ai-start">
+          <div className="card col-1-7">
+            <h2 className="t-h3" id="form-h">{d.formH}</h2>
+            <ContactForm d={d} lang={lang} siteKey={siteKey} icons={icons} />
+          </div>
+          <div className="col-9-4">
+            <h2 className="t-h3">{d.boxesH}</h2>
+            <div className="mt-16">
+              {d.boxes.map(([icon, b, s]) => (
+                <div className="mailbox" key={b}>
+                  <span className="disc"><Icon name={icon} size={22} /></span>
+                  <div>{b.includes('@') ? <a href={`mailto:${b}`}>{b}</a> : <b>{b}</b>}<p className="t-small">{s}</p></div>
+                </div>
+              ))}
+              <div className="mailbox">
+                <span className="disc"><Icon name="house" size={22} /></span>
+                <div><b>{d.company[0][0]}</b><p className="t-small">{d.company[0][1]}</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec sunken" id="faq" aria-labelledby="faq-h">
+        <div className="wrap split ai-start">
+          <div className="s-copy col-1-4"><h2 className="t-h2" id="faq-h">{d.faqH}</h2></div>
+          <div className="faq col-6-7">
+            {d.faq.map(([q, a], i) => (
+              <details key={q} open={i === 0}>
+                <summary>{q}<Icon name="chevron-down" size={20} /></summary>
+                <p className="t-body">{a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="sec" id="news" aria-labelledby="news-h">
+        <div className="wrap">
+          <div className="card news-card">
+            <span className="disc"><Icon name="inbox" size={22} /></span>
+            <div>
+              <div className="row-wrap"><h2 className="t-h3" id="news-h">{d.newsH}</h2>{open ? null : <Soon t={t} />}</div>
+              <p className="t-small mt-8">{d.newsBody}</p>
+              <NewsletterForm d={d} lang={lang} open={open} siteKey={siteKey} icons={icons} />
+            </div>
+          </div>
+        </div>
+      </section>
+    </SitePage>
+  );
+}

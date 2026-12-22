@@ -1,0 +1,112 @@
+import { LOCALES, PRODUCTS, STATUS } from '../../dictionaries/site.mjs';
+import { pageMetadata } from '../../lib/page-meta.js';
+import SitePage from '../../components/SitePage.jsx';
+import { ArtFrame, Icon, Mark, PageHero, ext, to } from '../../components/SiteParts.jsx';
+
+export async function generateMetadata({ params }) {
+  const { lang } = await params;
+  const d = LOCALES[lang].security;
+  return pageMetadata(lang, '/security', d.title, d.desc);
+}
+
+export default async function SecurityPage({ params }) {
+  const { lang } = await params;
+  const t = LOCALES[lang];
+  const d = t.security;
+  const actions = (
+    <div className="actions enter">
+      <a className="btn btn-primary" href="mailto:security@efolusi.com"><Icon name="mail" size={18} />{d.cta}</a>
+      <a className="btn btn-secondary" href="/.well-known/security.txt"><Icon name="file-text" size={18} />{d.cta2}</a>
+    </div>
+  );
+
+  return (
+    <SitePage lang={lang}>
+      <PageHero d={d} art={<ArtFrame t={t} art="security" labels={d.art} />} actions={actions} />
+
+      <section className="sec" id="report" aria-labelledby="report-h">
+        <div className="wrap">
+          <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="report-h">{d.reportH}</h2></div>
+          <ol className="steps sec-body">
+            {d.steps.map(([icon, b, s], i) => (
+              <li className="card step step-item" key={b}>
+                <div className="step-top"><span className="disc"><Icon name={icon} size={22} /></span><span className="t-label">{i + 1} / 3</span></div>
+                <h3 className="t-h4">{b}</h3>
+                <p className="t-small">{s}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="sec sunken" id="build" aria-labelledby="build-h">
+        <div className="wrap">
+          <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="build-h">{d.buildH}</h2></div>
+          <div className="feats sec-body" data-align="feats">
+            {d.build.map(([icon, b, s]) => (
+              <div className="card feat" key={b}><span className="disc"><Icon name={icon} size={22} /></span><h3 className="t-h4">{b}</h3><p className="t-small">{s}</p></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="sec band" id="pay" aria-labelledby="pay-h">
+        <div className="wrap">
+          <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="pay-h">{d.payH}</h2><p className="t-lead">{d.payLead}</p></div>
+          <div className="tiers sec-body pay-grid">
+            {d.pay.map(([icon, b, s, href]) => (
+              <a className="tier lift" href={to(lang, href)} key={b}>
+                <span className="disc"><Icon name={icon} size={20} /></span>
+                <span><b>{b}</b><p className="t-small">{s}</p></span>
+                <Icon name="arrow-up-right" size={18} />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="sec" id="status" aria-labelledby="status-h">
+        <div className="wrap">
+          <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="status-h">{d.statusH}</h2><p className="t-lead">{d.statusLead}</p></div>
+          <div className="sec-body card card-flush">
+            <table className="table">
+              <thead><tr><th scope="col">{d.cols[0]}</th><th scope="col">{d.cols[1]}</th><th scope="col" className="hide-s">{d.cols[2]}</th></tr></thead>
+              <tbody>
+                {d.services.map(([name, address, what]) => {
+                  const p = PRODUCTS.find((x) => x.name === name);
+                  return (
+                    <tr key={address}>
+                      <th scope="row">
+                        <span className="tcell">
+                          <span className="mark">{p ? <Mark p={p} size={20} /> : <img src="/efolusi/logo-owl-240.png" width="20" height="20" alt="" />}</span>
+                          {name}
+                        </span>
+                      </th>
+                      <td><a href={`https://${address}`} rel="noopener">{address}</a></td>
+                      <td className="hide-s">{what}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <div className="actions mt-32"><a className="btn btn-secondary" href={STATUS} {...ext(STATUS)}><Icon name="activity" size={18} />{d.statusCta}</a></div>
+        </div>
+      </section>
+
+      <section className="sec sunken" id="legal" aria-labelledby="legal-h">
+        <div className="wrap">
+          <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="legal-h">{d.legalH}</h2></div>
+          <div className="legal-list sec-body">
+            {d.legal.map(([name, s, href]) => (
+              <a href={to(lang, href)} key={href}>
+                <span className="row-12"><Icon name="file-text" size={18} /><span>{name}<br /><span>{s}</span></span></span>
+                <Icon name="arrow-right" size={16} />
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    </SitePage>
+  );
+}

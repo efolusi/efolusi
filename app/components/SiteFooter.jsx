@@ -1,91 +1,49 @@
-'use client';
-
-import Link from 'next/link';
-import { Icon } from '@efolusi/meridian';
-
-import { SocialIcon } from '../lib/social-icons.js';
+/* The footer of every page (approved design of 2026-12-22): the owl and the company line, four columns of
+   links, who holds which rights, and the status page. */
+import { LOCALES, STATUS } from '../dictionaries/site.mjs';
 import { withYear } from '../lib/copyright.js';
 import NoEmailObfuscation from './NoEmailObfuscation.jsx';
+import { Icon, ext, to } from './SiteParts.jsx';
 
 const SOCIALS = [
-  ['LinkedIn', 'https://linkedin.com/company/efolusi'],
-  ['GitHub', 'https://github.com/efolusi'],
-  ['X', 'https://x.com/efolusicom']
+  ['GitHub', 'https://github.com/efolusi', 'github'],
+  ['LinkedIn', 'https://linkedin.com/company/efolusi', 'linkedin'],
+  ['X', 'https://x.com/efolusicom', 'x-brand']
 ];
 
-/* Public uptime page for the Efolusi services. */
-export const STATUS_URL = 'https://stats.uptimerobot.com/SrVLCmD6V7';
-
-export default function SiteFooter({ lang, t }) {
-  const base = `/${lang}`;
-
+export default function SiteFooter({ lang }) {
+  const t = LOCALES[lang];
   return (
-    <footer className="footer">
-      <div className="wrap">
-        <div className="footer-top">
-          <div>
-            <Link href={base} className="brand">
-              <img src="/efolusi/logo-owl-240.png" alt="" width="28" height="28" />
-              Efolusi
-            </Link>
-            <p className="tag-line">{t.footer.tagline}</p>
-            <div className="footer-socials">
-              {SOCIALS.map(([label, href]) => (
-                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}>
-                  <SocialIcon name={label} />
-                </a>
-              ))}
+    <footer className="closing site-footer">
+      <NoEmailObfuscation>
+        <div className="wrap">
+          <div className="foot-top">
+            <div className="foot-brand">
+              <a className="logo" href={`/${lang}`}><img src="/efolusi/logo-owl-240.png" width="32" height="32" alt="" />Efolusi</a>
+              <p className="t-small foot-tag">{t.footer.tagline}</p>
+              <div className="socials">
+                {SOCIALS.map(([label, href, icon]) => (
+                  <a key={label} className="icon-btn" href={href} rel="noopener" aria-label={label}><Icon name={icon} size={18} /></a>
+                ))}
+                <a className="icon-btn" href="mailto:hi@efolusi.com" aria-label="hi@efolusi.com"><Icon name="mail" size={18} /></a>
+              </div>
             </div>
-            <NoEmailObfuscation>
-              <a className="footer-mail" href="mailto:hi@efolusi.com">
-                <Icon name="mail" size={15} /> hi@efolusi.com
-              </a>
-            </NoEmailObfuscation>
+            {t.footer.cols.map(([head, links]) => (
+              <div className="foot-col" key={head}>
+                <b>{head}</b>
+                {links.map(([label, href]) => {
+                  const target = to(lang, href);
+                  return <a key={label} href={target} {...ext(target)}>{label}</a>;
+                })}
+              </div>
+            ))}
           </div>
-
-          <div className="fcol">
-            <h4>{t.footer.companyHead}</h4>
-            <Link href={`${base}/about`}>{t.footer.about}</Link>
-            <Link href={`${base}/careers`}>{t.footer.careers}</Link>
-            <Link href={`${base}/brand`}>{t.footer.brand}</Link>
-            <a href={STATUS_URL} target="_blank" rel="noopener noreferrer">
-              {t.footer.status}
-            </a>
-          </div>
-          <div className="fcol">
-            <h4>{t.footer.ecosystemHead}</h4>
-            <Link href={`${base}/token`}>{t.footer.efoToken}</Link>
-            <a
-              href="https://bscscan.com/token/0xb61a09e93b4f14585e9afbac3adaea626f25fb07"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t.footer.bscscan}
-            </a>
-          </div>
-          <div className="fcol">
-            <h4>{t.footer.legalHead}</h4>
-            <Link href={`${base}/privacy`}>{t.footer.privacy}</Link>
-            <Link href={`${base}/terms`}>{t.footer.terms}</Link>
-            <Link href={`${base}/dpa`}>{t.footer.dpa}</Link>
-            <Link href={`${base}/sla`}>{t.footer.sla}</Link>
-            <Link href={`${base}/aup`}>{t.footer.aup}</Link>
-            <Link href={`${base}/cookie`}>{t.footer.cookie}</Link>
-            <Link href={`${base}/trust`}>{t.footer.trust}</Link>
+          <div className="foot-bottom">
+            <p className="t-small">{withYear(t.footer.holders)}</p>
+            <a className="link t-small nowrap" href={STATUS} rel="noopener">{lang === 'id' ? 'Status layanan' : 'Service status'}</a>
           </div>
         </div>
-
-        <div className="footer-bot">
-          <p>{withYear(t.footer.rights)}</p>
-          <span className="made">
-            <span className="flag">
-              <i />
-              <i />
-            </span>
-            {t.footer.madeIn}
-          </span>
-        </div>
-      </div>
+      </NoEmailObfuscation>
     </footer>
   );
 }
