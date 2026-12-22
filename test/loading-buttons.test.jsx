@@ -2,12 +2,11 @@
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getDictionary } from '../app/dictionaries/config.js';
 
 /* Since Meridian 2.12.0 a Button that declares `loading` (true or false) waits like a native one: busy at once,
    spinner after 300 ms, kept at least 500 ms, and a second click within 300 ms is swallowed. A Button with no
-   `loading` prop is unchanged. The two submit buttons of the home page must declare it; a call-to-action link
-   must not, or a fast second tap on it would be lost. */
+   `loading` prop is unchanged. A call-to-action link must not declare it, or a fast second tap on it would be lost.
+   (The contact page forms use the design's own buttons; test/contact-form.test.jsx holds their sending state.) */
 
 const buttons = vi.hoisted(() => []);
 vi.mock('@efolusi/meridian', async (importOriginal) => {
@@ -20,9 +19,6 @@ vi.mock('@efolusi/meridian', async (importOriginal) => {
   return { ...real, Button };
 });
 vi.mock('next/navigation', () => ({ usePathname: () => '/en' }));
-// social-icons.js holds JSX in a .js file, which Vitest does not transform; the icons are not under test.
-vi.mock('../app/lib/social-icons.js', () => ({ SocialIcon: () => null }));
-const { default: HomeClient } = await import('../app/components/HomeClient.jsx');
 const { default: CtaLink } = await import('../app/components/CtaLink.jsx');
 const { Button } = await import('@efolusi/meridian');
 
@@ -53,17 +49,6 @@ const clickTwice = async (target) => {
     target.click();
   });
 };
-
-describe('the home page submit buttons declare loading', () => {
-  it('the contact and the newsletter submit buttons pass loading as a boolean', async () => {
-    const d = getDictionary('en');
-    await render(createElement(HomeClient, { d: d.home, common: d.common, lang: 'en', newsletterOpen: true }));
-    const submits = buttons.filter((props) => props.type === 'submit');
-    const named = [...new Set(submits.map((props) => props.iconRight ?? 'none'))].sort();
-    expect(named).toEqual(['none', 'send']);
-    for (const props of submits) expect(typeof props.loading).toBe('boolean');
-  });
-});
 
 describe('a call-to-action link does not declare loading', () => {
   it('CtaLink hands Button an unset loading when its caller sets none', async () => {

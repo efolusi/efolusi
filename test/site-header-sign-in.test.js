@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { getDictionary, locales } from '../app/dictionaries/config.js';
+import { locales } from '../app/dictionaries/config.js';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/en' }));
 
@@ -22,19 +22,11 @@ describe('the header Sign in links carry no next parameter', () => {
   });
 
   for (const lang of locales) {
-    const html = renderToStaticMarkup(createElement(SiteHeader, { lang, t: getDictionary(lang).common }));
-    const hrefs = (cls) =>
-      [...html.matchAll(/<a\b[^>]*>/g)]
-        .map((m) => m[0])
-        .filter((tag) => new RegExp(`class="[^"]*\\b${cls}\\b`).test(tag))
-        .map((tag) => tag.match(/href="([^"]*)"/)[1]);
+    const html = renderToStaticMarkup(createElement(SiteHeader, { lang }));
+    const mine = [...html.matchAll(/<a\b[^>]*href="(https:\/\/my\.[^"]*)"[^>]*>/g)].map((m) => m[1]);
 
-    it(`${lang}: the pill goes to my sign-in with the language only`, () => {
-      expect(hrefs('header-pill').filter((href) => href.startsWith('https://my.'))).toEqual([`https://my.efolusi.com/sign-in?lang=${lang}`]);
-    });
-
-    it(`${lang}: the mobile menu link goes to my sign-in with the language only`, () => {
-      expect(hrefs('menu-signin')).toEqual([`https://my.efolusi.com/sign-in?lang=${lang}`]);
+    it(`${lang}: the header button and the menu button both go to my sign-in with the language only`, () => {
+      expect(mine).toEqual([`https://my.efolusi.com/sign-in?lang=${lang}`, `https://my.efolusi.com/sign-in?lang=${lang}`]);
     });
 
     it(`${lang}: no link in the header sends next=`, () => {

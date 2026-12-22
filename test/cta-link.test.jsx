@@ -24,13 +24,12 @@ describe('the call-to-action buttons are Meridian buttons, with no local pill CS
     }
   });
 
-  it('the 13 buttons are CtaLink, 6 on the home page, 2 on the 404, 1 on token and about and brand, 2 on careers', () => {
+  it('the kept pages hold 7 of them: 2 on the 404, 1 on token, brand and the newsletter confirmation, 2 on careers', () => {
     const count = (file) => (read(file).match(/<CtaLink\b/g) ?? []).length;
-    expect(count('app/components/HomeClient.jsx')).toBe(6);
     expect(count('app/components/NotFoundView.jsx')).toBe(2);
     expect(count('app/[lang]/token/page.js')).toBe(1);
-    expect(count('app/[lang]/about/page.js')).toBe(1);
     expect(count('app/[lang]/brand/page.js')).toBe(1);
+    expect(count('app/[lang]/newsletter/confirmed/page.js')).toBe(1);
     expect(count('app/[lang]/careers/page.js')).toBe(2);
   });
 });

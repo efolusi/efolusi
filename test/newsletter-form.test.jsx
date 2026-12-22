@@ -7,16 +7,14 @@ import { getDictionary, locales } from '../app/dictionaries/config.js';
 import { newsletterOpen } from '../app/api/_lib/newsletter.js';
 import { POST } from '../app/api/newsletter/route.js';
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/en' }));
-// social-icons.js holds JSX in a .js file, which Vitest does not transform; the icons are not under test.
-vi.mock('../app/lib/social-icons.js', () => ({ SocialIcon: () => null }));
-const { default: HomeClient } = await import('../app/components/HomeClient.jsx');
+import { LOCALES } from '../app/dictionaries/site.mjs';
+import NewsletterForm from '../app/components/NewsletterForm.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-/* EF79: the newsletter form is shown only while the route can work. The page reads the same function as the
-   route (readNewsletterConfig), and these tests hold the two together: a form that is shown for a route that
-   answers 503 fails here. */
+/* The newsletter form is live only while the route can work. The contact page reads the same function as the
+   route (readNewsletterConfig), and these tests hold the two together: a live form for a route that answers 503
+   fails here. While it is closed the approved design draws the field and the button disabled, under "Coming soon". */
 
 const read = (path) => readFileSync(path, 'utf8');
 const BREVO_DOI = 'https://api.brevo.com/v3/contacts/doubleOptinConfirmation';
@@ -48,46 +46,53 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
+const icons = { sending: null, ok: null, alert: null };
 const mount = async (lang, open) => {
-  const d = getDictionary(lang);
   await act(async () => {
-    root.render(createElement(HomeClient, { d: d.home, common: d.common, lang, newsletterOpen: open }));
+    root.render(createElement(NewsletterForm, { d: LOCALES[lang].contact, lang, open, icons }));
   });
-  return host.querySelector('section[aria-label="Newsletter"]');
+  return host.querySelector('form.news');
 };
 
-describe.each(locales)('the home page newsletter section (%s)', (lang) => {
-  const d = getDictionary(lang).home.newsletter;
+describe.each(locales)('the newsletter row of the contact page (%s)', (lang) => {
+  const d = LOCALES[lang].contact;
 
-  it('keeps its heading, its place and its sub line, and shows one plain sentence instead of a form while the newsletter is closed', async () => {
-    const section = await mount(lang, false);
-    expect(section).not.toBeNull();
-    expect(section.querySelector('h3').textContent).toContain(d.titleEm);
-    expect(section.textContent).toContain(d.sub);
-    expect(section.querySelector('form')).toBeNull();
-    expect(section.querySelector('input')).toBeNull();
-    expect(section.querySelector('button')).toBeNull();
-    expect(section.querySelectorAll('[data-newsletter-closed]')).toHaveLength(1);
-    expect(section.querySelector('[data-newsletter-closed]').textContent).toBe(d.closed);
-    // Where it stands: between the home sections, as before.
-    expect(section.nextElementSibling.className).toContain('closer');
+  it('while closed: the field and the button are there, both disabled, and nothing can be sent', async () => {
+    const form = await mount(lang, false);
+    expect(form.querySelector('input[type="email"]').disabled).toBe(true);
+    expect(form.querySelector('button').disabled).toBe(true);
+    expect(form.querySelector('button[type="submit"]')).toBeNull();
+    expect(form.querySelector('input').getAttribute('aria-label')).toBe(d.newsLabel);
   });
 
-  it('shows the form once the newsletter is open, and no closed sentence', async () => {
-    const section = await mount(lang, true);
-    expect(section.querySelector('form')).not.toBeNull();
-    expect(section.querySelector('input[type="email"]')).not.toBeNull();
-    expect(section.querySelector('button[type="submit"]')).not.toBeNull();
-    expect(section.querySelector('[data-newsletter-closed]')).toBeNull();
-    expect(section.textContent).not.toContain(d.closed);
+  it('once open: a live field and a Subscribe button that submits, and a status line', async () => {
+    const form = await mount(lang, true);
+    expect(form.querySelector('input[type="email"]').disabled).toBe(false);
+    expect(form.querySelector('button[type="submit"]').textContent).toBe(d.subscribe);
+    expect(form.querySelector('[role="status"]')).not.toBeNull();
   });
 
   it('is closed when the page says nothing', async () => {
-    const dict = getDictionary(lang);
     await act(async () => {
-      root.render(createElement(HomeClient, { d: dict.home, common: dict.common, lang }));
+      root.render(createElement(NewsletterForm, { d, lang, icons }));
     });
-    expect(host.querySelector('section[aria-label="Newsletter"] form')).toBeNull();
+    expect(host.querySelector('button[type="submit"]')).toBeNull();
+  });
+
+  it('refuses an address that is not one, and says so in the status line', async () => {
+    const posted = [];
+    vi.stubGlobal('fetch', async (url) => posted.push(url));
+    const form = await mount(lang, true);
+    const input = form.querySelector('input[type="email"]');
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'not-an-address');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(posted).toEqual([]);
+    expect(form.querySelector('[role="status"]').textContent).toBe(d.forms.badEmail);
   });
 });
 
@@ -125,8 +130,8 @@ describe('the page and the route agree', () => {
     );
     const routeWorks = reached.includes(BREVO_DOI) && res.status === 200;
 
-    const section = await mount('en', newsletterOpen(process.env));
-    const formShown = section.querySelector('form') !== null;
+    const form = await mount('en', newsletterOpen(process.env));
+    const formShown = form.querySelector('button[type="submit"]') !== null;
 
     expect(routeWorks).toBe(expected);
     expect(formShown).toBe(routeWorks);
@@ -140,14 +145,14 @@ describe('the page and the route agree', () => {
       posted.push({ url, body: JSON.parse(init.body) });
       return Response.json({ ok: true });
     });
-    const section = await mount(lang, true);
-    const input = section.querySelector('input[type="email"]');
+    const form = await mount(lang, true);
+    const input = form.querySelector('input[type="email"]');
     await act(async () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, 'ada@example.com');
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await act(async () => {
-      section.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
     await vi.waitFor(() => expect(posted).toHaveLength(1));
     expect(posted[0].url).toBe('/api/newsletter');
@@ -155,8 +160,9 @@ describe('the page and the route agree', () => {
   });
 
   it('wires the page to the same function the route reads', () => {
-    expect(read('app/[lang]/page.js')).toContain('newsletterOpen={newsletterOpen()}');
-    expect(read('app/[lang]/page.js')).toContain("from '../api/_lib/newsletter.js'");
+    expect(read('app/[lang]/contact/page.js')).toContain('const open = newsletterOpen();');
+    expect(read('app/[lang]/contact/page.js')).toContain('<NewsletterForm d={d} lang={lang} open={open}');
+    expect(read('app/[lang]/contact/page.js')).toContain("from '../../api/_lib/newsletter.js'");
     expect(read('app/api/newsletter/route.js')).toContain("from '../_lib/newsletter.js'");
     expect(read('app/api/newsletter/route.js')).toContain('readNewsletterConfig()');
   });
@@ -165,7 +171,8 @@ describe('the page and the route agree', () => {
 describe('what a person reads', () => {
   it.each(locales)('has the closed and the confirmed texts in %s', (lang) => {
     const d = getDictionary(lang);
-    for (const text of [d.home.newsletter.closed, d.home.newsletter.success, d.newsletterConfirmed.heroA, d.newsletterConfirmed.lede, d.newsletterConfirmed.home]) {
+    const f = LOCALES[lang].contact.forms;
+    for (const text of [f.newsClosed, f.newsSent, d.newsletterConfirmed.heroA, d.newsletterConfirmed.lede, d.newsletterConfirmed.home]) {
       expect(typeof text).toBe('string');
       expect(text.length).toBeGreaterThan(0);
       expect(text).not.toMatch(/[—–]/);
@@ -173,20 +180,21 @@ describe('what a person reads', () => {
   });
 
   it('says the owner-approved closed sentences exactly (2026-12-03)', () => {
-    expect(getDictionary('en').home.newsletter.closed).toBe("The newsletter isn't open yet. Check back soon.");
-    expect(getDictionary('id').home.newsletter.closed).toBe('Langganan belum dibuka. Silakan cek lagi nanti.');
+    expect(LOCALES.en.contact.forms.newsClosed).toBe('The newsletter isn\u2019t open yet. Check back soon.');
+    expect(LOCALES.id.contact.forms.newsClosed).toBe('Langganan belum dibuka. Silakan cek lagi nanti.');
   });
 
   it('uses langganan, never the English word, in the Indonesian running text of the form and the confirmation page', () => {
     const id = getDictionary('id');
-    const texts = [id.home.newsletter.sub, id.home.newsletter.success, id.home.newsletter.closed, id.home.newsletter.errSend, id.home.turnstile.newsletterLabel, id.newsletterConfirmed.meta.description, id.newsletterConfirmed.lede, id.newsletterConfirmed.heroA];
+    const c = LOCALES.id.contact;
+    const texts = [c.newsH, c.newsBody, c.newsLabel, c.forms.newsSent, c.forms.newsClosed, c.forms.newsFailed, c.forms.newsCheckLabel, id.newsletterConfirmed.meta.description, id.newsletterConfirmed.lede, id.newsletterConfirmed.heroA];
     for (const text of texts) expect(text).not.toMatch(/newsletter/i);
     expect(id.newsletterConfirmed.lede).toContain('berhenti berlangganan');
   });
 
   it('no longer says "you are on the list" before the person confirmed', () => {
     for (const lang of locales) {
-      expect(getDictionary(lang).home.newsletter.success).toMatch(/(inbox|kotak masuk)/);
+      expect(LOCALES[lang].contact.forms.newsSent).toMatch(/(inbox|kotak masuk)/);
     }
   });
 });
@@ -198,7 +206,6 @@ describe('the confirmation page', () => {
     expect(page).toContain('<SiteHeader lang={lang}');
     expect(page).toContain('<SiteFooter lang={lang}');
     expect(page).toContain('className="page-hero"');
-    expect(read('app/[lang]/about/page.js')).toContain('className="page-hero"');
   });
 
   it('centres its button under the centred heading, as the 404 does', () => {
