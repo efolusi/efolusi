@@ -111,10 +111,10 @@ export function ProductRow({ p, t }) {
   );
 }
 
-/* Three products of one line in a row, with pulses on the wires between them. */
+/* Three products of one line in a row, with pulses on the wires between them, and the pause button of every loop. */
 export function Chain({ list, t }) {
   return (
-    <AnimFrame className="chain" diagram="chain">
+    <AnimFrame className="chain" diagram="chain" pauseLabel={t.pause} pauseIcons={<PauseIcons />}>
       {list.map(([id, verb], i) => (
         <ChainNode key={id} first={i === 0} p={byId[id]} verb={verb} />
       ))}

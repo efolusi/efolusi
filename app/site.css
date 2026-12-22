@@ -464,3 +464,10 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .turnstile>div{min-height:65px}
 @container (max-width:299.98px){.turnstile>div{min-height:140px}}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* the pause buttons of the product-line diagrams (home) and the lanes (about), added after the design was approved so
+   that every loop can be stopped: the same button in the same corner as the pictures', in room kept under the diagram
+   as the building-blocks diagram has it. On a phone it stays at the bottom: there the top corner holds a node or a badge */
+.chain,.lanes{padding-bottom:72px}
+.lanes{position:relative}
+@media (max-width:760px){.chain .art-pause,.lanes .art-pause{top:auto;bottom:12px}}
