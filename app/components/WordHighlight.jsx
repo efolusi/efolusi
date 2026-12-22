@@ -11,13 +11,24 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 const FROM = 0.85;
 const TO = 0.45;
 
-/* "a <strong>b c</strong> d" -> [{ text: 'a', strong: false }, { text: 'b', strong: true }, ...] */
+/* "a <strong>b c</strong>, d" -> [{ word: 'a', strong: false, space: false }, { word: 'b', strong: true, space: true },
+   { word: 'c', strong: true, space: true }, { word: ',', strong: false, space: false }, { word: 'd', ..., space: true }]:
+   `space` says whether the source has a space before the word, so a comma right after the strong part stays on it. */
 function words(html) {
-  return html.split(/(<strong>[\s\S]*?<\/strong>)/).flatMap((part) => {
+  const out = [];
+  let pending = false;
+  for (const part of html.split(/(<strong>[\s\S]*?<\/strong>)/)) {
     const strong = part.startsWith('<strong>');
-    const text = strong ? part.slice(8, -9) : part;
-    return text.split(/\s+/).filter(Boolean).map((word) => ({ word, strong }));
-  });
+    for (const piece of (strong ? part.slice(8, -9) : part).split(/(\s+)/)) {
+      if (!piece) continue;
+      if (/^\s+$/.test(piece)) pending = true;
+      else {
+        out.push({ word: piece, strong, space: pending && out.length > 0 });
+        pending = false;
+      }
+    }
+  }
+  return out;
 }
 
 export default function WordHighlight({ html }) {
@@ -53,13 +64,13 @@ export default function WordHighlight({ html }) {
     };
   }, [list.length]);
 
-  const plain = list.map((w) => w.word).join(' ');
+  const plain = list.map((w) => `${w.space ? ' ' : ''}${w.word}`).join('');
   const parts = [];
-  list.forEach(({ word, strong }, i) => {
+  list.forEach(({ word, strong, space }, i) => {
     const span = <span key={i} className={i < lit ? 'mo-w is-on' : 'mo-w'}>{word}</span>;
     const last = parts[parts.length - 1];
-    if (strong && last?.strong) last.items.push(' ', span);
-    else parts.push({ strong, items: [span] });
+    if (last && last.strong === strong) last.items.push(...(space ? [' ', span] : [span]));
+    else parts.push({ strong, space, items: [span] });
   });
 
   return (
@@ -68,8 +79,8 @@ export default function WordHighlight({ html }) {
       <span aria-hidden="true">
         {parts.map((part, i) => (
           <span key={i}>
-            {i ? ' ' : null}
-            {part.strong ? <strong>{part.items}</strong> : part.items.flatMap((s, k) => (k ? [' ', s] : [s]))}
+            {part.space ? ' ' : null}
+            {part.strong ? <strong>{part.items}</strong> : part.items}
           </span>
         ))}
       </span>
