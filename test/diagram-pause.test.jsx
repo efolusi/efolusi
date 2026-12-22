@@ -63,10 +63,17 @@ describe.each(['en', 'id'])('the pause buttons added to the diagrams (%s)', (lan
 });
 
 describe('their place and their still frame', () => {
-  it('sit in room kept under the diagram, and stay at the bottom on a phone', () => {
+  it('sit in room kept under the diagram; on a phone the chain keeps its button at the bottom', () => {
     expect(css).toContain('.chain,.lanes{padding-bottom:72px}');
     expect(css).toContain('.lanes{position:relative}');
-    expect(css).toContain('@media (max-width:760px){.chain .art-pause,.lanes .art-pause{top:auto;bottom:12px}}');
+    expect(css).toContain('@media (max-width:760px){.chain .art-pause{top:auto;bottom:12px}');
+  });
+
+  it('on a phone the lanes, whose connectors rest there, have no pause button and no room for one', () => {
+    // At 760 px and down the lane connectors are still (animation:none), so a button there would control nothing.
+    const phone = css.slice(css.lastIndexOf('@media (max-width:760px){.chain .art-pause'));
+    expect(phone).toMatch(/^@media \(max-width:760px\)\{[^@]*\.lanes\{padding-bottom:16px\}\.lanes \.art-pause\{display:none\}\}/);
+    expect(css).toMatch(/\.lane \+ \.lane::before\{left:50%;top:-24px;width:3px;height:24px;[^}]*animation:none\}/);
   });
 
   it('the paused frame stops the pulses of both, and reduced motion keeps them still', () => {

@@ -467,7 +467,8 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 
 /* the pause buttons of the product-line diagrams (home) and the lanes (about), added after the design was approved so
    that every loop can be stopped: the same button in the same corner as the pictures', in room kept under the diagram
-   as the building-blocks diagram has it. On a phone it stays at the bottom: there the top corner holds a node or a badge */
+   as the building-blocks diagram has it. On a phone the chain's button stays at the bottom (the top corner holds a node);
+   the lanes do not move on a phone (their connectors rest there), so they have no button and no room for one */
 .chain,.lanes{padding-bottom:72px}
 .lanes{position:relative}
-@media (max-width:760px){.chain .art-pause,.lanes .art-pause{top:auto;bottom:12px}}
+@media (max-width:760px){.chain .art-pause{top:auto;bottom:12px}.lanes{padding-bottom:16px}.lanes .art-pause{display:none}}
