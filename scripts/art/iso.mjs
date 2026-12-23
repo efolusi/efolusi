@@ -69,11 +69,14 @@ export function scene(o) {
       const d = list.map((p, i) => (i ? 'L' : 'M') + P(p[0], p[1], z).map(r).join(' ')).join(' ');
       out.push(`<path class="${cls}" d="${d}" fill="none"/>`);
     },
-    // A flat callout chip with a leader to a world point. side: the chip's anchor side.
+    // A flat callout chip with a leader to a world point. opts.align: the chip's anchor side. opts.axis lays the
+    // leader on an axis of the drawing, dy long: z (vertical), x (down to the right) or y (down to the left); dx is
+    // then ignored.
     label(text, at, dx, dy, opts = {}) {
       const [ax, ay] = P(...at);
       const w = Math.round(text.length * 7.1 + 28), h = 30;
-      const cx = ax + dx, cy = ay + dy;
+      const run = { z: 0, x: dy * C / S, y: -dy * C / S }[opts.axis] ?? dx;
+      const cx = ax + run, cy = ay + dy;
       const left = opts.align === 'end' ? cx - w : opts.align === 'middle' ? cx - w / 2 : cx;
       grow(left, cy - h / 2); grow(left + w, cy + h / 2);
       out.push(`<g class="iso-label${opts.soon ? ' is-soon' : ''}"><path d="M${r(ax)} ${r(ay)} L${r(cx)} ${r(cy)}" class="leader"/><circle cx="${r(ax)}" cy="${r(ay)}" r="3.5" class="pin"/>`
