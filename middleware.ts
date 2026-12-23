@@ -136,6 +136,10 @@ export function pagePolicy(path: string): { nonce: string | null; policy: string
   return { nonce, policy: contentSecurityPolicy([`'nonce-${nonce}'`, ...STATIC_SCRIPT_HASHES]) };
 }
 
+/** What Next sends with a page rendered per request; a prerendered page gets it too, so no shared cache keeps a page
+    (and its CSP) past the next deploy. Without it the build cache answers with s-maxage of a year. */
+const PAGE_CACHE_CONTROL = 'private, no-cache, no-store, max-age=0, must-revalidate';
+
 /** The page at `path` (after any rewrite): its render gets the policy, nonce and locale on the request, the reader
     gets the policy on the response. */
 function servePage(request: NextRequest, path: string, locale?: Locale, rewrite?: URL): NextResponse {
@@ -143,6 +147,7 @@ function servePage(request: NextRequest, path: string, locale?: Locale, rewrite?
   const init = { request: { headers: renderHeaders(request.headers, nonce, policy, locale) } };
   const response = rewrite ? NextResponse.rewrite(rewrite, init) : NextResponse.next(init);
   response.headers.set('Content-Security-Policy', policy);
+  if (!nonce) response.headers.set('Cache-Control', PAGE_CACHE_CONTROL);
   return response;
 }
 

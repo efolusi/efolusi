@@ -28,6 +28,13 @@ describe('the CSP of a prerendered page', () => {
     expect(res.headers.get('x-middleware-request-content-security-policy')).toBe(csp(res));
   });
 
+  it('tells every cache what a page rendered per request does: keep no copy', () => {
+    expect(get('/en/about', { cookie: 'lang=en' }).headers.get('cache-control')).toBe('private, no-cache, no-store, max-age=0, must-revalidate');
+    // A response that sets the language cookie keeps its own rule.
+    expect(get('/en/about').headers.get('cache-control')).toBe('private, no-store');
+    expect(get('/en/contact', { cookie: 'lang=en' }).headers.get('cache-control')).toBeNull();
+  });
+
   it('keeps every other directive as on a page rendered per request', () => {
     expect(others(csp(get('/en/about')))).toBe(others(csp(get('/en/contact'))));
   });
