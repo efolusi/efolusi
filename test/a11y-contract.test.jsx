@@ -55,13 +55,16 @@ describe('footer status link', () => {
 });
 
 describe('theme control (Meridian contract)', () => {
-  it('runs Meridian\'s pre-paint script, with the request nonce, on every page and the 404', () => {
+  it('runs Meridian\'s pre-paint script on every page and the 404', () => {
     for (const file of ['../app/[lang]/layout.js', '../app/global-not-found.js']) {
-      const src = read(file);
-      expect(src).toContain("import { themeInitScript } from '@efolusi/meridian/theme';");
-      expect(src).toContain('<script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeInitScript() }} />');
-      expect(src).toContain("const nonce = (await headers()).get('x-nonce') ?? undefined;");
+      expect(read(file)).toContain("import { themeInitScript } from '@efolusi/meridian/theme';");
     }
+    // The pages are prerendered: the script carries no nonce, the CSP names it by hash (app/_lib/script-hashes.js).
+    expect(read('../app/[lang]/layout.js')).toContain('<script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeInitScript() }} />');
+    // The 404 renders per request and keeps the nonce of its request.
+    const notFound = read('../app/global-not-found.js');
+    expect(notFound).toContain('<script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeInitScript() }} />');
+    expect(notFound).toContain("const nonce = (await headers()).get('x-nonce') ?? undefined;");
   });
 
   it('the header buttons swap the theme with Meridian\'s own functions, so the stored choice is the one the script reads', () => {

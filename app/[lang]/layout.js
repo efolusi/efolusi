@@ -2,7 +2,6 @@
 // of its components (app/site.css and app/rest.css draw every part).
 import '@efolusi/meridian/base.css';
 import '../chrome.css';
-import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { themeInitScript } from '@efolusi/meridian/theme';
 import { getDictionary, locales } from '../dictionaries/config.js';
@@ -95,13 +94,11 @@ export default async function LangLayout({ children, params }) {
   const { lang } = await params;
   if (!locales.includes(lang)) notFound();
   const d = getDictionary(lang);
-  // middleware.ts sets the nonce; reading it renders every page per request.
-  const nonce = (await headers()).get('x-nonce') ?? undefined;
 
   return (
     <html lang={d.htmlLang} data-shape="pill" suppressHydrationWarning>
       <body>
-        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
         {/* JSON-LD is a data block the browser never runs, so script-src and the nonce do not apply. */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }} />
         {children}

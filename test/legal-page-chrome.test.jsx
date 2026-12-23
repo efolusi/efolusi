@@ -7,8 +7,7 @@ import { LOCALES } from '../app/dictionaries/site.mjs';
 import LegalDocument from '../app/components/LegalDocument.jsx';
 
 vi.mock('next/navigation', () => ({ usePathname: () => globalThis.__pathname }));
-// SitePage reads the request headers (the nonce); outside a request it is the header, <main id="main"> and footer.
-vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
+// SitePage is drawn as its header, <main id="main"> and footer; its stylesheet and entrance script are not under test.
 vi.mock('../app/components/SitePage.jsx', async () => {
   const { default: SiteHeader } = await import('../app/components/SiteHeader.jsx');
   const { default: SiteFooter } = await import('../app/components/SiteFooter.jsx');

@@ -5,9 +5,8 @@ import SitePage from './SitePage.jsx';
 import '../rest.css';
 import { ArtFrame, Icon, plainHead } from './SiteParts.jsx';
 
-/* The 404, shared by app/global-not-found.js (every unknown URL) and app/[lang]/not-found.js (a page under /en or
-   /id that calls notFound()): what happened, the way back home or to the products, and the picture of the missing
-   page. */
+/* The 404 of every unknown URL (app/global-not-found.js): what happened, the way back home or to the products, and
+   the picture of the missing page. */
 export default function NotFoundView({ lang }) {
   const t = LOCALES[lang];
   const d = getDictionary(lang).notFound;
