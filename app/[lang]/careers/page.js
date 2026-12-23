@@ -1,10 +1,10 @@
-import { LOCALES } from '../../dictionaries/site.mjs';
 import { getDictionary } from '../../dictionaries/config.js';
 import { pageMetadata } from '../../lib/page-meta.js';
 import SitePage from '../../components/SitePage.jsx';
 // After SitePage, so rest.css comes after site.css and wins where both set a value.
 import '../../rest.css';
 import { ArtFrame, Close, Icon, plainHead, to } from '../../components/SiteParts.jsx';
+import { siteCopy } from '../../lib/site-copy.js';
 
 // The copy names a perk icon; `sparkles` is a generic-AI glyph, so the real-review perk shows a checked badge.
 const PERK_ICONS = { key: 'key-round', sparkles: 'badge-check' };
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }) {
 
 export default async function CareersPage({ params }) {
   const { lang } = await params;
-  const t = LOCALES[lang];
+  const t = siteCopy(lang);
   const d = getDictionary(lang).careers;
   const contact = to(lang, 'contact.html');
   const [a, b, c] = t.rest.careersDesks;

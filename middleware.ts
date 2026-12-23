@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-import { LOCALE_HEADER } from './app/_lib/locale-header.js';
 import { PAGE_SCRIPT_HASHES, STATIC_SCRIPT_HASHES } from './app/_lib/script-hashes.js';
 
 /**
@@ -51,17 +50,6 @@ export function languageRedirectUrl(requestUrl: URL, configuredOrigin: string | 
   return new URL(`${requestUrl.pathname}${requestUrl.search}`, origin);
 }
 
-/**
- * The request headers a page render receives, with the locale it renders in.
- * app/global-not-found.js gets no params, so this is how an unknown URL's 404
- * learns its language. Any incoming value is overwritten, never trusted.
- */
-export function withLocaleHeader(source: Headers, locale: Locale): Headers {
-  const headers = new Headers(source);
-  headers.set(LOCALE_HEADER, locale);
-  return headers;
-}
-
 /** www.efolusi.com serves nothing of its own: every page moves to the apex. */
 export function apexRedirectUrl(requestUrl: URL): URL | null {
   if (requestUrl.hostname !== 'www.efolusi.com') return null;
@@ -76,13 +64,13 @@ export function apexRedirectUrl(requestUrl: URL): URL | null {
 /**
  * The page CSP. script-src names the inline scripts a page may run in one of two ways:
  *
- * - A prerendered page (every page under /en and /id except the ones that read a setting per request) lists the
- *   sha256 of each of its inline scripts, read from the built HTML after the build (app/_lib/script-hashes.js,
+ * - A prerendered page (every page under /en and /id, the 404 of each language among them) lists the sha256 of each
+ *   of its inline scripts, read from the built HTML after the build (app/_lib/script-hashes.js,
  *   scripts/csp-hashes.mjs). The HTML is the same for every visitor, so nothing per request goes into it, and the
  *   Worker serves it from the build without rendering.
- * - Any other page (contact and privacy, which read the Turnstile and newsletter settings per request, the 404, and
- *   every page under `next dev`) gets a fresh nonce per request. Next reads the nonce from this header on the
- *   request and puts it on its own scripts; the site's two inline scripts are named by hash (STATIC_SCRIPT_HASHES).
+ * - Anything else (the metadata routes and public files, which run no script, and every page under `next dev`, where
+ *   the map is empty) gets a fresh nonce per request. Next reads the nonce from this header on the request and puts
+ *   it on its own scripts; the site's two inline scripts are named by hash (STATIC_SCRIPT_HASHES).
  *
  * No 'strict-dynamic': with it, browsers ignore the host list, and Cloudflare
  * injects its beacon as a parser-inserted <script> without a nonce, so the
@@ -109,15 +97,25 @@ function publicFiles(): Set<string> {
   return publicFileSet;
 }
 
+/** The pages under each language without it ('' is the home page, '/about'), listed by next.config.mjs at build time
+    from app/[lang] and parsed once. The 404 page is not among them: a request for it gets the 404 like any other
+    unknown URL. */
+const NOT_FOUND_PAGE = '/not-found';
+let pagePathSet: Set<string> | undefined;
+function isPage(path: string): boolean {
+  pagePathSet ??= new Set((JSON.parse(process.env.EFOLUSI_PAGE_PATHS ?? '[]') as string[]).filter((p) => p !== NOT_FOUND_PAGE));
+  return pagePathSet.has(path);
+}
+
 function newNonce(): string {
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
   return btoa(String.fromCharCode(...bytes));
 }
 
-/** Request headers for the render: the nonce (none for a prerendered page), the policy, and the locale when known. */
-function renderHeaders(source: Headers, nonce: string | null, policy: string, locale?: Locale): Headers {
-  const headers = locale ? withLocaleHeader(source, locale) : new Headers(source);
+/** Request headers for the render: the nonce (none for a prerendered page) and the policy. */
+function renderHeaders(source: Headers, nonce: string | null, policy: string): Headers {
+  const headers = new Headers(source);
   if (nonce) headers.set('x-nonce', nonce);
   else headers.delete('x-nonce');
   headers.set('Content-Security-Policy', policy);
@@ -140,15 +138,23 @@ export function pagePolicy(path: string): { nonce: string | null; policy: string
     (and its CSP) past the next deploy. Without it the build cache answers with s-maxage of a year. */
 const PAGE_CACHE_CONTROL = 'private, no-cache, no-store, max-age=0, must-revalidate';
 
-/** The page at `path` (after any rewrite): its render gets the policy, nonce and locale on the request, the reader
-    gets the policy on the response. */
-function servePage(request: NextRequest, path: string, locale?: Locale, rewrite?: URL): NextResponse {
+/** The page at `path` (after any rewrite): its render gets the policy and nonce on the request, the reader gets the
+    policy on the response. A rewrite to the 404 page carries status 404, which the Worker sends with the page it
+    serves from the build. */
+function servePage(request: NextRequest, path: string, rewrite?: URL, status?: number): NextResponse {
   const { nonce, policy } = pagePolicy(path);
-  const init = { request: { headers: renderHeaders(request.headers, nonce, policy, locale) } };
+  const init = { request: { headers: renderHeaders(request.headers, nonce, policy) }, ...(status ? { status } : {}) };
   const response = rewrite ? NextResponse.rewrite(rewrite, init) : NextResponse.next(init);
   response.headers.set('Content-Security-Policy', policy);
   if (!nonce) response.headers.set('Cache-Control', PAGE_CACHE_CONTROL);
   return response;
+}
+
+/** The prerendered 404 of `locale`, with status 404, for a URL no page claims. */
+function serveNotFound(request: NextRequest, locale: Locale): NextResponse {
+  const target = request.nextUrl.clone();
+  target.pathname = `/${locale}${NOT_FOUND_PAGE}`;
+  return servePage(request, target.pathname, target, 404);
 }
 
 export function middleware(request: NextRequest) {
@@ -164,10 +170,10 @@ export function middleware(request: NextRequest) {
   }
 
   // Remember the language the reader is actually in, including a manual switch.
-  const onLocalePath = /^\/(en|id)(\/|$)/.exec(pathname);
+  const onLocalePath = /^\/(en|id)(\/.*)?$/.exec(pathname);
   if (onLocalePath) {
     const current = onLocalePath[1] as Locale;
-    const response = servePage(request, pathname, current);
+    const response = isPage(onLocalePath[2] ?? '') ? servePage(request, pathname) : serveNotFound(request, current);
     if (request.cookies.get(COOKIE)?.value !== current) {
       response.cookies.set(COOKIE, current, {
         maxAge: COOKIE_MAX_AGE,
@@ -184,13 +190,14 @@ export function middleware(request: NextRequest) {
   const country = request.headers.get('cf-ipcountry');
   const locale: Locale = isLocale(stored) ? stored : country === 'ID' ? 'id' : 'en';
 
-  // A page path outside both locales has no page. Render the branded 404 in
-  // the reader's language (the URL stays as typed, the status stays 404).
+  // A path outside both locales: a page path (/products) shows that page in the reader's language; anything else gets
+  // the 404 of that language. The URL stays as typed.
   if (pathname !== '/') {
+    if (!isPage(pathname)) return serveNotFound(request, locale);
     // Same origin, path set on a copy: the Worker serves the rewrite itself.
     const target = request.nextUrl.clone();
     target.pathname = `/${locale}${pathname}`;
-    return servePage(request, target.pathname, locale, target);
+    return servePage(request, target.pathname, target);
   }
 
   const url = languageRedirectUrl(request.nextUrl, process.env.EFOLUSI_EXTERNAL_ORIGIN);
@@ -201,6 +208,7 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Every page and the global 404 need the CSP; built assets and API routes do not.
+  // Every page and every 404 need the CSP; built assets and API routes do not (app/global-not-found.js answers an
+  // unknown path under them).
   matcher: ['/((?!_next/static|_next/image|api/).*)'],
 };

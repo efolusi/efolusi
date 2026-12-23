@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 
+import nextConfig from '../next.config.mjs';
+
+// next.config.mjs lists the pages at build time and hands the list to middleware through env.
+process.env.EFOLUSI_PAGE_PATHS = nextConfig.env.EFOLUSI_PAGE_PATHS;
+
 /* The CSP of a prerendered page, as the built middleware has it once scripts/csp-hashes.mjs has filled the map: the
    page's own inline scripts by hash, no nonce, every other directive as on a page rendered per request. */
 const ABOUT = ["'sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='", "'sha256-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB='"];
@@ -8,7 +13,7 @@ vi.mock('../app/_lib/script-hashes.js', async (original) => ({
   ...(await original()),
   PAGE_SCRIPT_HASHES: { '/en/about': ABOUT, '/en/products': ["'sha256-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC='"] }
 }));
-const { middleware } = await import('../middleware');
+const { middleware, pagePolicy } = await import('../middleware');
 
 const csp = (res) => res.headers.get('content-security-policy') ?? '';
 const scriptSrc = (policy) => /script-src ([^;]*)/.exec(policy)?.[1] ?? '';
@@ -39,7 +44,7 @@ describe('the CSP of a prerendered page', () => {
     expect(others(csp(get('/en/about')))).toBe(others(csp(get('/en/contact'))));
   });
 
-  it('gives a page rendered per request (contact, the 404) a fresh nonce', () => {
+  it('gives a page the map does not name (here contact, privacy and the 404) a fresh nonce', () => {
     for (const path of ['/en/contact', '/id/privacy', '/en/nope']) expect(scriptSrc(csp(get(path))), path).toMatch(/'nonce-[A-Za-z0-9+/=]{24}'/);
   });
 
@@ -49,7 +54,12 @@ describe('the CSP of a prerendered page', () => {
     expect(scriptSrc(csp(res))).toContain("'sha256-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC='");
   });
 
-  it('gives a path that only looks like a page key (__proto__) the nonce policy', () => {
-    expect(scriptSrc(csp(get('/__proto__')))).toMatch(/'nonce-/);
+  it('gives a path that only names a property every object has (__proto__, constructor) the nonce policy', () => {
+    // Called directly: middleware itself only looks up paths that start with '/', which no such property does.
+    for (const path of ['__proto__', 'constructor', 'toString', 'hasOwnProperty']) {
+      const { nonce, policy } = pagePolicy(path);
+      expect(nonce, path).toMatch(/^[A-Za-z0-9+/=]{24}$/);
+      expect(scriptSrc(policy), path).toContain(`'nonce-${nonce}'`);
+    }
   });
 });

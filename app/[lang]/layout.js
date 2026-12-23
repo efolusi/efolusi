@@ -5,9 +5,9 @@ import '../chrome.css';
 import { notFound } from 'next/navigation';
 import { themeInitScript } from '@efolusi/meridian/theme';
 import { getDictionary, locales } from '../dictionaries/config.js';
-import { LOCALES } from '../dictionaries/site.mjs';
 import { RELEASE_SHA } from '../lib/release.js';
 import { productById } from '../lib/products.js';
+import { siteCopy } from '../lib/site-copy.js';
 
 const siteUrl = 'https://efolusi.com';
 
@@ -30,7 +30,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { lang } = await params;
   const d = getDictionary(lang);
-  const { title, desc: description } = LOCALES[lang].home;
+  const { title, desc: description } = siteCopy(lang).home;
 
   return {
     metadataBase: new URL(siteUrl),

@@ -17,9 +17,9 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
 const ENTRANCE = (await import('../app/components/SitePage.jsx')).ENTRANCE;
 
-/** Every source file a page under /en or /id renders from: the [lang] tree and the shared components. */
+/** Every source file a page or a 404 renders from: the [lang] tree, the global 404 and the shared components. */
 function renderPathFiles() {
-  const files = [];
+  const files = ['app/global-not-found.js'];
   const walk = (dir) => {
     for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
       const path = `${dir}/${entry.name}`;
@@ -31,23 +31,21 @@ function renderPathFiles() {
   return files;
 }
 
-describe('the pages under /en and /id render at build time', () => {
-  it('no file a page renders from reads the request headers or cookies', () => {
+describe('every page under /en and /id renders at build time, the 404s among them', () => {
+  it('no file a page or a 404 renders from reads the request headers or cookies', () => {
     const readers = renderPathFiles().filter((file) => /from ['"]next\/headers['"]/.test(read(file)));
     expect(readers).toEqual([]);
   });
 
-  it('only contact and privacy ask for a request (they read the Turnstile and newsletter settings per request)', () => {
-    const perRequest = renderPathFiles().filter((file) => /\bconnection\(\)/.test(read(file)));
-    expect(perRequest.sort()).toEqual(['app/[lang]/contact/page.js', 'app/[lang]/privacy/page.js']);
+  it('no page asks for a request: contact and privacy show the build\'s answers for Turnstile and the newsletter', () => {
+    const perRequest = renderPathFiles().filter((file) => /\bconnection\(\)|from ['"]next\/server['"]/.test(read(file)));
+    expect(perRequest).toEqual([]);
   });
 
-  it('expects every other page in both languages in the prerender output', () => {
+  it('expects all 34 pages in the prerender output: 16 pages and the 404, in both languages', () => {
     const pages = expectedPages(join(root, 'app'));
-    expect(pages).toContain('/en');
-    expect(pages).toContain('/id/newsletter/confirmed');
-    expect(pages).not.toContain('/en/contact');
-    expect(pages.length).toBe(28);
+    for (const path of ['/en', '/id/newsletter/confirmed', '/en/contact', '/id/privacy', '/en/not-found', '/id/not-found']) expect(pages).toContain(path);
+    expect(pages.length).toBe(34);
   });
 });
 
