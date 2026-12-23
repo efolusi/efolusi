@@ -9,12 +9,12 @@ import { composeLegal } from '../lib/legal-compose.js';
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' };
 const PAGE_META_LINE = `${ENTITY} · Terakhir diperbarui 28 November 2026`;
-const TRUST_META_LINE = `${ENTITY} · Terakhir diperbarui 23 Desember 2026`;
+const TRUST_META_LINE = `${ENTITY} · Terakhir diperbarui 24 Desember 2026`;
 const DRAFT = '**Draf: belum ditinjau hukum dan belum berlaku.**';
 
 export const terms = composeLegal(baseTerms, {
   links: LINKS,
-  updated: '2026-12-20',
+  updated: '2026-12-24',
   meta: {
     title: 'Ketentuan layanan · Efolusi',
     description: 'Ketentuan untuk produk Efolusi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, akun Efolusi, Komando, dan Efolusi Pay.'
@@ -59,7 +59,7 @@ export const terms = composeLegal(baseTerms, {
       blocks: [
         'Komando adalah satu command line open source untuk server, database, cache, antrean, storage, cluster, dan VPN. Lisensinya GNU Affero General Public License versi 3 (AGPL-3.0). Anda dan agen AI Anda menjalankannya di komputer Anda sendiri, jadi bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya.',
         'Kata sandi tersimpan di vault terenkripsi, dan tidak ada perintah komando yang menampilkannya kepada agen AI; program yang berjalan sebagai pengguna Anda sendiri tetap bisa membaca kunci vault itu (dokumentasi komando, Settings, Limits).',
-        'Aplikasi Komando untuk Mac, iPhone, dan iPad sedang diuji dan belum tersedia untuk publik. Tidak ada aplikasi web.',
+        'Aplikasi Komando untuk Mac, iPhone, dan iPad segera hadir; ketentuan ini akan berlaku untuknya saat aplikasi itu dirilis. Tidak ada aplikasi web.',
         'Pakai Komando hanya pada server dan layanan milik Anda atau yang boleh Anda kelola. Situsnya adalah [komando.efolusi.com](https://komando.efolusi.com).'
       ]
     },
@@ -87,7 +87,7 @@ export const terms = composeLegal(baseTerms, {
         'Bagian ini memuat ketentuan Efolusi Pay, layanan pembayaran untuk produk dan merchant Efolusi. Dalam bagian ini, "Ketentuan ini" dan "dokumen ini" berarti ketentuan Efolusi Pay yang menyusul.',
         `${DRAFT} Dokumen ini mengatur pemakaian Pay ("Layanan") oleh produk/merchant ("Anda") milik Efolusi.`,
         { h3: 'Penerimaan', id: 'pay-acceptance' },
-        'Dengan mengakses atau memakai Layanan, Anda menyetujui Ketentuan ini beserta [Privacy Policy](/{lang}/privacy#pay), [DPA](/{lang}/dpa), dan [AUP](/{lang}/aup) yang menjadi bagian tak terpisahkan.',
+        'Dengan mengakses atau memakai Layanan, Anda menyetujui Ketentuan ini beserta [Privacy Policy](/{lang}/privacy#pay), DPA, dan AUP yang menjadi bagian tak terpisahkan.',
         { h3: 'Layanan', id: 'pay-service' },
         'Pay adalah orkestrasi pembayaran: satu API dan satu webhook untuk banyak payment gateway, dengan ledger internal per produk. Pay bukan bank dan bukan penyimpan dana nasabah kecuali sejauh diizinkan hukum yang berlaku.',
         { h3: 'Kewajiban Anda', id: 'pay-obligations' },
@@ -95,7 +95,7 @@ export const terms = composeLegal(baseTerms, {
           ul: [
             'Menjaga kerahasiaan api_key dan webhook_secret.',
             'Mematuhi aturan tiap payment gateway dan hukum yang berlaku.',
-            'Tidak memakai Layanan untuk aktivitas terlarang (lihat [AUP](/{lang}/aup)).'
+            'Tidak memakai Layanan untuk aktivitas terlarang (lihat AUP).'
           ]
         },
         { h3: 'Biaya', id: 'pay-fees' },
@@ -118,7 +118,7 @@ export const terms = composeLegal(baseTerms, {
         { h3: 'Perubahan', id: 'pay-changes' },
         'Kami dapat memperbarui Ketentuan ini; perubahan material diberitahukan sebelum berlaku.',
         { h3: 'Hukum yang berlaku', id: 'pay-law' },
-        'Tunduk pada hukum Republik Indonesia. **Catatan §10: status PJP (Bank Indonesia) wajib divalidasi legal sebelum go-live.**'
+        'Tunduk pada hukum Republik Indonesia.'
       ]
     }
   ]
@@ -126,7 +126,7 @@ export const terms = composeLegal(baseTerms, {
 
 export const privacy = composeLegal(basePrivacy, {
   links: LINKS,
-  updated: '2026-12-23',
+  updated: '2026-12-24',
   meta: {
     title: 'Pemberitahuan privasi · Efolusi',
     description: 'Cara PT Efolusi Dunia Teknologi menangani data pribadi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, akun Efolusi, Komando, dan Efolusi Pay.'
@@ -225,7 +225,7 @@ export const privacy = composeLegal(basePrivacy, {
             'Cloudflare, yang melayani kedua situs, dan pemeriksaan Turnstile-nya bisa memasang cookie sendiri untuk melindungi situs dari bot dan penyalahgunaan.'
           ]
         },
-        'Kebijakan cookie Efolusi Pay ada di halamannya sendiri: [Kebijakan cookie Efolusi Pay](/{lang}/cookie).'
+        'Kebijakan cookie Efolusi Pay ada di halamannya sendiri: Kebijakan cookie Efolusi Pay.'
       ]
     },
     {
@@ -245,11 +245,11 @@ export const privacy = composeLegal(basePrivacy, {
         { h3: 'Notifikasi kebocoran', id: 'pay-breach' },
         'Insiden yang berdampak diberitahukan ke otoritas dan subjek data **≤ 3×24 jam** sesuai UU PDP.',
         { h3: 'Pemrosesan oleh pihak ketiga', id: 'pay-third-parties' },
-        'Payment gateway dan sub-processor memproses data sesuai [DPA](/{lang}/dpa); daftar sub-processor tersedia di [halaman kepercayaan](/{lang}/trust#sub-processors).',
+        'Payment gateway dan sub-processor memproses data sesuai DPA; daftar sub-processor tersedia di [halaman kepercayaan](/{lang}/trust#sub-processors).',
         { h3: 'Transfer lintas negara', id: 'pay-transfers' },
         'Transfer dilakukan dengan pelindungan yang memadai sesuai UU PDP dan GDPR.',
         { h3: 'Kontak', id: 'pay-contact' },
-        `Pertanyaan privasi: ${EMAIL}. **Catatan §10: konsultasi legal wajib sebelum go-live.**`
+        `Pertanyaan privasi: ${EMAIL}.`
       ]
     }
   ]
@@ -470,7 +470,7 @@ export const trust = {
             ]
           }
         },
-        'Daftar dapat berubah; perubahan material diberitahukan sesuai [DPA](/{lang}/dpa). Halaman kepercayaan ini bersifat ringkasan, bukan pengganti dokumen legal.'
+        'Daftar dapat berubah; perubahan material diberitahukan sesuai DPA. Halaman kepercayaan ini bersifat ringkasan, bukan pengganti dokumen legal.'
       ]
     },
     contact
