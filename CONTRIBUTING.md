@@ -11,13 +11,13 @@ Thanks for your interest in the Efolusi site. This repository holds the marketin
 ## Working locally
 
 ```bash
-npm install
-npm run dev        # Next.js dev server on :3000
-npm run build      # production build check
-npm run preview    # build and serve in the Cloudflare workerd runtime
+pnpm install
+pnpm dev           # Next.js dev server on :3000
+pnpm build         # production build check
+pnpm preview       # build and serve in the Cloudflare workerd runtime
 ```
 
-CI runs `npm run build` and the OpenNext Cloudflare build on every pull request; both must pass.
+CI runs `pnpm build` and the OpenNext Cloudflare build on every pull request; both must pass.
 
 ## License
 

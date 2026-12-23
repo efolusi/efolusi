@@ -368,3 +368,125 @@ describe('the legend of a picture on a phone', () => {
     expect(legends).toBeGreaterThanOrEqual(16);
   });
 });
+
+describe('the draft legal documents of Efolusi Pay', () => {
+  /* The four drafts say "not yet in effect" in their first line. Their pages stay reachable by address, but no search
+     engine or AI reader is pointed at them and no page links to one. */
+  const DRAFT_LINK = /href="(?:https:\/\/efolusi\.com)?\/(?:en|id)\/(?:dpa|sla|aup|cookie)(?:[#"?])/;
+
+  it('are the dpa, sla, aup and cookie pages', async () => {
+    const { LEGAL_DRAFTS } = await import('../app/lib/legal-drafts.js');
+    expect(LEGAL_DRAFTS).toEqual(['dpa', 'sla', 'aup', 'cookie']);
+  });
+
+  it('stand neither in the sitemap nor in llms.txt; terms, privacy and trust do', async () => {
+    const urls = sitemap().map((entry) => entry.url);
+    for (const lang of ['en', 'id']) {
+      for (const kind of ['dpa', 'sla', 'aup', 'cookie']) expect(urls).not.toContain(`https://efolusi.com/${lang}/${kind}`);
+      for (const kind of ['terms', 'privacy', 'trust']) expect(urls).toContain(`https://efolusi.com/${lang}/${kind}`);
+    }
+    const { GET } = await import('../app/llms.txt/route.js');
+    const body = await GET().text();
+    expect(body).not.toMatch(/efolusi\.com\/(en|id)\/(dpa|sla|aup|cookie)\b/);
+    expect(body).toContain('- https://efolusi.com/en/trust:');
+  });
+
+  it('carry noindex, and the documents in effect do not', async () => {
+    const { legalMetadata } = await import('../app/lib/page-meta.js');
+    for (const lang of ['en', 'id']) {
+      for (const kind of ['dpa', 'sla', 'aup', 'cookie']) {
+        expect((await legalMetadata(kind, Promise.resolve({ lang }))).robots, `${lang} ${kind}`).toEqual({ index: false, follow: true });
+      }
+      for (const kind of ['terms', 'privacy', 'trust']) {
+        expect((await legalMetadata(kind, Promise.resolve({ lang }))).robots, `${lang} ${kind}`).toBeUndefined();
+      }
+    }
+  });
+
+  it('are linked from no page, and their pages still render their text', () => {
+    for (const [url, page] of Object.entries(html)) {
+      const own = url.match(/\/(en|id)\/(dpa|sla|aup|cookie)$/);
+      // A draft page links its twin in the other language through the language switch; nothing else.
+      const links = [...page.matchAll(new RegExp(DRAFT_LINK.source, 'g'))].map((m) => m[0]).filter((m) => !own || !m.includes(`/${own[1] === 'en' ? 'id' : 'en'}/${own[2]}`));
+      expect(links, url).toEqual([]);
+    }
+    expect(text(html['/en/dpa'])).toContain('Draft: pending legal review and not yet in effect.');
+    expect(text(html['/id/cookie'])).toContain('Draf: belum ditinjau hukum dan belum berlaku.');
+  });
+
+  it.each(['en', 'id'])('keep their place on the security page (%s) as cards marked coming soon, without a link', (lang) => {
+    const pay = html[`/${lang}/security`].match(/<section[^>]*id="pay"[\s\S]*?<\/section>/)[0];
+    expect(pay.match(/<a class="tier lift"/g)).toHaveLength(1);
+    expect(pay.match(/<div class="tier">/g)).toHaveLength(4);
+    expect(pay.match(/badge-soon/g)).toHaveLength(4);
+  });
+});
+
+describe('the product facts on the products page', () => {
+  /* Read on 2026-12-24 from each repository's README and release assets, sgnd/homebrew-tap and sgnd/scoop-bucket:
+     Homebrew has trady, kongkow and cuwan; Scoop has trady, kongkow and toolips; Cuwan ships no Windows build. */
+  const card = (lang, id) => html[`/${lang}/products`].match(new RegExp(`<a class="card pcard" id="${id}"[\\s\\S]*?</a>`))[0];
+
+  it.each([
+    ['trady', 'Installs with Homebrew, Scoop or the install script', 'Dipasang dengan Homebrew, Scoop, atau skrip instal'],
+    ['kongkow', 'Installs with Homebrew, Scoop or the install script', 'Dipasang dengan Homebrew, Scoop, atau skrip instal'],
+    ['toolips', 'Installs with Scoop or the install script', 'Dipasang dengan Scoop atau skrip instal'],
+    ['cuwan', 'Installs with Homebrew or the install script', 'Dipasang dengan Homebrew atau skrip instal'],
+  ])('%s says how it installs, in both languages', (id, en, idText) => {
+    expect(text(card('en', id))).toContain(en);
+    expect(text(card('id', id))).toContain(idText);
+  });
+
+  it('zoyya names Linux alone as its platform, as its release ships only for Linux', () => {
+    for (const lang of ['en', 'id']) expect(card(lang, 'zoyya'), lang).toMatch(/<p class="t-label row-8"><svg[^>]*>[\s\S]*?<\/svg>Linux<\/p>/);
+  });
+
+  it('shows no install line for a product whose install methods were not read', () => {
+    for (const id of ['komando', 'cops', 'zoyya']) expect(text(card('en', id)), id).not.toContain('Installs with');
+  });
+
+  it.each([
+    ['trady', 'macOS, Linux and Windows', 'macOS, Linux, dan Windows'],
+    ['kongkow', 'macOS, Linux and Windows', 'macOS, Linux, dan Windows'],
+    ['toolips', 'macOS, Linux and Windows', 'macOS, Linux, dan Windows'],
+    ['cuwan', 'macOS and Linux', 'macOS dan Linux'],
+    ['zoyya', 'Linux', 'Linux'],
+  ])('%s names the systems its release ships for', (id, en, idText) => {
+    expect(text(card('en', id))).toContain(en);
+    expect(text(card('id', id))).toContain(idText);
+  });
+
+  it('describes what is built and calls the rest of the scope "coming soon"', () => {
+    const en = text(html['/en/products']);
+    expect(en).toContain('Give Trady a long recording and it finds the minutes worth sharing');
+    expect(text(html['/en'])).toContain('Cuts long recordings into short captioned clips');
+    expect(en).toContain('Clips from YouTube and TikTok, and sharing through Kongkow, are coming soon.');
+    expect(en).toContain('publish it to Telegram, Mastodon, Bluesky and a folder.');
+    expect(en).toContain('job boards, your feed and your DMs are coming soon.');
+    expect(en).toContain('hash files and check TLS, HTTP, DNS and email records');
+    expect(en).toContain('More everyday internet tools are coming soon.');
+    expect(en).toContain('Blocking, macOS and Windows are coming soon, and so are file system watch and device management for Windows, Android, iOS, Mac and Linux.');
+    expect(en).not.toMatch(/allow or deny each one/);
+    expect(en).not.toMatch(/turns what you say|every network you use/i);
+    expect(text(card('en', 'glamor').replace('<a class="card pcard" id="glamor"', ''))).toContain('Mac, iPhone and iPad');
+  });
+});
+
+describe('the utility heading of the token page', () => {
+  /* Seen 2026-12-23: the heading said utility is documented "before it ships" while its lead says it shows up "once
+     it's live". The heading now agrees with the lead. */
+  it.each([['en', 'Utility, documented when it ships.'], ['id', 'Utilitas, didokumentasikan saat dirilis.']])('%s', (lang, heading) => {
+    expect(html[`/${lang}/token`]).toContain(`id="utility-h">${heading}</h2>`);
+    expect(html[`/${lang}/token`]).not.toMatch(/before it ships|sebelum dirilis/);
+  });
+});
+
+describe('the home hero on a tall window', () => {
+  /* Seen at 1440 x 1500: the hero filled the whole window height and its heading started about 600 px down. It fills
+     the first screen up to 780 px, as the product sites do, and the next section follows. */
+  it('caps its height at 780 px and keeps it automatic on a phone', () => {
+    const css = readFileSync(new URL('../app/site.css', import.meta.url), 'utf8');
+    expect(css).toContain('.hero{padding-block:72px 96px;min-height:min(calc(100svh - 72px),780px);');
+    expect(css).toContain('.hero{min-height:auto;padding-block:40px 64px}');
+  });
+});

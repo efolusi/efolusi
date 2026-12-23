@@ -1,4 +1,5 @@
 import { getDictionary } from '../dictionaries/config.js';
+import { LEGAL_DRAFTS } from './legal-drafts.js';
 
 const siteUrl = 'https://efolusi.com';
 
@@ -20,13 +21,15 @@ export function socialMeta(lang, path, title, description) {
   };
 }
 
-/* Metadata of one legal document (terms, privacy, dpa, sla, aup, cookie, trust): title, canonical, hreflang. */
+/* Metadata of one legal document (terms, privacy, dpa, sla, aup, cookie, trust): title, canonical, hreflang, and
+   noindex on a draft (legal-drafts.js). */
 export async function legalMetadata(kind, params) {
   const { lang } = await params;
   const { meta } = getDictionary(lang)[kind];
   return {
     title: meta.title,
     description: meta.description,
+    ...(LEGAL_DRAFTS.includes(kind) ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical: `/${lang}/${kind}`,
       languages: { en: `/en/${kind}`, id: `/id/${kind}`, 'x-default': `/en/${kind}` }

@@ -7,20 +7,23 @@ export const STATUS = 'https://stats.uptimerobot.com/SrVLCmD6V7';
 export const TOKEN = '0xb61a09e93b4f14585e9afbac3adaea626f25fb07';
 
 // The release tag of each product is read from GitHub at build time (app/lib/latest-releases.mjs); none shows "Coming soon".
+// `holder`: who holds the code and the name. 'person' for an open-source command line, made, held and published by its
+// author in person (the terms, the footer and the about page say so); 'company' for an app-only product and the design
+// systems, held by PT Efolusi Dunia Teknologi. The JSON-LD (app/lib/structured-data.js) and llms.txt follow it.
 export const PRODUCTS = [
-  { id: 'komando', name: 'Komando', mark: 'komando', group: 'security', href: 'https://komando.efolusi.com', icon: 'server' },
-  { id: 'cops', name: 'cops', mark: 'cops', group: 'security', href: 'https://cops.efolusi.com', icon: 'shield-check' },
-  { id: 'zoyya', name: 'zoyya', mark: 'zoyya', group: 'security', href: 'https://zoyya.efolusi.com', icon: 'network' },
-  { id: 'trady', name: 'Trady', mark: 'trady', group: 'content', href: 'https://trady.efolusi.com', icon: 'mic' },
-  { id: 'kongkow', name: 'Kongkow', mark: 'kongkow', group: 'content', href: 'https://kongkow.efolusi.com', icon: 'send' },
-  { id: 'toolips', name: 'Toolips', mark: 'toolips', group: 'content', href: 'https://toolips.efolusi.com', icon: 'files' },
-  { id: 'cuwan', name: 'Cuwan', mark: 'cuwan', group: 'experiments', href: 'https://cuwan.efolusi.com', icon: 'chart-candlestick' },
-  { id: 'serv', name: 'serv', mark: 'serv', group: 'experiments', href: 'https://github.com/sgnd/serv', icon: 'database', source: true },
-  { id: 'kidstream', name: 'Kidstream', mark: null, group: 'app', href: null, icon: 'play' },
-  { id: 'meridian', name: 'Meridian', mark: 'meridian', group: 'blocks', href: 'https://meridian.efolusi.com', icon: 'layers' },
-  { id: 'glamor', name: 'Glamor', mark: 'glamor', group: 'blocks', href: 'https://github.com/efolusi/glamor', icon: 'smartphone', source: true },
-  { id: 'design-tokens', name: 'Design Tokens', mark: 'design-tokens', group: 'blocks', href: 'https://github.com/efolusi/design-tokens', icon: 'sliders-horizontal', source: true },
-  { id: 'studio', name: 'Studio', mark: null, group: 'blocks', href: null, icon: 'layout-dashboard' },
+  { id: 'komando', name: 'Komando', mark: 'komando', group: 'security', href: 'https://komando.efolusi.com', icon: 'server', holder: 'person' },
+  { id: 'cops', name: 'cops', mark: 'cops', group: 'security', href: 'https://cops.efolusi.com', icon: 'shield-check', holder: 'person' },
+  { id: 'zoyya', name: 'zoyya', mark: 'zoyya', group: 'security', href: 'https://zoyya.efolusi.com', icon: 'network', holder: 'person' },
+  { id: 'trady', name: 'Trady', mark: 'trady', group: 'content', href: 'https://trady.efolusi.com', icon: 'mic', holder: 'person' },
+  { id: 'kongkow', name: 'Kongkow', mark: 'kongkow', group: 'content', href: 'https://kongkow.efolusi.com', icon: 'send', holder: 'person' },
+  { id: 'toolips', name: 'Toolips', mark: 'toolips', group: 'content', href: 'https://toolips.efolusi.com', icon: 'files', holder: 'person' },
+  { id: 'cuwan', name: 'Cuwan', mark: 'cuwan', group: 'experiments', href: 'https://cuwan.efolusi.com', icon: 'chart-candlestick', holder: 'person' },
+  { id: 'serv', name: 'serv', mark: 'serv', group: 'experiments', href: 'https://github.com/sgnd/serv', icon: 'database', source: true, holder: 'person' },
+  { id: 'kidstream', name: 'Kidstream', mark: null, group: 'app', href: null, icon: 'play', holder: 'company' },
+  { id: 'meridian', name: 'Meridian', mark: 'meridian', group: 'blocks', href: 'https://meridian.efolusi.com', icon: 'layers', holder: 'company' },
+  { id: 'glamor', name: 'Glamor', mark: 'glamor', group: 'blocks', href: 'https://github.com/efolusi/glamor', icon: 'smartphone', source: true, holder: 'company' },
+  { id: 'design-tokens', name: 'Design Tokens', mark: 'design-tokens', group: 'blocks', href: 'https://github.com/efolusi/design-tokens', icon: 'sliders-horizontal', source: true, holder: 'company' },
+  { id: 'studio', name: 'Studio', mark: null, group: 'blocks', href: null, icon: 'layout-dashboard', holder: 'company' },
 ];
 
 /* What the newest GitHub release of each command line carries to check it by, read from its release assets and the
@@ -36,6 +39,25 @@ export const RELEASE_CHECKS = {
   toolips: { signed: true },
   cuwan: { signed: true },
 };
+
+/* How each command line installs besides its install script, read from each repository's README, the formulas of
+   sgnd/homebrew-tap and the manifests of sgnd/scoop-bucket on 2026-12-24. The products page builds its install line
+   from this list (installLine), so the line and the facts cannot drift apart. */
+export const INSTALLS = {
+  trady: ['Homebrew', 'Scoop'],
+  kongkow: ['Homebrew', 'Scoop'],
+  toolips: ['Scoop'],
+  cuwan: ['Homebrew'],
+};
+
+/** "Installs with Homebrew, Scoop or the install script" / "Dipasang dengan Homebrew, Scoop, atau skrip instal", or
+    null for a product not in INSTALLS. */
+export function installLine(id, lang) {
+  if (!INSTALLS[id]) return null;
+  const script = lang === 'id' ? 'skrip instal' : 'the install script';
+  const list = new Intl.ListFormat(lang === 'id' ? 'id' : 'en-GB', { type: 'disjunction' }).format([...INSTALLS[id], script]);
+  return lang === 'id' ? `Dipasang dengan ${list}` : `Installs with ${list}`;
+}
 
 /** The names of the products that sign their checksums, as a list in `lang` ("A, B and C" / "A, B, dan C"). */
 export function signedProducts(lang) {
@@ -60,11 +82,11 @@ const en = {
   p: {
     komando: { short: 'Servers, databases, clusters, VPNs and secrets behind one safe command line.', long: 'One command line in front of your servers, databases, caches, queues, storage, clusters and VPNs. You and your AI agent use the same commands; passwords stay in an encrypted vault the agent never sees.', plat: 'macOS, Linux and Windows' },
     cops: { short: 'Security checks of your code, secrets, dependencies and infrastructure.', long: 'One scanner that checks code, secrets, dependencies and infrastructure from the inside, and tests running apps from the outside. It reads the rule formats of the tools you already use.', plat: 'macOS, Linux and Windows' },
-    zoyya: { short: 'A firewall per program: see which program connects where, then allow or deny it.', long: 'A host firewall that shows which program opens which connection, proves which program it really is, and lets you allow or deny each one.', plat: 'macOS, Linux and Windows' },
-    trady: { short: 'Turns what you say into posts, on your own machine.', long: 'Speak or record once, and Trady turns it into posts and short clips. It runs on your own machine, so your recordings stay there.', plat: 'Command line' },
-    kongkow: { short: 'Draft, schedule and publish your social posts from one command.', long: 'Write a post once, schedule it, and publish it to every network you use. The schedule runs on your own machine.', plat: 'Command line' },
-    toolips: { short: 'PDFs, images and QR codes, handled on your own computer.', long: 'Merge, convert and compress PDFs and images, and make QR codes, without uploading a file to a website you do not know.', plat: 'Command line' },
-    cuwan: { short: 'Grid trading bots that run on your own machine, with your own exchange keys.', long: 'Run grid trading bots on crypto exchanges from your own machine. Your exchange keys never leave it. The only trading product we make.', plat: 'Command line' },
+    zoyya: { short: 'See which program connects where, on Linux. Blocking per program is coming soon.', long: 'A host firewall that shows which program opens which connection and proves which program it really is. Blocking, macOS and Windows are coming soon, and so are file system watch and device management for Windows, Android, iOS, Mac and Linux.', plat: 'Linux' },
+    trady: { short: 'Cuts long recordings into short captioned clips, on your own machine.', long: 'Give Trady a long recording and it finds the minutes worth sharing, cuts them and burns in captions on your own machine, without uploading anything. Clips from YouTube and TikTok, and sharing through Kongkow, are coming soon.', plat: 'macOS, Linux and Windows' },
+    kongkow: { short: 'Draft, schedule and publish your social posts from one command.', long: 'Write a post once, schedule it, and publish it to Telegram, Mastodon, Bluesky and a folder. The schedule runs on your own machine. Facebook, Instagram, X, Threads, LinkedIn, job boards, your feed and your DMs are coming soon.', plat: 'macOS, Linux and Windows' },
+    toolips: { short: 'PDFs, images, QR codes, checksums and web checks, on your own computer.', long: 'Merge, convert and compress PDFs and images, make QR codes, hash files and check TLS, HTTP, DNS and email records, without uploading a file. More everyday internet tools are coming soon.', plat: 'macOS, Linux and Windows' },
+    cuwan: { short: 'Grid trading bots that run on your own machine, with your own exchange keys.', long: 'Run grid trading bots on crypto exchanges from your own machine. Your exchange keys never leave it. The only trading product we make.', plat: 'macOS and Linux' },
     serv: { short: 'Apps, databases and queues on a chain of nodes instead of one server.', long: 'Run apps, databases, key-value stores and queues on a chain of nodes instead of one always-on server. Every app stops at the same step limit on every node.', plat: 'Open source' },
     kidstream: { short: 'Videos for children from a list their parents approve, in a player of its own.', long: 'Parents pick the videos; children watch them in a player that stays inside that list.', plat: 'iPhone, iPad and Android' },
     meridian: { short: 'The web design system: React components and tokens on npm.', long: 'React components, tokens and icons for every Efolusi website, published on npm as @efolusi/meridian.', plat: 'Web, React' },
@@ -94,7 +116,7 @@ const en = {
     linesLead: 'Each line is three products that cover one job from start to end. Each runs on your machine and keeps your keys there.',
     chains: {
       security: [['cops', 'Finds the flaw'], ['komando', 'Fixes it on the server'], ['zoyya', 'Watches each connection']],
-      content: [['trady', 'Makes the post'], ['toolips', 'Prepares the files'], ['kongkow', 'Schedules and publishes']],
+      content: [['trady', 'Cuts the clip'], ['toolips', 'Prepares the files'], ['kongkow', 'Schedules and publishes']],
     },
     together: 'The products working together',
     moreH: 'More products and the design systems behind them',
@@ -131,9 +153,9 @@ const en = {
     closeLead: 'Partnerships, press, a question about a product, or just hello. A person reads every message.',
   },
   products: {
-    title: 'Products · Efolusi', desc: 'Every Efolusi product in five groups, each linked to its own site.',
+    title: 'Products · Efolusi', desc: 'Every Efolusi product in five groups (security and operations, content, experiments, an app, the design systems), what each does and where to find it.',
     crumb: 'Products', h1: 'Every Efolusi product, in five groups',
-    lead: 'Thirteen products and the platform under them. Each one links to its own site, with its docs, downloads and help.',
+    lead: 'Thirteen products and the platform under them. Each one links to its own site or its source on GitHub, or says when its site is coming.',
     jump: 'Jump to a group',
     platAccount: ['Efolusi account', 'One sign-in for every product: profile, security and subscriptions.', 'Sign in', 'https://my.efolusi.com'],
     platPay: ['Efolusi Pay', 'Billing for the paid apps and cloud. Its terms are part of the Efolusi terms.', 'Read the terms', `${LIVE}/en/terms#pay`],
@@ -141,7 +163,7 @@ const en = {
     priceLead: 'Every command line is free and open source. Paid apps and cloud add a window and a server around the same core.',
   },
   about: {
-    title: 'About · Efolusi', desc: 'PT Efolusi Dunia Teknologi is a software company in Indonesia that builds and runs its own products.',
+    title: 'About · Efolusi', desc: 'PT Efolusi Dunia Teknologi is a software company in Serang, Indonesia. It builds and runs its own products, and their command lines are open source.',
     crumb: 'About', h1: 'A software company from Indonesia that runs what it builds',
     lead: 'PT Efolusi Dunia Teknologi builds and runs its own products. Every tool we build makes heavy work light. We publish the command lines as open source and keep every product running.',
     art: { team: 'Our team in Indonesia', open: 'Open source on GitHub', run: 'Products we run ourselves', alt: 'Isometric drawing: two laptops send their work along paths to one shared repository on GitHub, and a path leads from it to a shelf with the marks of Komando, Kongkow and cops.' },
@@ -160,7 +182,7 @@ const en = {
     closeH: 'Work with us', closeLead: 'No role is open right now, but we read every message from people who build things that help.', closeCta: 'About working at Efolusi',
   },
   security: {
-    title: 'Security · Efolusi', desc: 'How Efolusi handles flaws, releases and data, and where to report a security problem.',
+    title: 'Security · Efolusi', desc: 'How Efolusi handles security flaws, release files and your data, how to report a flaw in private to security@efolusi.com, and the status of each service.',
     crumb: 'Security', h1: 'How Efolusi keeps your systems and data safe',
     lead: 'Our products touch servers, secrets and money. Here is how we handle flaws, releases and your data, and where to report a problem.',
     cta: 'Report a flaw', cta2: 'Read security.txt',
@@ -170,15 +192,15 @@ const en = {
     buildH: 'How we build',
     build: [['lock', 'Secrets stay encrypted', 'Komando keeps passwords and keys in an encrypted vault that an AI agent never sees.'], ['key-round', 'Ready for quantum computers', 'Our rule: key exchange and signatures use hybrid post-quantum methods (ML-KEM with X25519, ML-DSA) wherever the platform supports them.'], ['eye-off', 'Usage data is opt-in', 'Off by default, asked once in a terminal, never sent from agents or CI, and never with your IP address.'], ['globe', 'No trackers on our sites', 'Our websites use Cloudflare Web Analytics only: no cookies and no tracking of you from one site to another.'], ['package', 'Release files you can verify', `Command-line releases come from GitHub with checksums and a build attestation. ${signedProducts('en')} also sign their checksums.`], ['users', 'A second reader on every change', 'Every pull request is read by a reviewer who did not write it before it merges.']],
     payH: 'Efolusi Pay security', payLead: 'Efolusi Pay has its own controls, sub-processor list, agreements and policies.',
-    pay: [['shield', 'Security and trust', 'Controls and sub-processors', `${LIVE}/en/trust`], ['file-text', 'Data processing agreement', 'For business customers', `${LIVE}/en/dpa`], ['activity', 'Service level agreement', 'What we commit to', `${LIVE}/en/sla`], ['circle-alert', 'Acceptable use policy', 'What Efolusi Pay may not be used for', `${LIVE}/en/aup`], ['file', 'Cookie policy', 'Which cookies Efolusi Pay uses', `${LIVE}/en/cookie`]],
+    pay: [['shield', 'Security and trust', 'Controls and sub-processors', `${LIVE}/en/trust`], ['file-text', 'Data processing agreement', 'For business customers', null], ['activity', 'Service level agreement', 'What we commit to', null], ['circle-alert', 'Acceptable use policy', 'What Efolusi Pay may not be used for', null], ['file', 'Cookie policy', 'Which cookies Efolusi Pay uses', null]],
     statusH: 'Status of our services', statusLead: 'Every public service of Efolusi and its address. The status page checks them around the clock.', statusCta: 'Open the status page',
     cols: ['Service', 'Address', 'What it is'],
     services: [['efolusi.com', 'efolusi.com', 'This website'], ['Efolusi account', 'my.efolusi.com', 'Sign-in for every product'], ['Komando', 'komando.efolusi.com', 'Product site'], ['cops', 'cops.efolusi.com', 'Product site'], ['zoyya', 'zoyya.efolusi.com', 'Product site'], ['Toolips', 'toolips.efolusi.com', 'Product site'], ['Kongkow', 'kongkow.efolusi.com', 'Product site'], ['Trady', 'trady.efolusi.com', 'Product site'], ['Cuwan', 'cuwan.efolusi.com', 'Product site'], ['Meridian', 'meridian.efolusi.com', 'Design system docs']],
     legalH: 'Legal documents',
-    legal: [['Privacy notice', 'All products', `${LIVE}/en/privacy`], ['Privacy notice, Efolusi Pay part', 'Section on Efolusi Pay', `${LIVE}/en/privacy#pay`], ['Terms of service', 'All products', `${LIVE}/en/terms`], ['Terms of service, Efolusi Pay part', 'Section on Efolusi Pay', `${LIVE}/en/terms#pay`], ['Acceptable use policy', 'Efolusi Pay', `${LIVE}/en/aup`], ['Cookie policy', 'Efolusi Pay', `${LIVE}/en/cookie`]],
+    legal: [['Privacy notice', 'All products', `${LIVE}/en/privacy`], ['Privacy notice, Efolusi Pay part', 'Section on Efolusi Pay', `${LIVE}/en/privacy#pay`], ['Terms of service', 'All products', `${LIVE}/en/terms`], ['Terms of service, Efolusi Pay part', 'Section on Efolusi Pay', `${LIVE}/en/terms#pay`]],
   },
   contact: {
-    title: 'Contact · Efolusi', desc: 'Write to Efolusi: questions, partnerships, press and security reports.',
+    title: 'Contact · Efolusi', desc: 'Write to Efolusi at hi@efolusi.com about a question, a partnership or press, and report a security flaw in private to security@efolusi.com.',
     crumb: 'Contact', h1: 'Contact Efolusi',
     lead: 'Questions, partnerships, press, or just hello. A person reads every message.',
     art: { hi: 'hi@efolusi.com', sec: 'security@efolusi.com', alt: 'Isometric drawing: a laptop between two trays, one marked hi@efolusi.com for everything and one marked security@efolusi.com for security reports, with a path to each.' },
@@ -232,11 +254,11 @@ const id = {
   p: {
     komando: { short: 'Server, database, cluster, VPN, dan rahasia di balik satu command line yang aman.', long: 'Satu command line di depan server, database, cache, antrean, penyimpanan, cluster, dan VPN Anda. Anda dan agen AI Anda memakai perintah yang sama; kata sandi tetap di brankas terenkripsi yang tidak pernah dilihat agen.', plat: 'macOS, Linux, dan Windows' },
     cops: { short: 'Pemeriksaan keamanan kode, rahasia, dependensi, dan infrastruktur Anda.', long: 'Satu pemindai yang memeriksa kode, rahasia, dependensi, dan infrastruktur dari dalam, serta menguji aplikasi yang berjalan dari luar. Pemindai ini membaca format aturan alat yang sudah Anda pakai.', plat: 'macOS, Linux, dan Windows' },
-    zoyya: { short: 'Firewall per program: lihat program mana tersambung ke mana, lalu izinkan atau tolak.', long: 'Firewall host yang menunjukkan program mana membuka sambungan mana, membuktikan program itu yang sebenarnya, dan membiarkan Anda mengizinkan atau menolak tiap sambungan.', plat: 'macOS, Linux, dan Windows' },
-    trady: { short: 'Mengubah ucapan Anda menjadi unggahan, di komputer sendiri.', long: 'Bicara atau rekam sekali, lalu Trady mengubahnya menjadi unggahan dan klip pendek. Semuanya berjalan di komputer Anda, jadi rekaman tetap di sana.', plat: 'Command line' },
-    kongkow: { short: 'Tulis, jadwalkan, dan terbitkan unggahan media sosial dari satu perintah.', long: 'Tulis unggahan sekali, jadwalkan, lalu terbitkan ke setiap jaringan yang Anda pakai. Jadwalnya berjalan di komputer Anda sendiri.', plat: 'Command line' },
-    toolips: { short: 'PDF, gambar, dan kode QR, diolah di komputer sendiri.', long: 'Gabungkan, ubah, dan kecilkan PDF dan gambar, serta buat kode QR, tanpa mengunggah file ke situs yang tidak Anda kenal.', plat: 'Command line' },
-    cuwan: { short: 'Bot grid trading yang berjalan di komputer Anda, dengan kunci bursa Anda sendiri.', long: 'Jalankan bot grid trading di bursa kripto dari komputer Anda sendiri. Kunci bursa tidak pernah keluar dari sana. Satu-satunya produk trading kami.', plat: 'Command line' },
+    zoyya: { short: 'Lihat program mana tersambung ke mana, di Linux. Pemblokiran per program segera hadir.', long: 'Firewall host yang menunjukkan program mana membuka sambungan mana dan membuktikan program itu yang sebenarnya. Pemblokiran, macOS, dan Windows segera hadir, begitu pula pemantauan file system dan manajemen perangkat untuk Windows, Android, iOS, Mac, dan Linux.', plat: 'Linux' },
+    trady: { short: 'Memotong rekaman panjang menjadi klip pendek bertakarir, di komputer sendiri.', long: 'Berikan rekaman panjang, lalu Trady menemukan menit yang layak dibagikan, memotongnya, dan menambahkan takarir di komputer Anda, tanpa mengunggah apa pun. Klip dari YouTube dan TikTok, serta berbagi lewat Kongkow, segera hadir.', plat: 'macOS, Linux, dan Windows' },
+    kongkow: { short: 'Tulis, jadwalkan, dan terbitkan unggahan media sosial dari satu perintah.', long: 'Tulis unggahan sekali, jadwalkan, lalu terbitkan ke Telegram, Mastodon, Bluesky, dan folder. Jadwalnya berjalan di komputer Anda sendiri. Facebook, Instagram, X, Threads, LinkedIn, portal lowongan kerja, feed, dan DM Anda segera hadir.', plat: 'macOS, Linux, dan Windows' },
+    toolips: { short: 'PDF, gambar, kode QR, checksum, dan pemeriksaan web, di komputer sendiri.', long: 'Gabungkan, ubah, dan kecilkan PDF dan gambar, buat kode QR, hitung hash file, serta periksa TLS, HTTP, DNS, dan data DNS untuk email, tanpa mengunggah file. Alat internet sehari-hari lainnya segera hadir.', plat: 'macOS, Linux, dan Windows' },
+    cuwan: { short: 'Bot grid trading yang berjalan di komputer Anda, dengan kunci bursa Anda sendiri.', long: 'Jalankan bot grid trading di bursa kripto dari komputer Anda sendiri. Kunci bursa tidak pernah keluar dari sana. Satu-satunya produk trading kami.', plat: 'macOS dan Linux' },
     serv: { short: 'Aplikasi, database, dan antrean di rantai node, bukan di satu server.', long: 'Jalankan aplikasi, database, key-value store, dan antrean di rantai node, bukan di satu server yang menyala terus. Setiap aplikasi berhenti di batas langkah yang sama di setiap node.', plat: 'Open source' },
     kidstream: { short: 'Video untuk anak dari daftar yang disetujui orang tua, dengan pemutar sendiri.', long: 'Orang tua memilih videonya; anak menontonnya di pemutar yang tidak keluar dari daftar itu.', plat: 'iPhone, iPad, dan Android' },
     meridian: { short: 'Design system web: komponen React dan token di npm.', long: 'Komponen React, token, dan ikon untuk setiap situs Efolusi, terbit di npm sebagai @efolusi/meridian.', plat: 'Web, React' },
@@ -266,7 +288,7 @@ const id = {
     linesLead: 'Setiap lini berisi tiga produk yang menangani satu pekerjaan dari awal sampai akhir. Semuanya berjalan di komputer Anda dan menyimpan kunci Anda di sana.',
     chains: {
       security: [['cops', 'Menemukan celah'], ['komando', 'Memperbaikinya di server'], ['zoyya', 'Mengawasi tiap sambungan']],
-      content: [['trady', 'Membuat unggahan'], ['toolips', 'Menyiapkan file'], ['kongkow', 'Menjadwalkan dan menerbitkan']],
+      content: [['trady', 'Memotong klip'], ['toolips', 'Menyiapkan file'], ['kongkow', 'Menjadwalkan dan menerbitkan']],
     },
     together: 'Produk saling terhubung',
     moreH: 'Produk lain dan design system di baliknya',
@@ -303,9 +325,9 @@ const id = {
     closeLead: 'Kemitraan, pers, pertanyaan soal produk, atau sekadar menyapa. Setiap pesan dibaca oleh orang.',
   },
   products: {
-    title: 'Produk · Efolusi', desc: 'Semua produk Efolusi dalam lima kelompok, masing-masing tertaut ke situsnya sendiri.',
+    title: 'Produk · Efolusi', desc: 'Semua produk Efolusi dalam lima kelompok (keamanan dan operasi, konten, eksperimen, aplikasi, design system), fungsi tiap produk, dan tempat menemukannya.',
     crumb: 'Produk', h1: 'Semua produk Efolusi, dalam lima kelompok',
-    lead: 'Tiga belas produk dan platform di bawahnya. Setiap produk tertaut ke situsnya sendiri, lengkap dengan dokumentasi, unduhan, dan bantuan.',
+    lead: 'Tiga belas produk dan platform di bawahnya. Setiap produk tertaut ke situsnya sendiri atau ke kodenya di GitHub, atau memberi tahu kapan situsnya hadir.',
     jump: 'Lompat ke kelompok',
     platAccount: ['Akun Efolusi', 'Satu kali masuk untuk setiap produk: profil, keamanan, dan langganan.', 'Masuk', 'https://my.efolusi.com'],
     platPay: ['Efolusi Pay', 'Penagihan untuk aplikasi dan cloud berbayar. Ketentuannya bagian dari ketentuan Efolusi.', 'Baca ketentuannya', `${LIVE}/id/terms#pay`],
@@ -332,7 +354,7 @@ const id = {
     closeH: 'Bekerja bersama kami', closeLead: 'Saat ini tidak ada posisi terbuka, tetapi kami membaca setiap pesan dari orang yang membangun hal yang bermanfaat.', closeCta: 'Tentang bekerja di Efolusi',
   },
   security: {
-    title: 'Keamanan · Efolusi', desc: 'Cara Efolusi menangani celah, rilis, dan data, serta ke mana melaporkan masalah keamanan.',
+    title: 'Keamanan · Efolusi', desc: 'Cara Efolusi menangani celah keamanan, file rilis, dan data Anda, cara melaporkan celah secara tertutup ke security@efolusi.com, serta status tiap layanan.',
     crumb: 'Keamanan', h1: 'Cara Efolusi menjaga sistem dan data Anda',
     lead: 'Produk kami menyentuh server, rahasia, dan uang. Berikut cara kami menangani celah, rilis, dan data Anda, serta ke mana melaporkan masalah.',
     cta: 'Laporkan celah', cta2: 'Baca security.txt',
@@ -342,15 +364,15 @@ const id = {
     buildH: 'Cara kami membangun',
     build: [['lock', 'Rahasia tetap terenkripsi', 'Komando menyimpan kata sandi dan kunci di brankas terenkripsi yang tidak pernah dilihat agen AI.'], ['key-round', 'Siap untuk komputer kuantum', 'Aturan kami: pertukaran kunci dan tanda tangan memakai metode pascakuantum hibrida (ML-KEM dengan X25519, ML-DSA) di mana pun platformnya mendukung.'], ['eye-off', 'Data pemakaian atas izin Anda', 'Mati secara bawaan, ditanyakan sekali di terminal, tidak pernah dikirim dari agen atau CI, dan tidak pernah dengan alamat IP Anda.'], ['globe', 'Tanpa pelacak di situs kami', 'Situs kami hanya memakai Cloudflare Web Analytics: tanpa cookie dan tanpa pelacakan Anda dari satu situs ke situs lain.'], ['package', 'File rilis yang bisa diverifikasi', `Rilis command line datang dari GitHub dengan checksum dan atestasi build. ${signedProducts('id')} juga menandatangani checksum-nya.`], ['users', 'Pembaca kedua di setiap perubahan', 'Setiap pull request dibaca peninjau yang tidak menulisnya sebelum digabung.']],
     payH: 'Keamanan Efolusi Pay', payLead: 'Efolusi Pay punya kontrol, daftar subprosesor, perjanjian, dan kebijakannya sendiri.',
-    pay: [['shield', 'Keamanan dan kepercayaan', 'Kontrol dan subprosesor', `${LIVE}/id/trust`], ['file-text', 'Perjanjian pemrosesan data', 'Untuk pelanggan bisnis', `${LIVE}/id/dpa`], ['activity', 'Perjanjian tingkat layanan', 'Komitmen kami', `${LIVE}/id/sla`], ['circle-alert', 'Kebijakan penggunaan yang dapat diterima', 'Untuk apa Efolusi Pay tidak boleh dipakai', `${LIVE}/id/aup`], ['file', 'Kebijakan cookie', 'Cookie yang dipakai Efolusi Pay', `${LIVE}/id/cookie`]],
+    pay: [['shield', 'Keamanan dan kepercayaan', 'Kontrol dan subprosesor', `${LIVE}/id/trust`], ['file-text', 'Perjanjian pemrosesan data', 'Untuk pelanggan bisnis', null], ['activity', 'Perjanjian tingkat layanan', 'Komitmen kami', null], ['circle-alert', 'Kebijakan penggunaan yang dapat diterima', 'Untuk apa Efolusi Pay tidak boleh dipakai', null], ['file', 'Kebijakan cookie', 'Cookie yang dipakai Efolusi Pay', null]],
     statusH: 'Status layanan kami', statusLead: 'Setiap layanan publik Efolusi beserta alamatnya. Halaman status memeriksanya sepanjang waktu.', statusCta: 'Buka halaman status',
     cols: ['Layanan', 'Alamat', 'Isinya'],
     services: [['efolusi.com', 'efolusi.com', 'Situs ini'], ['Akun Efolusi', 'my.efolusi.com', 'Masuk untuk setiap produk'], ['Komando', 'komando.efolusi.com', 'Situs produk'], ['cops', 'cops.efolusi.com', 'Situs produk'], ['zoyya', 'zoyya.efolusi.com', 'Situs produk'], ['Toolips', 'toolips.efolusi.com', 'Situs produk'], ['Kongkow', 'kongkow.efolusi.com', 'Situs produk'], ['Trady', 'trady.efolusi.com', 'Situs produk'], ['Cuwan', 'cuwan.efolusi.com', 'Situs produk'], ['Meridian', 'meridian.efolusi.com', 'Dokumentasi design system']],
     legalH: 'Dokumen legal',
-    legal: [['Pemberitahuan privasi', 'Semua produk', `${LIVE}/id/privacy`], ['Pemberitahuan privasi, bagian Efolusi Pay', 'Bagian tentang Efolusi Pay', `${LIVE}/id/privacy#pay`], ['Ketentuan layanan', 'Semua produk', `${LIVE}/id/terms`], ['Ketentuan layanan, bagian Efolusi Pay', 'Bagian tentang Efolusi Pay', `${LIVE}/id/terms#pay`], ['Kebijakan penggunaan yang dapat diterima', 'Efolusi Pay', `${LIVE}/id/aup`], ['Kebijakan cookie', 'Efolusi Pay', `${LIVE}/id/cookie`]],
+    legal: [['Pemberitahuan privasi', 'Semua produk', `${LIVE}/id/privacy`], ['Pemberitahuan privasi, bagian Efolusi Pay', 'Bagian tentang Efolusi Pay', `${LIVE}/id/privacy#pay`], ['Ketentuan layanan', 'Semua produk', `${LIVE}/id/terms`], ['Ketentuan layanan, bagian Efolusi Pay', 'Bagian tentang Efolusi Pay', `${LIVE}/id/terms#pay`]],
   },
   contact: {
-    title: 'Kontak · Efolusi', desc: 'Tulis ke Efolusi: pertanyaan, kemitraan, pers, dan laporan keamanan.',
+    title: 'Kontak · Efolusi', desc: 'Tulis ke Efolusi di hi@efolusi.com untuk pertanyaan, kemitraan, atau pers, dan laporkan celah keamanan secara tertutup ke security@efolusi.com.',
     crumb: 'Kontak', h1: 'Hubungi Efolusi',
     lead: 'Pertanyaan, kemitraan, pers, atau sekadar menyapa. Setiap pesan dibaca oleh orang.',
     art: { hi: 'hi@efolusi.com', sec: 'security@efolusi.com', alt: 'Gambar isometrik: laptop di antara dua baki, satu bertanda hi@efolusi.com untuk semua hal dan satu bertanda security@efolusi.com untuk laporan keamanan, dengan jalur ke masing-masing.' },

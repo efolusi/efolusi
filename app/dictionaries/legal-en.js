@@ -9,12 +9,12 @@ import { composeLegal } from '../lib/legal-compose.js';
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' };
 const PAGE_META_LINE = `${ENTITY} · Last updated 28 November 2026`;
-const TRUST_META_LINE = `${ENTITY} · Last updated 23 December 2026`;
+const TRUST_META_LINE = `${ENTITY} · Last updated 24 December 2026`;
 const DRAFT = '**Draft: pending legal review and not yet in effect.**';
 
 export const terms = composeLegal(baseTerms, {
   links: LINKS,
-  updated: '2026-12-20',
+  updated: '2026-12-24',
   meta: {
     title: 'Terms of service · Efolusi',
     description: 'The terms for the Efolusi products: the base text for every product, and the parts for efolusi.com, the Efolusi account, Komando and Efolusi Pay.'
@@ -59,7 +59,7 @@ export const terms = composeLegal(baseTerms, {
       blocks: [
         'Komando is one open-source command line for servers, databases, caches, queues, storage, clusters and VPNs. Its licence is the GNU Affero General Public License, version 3 (AGPL-3.0). You and your AI agent run it on your own computer, so the section [Software that runs on your device](#device) applies to it.',
         "Passwords stay in an encrypted vault, and no komando command shows one to an AI agent; a program that runs as your own user can still read the vault's key (komando's docs, Settings, Limits).",
-        'The Komando apps for Mac, iPhone and iPad are in testing and not available to the public. There is no web app.',
+        'The Komando apps for Mac, iPhone and iPad are coming soon; these terms will cover them when they are released. There is no web app.',
         'Use Komando only on servers and services that you own or may manage. Its site is [komando.efolusi.com](https://komando.efolusi.com).'
       ]
     },
@@ -87,7 +87,7 @@ export const terms = composeLegal(baseTerms, {
         'This section holds the terms of Efolusi Pay, the payment service for Efolusi products and merchants. In this section, "these Terms" means the Efolusi Pay terms that follow.',
         `${DRAFT} These Terms govern use of Pay (the "Service") by Efolusi products/merchants ("you").`,
         { h3: 'Acceptance', id: 'pay-acceptance' },
-        'By accessing or using the Service you agree to these Terms together with the [Privacy Policy](/{lang}/privacy#pay), [DPA](/{lang}/dpa), and [AUP](/{lang}/aup), which form an integral part hereof.',
+        'By accessing or using the Service you agree to these Terms together with the [Privacy Policy](/{lang}/privacy#pay), DPA, and AUP, which form an integral part hereof.',
         { h3: 'The Service', id: 'pay-service' },
         'Pay is payment orchestration: one API and one webhook across many payment gateways, with an internal per-product ledger. Pay is not a bank and does not hold customer funds except as permitted by applicable law.',
         { h3: 'Your obligations', id: 'pay-obligations' },
@@ -95,7 +95,7 @@ export const terms = composeLegal(baseTerms, {
           ul: [
             'Keep your api_key and webhook_secret confidential.',
             "Comply with each payment gateway's rules and applicable law.",
-            'Do not use the Service for prohibited activity (see [AUP](/{lang}/aup)).'
+            'Do not use the Service for prohibited activity (see AUP).'
           ]
         },
         { h3: 'Fees', id: 'pay-fees' },
@@ -118,7 +118,7 @@ export const terms = composeLegal(baseTerms, {
         { h3: 'Changes', id: 'pay-changes' },
         'We may update these Terms; material changes are notified before they take effect.',
         { h3: 'Governing law', id: 'pay-law' },
-        'Governed by the laws of the Republic of Indonesia. **Note (§10): PJP (Bank Indonesia) status must be validated by counsel before go-live.**'
+        'Governed by the laws of the Republic of Indonesia.'
       ]
     }
   ]
@@ -126,7 +126,7 @@ export const terms = composeLegal(baseTerms, {
 
 export const privacy = composeLegal(basePrivacy, {
   links: LINKS,
-  updated: '2026-12-23',
+  updated: '2026-12-24',
   meta: {
     title: 'Privacy notice · Efolusi',
     description: 'How PT Efolusi Dunia Teknologi handles personal data: the base text for every product, and the parts for efolusi.com, the Efolusi account, Komando and Efolusi Pay.'
@@ -226,7 +226,7 @@ export const privacy = composeLegal(basePrivacy, {
             'Cloudflare, which serves both sites, and its Turnstile check can set cookies of their own to protect the sites against bots and abuse.'
           ]
         },
-        'The cookie policy of Efolusi Pay is on its own page: [Efolusi Pay cookie policy](/{lang}/cookie).'
+        'The cookie policy of Efolusi Pay is on its own page: Efolusi Pay cookie policy.'
       ]
     },
     {
@@ -246,11 +246,11 @@ export const privacy = composeLegal(basePrivacy, {
         { h3: 'Breach notification', id: 'pay-breach' },
         'Impactful incidents are notified to the authority and data subjects **within 3×24 hours** per the PDP Law.',
         { h3: 'Third-party processing', id: 'pay-third-parties' },
-        'Payment gateways and sub-processors process data under the [DPA](/{lang}/dpa); a sub-processor list is on the [trust page](/{lang}/trust#sub-processors).',
+        'Payment gateways and sub-processors process data under the DPA; a sub-processor list is on the [trust page](/{lang}/trust#sub-processors).',
         { h3: 'Cross-border transfers', id: 'pay-transfers' },
         'Transfers use adequate safeguards per the PDP Law and GDPR.',
         { h3: 'Contact', id: 'pay-contact' },
-        `Privacy questions: ${EMAIL}. **Note (§10): legal consultation required before go-live.**`
+        `Privacy questions: ${EMAIL}.`
       ]
     }
   ]
@@ -456,7 +456,7 @@ export const trust = {
             ]
           }
         },
-        'This list may change; material changes are notified per the [DPA](/{lang}/dpa). This trust page is a summary, not a substitute for the legal documents.'
+        'This list may change; material changes are notified per the DPA. This trust page is a summary, not a substitute for the legal documents.'
       ]
     },
     contact

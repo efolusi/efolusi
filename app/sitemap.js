@@ -1,3 +1,5 @@
+import { LEGAL_DRAFTS } from './lib/legal-drafts.js';
+
 const base = 'https://efolusi.com';
 
 const pages = [
@@ -11,12 +13,11 @@ const pages = [
   ['/brand', 'yearly', 0.4],
   ['/privacy', 'yearly', 0.3],
   ['/terms', 'yearly', 0.3],
-  ['/dpa', 'yearly', 0.3],
-  ['/sla', 'yearly', 0.3],
-  ['/aup', 'yearly', 0.3],
-  ['/cookie', 'yearly', 0.3],
   ['/trust', 'yearly', 0.3]
 ];
+
+// The draft legal documents stay out (app/lib/legal-drafts.js); this check keeps one from coming back by hand.
+for (const [path] of pages) if (LEGAL_DRAFTS.includes(path.slice(1))) throw new Error(`${path} is a draft and stays out of the sitemap`);
 
 export default function sitemap() {
   const entries = [];

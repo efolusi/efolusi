@@ -1,5 +1,199 @@
 # Changelog
 
+## v0.5.0 - 2026-12-24
+
+**Legal text without internal notes, drafts out of search, product facts from the repositories**
+
+The terms and the privacy notice lose two internal notes, say the Komando apps are coming soon, and no longer link the four Efolusi Pay drafts, which leave the sitemap and search. The products page says how each command line installs and which systems it runs on, and every page carries the company record that all Efolusi sites share.
+
+Semver level: MINOR.
+
+### ✨ New
+
+- **Install lines:** Trady and Kongkow install with Homebrew, Scoop or the install script, Toolips with Scoop, Cuwan with Homebrew; the products page and llms.txt take the line from one list.
+- **Search:** Every page carries the Organization record with the shared `@id` `https://efolusi.com/#organization` and a Person record for the holder of the open-source command lines; each of the 13 products is a brand of its holder. The home page adds a WebSite record. The main pages have descriptions of 110 to 160 characters.
+- **llms.txt:** Each product line says who makes it: the open-source command lines are made and published by their author, the app and the design systems by the company.
+
+### 🐛 Fixes
+
+- **Legal text:** The two internal notes in the Efolusi Pay parts of the terms and the privacy notice are removed; the Komando apps sentence says the apps are coming soon and that the terms will cover them when they are released; the five links to the draft DPA, AUP and cookie policy are plain words. The version stays 2026-12-21; the "Last updated" date is 24 December 2026.
+- **Draft documents:** The DPA, SLA, acceptable use policy and cookie policy of Efolusi Pay carry noindex, leave the sitemap and llms.txt, and are linked from no page. On the security page they keep their place, marked "Coming soon".
+- **Trust page on a phone:** Under 560 px the sub-processor table shows each row as a block, so no column is off screen.
+- **Product facts:** Trady cuts long recordings into captioned clips; Kongkow names the four places it publishes to; Toolips adds checksums and web checks; Trady, Kongkow and Toolips run on macOS, Linux and Windows, Cuwan on macOS and Linux, zoyya on Linux, with blocking, macOS and Windows coming soon. What each product does not do yet says "coming soon".
+- **Token page:** The utility heading agrees with its lead: utility is documented when it ships.
+- **Home on a tall window:** The hero fills the first screen up to 780 px, so the heading no longer starts halfway down a tall window.
+- **llms.txt:** Speaks as the company.
+- **Docs:** The README points at the one product list, CONTRIBUTING uses pnpm, and this changelog has the entries from v0.4.0 on.
+
+### Checks
+
+On the branch: the unit tests, the production build, the OpenNext build with the CSP hash step, the CSP and form checks on a local preview, and a walk of the main pages at 390 and 1440 px in light and dark, in English and Indonesian, with the browser console open.
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.4.6`; the previous pages come back. Nothing stored on this site changes.
+
+## v0.4.6 - 2026-12-23
+
+**Every page built ahead of time, and deploy checks that wait for the new release**
+
+Carries everything of the withdrawn v0.4.5. The checks after a deploy wait until the new release answers, and the pictures have no play and pause button any more.
+
+Semver level: PATCH.
+
+### 🐛 Fixes
+
+- **Deploy checks:** The checks after a deploy wait until the new release answers, so a request still served by the release before no longer fails them; the deploy rolls back by itself also when the deploy step fails.
+- **Pictures:** No play and pause button: each picture comes to rest on its finished frame and plays again on hover, focus or scrolling back. With reduced motion it shows the finished frame.
+- **Header:** The menu starts next to the logo.
+
+### Checks
+
+Written after the release from its release notes; the checks that ran are in its pull request.
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.4.4`. v0.4.5 was withdrawn and never stayed live.
+
+## v0.4.5 - 2026-12-23
+
+**Withdrawn: every page built ahead of time**
+
+Withdrawn, never stayed live: the deploy check found one address answering an error and rolled back to v0.4.4 by itself. v0.4.6 carries everything it had.
+
+Semver level: PATCH.
+
+### 🐛 Fixes
+
+- **Pages:** Every page, including contact, the privacy notice and the not-found pages, is built ahead of time; the content security policy lists each page's own scripts by hash.
+- **Addresses ending in .rsc:** They answer not found instead of an error.
+- **Deploy:** The policy is checked on a local preview first, the live site and the forms after the deploy, with a rollback when a check fails.
+- **Company copy:** About, home and careers describe the company as it is today; the security and home pages name the products that sign their checksums; the brand page names the site's licence correctly.
+
+### Checks
+
+Written after the release from its release notes; the checks that ran are in its pull request.
+
+### Rollback
+
+It rolled back to v0.4.4 by itself.
+
+## v0.4.4 - 2026-12-23
+
+**Pages built ahead of time, with the CSP by hash**
+
+Pages are built ahead of time and served without a render on each request, so each request costs the server a fraction of what it did. It carries everything of the withdrawn v0.4.3.
+
+Semver level: PATCH.
+
+### 🐛 Fixes
+
+- **Pages:** Served without a render on each request. The content security policy lists each page's own scripts by hash and is as strict as before.
+- **Pictures:** Redrawn, as in v0.4.3.
+- **About and contact:** The company is in Serang, Indonesia, and works online.
+- **Design system:** Meridian 2.18.0; buttons show the same focus ring as links.
+
+### Checks
+
+Written after the release from its release notes; the checks that ran are in its pull request.
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.4.2`. v0.4.3 was withdrawn the same day.
+
+## v0.4.3 - 2026-12-23
+
+**Withdrawn: every picture redrawn**
+
+Withdrawn and rolled back the same day after Worker resource errors. v0.4.4 carries everything it had.
+
+Semver level: PATCH.
+
+### 🐛 Fixes
+
+- **Pictures:** Each link lies on the ground and runs from one part to the next, under the parts; every label stands clear with its own leader; the phone legends follow the order of the parts.
+- **About and contact:** The company is in Serang, Indonesia, and works online.
+- **Design system:** Meridian 2.18.0.
+
+### Checks
+
+Written after the release from its release notes; the checks that ran are in its pull request.
+
+### Rollback
+
+It was rolled back to v0.4.2.
+
+## v0.4.2 - 2026-12-23
+
+**The Efolusi Pay sub-processors, and the footer's legal column**
+
+The trust page names the three services that process data for Efolusi Pay and where. The footer lists only the privacy notice and the terms.
+
+Semver level: PATCH.
+
+### 🐛 Fixes
+
+- **Trust page:** Contabo (Germany), Cloudflare (worldwide network, backups in Europe) and Resend (United States).
+- **Footer:** Only the privacy notice and the terms; the Efolusi Pay documents are on the security page.
+- **Indonesian legal text:** Clearer sentences where a missing comma allowed a second reading. No change of meaning; the version stays 2026-12-21.
+- **Legal dates:** A legal page shows the later of the shared base date and its own part's date.
+- **Web Analytics:** The privacy notice says exactly what it records; the security page says it runs with no cookies and no tracking from one site to another.
+
+### Checks
+
+Written after the release from its release notes; the checks that ran are in its pull request.
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.4.1`.
+
+## v0.4.1 - 2026-12-23
+
+**No open roles, said plainly**
+
+The careers page no longer lists roles. It says no role is open and invites people who like how we work to say hello.
+
+Semver level: PATCH.
+
+### 🐛 Fixes
+
+- **Careers:** The home page, the about page, the contact questions and llms.txt say the same.
+- **Careers picture:** Its desks are labelled Code, AI and Design.
+
+### Checks
+
+Written after the release from its release notes; the checks that ran are in its pull request.
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.4.0`.
+
+## v0.4.0 - 2026-12-23
+
+**The remaining pages in the redesigned system**
+
+Token, brand, careers, the seven legal pages, the newsletter confirmation and both 404 pages use the redesigned system, in English and Indonesian. Versions go on from v0.4.0.
+
+Semver level: PATCH.
+
+### ✨ New
+
+- **Pages:** The legal text is unchanged, word for word, and every legal anchor still works.
+- **Speed:** On a phone the largest paint arrives in 1.1 to 1.7 seconds (3.5 to 4.8 seconds before).
+
+### 🐛 Fixes
+
+- **Pictures:** The token, careers, newsletter and 404 pictures were redrawn so no line runs behind a box; the primary button is flat.
+- **Dependencies:** A dependency of a dependency (es-toolkit) moves to a patched version.
+
+### Checks
+
+Written after the release from its release notes; the checks that ran are in its pull request.
+
+### Rollback
+
+Run the deploy workflow on the tag `v0.0.38`.
+
 ## v0.0.38 - 2026-12-22
 
 **efolusi.com is redesigned**

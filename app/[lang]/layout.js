@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { themeInitScript } from '@efolusi/meridian/theme';
 import { getDictionary, locales } from '../dictionaries/config.js';
 import { RELEASE_SHA } from '../lib/release.js';
-import { productById } from '../lib/products.js';
+import { ldJson, siteGraphLd } from '../lib/structured-data.js';
 import { siteCopy } from '../lib/site-copy.js';
 
 const siteUrl = 'https://efolusi.com';
@@ -70,26 +70,6 @@ export async function generateMetadata({ params }) {
   };
 }
 
-const organizationLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  name: 'PT Efolusi Dunia Teknologi',
-  alternateName: 'Efolusi',
-  url: siteUrl,
-  logo: `${siteUrl}/efolusi/logo-owl-240.png`,
-  email: 'hi@efolusi.com',
-  foundingLocation: { '@type': 'Country', name: 'Indonesia' },
-  address: { '@type': 'PostalAddress', addressCountry: 'ID' },
-  brand: [
-    { '@type': 'Brand', name: 'Trady', url: productById.trady.href },
-    { '@type': 'Brand', name: 'Toolips', url: productById.toolips.href },
-    { '@type': 'Brand', name: 'Cuwan', url: productById.cuwan.href },
-    { '@type': 'Brand', name: 'Kongkow', url: productById.kongkow.href },
-    { '@type': 'Brand', name: 'Komando', url: productById.komando.href },
-    { '@type': 'Brand', name: 'Meridian', url: productById.meridian.href }
-  ]
-};
-
 export default async function LangLayout({ children, params }) {
   const { lang } = await params;
   if (!locales.includes(lang)) notFound();
@@ -99,8 +79,8 @@ export default async function LangLayout({ children, params }) {
     <html lang={d.htmlLang} data-shape="pill" suppressHydrationWarning>
       <body>
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
-        {/* JSON-LD is a data block the browser never runs, so script-src and the nonce do not apply. */}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }} />
+        {/* JSON-LD is a data block the browser never runs, so the CSP hashes leave it out (scripts/csp-hashes.mjs). */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(siteGraphLd) }} />
         {children}
       </body>
     </html>

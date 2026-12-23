@@ -181,6 +181,37 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
     }
   });
 
+  it('shows no internal drafting note: no "§10", "go-live" or note to counsel on a public page', () => {
+    for (const [lang, docs] of Object.entries(DOCS)) {
+      for (const kind of KINDS) {
+        expect(allText(docs[kind]).join('\n'), `${lang} ${kind}`).not.toMatch(/§\s?10|go-live|Note \(|Catatan §/);
+      }
+    }
+  });
+
+  it('says the Komando apps are coming soon and that these terms will cover them when they are released', () => {
+    expect(section(en.terms, 'komando')).toContain(
+      'The Komando apps for Mac, iPhone and iPad are coming soon; these terms will cover them when they are released. There is no web app.'
+    );
+    expect(section(id.terms, 'komando')).toContain(
+      'Aplikasi Komando untuk Mac, iPhone, dan iPad segera hadir; ketentuan ini akan berlaku untuknya saat aplikasi itu dirilis. Tidak ada aplikasi web.'
+    );
+    expect(allText([en.terms, id.terms]).join('\n')).not.toMatch(/in testing|sedang diuji/);
+  });
+
+  it('links no draft document from the text of terms, privacy and trust: its name stays, as plain words', () => {
+    for (const [lang, docs] of Object.entries(DOCS)) {
+      for (const kind of ['terms', 'privacy', 'trust']) {
+        const drafts = legalLinks(docs[kind], lang).filter((href) => /^\/(en|id)\/(dpa|sla|aup|cookie)(#|$)/.test(href));
+        expect(drafts, `${lang} ${kind}`).toEqual([]);
+      }
+    }
+    expect(section(en.terms, 'pay')).toContain('together with the [Privacy Policy](/{lang}/privacy#pay), DPA, and AUP, which form');
+    expect(section(id.terms, 'pay')).toContain('beserta [Privacy Policy](/{lang}/privacy#pay), DPA, dan AUP yang menjadi');
+    expect(section(en.privacy, 'cookies')).toContain('is on its own page: Efolusi Pay cookie policy.');
+    expect(section(id.privacy, 'cookies')).toContain('ada di halamannya sendiri: Kebijakan cookie Efolusi Pay.');
+  });
+
   it('has unique anchors on every page, so a link never lands on the wrong place', () => {
     for (const [lang, docs] of Object.entries(DOCS)) {
       for (const kind of KINDS) {
@@ -196,8 +227,8 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
       for (const kind of ['terms', 'privacy']) {
         expect(docs[kind].metaLine, `${lang} ${kind}`).toBe(
           lang === 'en'
-            ? 'PT Efolusi Dunia Teknologi · Version 2026-12-21 · Last updated 23 December 2026'
-            : 'PT Efolusi Dunia Teknologi · Versi 2026-12-21 · Terakhir diperbarui 23 Desember 2026'
+            ? 'PT Efolusi Dunia Teknologi · Version 2026-12-21 · Last updated 24 December 2026'
+            : 'PT Efolusi Dunia Teknologi · Versi 2026-12-21 · Terakhir diperbarui 24 Desember 2026'
         );
       }
     }
@@ -427,7 +458,7 @@ describe('Efolusi Pay legal documents (moved from pay.efolusi.com)', () => {
       expect(table.head, lang).toEqual(lang === 'en' ? ['Party', 'Purpose', 'Region'] : ['Pihak', 'Tujuan', 'Wilayah']);
       expect(table.rows, lang).toEqual(rows[lang]);
       expect(allText(docs.trust).join('\n'), lang).not.toMatch(/Mayar|NOWPayments|TBD|Cloud\/hosting/);
-      expect(docs.trust.metaLine, lang).toMatch(lang === 'en' ? /Last updated 23 December 2026$/ : /Terakhir diperbarui 23 Desember 2026$/);
+      expect(docs.trust.metaLine, lang).toMatch(lang === 'en' ? /Last updated 24 December 2026$/ : /Terakhir diperbarui 24 Desember 2026$/);
     }
   });
 });

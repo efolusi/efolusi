@@ -4,7 +4,7 @@
 
 ## The problem it solves
 
-A studio shipping many products under one identity needs one place that tells the whole story: what the products are, who the company is, how the $EFO ecosystem fits together, and how to get in touch. Without it, each product floats alone and the brand compounds nothing.
+A company shipping many products under one identity needs one place that tells the whole story: what the products are, who the company is, how the $EFO ecosystem fits together, and how to get in touch. Without it, each product floats alone and the brand compounds nothing.
 
 ## What it is
 
@@ -12,7 +12,7 @@ The open-source marketing site for Efolusi: product portfolio, the $EFO ecosyste
 
 ## Why open-source
 
-The site carries no secrets and no moat; opening it demonstrates the studio's build quality, showcases Meridian in production, and lets anyone study how a multi-product brand site is assembled.
+The site carries no secrets and no moat; opening it demonstrates the company's build quality, showcases Meridian in production, and lets anyone study how a multi-product brand site is assembled.
 
 ## Where this fits in Efolusi
 
@@ -20,4 +20,4 @@ Open-source, the portfolio's front door. Every product links back here; here is 
 
 ## What success looks like
 
-A visitor lands on efolusi.com, understands within a minute what the studio builds and why, and leaves into a product, the newsletter, or the contact form.
+A visitor lands on efolusi.com, understands within a minute what the company builds and why, and leaves into a product, the newsletter, or the contact form.

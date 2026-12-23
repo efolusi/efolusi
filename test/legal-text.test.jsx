@@ -13,16 +13,17 @@ const { default: LegalDocument, LEGAL } = await import('../app/components/LegalD
 
 /* The legal text is the lawyers' text: a page redesign moves it into a new layout and changes no word of it.
    1. The dictionaries are the ones of main at 196d708 (v0.0.38), apart from terms, privacy and trust, changed on
-      purpose on 2026-12-23 (date line, Indonesian corrections, Web Analytics paragraph, Efolusi Pay sub-processors).
+      purpose on 2026-12-23 (date line, Indonesian corrections, Web Analytics paragraph, Efolusi Pay sub-processors) and
+      on 2026-12-24 (two internal notes out, the Komando apps sentence, the links to the four draft documents as plain words).
       A change that edits legal text on purpose updates the fingerprint of that document here and says so in its
       description; any other change leaves them alone.
    2. Every string of every document (title, meta line, contents heading, intro, headings, paragraphs, lists, tables)
       is on the rendered page word for word, and every section and subsection keeps its anchor. */
 const LOCKED = {
-  'en/terms': '9282ba1f0bac99c4', 'en/privacy': '5028d77be44bd402', 'en/dpa': '429895d4d87d50f4', 'en/sla': '92cff6dcad1d20fb',
-  'en/aup': '0918a1478fa8207c', 'en/cookie': '598808030d6dc53f', 'en/trust': '9b92b97d557c184f',
-  'id/terms': 'eb601797f7133982', 'id/privacy': '2e01c1afedfa15e6', 'id/dpa': '92a1af8989b7f363', 'id/sla': '52ff61263b5524bc',
-  'id/aup': '84fe0a32a3e016e7', 'id/cookie': 'cfaa21c9167a4061', 'id/trust': '910728a30b568489'
+  'en/terms': '6e67a1e030742845', 'en/privacy': 'a9f0ecf4ab1e9a15', 'en/dpa': '429895d4d87d50f4', 'en/sla': '92cff6dcad1d20fb',
+  'en/aup': '0918a1478fa8207c', 'en/cookie': '598808030d6dc53f', 'en/trust': '291a621e8ff38743',
+  'id/terms': '475b3778754ea6fd', 'id/privacy': '337d87693c3798da', 'id/dpa': '92a1af8989b7f363', 'id/sla': '52ff61263b5524bc',
+  'id/aup': '84fe0a32a3e016e7', 'id/cookie': 'cfaa21c9167a4061', 'id/trust': 'a97c5b04fc217db9'
 };
 const fingerprint = (doc) => createHash('sha256').update(JSON.stringify(doc)).digest('hex').slice(0, 16);
 

@@ -1,12 +1,21 @@
 /* llms.txt: a plain-text brief for AI answer engines, so what they say about
    Efolusi comes from us rather than from guesswork. */
+import { LOCALES, PRODUCTS, installLine } from '../dictionaries/site.mjs';
 import { productById, releases, withRelease } from '../lib/products.js';
+import { HOLDER_NAME } from '../lib/structured-data.js';
+
+/* " Runs on macOS, Linux and Windows; installs with Homebrew, Scoop or the install script." from the products page's
+   own facts (the platform line of the copy and INSTALLS), so llms.txt cannot say something the page does not. */
+const facts = (id) => {
+  const install = installLine(id, 'en');
+  return ` Runs on ${LOCALES.en.p[id].plat}${install ? `; ${install[0].toLowerCase()}${install.slice(1)}` : ''}.`;
+};
 
 const BODY = `# Efolusi
 
-> Efolusi (PT Efolusi Dunia Teknologi) is a software studio based in Indonesia.
-> We build and validate software products, open-source projects, and internal
-> infrastructure. Product status varies and is stated explicitly below.
+> Efolusi (PT Efolusi Dunia Teknologi) is a software company in Indonesia. Every
+> tool we build makes heavy work light: local command lines for people and their
+> AI agents, with apps and a cloud coming soon.
 
 ## Company
 - Legal entity: PT Efolusi Dunia Teknologi
@@ -22,17 +31,17 @@ const BODY = `# Efolusi
 Thirteen products in five groups. Every command line is open source and free, and runs on the user's own machine, for people and their AI agents. Paid desktop and phone apps and a cloud on the same core are coming soon; they sign in with one Efolusi account and bill through Efolusi Pay. Versions are the latest release tags.
 
 Security and operations:
-- Komando (${productById.komando.href}): one safe command line for servers, databases, caches, queues, storage, clusters and VPNs: your AI agent runs the command and you give the yes. Passwords stay in an encrypted vault, and no komando command shows one to an AI agent; a program that runs as your own user can still read the vault's key (komando's docs, Settings, Limits). Open source (AGPL-3.0)${withRelease(releases.komando, 'release')}. Source: https://github.com/sgnd/komando
-- cops (${productById.cops.href}): one command line that checks your code, secrets, dependencies and infrastructure (Dockerfile and CI settings) for security problems. Open source${withRelease(releases.cops, 'release')}. Source: https://github.com/sgnd/cops
-- zoyya (${productById.zoyya.href}): a firewall per program for macOS, Linux and Windows: it shows which program opens which connection and lets you allow or deny each one. Built in the open; coming soon. Source: https://github.com/sgnd/zoyya
+- Komando (${productById.komando.href}): one safe command line for servers, databases, caches, queues, storage, clusters and VPNs: your AI agent runs the command and you give the yes. Passwords stay in an encrypted vault, and no komando command shows one to an AI agent; a program that runs as your own user can still read the vault's key (komando's docs, Settings, Limits).${facts('komando')} Open source (AGPL-3.0)${withRelease(releases.komando, 'release')}. Source: https://github.com/sgnd/komando
+- cops (${productById.cops.href}): one command line that checks your code, secrets, dependencies and infrastructure (Dockerfile and CI settings) for security problems.${facts('cops')} Open source${withRelease(releases.cops, 'release')}. Source: https://github.com/sgnd/cops
+- zoyya (${productById.zoyya.href}): one command line that shows which program opens which connection and proves which program it really is. Blocking, macOS and Windows are coming soon, and so are file system watch and device management for Windows, Android, iOS, Mac and Linux.${facts('zoyya')} Open source${withRelease(releases.zoyya, 'release')}. Source: https://github.com/sgnd/zoyya
 
 Content:
-- Trady (${productById.trady.href}): one local command line that turns what you say into posts and short clips: it finds the minutes worth sharing in a long recording, cuts them and captions them on your own computer, without uploading anything. Not a trading product. Open source${withRelease(releases.trady, 'release')}. Source: https://github.com/sgnd/trady
-- Kongkow (${productById.kongkow.href}): one local command line to draft, schedule and publish posts to Telegram, Mastodon, Bluesky and a folder. Open source${withRelease(releases.kongkow, 'release')}. Source: https://github.com/sgnd/kongkow
-- Toolips (${productById.toolips.href}): one local command line for PDFs, images and QR codes: it merges PDFs, resizes images and makes QR codes on your own computer, without uploading a file. Open source${withRelease(releases.toolips, 'release')}. Source: https://github.com/sgnd/toolips
+- Trady (${productById.trady.href}): one local command line that cuts long recordings into short captioned clips: it finds the minutes worth sharing, cuts them and captions them on your own computer, without uploading anything. Clips from YouTube and TikTok, and sharing through Kongkow, are coming soon.${facts('trady')} Not a trading product. Open source${withRelease(releases.trady, 'release')}. Source: https://github.com/sgnd/trady
+- Kongkow (${productById.kongkow.href}): one local command line to draft, schedule and publish posts to Telegram, Mastodon, Bluesky and a folder. Facebook, Instagram, X, Threads, LinkedIn, job boards, your feed and your DMs are coming soon.${facts('kongkow')} Open source${withRelease(releases.kongkow, 'release')}. Source: https://github.com/sgnd/kongkow
+- Toolips (${productById.toolips.href}): one local command line for PDFs, images, QR codes, checksums and web checks: it merges, converts and compresses PDFs and images, makes QR codes, hashes files and checks TLS, HTTP, DNS and email records on your own computer, without uploading a file. More everyday internet tools are coming soon.${facts('toolips')} Open source${withRelease(releases.toolips, 'release')}. Source: https://github.com/sgnd/toolips
 
 Experiments:
-- Cuwan (${productById.cuwan.href}): one local command line for grid trading bots on crypto exchanges, with your exchange keys staying on your own machine; the only trading product in the portfolio. Open source${withRelease(releases.cuwan, 'release')}. Source: https://github.com/sgnd/cuwan
+- Cuwan (${productById.cuwan.href}): one local command line for grid trading bots on crypto exchanges, with your exchange keys staying on your own machine; the only trading product in the portfolio.${facts('cuwan')} Open source${withRelease(releases.cuwan, 'release')}. Source: https://github.com/sgnd/cuwan
 - serv (${productById.serv.href}): runs apps, databases, key-value stores and queues on a chain of nodes instead of one always-on server. Open source; its site is coming soon.
 
 App:
@@ -70,17 +79,24 @@ The site is available in English (/en) and Indonesian (/id); English URLs are li
 - https://efolusi.com/en/brand: the owl mark, the wordmark and the usage rules
 - https://efolusi.com/en/terms: Efolusi terms of service: the base text for every Efolusi product, with the parts for this site, the Efolusi account (my.efolusi.com), Komando, and Efolusi Pay (#pay)
 - https://efolusi.com/en/privacy: Efolusi privacy notice, with the same base text and parts; Trady, Cuwan, Toolips and Kongkow publish their own terms and privacy notice
-- https://efolusi.com/en/dpa: Efolusi Pay data processing agreement
-- https://efolusi.com/en/sla: Efolusi Pay service level agreement
-- https://efolusi.com/en/aup: Efolusi Pay acceptable use policy
-- https://efolusi.com/en/cookie: Efolusi Pay cookie policy
 - https://efolusi.com/en/trust: Efolusi Pay security controls and sub-processor list
 `;
+
+/* Who makes each product, from its holder in PRODUCTS: an open-source command line is made and published by its author
+   in person, as the terms say; an app-only product and a design system are made by the company. The sentence goes before
+   the product's "Source:" link, or at the end of its line when it has none. */
+const madeBy = (p) => (p.holder === 'person' ? `Made and published by ${HOLDER_NAME}.` : 'Made by PT Efolusi Dunia Teknologi.');
+const TEXT = BODY.split('\n').map((line) => {
+  const p = PRODUCTS.find((x) => line.startsWith(`- ${x.name} (`) || line.startsWith(`- ${x.name}:`));
+  if (!p) return line;
+  const at = line.indexOf(' Source: ');
+  return at < 0 ? `${line} ${madeBy(p)}` : `${line.slice(0, at)} ${madeBy(p)}${line.slice(at)}`;
+}).join('\n');
 
 export const dynamic = 'force-static';
 
 export function GET() {
-  return new Response(BODY, {
+  return new Response(TEXT, {
     headers: { 'content-type': 'text/plain; charset=utf-8' }
   });
 }
