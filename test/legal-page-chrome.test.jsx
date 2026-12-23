@@ -65,11 +65,15 @@ describe.each(locales)('legal pages carry the site chrome (%s)', (lang) => {
       expect(list).not.toContain(`href="/${lang}/${kind}"`);
     });
 
-    it('links the legal column of the footer to every legal page but the Efolusi Pay trust page, which the security page links', () => {
-      for (const page of ['privacy', 'terms', 'dpa', 'sla', 'aup', 'cookie']) {
-        expect(html).toContain(`href="/${lang}/${page}"`);
-      }
-      expect(LOCALES[lang].security.pay.map(([, , , href]) => href)).toContain(`https://efolusi.com/${lang}/trust`);
+    it('links the legal column of the footer to the terms and the privacy notice only; the security page links the Efolusi Pay drafts', () => {
+      const footer = html.slice(html.indexOf('<footer'));
+      const at = footer.indexOf(`<b>${LOCALES[lang].footer.cols[3][0]}</b>`);
+      const column = footer.slice(at, footer.indexOf('</div>', at));
+      expect([...column.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual([`/${lang}/privacy`, `/${lang}/terms`]);
+      for (const page of ['dpa', 'sla', 'aup', 'cookie', 'trust']) expect(footer).not.toContain(`href="/${lang}/${page}"`);
+      expect(LOCALES[lang].security.pay.map(([, , , href]) => href)).toEqual(
+        ['trust', 'dpa', 'sla', 'aup', 'cookie'].map((page) => `https://efolusi.com/${lang}/${page}`)
+      );
     });
   });
 });
