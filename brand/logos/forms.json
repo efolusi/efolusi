@@ -12,5 +12,6 @@
   "meridian": {"mark": ["{brand.800}", "{brand.300}"], "box": [["{brand.800}", "{brand.100}"], ["{brand.300}", "{brand.950}"]]},
   "glamor": {"mark": ["{brand.800}", "{brand.300}"], "box": [["{brand.800}", "{brand.100}"], ["{brand.300}", "{brand.950}"]]},
   "design-tokens": {"mark": ["{brand.800}", "{brand.300}"], "box": [["{brand.800}", "{brand.100}"], ["{brand.300}", "{brand.950}"]]}
- }
+ },
+ "favicon": {"theme": "light", "hole": {"zoyya": "{sand.25}"}}
 }

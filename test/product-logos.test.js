@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -14,6 +14,8 @@ const FAMILY = ['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', '
 const LOGOS = [...FAMILY, 'cops', 'zoyya'];
 const FORMS = ['', '-light', '-dark', '-box-light', '-box-dark'];
 const FILES = LOGOS.flatMap((id) => FORMS.map((f) => `${id}${f}.svg`));
+/* The favicon set of every logo, made from its box form (brand/logos/favicons/<id>/). */
+const FAVICONS = ['apple-touch-icon.png', 'favicon.ico', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'icon.svg'];
 
 /* The colours the owner approved on 2026-12-23 (the sheets all-A and all-B), typed from those sheets, not read from
    forms.json: mark light, mark dark, box and ink light, box and ink dark. zoyya's mark is its own box (no ink). */
@@ -111,6 +113,52 @@ describe('product marks (EF21, EF24)', () => {
       expect(run.status).toBe(1);
       expect(run.stdout).toContain('FAIL cops-box-light.svg');
       expect(run.stdout).toContain('FAIL trady-dark.svg');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('every logo has its favicon set, with the light box in the icon and the dark box for a dark browser', () => {
+    for (const [id, [, , boxLight, boxDark]] of Object.entries(APPROVED)) {
+      expect(readdirSync(path(`../brand/logos/favicons/${id}/`)).sort(), id).toEqual(FAVICONS);
+      const svg = readFileSync(path(`../brand/logos/favicons/${id}/icon.svg`), 'utf8');
+      expect([...svg.matchAll(/<path class="[a-z]+" fill="([^"]+)"/g)].map((m) => m[1]), id).toEqual(boxLight);
+      for (const c of boxDark) expect(svg, id).toContain(`{fill:${c}}`);
+    }
+  });
+
+  it('the check prints FAIL, and does not crash, when a one-colour mark has no path of the right form', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'logos-'));
+    try {
+      for (const file of FILES) copyFileSync(path(`../brand/logos/${file}`), join(dir, file));
+      const plain = join(dir, 'cuwan.svg');
+      writeFileSync(plain, readFileSync(plain, 'utf8').replace('<path fill=', '<path stroke="#000" fill='));
+      const run = spawnSync('node', ['brand/logos/check.mjs', dir], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
+      expect(run.status).toBe(1);
+      expect(run.stderr).not.toContain('TypeError');
+      expect(run.stdout).toContain('FAIL cuwan.svg');
+      expect(run.stdout).toContain('FAIL cuwan-box-dark.svg');
+      expect(run.stdout).toContain('no path of the right form');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('the check fails a favicon of the wrong kind, size or colour', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'logos-'));
+    try {
+      for (const file of FILES) copyFileSync(path(`../brand/logos/${file}`), join(dir, file));
+      cpSync(path('../brand/logos/favicons/'), join(dir, 'favicons'), { recursive: true });
+      const f = (id, file) => join(dir, 'favicons', id, file);
+      copyFileSync(f('cops', 'icon-512.png'), f('cops', 'icon-maskable-512.png'));
+      copyFileSync(f('toolips', 'apple-touch-icon.png'), f('trady', 'apple-touch-icon.png'));
+      copyFileSync(f('kongkow', 'icon-192.png'), f('kongkow', 'icon-512.png'));
+      const run = spawnSync('node', ['brand/logos/check.mjs', dir], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
+      expect(run.status).toBe(1);
+      expect(run.stdout).toContain('FAIL favicons/cops/icon-maskable-512.png');
+      expect(run.stdout).toContain('FAIL favicons/trady/apple-touch-icon.png');
+      expect(run.stdout).toContain('FAIL favicons/kongkow/icon-512.png');
+      expect(run.stdout).not.toContain('FAIL favicons/zoyya');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

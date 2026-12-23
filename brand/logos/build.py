@@ -5,11 +5,13 @@ read the Meridian tokens of the installed npm package.
 Run from this folder: python3 build.py [product ...] | python3 build.py forms
 Writes <product>.svg and before-fit/<product>.svg (the old mark fitted to the same box, for the overlay), then the
 four coloured forms of every mark from forms.json: <product>-light.svg, <product>-dark.svg, <product>-box-light.svg,
-<product>-box-dark.svg. Names build only those marks; "forms" builds the coloured forms alone.
+<product>-box-dark.svg. Names build only those marks; "forms" builds the coloured forms alone. Last it writes the favicon set of every
+product, from the box form, into favicons/<product>/ (README.md, "Favicons").
 """
 import math, re, os, json, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import curvefit as cf
+import raster
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COLOR = "#2C1709"
@@ -799,6 +801,78 @@ def forms():
         print(f"{name:14s} forms: light, dark, box-light, box-dark")
 
 
+# ---------- favicons ----------
+SAFE = 0.4  # a maskable icon keeps its mark inside a circle of 40% of the side around the centre
+ICO_SIZES = (16, 32, 48)
+
+
+def favicon_layers(name, spec, tokens, opaque, safe=False):
+    """the layers of one icon in artboard units (0 to 64), and the ground colour when it is opaque."""
+    src = open(os.path.join(HERE, name + ".svg")).read()
+    fr, d = re.search(r'<path fill="[^"]+"( fill-rule="evenodd")? d="([^"]+)"/>', src).groups()
+    theme = ("light", "dark").index(spec["favicon"]["theme"])
+    box, ink = spec["colours"][name]["box"][theme]
+    box = colour(box, tokens)
+    if ink is None:  # zoyya: the tile is the box; in an icon its holes take the hole colour, so they read on any tab
+        hole = colour(spec["favicon"]["hole"][name], tokens)
+        inner = d[d.index("Z") + 1:]
+        s = BOARD / BOXES[KIND[name]][0]
+        layers, ground = ([] if opaque else [(d, s, box, bool(fr))]), (box if opaque else None)
+        ink_d, ink, evenodd = inner, hole, False
+    else:
+        s = spec["scale"].get(name, spec["scale"]["default"])
+        ink, ink_d, evenodd = colour(ink, tokens), d, bool(fr)
+        layers, ground = ([] if opaque else [(None, 1, box, False)]), (box if opaque else None)
+    if safe:  # shrink the mark until its farthest point is at 90% of the safe circle
+        far = max(((x - 32) ** 2 + (y - 32) ** 2) ** 0.5 for p in raster.subpaths(ink_d, 1) for x, y in p)
+        s = min(s, SAFE * BOARD * 0.9 / far)
+    return layers + [(ink_d, s, ink, evenodd)], ground
+
+
+def favicon_png(size, layers, ground, radius):
+    k = size / BOARD
+    polys = []
+    for d, s, col, evenodd in layers:
+        if d is None:  # the rounded box
+            p = P(); round_rect(p, 0, 0, BOARD, BOARD, radius * BOARD); d, s = p.s(), 1
+        polys.append((raster.subpaths(d, s * k, (32 - 32 * s) * k, (32 - 32 * s) * k), col, evenodd))
+    return raster.png(raster.draw(size, polys, ground))
+
+
+def favicons():
+    spec = json.load(open(os.path.join(HERE, "forms.json")))
+    tokens = json.load(open(TOKENS))
+    for name in spec["colours"]:
+        out = os.path.join(HERE, "favicons", name)
+        os.makedirs(out, exist_ok=True)
+        clear, _ = favicon_layers(name, spec, tokens, opaque=False)
+        full, ground = favicon_layers(name, spec, tokens, opaque=True)
+        safe, _ = favicon_layers(name, spec, tokens, opaque=True, safe=True)
+        r = spec["radius"]
+        files = {
+            "icon-192.png": favicon_png(192, clear, None, r),
+            "icon-512.png": favicon_png(512, clear, None, r),
+            "apple-touch-icon.png": favicon_png(180, full, ground, r),
+            "icon-maskable-512.png": favicon_png(512, safe, ground, r),
+            "favicon.ico": raster.ico([(n, favicon_png(n, clear, None, r)) for n in ICO_SIZES]),
+        }
+        for f, data in files.items(): open(os.path.join(out, f), "wb").write(data)
+        open(os.path.join(out, "icon.svg"), "w").write(icon_svg(name, spec, tokens))
+        print(f"{name:14s} favicons: {', '.join(['icon.svg', *files])}")
+
+
+def icon_svg(name, spec, tokens):
+    """the box form for the light theme that turns into the dark box form on a dark browser theme."""
+    light = open(os.path.join(HERE, f"{name}-box-light.svg")).read()
+    dark = [colour(c, tokens) for c in spec["colours"][name]["box"][1] if c is not None]
+    paths = re.findall(r'<path fill="[^"]+"[^>]*/>', light)
+    names = ["box", "mark"] if len(paths) == 2 else ["box"]
+    style = "".join(f".{n}{{fill:{c}}}" for n, c in zip(names, dark))
+    body = "".join(f'  {p.replace("<path ", f"<path class=\"{n}\" ", 1)}\n' for n, p in zip(names, paths))
+    head = light[:light.index("<path")]
+    return f'{head}<style>@media (prefers-color-scheme:dark){{{style}}}</style>\n{body}</svg>\n'
+
+
 def main():
     args = sys.argv[1:]
     if args != ["forms"]:
@@ -829,6 +903,7 @@ def main():
             open(os.path.join(HERE, "before-fit", name + ".svg"), "w").write(out)
         json.dump(notes, open(path, "w"), indent=1)
     forms()
+    favicons()
 
 
 if __name__ == "__main__":

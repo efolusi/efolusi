@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Checks every logo file in this folder (or the folders given) against README.md: the one-colour <product>.svg and
-// its four coloured forms. Reads forms.json here and the Meridian tokens of the installed package.
+// its four coloured forms; in this folder also the favicon set of every product (favicons/<product>/). Reads forms.json here and the Meridian tokens of the installed package.
 // Usage: node check.mjs [dir ...]   Exit 1 on any FAIL.
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inflateSync } from 'node:zlib';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dirs = process.argv.length > 2 ? process.argv.slice(2) : [here];
@@ -140,10 +141,13 @@ function checkForm(file, name, form, plain) {
   const errs = [];
   const src = readFileSync(file, 'utf8');
   const head = src.match(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" viewBox="0 0 64 64">\n  <title>([^<]+)<\/title>\n/);
-  const want = plain.match(/<title>([^<]+)<\/title>/)[1];
+  const title = plain.match(/<title>([^<]+)<\/title>/);
+  const source = plain.match(/<path fill="[^"]+"( fill-rule="evenodd")? d="([^"]+)"\/>/);
+  if (!title || !source) return [`${name}.svg has no <title> or no path of the right form, so this form cannot be checked`];
+  const want = title[1];
   if (!head || head[1] !== want) errs.push(`root and <title>${want}</title> must match ${name}.svg`);
   if (/<!--|<defs|<g[\s>]|<use|<mask|<style|<text|<image|Gradient|<circle|<rect|<polygon|<line|<ellipse|\stransform=|\sid=|\sstyle=|\sclass=|stroke/.test(src)) errs.push('forbidden element, attribute or comment');
-  const [, rule, d] = plain.match(/<path fill="[^"]+"( fill-rule="evenodd")? d="([^"]+)"\/>/);
+  const [, rule, d] = source;
   const paths = [...src.matchAll(/<path fill="([^"]+)"( fill-rule="evenodd")? d="([^"]+)"\/>/g)].map((m) => ({ fill: m[1], rule: m[2] || '', d: m[3] }));
   const theme = form.endsWith('dark') ? 1 : 0;
   const cols = SPEC.colours[name];
@@ -171,6 +175,100 @@ function checkForm(file, name, form, plain) {
   return errs;
 }
 
+// ---------- favicons ----------
+const FAVICONS = ['apple-touch-icon.png', 'favicon.ico', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'icon.svg'];
+const SAFE = 0.4;
+
+// Reads an 8-bit RGBA PNG: { size, px(x, y) -> [r, g, b, a] }.
+function readPng(buf) {
+  if (buf.readUInt32BE(0) !== 0x89504e47) throw new Error('not a PNG');
+  let pos = 8, w = 0, h = 0, idat = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos), type = buf.toString('latin1', pos + 4, pos + 8), data = buf.subarray(pos + 8, pos + 8 + len);
+    if (type === 'IHDR') {
+      w = data.readUInt32BE(0); h = data.readUInt32BE(4);
+      if (data[8] !== 8 || data[9] !== 6 || data[12] !== 0) throw new Error('must be 8-bit RGBA, not interlaced');
+    } else if (type === 'IDAT') idat.push(data);
+    pos += 12 + len;
+  }
+  if (w !== h) throw new Error(`must be square, is ${w} by ${h}`);
+  const raw = inflateSync(Buffer.concat(idat)), stride = w * 4, out = Buffer.alloc(stride * h);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)], line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    for (let i = 0; i < stride; i++) {
+      const a = i >= 4 ? out[y * stride + i - 4] : 0, b = y ? out[(y - 1) * stride + i] : 0, c = i >= 4 && y ? out[(y - 1) * stride + i - 4] : 0;
+      const p = a + b - c, pr = Math.abs(p - a) <= Math.abs(p - b) && Math.abs(p - a) <= Math.abs(p - c) ? a : Math.abs(p - b) <= Math.abs(p - c) ? b : c;
+      out[y * stride + i] = (line[i] + [0, a, b, (a + b) >> 1, pr][f]) & 255;
+    }
+  }
+  return { size: w, px: (x, y) => [...out.subarray((y * w + x) * 4, (y * w + x) * 4 + 4)] };
+}
+const near = (p, h) => Math.hypot(p[0] - parseInt(h.slice(1, 3), 16), p[1] - parseInt(h.slice(3, 5), 16), p[2] - parseInt(h.slice(5, 7), 16));
+const hex = ([r, g, b]) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+
+// One raster icon: its side, its corners (clear or the box), the box at the middle of its top edge, the mark present
+// (pixels nearer its colour than the box's),
+// and for the maskable icon nothing but the box outside the safe circle.
+function checkIcon(img, want, box, ink, kind) {
+  const errs = [], { size, px } = img, n = size;
+  if (size !== want) return [`is ${size} px, must be ${want}`];
+  const corner = px(0, 0), top = px(n >> 1, 1);
+  if (kind === 'clear' && corner[3] !== 0) errs.push('corner must be clear (the box has round corners)');
+  if (kind !== 'clear' && (corner[3] !== 255 || hex(corner) !== box)) errs.push(`corner must be the box ${box}, opaque, found ${hex(corner)} alpha ${corner[3]}`);
+  if (top[3] !== 255 || hex(top) !== box) errs.push(`top edge must be the box ${box}, found ${hex(top)}`);
+  let inks = 0, clear = 0, outside = 0;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const p = px(x, y);
+    if (p[3] > 128 && near(p, ink) < near(p, box)) inks++;
+    if (p[3] < 255) clear++;
+    if (kind === 'maskable' && Math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) > SAFE * n && (p[3] !== 255 || hex(p) !== box)) outside++;
+  }
+  if (inks < n * n * 0.03) errs.push(`pixels nearer the mark colour ${ink} than the box cover ${(100 * inks / n / n).toFixed(1)}% (under 3%)`);
+  if (kind !== 'clear' && clear) errs.push(`${clear} pixels are not opaque`);
+  if (outside) errs.push(`${outside} pixels outside the safe circle (radius ${SAFE * n} px) are not the box`);
+  return errs;
+}
+
+function checkFavicons(dir) {
+  const out = [];
+  for (const name of Object.keys(SPEC.colours)) {
+    const folder = join(dir, 'favicons', name);
+    const theme = ['light', 'dark'].indexOf(SPEC.favicon.theme);
+    const [b, i] = SPEC.colours[name].box[theme];
+    const box = colour(b), ink = colour(i ?? SPEC.favicon.hole[name]);
+    const have = existsSync(folder) ? readdirSync(folder).sort() : [];
+    if (have.join() !== FAVICONS.join()) out.push([`favicons/${name}/`, [`must hold exactly ${FAVICONS.join(', ')}; holds ${have.join(', ') || 'nothing'}`]]);
+    const read = (f) => readFileSync(join(folder, f));
+    const run = (f, fn) => { if (!have.includes(f)) return; try { out.push([`favicons/${name}/${f}`, fn(read(f))]); } catch (e) { out.push([`favicons/${name}/${f}`, [e.message]]); } };
+    run('icon-192.png', (x) => checkIcon(readPng(x), 192, box, ink, 'clear'));
+    run('icon-512.png', (x) => checkIcon(readPng(x), 512, box, ink, 'clear'));
+    run('apple-touch-icon.png', (x) => checkIcon(readPng(x), 180, box, ink, 'full'));
+    run('icon-maskable-512.png', (x) => checkIcon(readPng(x), 512, box, ink, 'maskable'));
+    run('favicon.ico', (x) => {
+      if (x.readUInt16LE(0) !== 0 || x.readUInt16LE(2) !== 1) return ['not an ICO file'];
+      const count = x.readUInt16LE(4), errs = [], sizes = [];
+      for (let k = 0; k < count; k++) {
+        const e = 6 + 16 * k, side = x[e] || 256, len = x.readUInt32LE(e + 8), off = x.readUInt32LE(e + 12);
+        sizes.push(side);
+        errs.push(...checkIcon(readPng(x.subarray(off, off + len)), side, box, ink, 'clear').map((m) => `${side} px: ${m}`));
+      }
+      if (sizes.join() !== '16,32,48') errs.push(`must hold 16, 32 and 48 px, holds ${sizes.join(', ')}`);
+      return errs;
+    });
+    run('icon.svg', (x) => {
+      const svg = x.toString('utf8'), light = readFileSync(join(dir, `${name}-box-light.svg`), 'utf8');
+      const strip = (t) => t.replace(/ *<style>.*?<\/style>\n/, '').replace(/ class="[a-z]+"/g, '');
+      const dark = SPEC.colours[name].box[1].filter((c) => c !== null).map(colour);
+      const style = `<style>@media (prefers-color-scheme:dark){${dark.map((c, k) => `.${['box', 'mark'][k]}{fill:${c}}`).join('')}}</style>`;
+      const errs = [];
+      if (strip(svg) !== light) errs.push(`must be ${name}-box-light.svg with a class on each path`);
+      if (!svg.includes(style)) errs.push(`must switch to the dark box colours: ${style}`);
+      return errs;
+    });
+  }
+  return out;
+}
+
 for (const dir of dirs) {
   const files = readdirSync(dir).filter((f) => f.endsWith('.svg')).sort();
   const known = new Map(NAMES.flatMap((n) => FORMS.map((f) => [`${n}${f}.svg`, [n, f]])));
@@ -190,6 +288,12 @@ for (const dir of dirs) {
     else console.log(`PASS ${f}  ${info}`.trimEnd());
   }
   for (const f of known.keys()) if (!files.includes(f)) { fails++; console.log(`FAIL ${f} is missing in ${dir}`); }
+  if (dir === here || existsSync(join(dir, 'favicons'))) {
+    for (const [f, errs] of checkFavicons(dir)) {
+      if (errs.length) { fails++; console.log(`FAIL ${f}`); errs.forEach((e) => console.log(`     ${e}`)); }
+      else console.log(`PASS ${f}`);
+    }
+  }
 }
 console.log(fails ? `CHECK: FAIL (${fails})` : 'CHECK: PASS');
 process.exit(fails ? 1 : 0);

@@ -27,7 +27,7 @@ Every file is the same square, so the site sizes every mark the same way (`size`
 - Root: exactly `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`, then `<title>`, then one `<path>` (two in a box form: the box, then the mark).
 - Path attributes in this order: `fill`, optional `fill-rule="evenodd"`, `d`.
 - The one-colour mark is filled `#2C1709` (the site fills the paths with its own text colour, so the colour never shows). A coloured form takes its colours from `forms.json`.
-- No transforms, ids, styles, classes, strokes, groups, defs, masks, comments or editor metadata.
+- No transforms, ids, styles, classes, strokes, groups, defs, masks, comments or editor metadata. The one exception is `favicons/<product>/icon.svg`: a style and a class on each path switch it to the dark colours.
 - Absolute commands only: M L H V Q C Z. Numbers have at most two decimals. No segment shorter than 0.5, and no more segments than the mark's ceiling. A coloured form is checked against its one-colour mark instead: the same path, or that path scaled about the centre.
 - Name: `<product><form>.svg`, lowercase, hyphens, with the form one of none, `-light`, `-dark`, `-box-light`, `-box-dark` (section "Forms and colours").
 
@@ -52,7 +52,7 @@ Each product has its own colour (owner, 2026-12-23), in two forms: the mark alon
 | cuwan | `#2D753D` | `#8FCB9A` | `#CFE6D2`, `#1F5A2D` | `#A9D6B2`, `#173D20` |
 | meridian, glamor, design-tokens | `#5C3A1F` (`brand.800`) | `#DFB585` (`brand.300`) | `#5C3A1F` (`brand.800`), `#F4E9D2` (`brand.100`) | `#DFB585` (`brand.300`), `#2C1709` (`brand.950`) |
 
-komando and trady use the same box in both themes; their two box files are the same picture.
+komando and trady use the same box in both themes; their two box files are the same picture. The dark ink of toolips, `#1C1814`, is the dark value of `surface.page`; a mode value has no `{group.step}` name, so `forms.json` writes it as hex.
 
 | Box rule | Value |
 |---|---|
@@ -60,20 +60,43 @@ komando and trady use the same box in both themes; their two box files are the s
 | Mark on the box | the one-colour path scaled 0.7 about 32, 32 (cops 0.78); the holes of an `evenodd` mark show the box |
 | zoyya | its mark is a tile already, so the box form is the mark scaled 64 / 52 to fill the artboard, with no second tile; its corners are its own, radius 16 (25%) |
 
-Contrast, measured on the Meridian page colours (`surface.page`: `#FAF9F6` light, `#191512` dark). Logos are exempt from the WCAG text contrast minimum (1.4.3); these are the numbers, and the test holds the first four columns at 4.5:1 or more.
+Contrast, computed with the WCAG formula on the Meridian page colour `surface.page` of the installed package (2.18.0): `sand.25` `#FCFBF9` light, `#1C1814` dark. Logos are exempt from the WCAG text contrast minimum (1.4.3); these are the numbers, and the test holds the first four columns at 4.5:1 or more. komando on the light page passes by a thin margin (4.54).
 
 | Product | Mark on light page | Mark on dark page | Ink on box, light | Ink on box, dark | Box on light page | Box on dark page |
 |---|---|---|---|---|---|---|
-| komando | 4.5 | 9.8 | 6.4 | 6.4 | 2.6 | 6.7 |
-| cops | 6.1 | 7.3 | 6.2 | 6.6 | 6.1 | 7.3 |
-| zoyya | 6.9 | 10.3 | (Z shows the page: 6.9) | (10.3) | 6.9 | 10.3 |
-| toolips | 5.1 | 10.0 | 5.1 | 9.7 | 5.1 | 10.0 |
-| kongkow | 5.1 | 9.5 | 9.8 | 9.8 | 17.8 | 9.5 |
-| trady | 5.3 | 12.7 | 12.1 | 12.1 | 1.4 | 12.7 |
-| cuwan | 5.4 | 9.7 | 6.2 | 7.5 | 1.3 | 11.2 |
-| meridian, glamor, design-tokens | 9.6 | 9.6 | 8.4 | 9.0 | 9.6 | 9.6 |
+| komando | 4.54 | 9.55 | 6.37 | 6.37 | 2.63 | 6.49 |
+| cops | 6.23 | 7.07 | 6.23 | 6.62 | 6.23 | 7.07 |
+| zoyya | 7.07 | 10.04 | (the Z shows the page: 7.07) | (10.04) | 7.07 | 10.04 |
+| toolips | 5.14 | 9.69 | 5.14 | 9.69 | 5.14 | 9.69 |
+| kongkow | 5.16 | 9.25 | 9.81 | 9.81 | 18.10 | 9.25 |
+| trady | 5.36 | 12.33 | 12.09 | 12.09 | 1.38 | 12.33 |
+| cuwan | 5.45 | 9.39 | 6.22 | 7.51 | 1.28 | 10.88 |
+| meridian, glamor, design-tokens | 9.76 | 9.31 | 8.38 | 8.99 | 9.76 | 9.31 |
 
-The light boxes of komando (2.6), trady (1.4) and cuwan (1.3) are pale on a light page: the box edge is soft there, and the mark inside it carries the logo. That is the approved look; a place that needs a hard edge uses the box on a darker ground or the form without box.
+The light boxes of komando (2.63), trady (1.38) and cuwan (1.28) are pale on a light page: the box edge is soft there, and the mark inside it carries the logo. That is the approved look; a place that needs a hard edge uses the box on a darker ground or the form without box.
+
+## Favicons
+
+`build.py` also writes the favicon set of every product from its box form, so no site draws its own. `raster.py` draws the PNG and ICO files with the Python standard library only. The sites take their folder in a later release; nothing on efolusi.com uses these files yet.
+
+```
+favicons/<product>/
+  favicon.ico            16, 32 and 48 px, PNG inside the ICO; the box with round, clear corners
+  icon.svg               the light box form; on a dark browser theme it turns into the dark box form
+  apple-touch-icon.png   180 px, opaque: the box colour to the edges, the mark as in the box form
+  icon-192.png           192 px, the box with round, clear corners (manifest, purpose "any")
+  icon-512.png           512 px, the same at 512 (manifest, purpose "any")
+  icon-maskable-512.png  512 px, opaque, the mark inside the safe circle (manifest, purpose "maskable")
+```
+
+| Rule | Value |
+|---|---|
+| Theme of the raster files | the light box (`forms.json`, `favicon.theme`); only `icon.svg` follows the browser theme |
+| Corners | clear in the ICO and the "any" icons; filled with the box colour in the Apple and the maskable icon, which the system crops itself |
+| Maskable safe zone | every pixel outside a circle of 40% of the side around the centre is the box colour; the mark is shrunk until its farthest point is at 90% of that circle |
+| zoyya | its Z is a hole in the tile; in every raster icon the Z is filled with `{sand.25}` (`favicon.hole`), so it reads on a dark tab too; `icon.svg` keeps the hole |
+
+`check.mjs` reads every PNG and ICO with Node's own zlib. It checks the file set, each size, clear or opaque corners, the box colour at the top edge, the mark colour, the 16, 32 and 48 px images in the ICO, and the safe circle of the maskable icon. It also checks that `icon.svg` is the light box form, with the dark colours in its style.
 
 ## The ten marks
 
