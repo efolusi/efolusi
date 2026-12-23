@@ -30,5 +30,13 @@
  "design-tokens": {
   "kind": "square",
   "note": "four cells of 24 with a gap of 4 (was 24 with a gap of 2, too tight for 20 px): circle d24, square r4, pill 24 by 12, leaning bar at slope 0.5; strokes turned into one filled shape"
+ },
+ "cops": {
+  "kind": "square",
+  "note": "the owner's drawing (cap with a star), kept as drawn: the shield, the crown cut out of it with a five-point star (outer radius 5.6, inner 2.52, centre 32, 25.4) and the visor under a gap of 3; the apex moved from 5.5 to 6 so the shield is 42 by 52.15 and fits the square box"
+ },
+ "zoyya": {
+  "kind": "square",
+  "note": "zoyya's own mark: a tile 52 wide with corners of radius 13 and the Z cut out; the four corner arcs became cubic curves (the file had arc commands), the Z is unchanged"
  }
 }
