@@ -63,6 +63,15 @@ Runs the Vitest suite (middleware and security-config checks).
 Every version in `package.json` has its entry at the top of `CHANGELOG.md` (`## vX.Y.Z - YYYY-MM-DD`, newest first); `pnpm test` fails when the newest entry is not the package version.
 
 ```bash
+pnpm build && pnpm exec next start -p 3000
+SITE_URL=http://localhost:3000 pnpm test:browser
+```
+
+Reads the labelled pictures in headless Chrome on the built site: every letter and end dot of a label shows, the
+words stay inside their chip and clear of the links, and on a phone the labels become the legend. It needs Google
+Chrome (or `CHROME_PATH`) and is not part of `pnpm test`.
+
+```bash
 pnpm run check:links
 ```
 
@@ -193,7 +202,11 @@ source. Adding a product takes three steps:
 
 The pictures are isometric drawings made in code: `scripts/art/` holds the drawing kit and the scenes, and
 `node scripts/build-art.mjs` writes them, with the product marks, to `app/lib/site-art.generated.js`. Run it after
-a label of a picture changes; never edit the generated file. The AI-answer-engine catalog is in
+a label of a picture changes; never edit the generated file. A link between two parts runs on the ground from the
+centre of one part to the centre of the other, along the ground axes with one bend at most, painted under every part
+(`a.link`); a label rises on a short upright leader from a free spot of its part's top (`a.label`, with `at` to keep
+its end dot off a glyph). `test/art-lines.test.js` and `test/art.test.js` hold every picture to these rules; look at
+each changed picture at 2x in both themes as well. The AI-answer-engine catalog is in
 `app/llms.txt/route.js`; site metadata and JSON-LD in `app/[lang]/layout.js`.
 
 The canonical product lineup, domains and taglines come from `company/FACTS.md` in the

@@ -107,7 +107,9 @@ a.card,.lift{transition:transform var(--dur-base) var(--ease-enter),box-shadow v
 .art .is-soon .chip{fill:var(--accent-subtle);stroke:var(--accent-subtle-border)}
 .art .is-soon text{fill:var(--accent-subtle-fg)}
 .art .leader{stroke:var(--iso-chip-line);stroke-width:1.5;fill:none}
-.art .pin{fill:var(--iso-flow)}
+.art .pin{fill:var(--iso-chip-ink);stroke:var(--iso-chip);stroke-width:1.5}
+/* the page a 404 asked for: filled with the ground like any part, so the path goes in under it, with a dashed outline */
+.art .is-missing polygon[fill="none"]{stroke:var(--iso-flow);stroke-width:2;stroke-dasharray:5 5}
 .art .flow{stroke:var(--iso-flow);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 10;animation:flow 3.2s linear infinite}
 .art .float{animation:bob 3.2s var(--ease-standard) infinite alternate}
 .art .float:nth-of-type(2n){animation-delay:-1.6s}

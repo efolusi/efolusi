@@ -2,8 +2,7 @@
 
 /* A list of links that the arrow keys walk: ArrowDown and ArrowUp move focus to the next or previous link, Home and
    End to the first and last. Tab still moves through every link as before; the keys are a shortcut on top, for the
-   "On this page" lists, "Other legal documents" and the open roles. Links that are hidden (a closed subsection
-   list) are skipped. */
+   "On this page" lists and "Other legal documents". Links that are hidden (a closed subsection list) are skipped. */
 export const ROVING_KEYS = ['ArrowDown', 'ArrowUp', 'Home', 'End'];
 
 export function nextIndex(key, at, count) {

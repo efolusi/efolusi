@@ -29,7 +29,7 @@ export default async function TokenPage({ params }) {
   const copy = (
     <CopyButton value={TOKEN} label={t.home.copy} copied={t.home.copied}><Icon name="copy" size={16} /></CopyButton>
   );
-  const art = { revenue: d.bbRevenue, pool: d.facts[6][1], dev: d.bbWallets[0][0], burn: d.bbWallets[2][0] };
+  const art = { revenue: d.bbRevenue, dev: d.bbWallets[0][0], pool: d.facts[6][1], burn: d.bbWallets[2][0] };
   const trade = [
     ['refresh-cw', d.trade.swapTitle, d.trade.swapDesc, `https://app.uniswap.org/swap?chain=bnb&outputCurrency=${TOKEN}`],
     ['chart-line', d.trade.chartTitle, d.trade.chartDesc, `https://www.geckoterminal.com/bsc/pools/${POOL}`],

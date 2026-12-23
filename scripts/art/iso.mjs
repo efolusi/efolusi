@@ -24,17 +24,28 @@ export const markFile = (name) => {
 };
 export const markPaths = (name) => [...markFile(name).matchAll(/<path[^>]*?d="([^"]+)"/g)].map((m) => m[1]);
 
+// The scene data of the picture drawn last, read by scripts/art/pictures.mjs right after it draws one.
+let last = null;
+export const lastScene = () => last;
+
 export function scene(o) {
   const B = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
   const grow = (x, y) => { B.x0 = Math.min(B.x0, x); B.y0 = Math.min(B.y0, y); B.x1 = Math.max(B.x1, x); B.y1 = Math.max(B.y1, y); };
   const P = (x, y, z) => [o.ox + (x - y) * C * o.s, o.oy + (x + y) * S * o.s - z * o.s];
   const pts = (list) => list.map((p) => { const q = P(...p); grow(...q); return q.map(r).join(','); }).join(' ');
   const out = [];
+  // What the tests read (test/art-lines.test.js): every box, link, label and glyph, in drawing order. Links are
+  // painted right after the ground they lie on and before every part, so each part hides its own end of a link.
+  const parts = [], links = [], labels = [], glyphs = [];
+  let order = 0, under = null;
   const api = {
     P,
-    add: (s) => out.push(s),
+    data: () => ({ parts, links, labels, glyphs, origin: [o.ox, o.oy], scale: o.s }),
     // A box with its three visible faces. tone: sand | stone | copper | cocoa | code | cream
     box(x, y, z, w, d, h, tone = 'sand', cls = '') {
+      const c6 = (n) => Math.round(n * 1e6) / 1e6;
+      const part = { x, y, z, w, d, h, tone, float: /\bfloat\b/.test(cls), order: order++, cx: c6(x + w / 2), cy: c6(y + d / 2), top: [c6(x + w / 2), c6(y + d / 2), c6(z + h)] };
+      parts.push(part);
       const t = `var(--iso-${tone}-t)`, l = `var(--iso-${tone}-l)`, rr = `var(--iso-${tone}-r)`;
       out.push(`<g class="iso-box ${cls}">`
         + `<polygon points="${pts([[x, y + d, z + h], [x + w, y + d, z + h], [x + w, y + d, z], [x, y + d, z]])}" fill="${l}"/>`
@@ -42,6 +53,14 @@ export function scene(o) {
         + `<polygon points="${pts([[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]])}" fill="${t}"/>`
         + `<polygon points="${pts([[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x + w, y + d, z], [x, y + d, z], [x, y + d, z + h]])}" fill="none" stroke="var(--iso-edge)" stroke-width="1" stroke-linejoin="round"/>`
         + `</g>`);
+      return part;
+    },
+    // The ground the links lie on: a box, and right after it the layer every link is painted in.
+    ground(...args) {
+      const part = api.box(...args);
+      under = { at: out.length, list: [], order: part.order };
+      out.push('');
+      return part;
     },
     // The matrix that maps a flat 0..n square onto a face. face: top | left (the y+d face) | right (the x+w face)
     m(face, x, y, z, size, n) {
@@ -55,36 +74,55 @@ export function scene(o) {
     // A Meridian glyph printed on a face. (x, y, z) is the face corner the glyph starts from:
     // top: the back corner; left: the upper left corner of the y face; right: the upper left corner of the x face.
     glyph(name, face, x, y, z, size, ink = 'var(--iso-ink)', sw = 2) {
+      api.spot(face, x, y, z, size);
+      // a brand glyph (github-brand) is a filled shape, not a stroke
+      if (/-brand$/.test(name)) return out.push(`<g transform="${api.m(face, x, y, z, size, 24)}" fill="${ink}">${iconInner(name)}</g>`);
       out.push(`<g transform="${api.m(face, x, y, z, size, 24)}" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${iconInner(name)}</g>`);
     },
     mark(name, face, x, y, z, size, ink = 'var(--iso-mark)') {
+      api.spot(face, x, y, z, size);
       out.push(`<g transform="${api.m(face, x, y, z, size, 64)}" fill="${ink}">${markPaths(name).map((d) => `<path fill-rule="evenodd" d="${d}"/>`).join('')}</g>`);
+    },
+    // The square a glyph or mark takes on its face, on screen, for the tests.
+    spot(face, x, y, z, size) {
+      const sq = { top: [[0, 0, 0], [size, 0, 0], [size, size, 0], [0, size, 0]], left: [[0, 0, 0], [size, 0, 0], [size, 0, -size], [0, 0, -size]], right: [[0, 0, 0], [0, -size, 0], [0, -size, -size], [0, 0, -size]] }[face];
+      glyphs.push({ face, z, square: sq.map(([a, b, c]) => P(x + a, y + b, z + c)), order: order++ });
     },
     // A flat rounded slot on a face (screen lines, rack slots).
     slot(face, x, y, z, w, h, fill) {
       out.push(`<rect x="0" y="0" width="${w}" height="${h}" rx="${Math.min(w, h) / 2}" fill="${fill}" transform="${api.m(face, x, y, z, 1, 1)}"/>`);
     },
-    // A path on the ground plane z, through world points; animated pulses when cls includes flow.
-    path(list, z, cls = 'flow') {
+    // A link on the ground between two parts standing on it: from the centre of one footprint to the centre of the
+    // other, along the ground axes, bending once at the corner (x of the end, y of the start) or, with yFirst, (x of
+    // the start, y of the end). It is painted in the layer under every part, with animated pulses.
+    link(from, to, yFirst = false) {
+      if (!under) throw new Error('a link needs a ground');
+      const z = from.z;
+      const corner = yFirst ? [from.cx, to.cy] : [to.cx, from.cy];
+      const list = [[from.cx, from.cy], corner, [to.cx, to.cy]].filter((p, i, all) => !i || p[0] !== all[i - 1][0] || p[1] !== all[i - 1][1]);
+      links.push({ pts: list.map(([x, y]) => [x, y, z]), order: under.order + 0.5 });
       const d = list.map((p, i) => (i ? 'L' : 'M') + P(p[0], p[1], z).map(r).join(' ')).join(' ');
-      out.push(`<path class="${cls}" d="${d}" fill="none"/>`);
+      under.list.push(`<path class="flow" d="${d}" fill="none"/>`);
     },
-    // A flat callout chip with a leader to a world point. opts.align: the chip's anchor side. opts.axis lays the
-    // leader on an axis of the drawing, dy long: z (vertical), x (down to the right) or y (down to the left); dx is
-    // then ignored.
-    label(text, at, dx, dy, opts = {}) {
-      const [ax, ay] = P(...at);
+    // A flat callout chip on an upright leader that rises `rise` px from a free spot of a part's top: its middle, or
+    // opts.at, a point [x, y] of the top in world units, clear of the glyph printed there. align: the chip stands
+    // centred on the leader, or starts (start) or ends (end) beside it.
+    label(text, part, rise, opts = {}) {
+      const [ax, ay] = P(...(opts.at ? [...opts.at, part.z + part.h] : part.top));
       const w = Math.round(text.length * 7.1 + 28), h = 30;
-      const run = { z: 0, x: dy * C / S, y: -dy * C / S }[opts.axis] ?? dx;
-      const cx = ax + run, cy = ay + dy;
-      const left = opts.align === 'end' ? cx - w : opts.align === 'middle' ? cx - w / 2 : cx;
-      grow(left, cy - h / 2); grow(left + w, cy + h / 2);
-      out.push(`<g class="iso-label${opts.soon ? ' is-soon' : ''}"><path d="M${r(ax)} ${r(ay)} L${r(cx)} ${r(cy)}" class="leader"/><circle cx="${r(ax)}" cy="${r(ay)}" r="3.5" class="pin"/>`
-        + `<rect x="${r(left)}" y="${r(cy - h / 2)}" width="${w}" height="${h}" rx="15" class="chip"/>`
-        + `<text x="${r(left + w / 2)}" y="${r(cy + 4.5)}" text-anchor="middle">${text}</text></g>`);
+      const ty = ay - rise;
+      const left = opts.align === 'start' ? ax - 24 : opts.align === 'end' ? ax + 24 - w : ax - w / 2;
+      const chip = { x: r(left), y: r(ty - h), w, h };
+      labels.push({ text, part, at: opts.at ?? part.top.slice(0, 2), pin: [r(ax), r(ay)], top: [r(ax), r(ty)], chip, order: order++ });
+      grow(left, ty - h); grow(left + w, ay);
+      out.push(`<g class="iso-label${opts.soon ? ' is-soon' : ''}"><path d="M${r(ax)} ${r(ay)} L${r(ax)} ${r(ty)}" class="leader"/><circle cx="${r(ax)}" cy="${r(ay)}" r="3.5" class="pin"/>`
+        + `<rect x="${chip.x}" y="${chip.y}" width="${w}" height="${h}" rx="15" class="chip"/>`
+        + `<text x="${r(left + w / 2)}" y="${r(ty - h / 2 + 4.5)}" text-anchor="middle">${text}</text></g>`);
     },
     // The viewBox is the bounds of everything drawn plus a margin, so every scene fills its frame.
     svg(_vb, alt, cls = '') {
+      last = api.data();
+      if (under) out[under.at] = under.list.join('');
       const m = 20, vb = [B.x0 - m, B.y0 - m, B.x1 - B.x0 + 2 * m, B.y1 - B.y0 + 2 * m].map(r).join(' ');
       return `<svg class="art ${cls}" viewBox="${vb}" role="img" aria-label="${alt.replace(/"/g, '&quot;')}">${out.join('')}</svg>`;
     },
