@@ -13,15 +13,17 @@ vi.mock('../app/components/SitePage.jsx', () => ({ default: ({ children }) => <m
 const { default: LegalDocument, LEGAL } = await import('../app/components/LegalDocument.jsx');
 
 /* The legal text is the lawyers' text: a page redesign moves it into a new layout and changes no word of it.
-   1. The dictionaries are the ones of main at 196d708 (v0.0.38). A change that edits legal text on purpose updates
-      the fingerprint of that document here and says so in its description; any other change leaves them alone.
+   1. The dictionaries are the ones of main at 196d708 (v0.0.38), apart from terms, privacy and trust, changed on
+      purpose on 2026-12-23 (date line, Indonesian corrections, Web Analytics paragraph, Efolusi Pay sub-processors).
+      A change that edits legal text on purpose updates the fingerprint of that document here and says so in its
+      description; any other change leaves them alone.
    2. Every string of every document (title, meta line, contents heading, intro, headings, paragraphs, lists, tables)
       is on the rendered page word for word, and every section and subsection keeps its anchor. */
-const MAIN_196D708 = {
-  'en/terms': '61dd1013a2a80d72', 'en/privacy': '97ba3aaec32d9e03', 'en/dpa': '429895d4d87d50f4', 'en/sla': '92cff6dcad1d20fb',
-  'en/aup': '0918a1478fa8207c', 'en/cookie': '598808030d6dc53f', 'en/trust': '1db000d579609d8d',
-  'id/terms': '8d64dbc13160b794', 'id/privacy': 'a5fb396ebee4178e', 'id/dpa': '92a1af8989b7f363', 'id/sla': '52ff61263b5524bc',
-  'id/aup': '84fe0a32a3e016e7', 'id/cookie': 'cfaa21c9167a4061', 'id/trust': 'c2d1255b27e3ee63'
+const LOCKED = {
+  'en/terms': '9282ba1f0bac99c4', 'en/privacy': '5028d77be44bd402', 'en/dpa': '429895d4d87d50f4', 'en/sla': '92cff6dcad1d20fb',
+  'en/aup': '0918a1478fa8207c', 'en/cookie': '598808030d6dc53f', 'en/trust': '9b92b97d557c184f',
+  'id/terms': 'eb601797f7133982', 'id/privacy': '2e01c1afedfa15e6', 'id/dpa': '92a1af8989b7f363', 'id/sla': '52ff61263b5524bc',
+  'id/aup': '84fe0a32a3e016e7', 'id/cookie': 'cfaa21c9167a4061', 'id/trust': '910728a30b568489'
 };
 const fingerprint = (doc) => createHash('sha256').update(JSON.stringify(doc)).digest('hex').slice(0, 16);
 
@@ -44,7 +46,7 @@ const plain = (s, lang) => parseInline(s, lang).map((p) => p.text).join('').repl
 describe('the legal dictionaries are the ones of main', () => {
   it.each(locales.flatMap((lang) => LEGAL.map((kind) => `${lang}/${kind}`)))('%s', (key) => {
     const [lang, kind] = key.split('/');
-    expect(fingerprint(getDictionary(lang)[kind])).toBe(MAIN_196D708[key]);
+    expect(fingerprint(getDictionary(lang)[kind])).toBe(LOCKED[key]);
   });
 });
 

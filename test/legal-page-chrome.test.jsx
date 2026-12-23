@@ -65,12 +65,34 @@ describe.each(locales)('legal pages carry the site chrome (%s)', (lang) => {
       expect(list).not.toContain(`href="/${lang}/${kind}"`);
     });
 
-    it('links the legal column of the footer to every legal page but the Efolusi Pay trust page, which the security page links', () => {
-      for (const page of ['privacy', 'terms', 'dpa', 'sla', 'aup', 'cookie']) {
-        expect(html).toContain(`href="/${lang}/${page}"`);
-      }
-      expect(LOCALES[lang].security.pay.map(([, , , href]) => href)).toContain(`https://efolusi.com/${lang}/trust`);
+    it('links the legal column of the footer to the terms and the privacy notice only; the security page links the Efolusi Pay drafts', () => {
+      const footer = html.slice(html.indexOf('<footer'));
+      const at = footer.indexOf(`<b>${LOCALES[lang].footer.cols[3][0]}</b>`);
+      const column = footer.slice(at, footer.indexOf('</div>', at));
+      expect([...column.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual([`/${lang}/privacy`, `/${lang}/terms`]);
+      for (const page of ['dpa', 'sla', 'aup', 'cookie', 'trust']) expect(footer).not.toContain(`href="/${lang}/${page}"`);
+      expect(LOCALES[lang].security.pay.map(([, , , href]) => href)).toEqual(
+        ['trust', 'dpa', 'sla', 'aup', 'cookie'].map((page) => `https://efolusi.com/${lang}/${page}`)
+      );
     });
+  });
+});
+
+describe('the security page names the Efolusi Pay documents and Web Analytics as the legal pages do', () => {
+  it.each(locales)('%s: each Pay card and legal row carries the title of its document, one name per document', (lang) => {
+    const d = getDictionary(lang);
+    const titles = { trust: d.trust.title, dpa: d.dpa.title, sla: d.sla.title, aup: d.aup.title, cookie: d.cookie.title };
+    const named = [...LOCALES[lang].security.pay.map(([, label, , href]) => [label, href]), ...LOCALES[lang].security.legal.map(([label, , href]) => [label, href])];
+    for (const [label, href] of named) {
+      const page = href.split('/').pop();
+      if (page in titles && page !== 'trust') expect(titles[page].toLowerCase(), `${label} ${href}`).toContain(label.toLowerCase());
+    }
+  });
+
+  it.each(locales)('%s: claims no "no personal data" for Web Analytics, which the privacy notice says records country, browser and device', (lang) => {
+    const text = JSON.stringify(LOCALES[lang].security);
+    expect(text).not.toMatch(/no personal data|tanpa data pribadi/);
+    expect(text).toMatch(lang === 'en' ? /no tracking of you from one site to another/ : /tanpa pelacakan Anda dari satu situs ke situs lain/);
   });
 });
 

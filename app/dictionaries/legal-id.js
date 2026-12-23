@@ -4,15 +4,17 @@
  */
 
 import { ADDRESS, EMAIL, ENTITY } from './legal-base-en.js';
-import { privacy as basePrivacy, terms as baseTerms } from './legal-base-id.js';
+import { privacy as basePrivacy, terms as baseTerms, webAnalytics } from './legal-base-id.js';
 import { composeLegal } from '../lib/legal-compose.js';
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' };
 const PAGE_META_LINE = `${ENTITY} · Terakhir diperbarui 28 November 2026`;
+const TRUST_META_LINE = `${ENTITY} · Terakhir diperbarui 23 Desember 2026`;
 const DRAFT = '**Draf: belum ditinjau hukum dan belum berlaku.**';
 
 export const terms = composeLegal(baseTerms, {
   links: LINKS,
+  updated: '2026-12-20',
   meta: {
     title: 'Ketentuan layanan · Efolusi',
     description: 'Ketentuan untuk produk Efolusi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, akun Efolusi, Komando, dan Efolusi Pay.'
@@ -124,6 +126,7 @@ export const terms = composeLegal(baseTerms, {
 
 export const privacy = composeLegal(basePrivacy, {
   links: LINKS,
+  updated: '2026-12-23',
   meta: {
     title: 'Pemberitahuan privasi · Efolusi',
     description: 'Cara PT Efolusi Dunia Teknologi menangani data pribadi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, akun Efolusi, Komando, dan Efolusi Pay.'
@@ -164,7 +167,7 @@ export const privacy = composeLegal(basePrivacy, {
             '{newsletter.website}',
             '**Pemeriksaan bot:** formulir kontak dan formulir langganan memakai Cloudflare Turnstile, yang memeriksa peramban Anda untuk membedakan manusia dari bot sebelum formulir dikirim. Dasar pemrosesan: kepentingan yang sah, untuk menjaga formulir dari penyalahgunaan.',
             '**Permintaan dan keamanan:** situs ini dilayani lewat Cloudflare, yang memproses data permintaan seperti alamat IP dan peramban Anda untuk mengirimkan dan melindungi situs. Situs ini juga memakai alamat IP Anda untuk membatasi seberapa sering formulir bisa dikirim. Dasar pemrosesan: kepentingan yang sah, untuk menjalankan dan melindungi situs.',
-            '**Statistik kunjungan:** Web Analytics milik Cloudflare berjalan di situs ini. Web Analytics melaporkan kunjungan halaman dan waktu muat halaman kepada Cloudflare dan tidak memasang cookie. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs dipakai dan seberapa cepat situs dimuat.',
+            webAnalytics,
             '**Bahasa:** cookie bernama lang mengingat apakah Anda membaca situs dalam Bahasa Indonesia atau Inggris. Dasar pemrosesan: kepentingan yang sah, untuk menampilkan situs dalam bahasa Anda.',
             '**Tema:** saat Anda memilih terang atau gelap, cookie bernama efolusi_theme menyimpan pilihan Anda untuk efolusi.com dan subdomainnya selama satu tahun, dan penyimpanan peramban Anda juga menyimpannya. Dasar pemrosesan: kepentingan yang sah, untuk menampilkan situs dengan tampilan yang Anda pilih.'
           ]
@@ -431,7 +434,7 @@ export const trust = {
     description: 'Kontrol keamanan, cakupan data kartu, dan daftar sub-processor Efolusi Pay.'
   },
   title: 'Keamanan dan kepercayaan Efolusi Pay',
-  metaLine: PAGE_META_LINE,
+  metaLine: TRUST_META_LINE,
   contentsHead: 'Daftar isi',
   intro: ['Bagaimana Pay menjaga data dan dana: ringkasan kontrol keamanan, cakupan PCI, dan daftar sub-processor.'],
   sections: [
@@ -461,9 +464,9 @@ export const trust = {
           table: {
             head: ['Pihak', 'Tujuan', 'Wilayah'],
             rows: [
-              ['Mayar', 'Payment gateway (Indonesia)', 'ID'],
-              ['NOWPayments', 'Payment gateway (crypto)', 'TBD'],
-              ['(Cloud/hosting)', 'Infrastruktur & object storage (self-host tersedia)', 'TBD']
+              ['Contabo', 'Server yang menjalankan API Pay dan basis datanya', 'Jerman'],
+              ['Cloudflare', 'Perlindungan dan pengiriman API Pay, serta salinan kedua cadangan', 'Jaringan seluruh dunia; cadangan di Eropa'],
+              ['Resend', 'Peringatan operasional ke tim Efolusi', 'Amerika Serikat']
             ]
           }
         },

@@ -89,6 +89,50 @@ describe('the base text every product uses', () => {
     expect(section(privacyId, 'transfers')).toMatch(/klausul kontrak standar/);
   });
 
+  it('writes the date of the top line in the page language, beside the version, for any day', () => {
+    // Literal expectations: the line a reader sees, not the formatter's own output.
+    expect(baseEn.terms.metaLine('2027-01-05')).toBe('PT Efolusi Dunia Teknologi · Version 2026-12-21 · Last updated 5 January 2027');
+    expect(baseId.privacy.metaLine('2027-01-05')).toBe('PT Efolusi Dunia Teknologi · Versi 2026-12-21 · Terakhir diperbarui 5 Januari 2027');
+    expect(baseEn.privacy.metaLine('2026-12-31')).toMatch(/Last updated 31 December 2026$/);
+    for (const base of Object.values(BASES)) {
+      for (const kind of ['terms', 'privacy']) expect(base[kind].updated, kind).toBe(baseEn.LEGAL_UPDATED);
+    }
+  });
+
+  it('gives one Web Analytics paragraph that a site switches on, with the same facts in both languages', () => {
+    const facts = {
+      en: [/^\*\*Visit statistics:\*\* Cloudflare Web Analytics runs on the site\./, /each page view/, /how long the page took to load/, /query string/, /the page that linked to it/, /country, browser, operating system and type of device/, /sets no cookie and keeps nothing in your browser storage/, /does not use it to follow you from one website to another/, /7 days[^.]*10 percent/, /last six months/, /Legal basis: legitimate interests/],
+      id: [/^\*\*Statistik kunjungan:\*\* Web Analytics milik Cloudflare berjalan di situs ini\./, /setiap kunjungan halaman/, /berapa lama halaman itu dimuat/, /query string/, /halaman yang menautkannya/, /negara, peramban, sistem operasi, dan jenis perangkat/, /tidak memasang cookie dan tidak menyimpan apa pun di penyimpanan peramban/, /tidak memakainya untuk mengikuti Anda dari satu situs web ke situs web lain/, /7 hari[^.]*10 persen/, /enam bulan terakhir/, /Dasar pemrosesan: kepentingan yang sah/]
+    };
+    for (const [lang, base] of Object.entries(BASES)) {
+      for (const fact of facts[lang]) expect(base.webAnalytics, `${lang} ${fact}`).toMatch(fact);
+      // It is a block for any site, so it names no site.
+      expect(base.webAnalytics, lang).not.toMatch(/efolusi\.com|Komando|Kongkow|Trady|Cuwan|Toolips/);
+    }
+  });
+
+  it('keeps the Indonesian corrections of 2026-12-23: "akun pada kami", and no comma before "dan" that joins two clauses or two items', () => {
+    const text = allText([baseId.terms, baseId.privacy]).join('\n');
+    expect(text).not.toMatch(/akun di kami/);
+    expect(text.match(/akun pada kami/g)).toHaveLength(3);
+    for (const fixed of [
+      'menyebut lisensi itu dan lisensi itulah',
+      'yang kami jalankan dan kami bisa melaporkan',
+      'Sugeng Agung Suganda. Kami memakainya',
+      'memakai produk kapan saja dan Anda bisa menghapus',
+      'di bagian atas halaman. Tiap versi berlaku sejak',
+      'untuk permintaan Anda. Mereka menanganinya',
+      // Kept with its comma: without it, "dan memberikan salinannya" can read as part of "apakah".
+      'tentang Anda, dan memberikan salinannya',
+      'memang Anda. Kami membalas',
+      'tanggal baru. Versi itu berlaku',
+      'ketentuan ini, serta keluhan',
+      'ke sebuah produk dan apa yang dibuat produk untuk Anda tetap milik Anda'
+    ]) {
+      expect(text, fixed).toContain(fixed);
+    }
+  });
+
   it('tells people to report a security issue privately, never in a public issue', () => {
     expect(section({ sections: baseEn.terms.after }, 'contact')).toMatch(/privately[\s\S]*public issue/);
     expect(section({ sections: baseEn.privacy.after }, 'security')).toMatch(/privately[\s\S]*public issue/);
@@ -146,12 +190,15 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
     }
   });
 
-  it('carries the 2026-12-21 version that my.efolusi.com must be configured with', () => {
+  it('carries the 2026-12-21 version that my.efolusi.com must be configured with, and the date of the last correction', () => {
     expect(baseEn.LEGAL_VERSION).toBe('2026-12-21');
     for (const [lang, docs] of Object.entries(DOCS)) {
       for (const kind of ['terms', 'privacy']) {
-        expect(docs[kind].metaLine, `${lang} ${kind}`).toContain('2026-12-21');
-        expect(docs[kind].metaLine, `${lang} ${kind}`).toContain(lang === 'en' ? '21 December 2026' : '21 Desember 2026');
+        expect(docs[kind].metaLine, `${lang} ${kind}`).toBe(
+          lang === 'en'
+            ? 'PT Efolusi Dunia Teknologi · Version 2026-12-21 · Last updated 23 December 2026'
+            : 'PT Efolusi Dunia Teknologi · Versi 2026-12-21 · Terakhir diperbarui 23 Desember 2026'
+        );
       }
     }
     expect(JSON.stringify(DOCS)).not.toMatch(/sentry/i);
@@ -172,13 +219,21 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
 
   it('names the court, the liability floor, the hosts and the log period in both languages', () => {
     const facts = {
-      en: [/district court \(Pengadilan Negeri\)/, /USD 100/, /Contabo in Germany/, /Cloudflare in Europe/, /access logs, which hold IP addresses[^*]*Kept for 14 days/, /Web Analytics runs on the site\. It reports [^.]*and sets no cookie/],
-      id: [/pengadilan negeri yang berwenang/, /USD 100/, /Contabo di Jerman/, /Cloudflare di Eropa/, /log akses, yang memuat alamat IP[^*]*Disimpan selama 14 hari/, /Web Analytics milik Cloudflare berjalan di situs ini\. [^.]*tidak memasang cookie/]
+      en: [/district court \(Pengadilan Negeri\)/, /USD 100/, /Contabo in Germany/, /Cloudflare in Europe/, /access logs, which hold IP addresses[^*]*Kept for 14 days/, /Web Analytics runs on the site\. For each page view/],
+      id: [/pengadilan negeri yang berwenang/, /USD 100/, /Contabo di Jerman/, /Cloudflare di Eropa/, /log akses, yang memuat alamat IP[^*]*Disimpan selama 14 hari/, /Web Analytics milik Cloudflare berjalan di situs ini\. Untuk setiap kunjungan halaman/]
     };
     for (const [lang, docs] of Object.entries(DOCS)) {
       const text = allText([docs.terms, docs.privacy]).join('\n');
       for (const fact of facts[lang]) expect(text, `${lang} ${fact}`).toMatch(fact);
       expect(text, lang).not.toMatch(/switched on|diaktifkan untuk situs/);
+    }
+  });
+
+  it('switches the base Web Analytics paragraph on in the efolusi.com part, word for word, and keeps no paragraph of its own', () => {
+    for (const [lang, docs] of Object.entries(DOCS)) {
+      const list = docs.privacy.sections.find((s) => s.id === 'website').blocks.find((b) => b && b.ul).ul;
+      expect(list, lang).toContain(BASES[lang].webAnalytics);
+      expect(list.filter((item) => /Web Analytics/.test(item)), lang).toHaveLength(1);
     }
   });
 
@@ -354,11 +409,25 @@ describe('Efolusi Pay legal documents (moved from pay.efolusi.com)', () => {
     expect(section(id.terms, 'pay')).toMatch(/guard anti over-refund[\s\S]*Kehilangan dispute membalik dana/);
   });
 
-  it('lists the payment sub-processors on the trust page', () => {
+  it('names the processors that work for Efolusi Pay today, with their region, and no payment gateway while none is on', () => {
+    const rows = {
+      en: [
+        ['Contabo', 'The server that runs the Pay API and its database', 'Germany'],
+        ['Cloudflare', 'Protection and delivery of the Pay API, and the second copy of the backups', 'Worldwide network; backups in Europe'],
+        ['Resend', 'Operational alerts to the Efolusi team', 'United States']
+      ],
+      id: [
+        ['Contabo', 'Server yang menjalankan API Pay dan basis datanya', 'Jerman'],
+        ['Cloudflare', 'Perlindungan dan pengiriman API Pay, serta salinan kedua cadangan', 'Jaringan seluruh dunia; cadangan di Eropa'],
+        ['Resend', 'Peringatan operasional ke tim Efolusi', 'Amerika Serikat']
+      ]
+    };
     for (const [lang, docs] of Object.entries(DOCS)) {
       const table = docs.trust.sections.find((x) => x.id === 'sub-processors').blocks.find((b) => b.table).table;
-      expect(table.rows.map((row) => row[0]), lang).toEqual(expect.arrayContaining(['Mayar', 'NOWPayments']));
-      for (const row of table.rows) expect(row.length, lang).toBe(table.head.length);
+      expect(table.head, lang).toEqual(lang === 'en' ? ['Party', 'Purpose', 'Region'] : ['Pihak', 'Tujuan', 'Wilayah']);
+      expect(table.rows, lang).toEqual(rows[lang]);
+      expect(allText(docs.trust).join('\n'), lang).not.toMatch(/Mayar|NOWPayments|TBD|Cloud\/hosting/);
+      expect(docs.trust.metaLine, lang).toMatch(lang === 'en' ? /Last updated 23 December 2026$/ : /Terakhir diperbarui 23 Desember 2026$/);
     }
   });
 });
