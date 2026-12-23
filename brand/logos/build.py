@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""Builds the eight product marks to the spec in README.md. No dependencies.
+"""Builds the ten product marks and their coloured forms to the spec in README.md. No Python packages; the forms
+read the Meridian tokens of the installed npm package.
 
-Run from this folder: python3 build.py
-Writes <product>.svg and before-fit/<product>.svg (the old mark fitted to the same box, for the overlay).
+Run from this folder: python3 build.py [product ...] | python3 build.py forms
+Writes <product>.svg and before-fit/<product>.svg (the old mark fitted to the same box, for the overlay), then the
+four coloured forms of every mark from forms.json: <product>-light.svg, <product>-dark.svg, <product>-box-light.svg,
+<product>-box-dark.svg. Names build only those marks; "forms" builds the coloured forms alone. Last it writes the favicon set of every
+product, from the box form, into favicons/<product>/ (README.md, "Favicons").
 """
 import math, re, os, json, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import curvefit as cf
+import raster
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COLOR = "#2C1709"
 BOARD = 64
 BOXES = {"wide": (60, 40), "square": (52, 52), "tall": (50, 58)}
-KIND = {"komando": "wide", "trady": "wide", "meridian": "wide", "glamor": "tall", "toolips": "square", "cuwan": "square", "kongkow": "square", "design-tokens": "square"}
+KIND = {"komando": "wide", "trady": "wide", "meridian": "wide", "glamor": "tall", "toolips": "square", "cuwan": "square", "kongkow": "square", "design-tokens": "square", "cops": "square", "zoyya": "square"}
 GRID = 0.5
 K = 0.5522847498  # cubic circle constant
 
@@ -83,6 +88,18 @@ def rounded_poly(p, pts, k):
             p.L(*s)
         p.Q(v[0], v[1], *e)
         cur = e
+    p.Z()
+
+
+def round_rect(p, x, y, w, h, r):
+    """rectangle with true circular corners of radius r, clockwise from the top edge; straight edges are H and V."""
+    def arc(cx, cy, a0):
+        for c1, c2, e in arc_cubics(cx, cy, r, a0, a0 + math.pi / 2): p.C(*c1, *c2, *e)
+    p.M(x + r, y)
+    p.d.append(f"H{r2(x + w - r)}"); arc(x + w - r, y + r, -math.pi / 2)
+    p.d.append(f"V{r2(y + h - r)}"); arc(x + w - r, y + h - r, 0)
+    p.d.append(f"H{r2(x + r)}"); arc(x + r, y + h - r, math.pi / 2)
+    p.d.append(f"V{r2(y + r)}"); arc(x + r, y + r, math.pi)
     p.Z()
 
 
@@ -704,38 +721,190 @@ def toolips_at(R, cy):
     return (*finish(pp, "square", "constructed: regular hexagon, point up, centre 32, 32, circumradius 26.8 (flats x 8.8 to 55.2, points y 6 to 58), all six corners radius 5; wrench head circle centre 32, 31 radius 13; handle slot 9 wide (x 27.5 to 36.5), straight parallel walls to the bottom edge; jaw = one capsule of radius 4.9 ending at 32.3, 27.5, leaning 17.7 degrees, two parallel straight cuts to the head circle. The traced original had the slot 2.2 left of centre and a wider, non-regular hexagon (48.4 by 52)"), pp)
 
 
+# ---------- marks drawn by the owner ----------
+# cops: the shield with a police cap and a star, as the owner picked it (2026-12-23). Its own numbers are kept, so the
+# on-curve points are not all on the half grid (README.md, "cops"); only the apex moved from 5.5 to 6, so the shield is
+# 52.15 high and fits the square box.
+COPS_SHIELD = "M32 6L51.5 12.2Q53 12.7 53 14.3V30.5C53 43.5 44.7 53 33.2 57.9Q32 58.4 30.8 57.9C19.3 53 11 43.5 11 30.5V14.3Q11 12.7 12.5 12.2Z"
+COPS_CROWN = "M32 15.5C37 15.5 40.5 18.8 46.4 20.2Q48.8 21 47.8 23.3L44.3 29.6V31.2Q44.3 32.3 43.2 32.7C36.4 34.9 27.6 34.9 20.8 32.7Q19.7 32.3 19.7 31.2V29.6L16.2 23.3Q15.2 21 17.6 20.2C23.5 18.8 27 15.5 32 15.5Z"
+COPS_VISOR = "M20.3 35.7C27.6 38 36.4 38 43.7 35.7Q45.4 35.3 44.9 37C43.4 41.2 38 43.9 32 43.9C26 43.9 20.6 41.2 19.1 37Q18.6 35.3 20.3 35.7Z"
+COPS_STAR = (32, 25.4, 5.6, 0.45)  # centre, outer radius, inner radius as a share of the outer
+
+
+def cops():
+    cx, cy, ro, k = COPS_STAR
+    pts = [(cx + ro * (1 if i % 2 == 0 else k) * math.sin(i * math.pi / 5), cy - ro * (1 if i % 2 == 0 else k) * math.cos(i * math.pi / 5)) for i in range(10)]
+    star = "M" + "L".join(f"{r2(x)} {r2(y)}" for x, y in pts) + "Z"
+    return COPS_SHIELD + COPS_CROWN + star + COPS_VISOR, True, "square", "the owner's drawing (cap with a star), kept as drawn: the shield, the crown cut out of it with a five-point star (outer radius 5.6, inner 2.52, centre 32, 25.4) and the visor under a gap of 3; the apex moved from 5.5 to 6 so the shield is 42 by 52.15 and fits the square box"
+
+
+def zoyya():
+    p = P()
+    round_rect(p, 6, 6, 52, 52, 13)
+    return p.s() + "M17 17H47V23.5L35.81 33.31L31.2 28.06L36.4 23.5H17ZM32.8 35.94L27.6 40.5H47V47H17V40.5L28.19 30.69Z", True, "square", "zoyya's own mark: a tile 52 wide with corners of radius 13 and the Z cut out; the four corner arcs became cubic curves (the file had arc commands), the Z is unchanged"
+
+
 MARKS = [
     ("komando", komando), ("trady", lambda: traced("trady", True)), ("toolips", toolips),
     ("cuwan", cuwan), ("kongkow", kongkow),
     ("meridian", meridian), ("glamor", glamor), ("design-tokens", design_tokens),
+    ("cops", cops), ("zoyya", zoyya),
 ]
-TITLES = {"design-tokens": "Design Tokens"}
+TITLES = {"design-tokens": "Design Tokens", "cops": "cops", "zoyya": "zoyya"}
+
+
+# ---------- coloured forms ----------
+TOKENS = os.path.join(HERE, "..", "..", "node_modules", "@efolusi", "meridian", "tokens.json")
+
+
+def colour(v, tokens):
+    """a hex value, or a Meridian token written as {group.step}, read from the installed package."""
+    while v.startswith("{"):
+        node = tokens
+        for part in v.strip("{}").split("."): node = node[part]
+        v = node["$value"]
+    return v.upper()
+
+
+def scale_d(d, s):
+    """the path scaled by s about the centre of the artboard; absolute commands only."""
+    out = []
+    for c, nums in re.findall(r"([MLHVQCZ])([^MLHVQCZ]*)", d):
+        n = [float(v) for v in re.findall(r"-?\d*\.?\d+", nums)]
+        out.append(c + " ".join(r2(32 + s * (v - 32)) for v in n))
+    return "".join(out)
+
+
+def forms():
+    spec = json.load(open(os.path.join(HERE, "forms.json")))
+    tokens = json.load(open(TOKENS))
+    side = BOARD
+    for name, cols in spec["colours"].items():
+        src = open(os.path.join(HERE, name + ".svg")).read()
+        title = re.search(r"<title>([^<]+)</title>", src).group(1)
+        fr, d = re.search(r'<path fill="[^"]+"( fill-rule="evenodd")? d="([^"]+)"/>', src).groups()
+        fr = fr or ""
+        head = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {BOARD} {BOARD}">\n  <title>{title}</title>\n'
+        for i, theme in enumerate(("light", "dark")):
+            mark = colour(cols["mark"][i], tokens)
+            open(os.path.join(HERE, f"{name}-{theme}.svg"), "w").write(head + f'  <path fill="{mark}"{fr} d="{d}"/>\n</svg>\n')
+            box, ink = cols["box"][i]
+            box = colour(box, tokens)
+            if ink is None:  # the mark is a tile already: it becomes the box, no tile in a tile
+                body = f'  <path fill="{box}"{fr} d="{scale_d(d, side / BOXES[KIND[name]][0])}"/>\n'
+            else:
+                p = P()
+                round_rect(p, 0, 0, side, side, spec["radius"] * side)
+                s = spec["scale"].get(name, spec["scale"]["default"])
+                body = f'  <path fill="{box}" d="{p.s()}"/>\n  <path fill="{colour(ink, tokens)}"{fr} d="{scale_d(d, s)}"/>\n'
+            open(os.path.join(HERE, f"{name}-box-{theme}.svg"), "w").write(head + body + "</svg>\n")
+        print(f"{name:14s} forms: light, dark, box-light, box-dark")
+
+
+# ---------- favicons ----------
+SAFE = 0.4  # a maskable icon keeps its mark inside a circle of 40% of the side around the centre
+ICO_SIZES = (16, 32, 48)
+
+
+def favicon_layers(name, spec, tokens, opaque, safe=False):
+    """the layers of one icon in artboard units (0 to 64), and the ground colour when it is opaque."""
+    src = open(os.path.join(HERE, name + ".svg")).read()
+    fr, d = re.search(r'<path fill="[^"]+"( fill-rule="evenodd")? d="([^"]+)"/>', src).groups()
+    theme = ("light", "dark").index(spec["favicon"]["theme"])
+    box, ink = spec["colours"][name]["box"][theme]
+    box = colour(box, tokens)
+    if ink is None:  # zoyya: the tile is the box; in an icon its holes take the hole colour, so they read on any tab
+        hole = colour(spec["favicon"]["hole"][name], tokens)
+        inner = d[d.index("Z") + 1:]
+        s = BOARD / BOXES[KIND[name]][0]
+        layers, ground = ([] if opaque else [(d, s, box, bool(fr))]), (box if opaque else None)
+        ink_d, ink, evenodd = inner, hole, False
+    else:
+        s = spec["scale"].get(name, spec["scale"]["default"])
+        ink, ink_d, evenodd = colour(ink, tokens), d, bool(fr)
+        layers, ground = ([] if opaque else [(None, 1, box, False)]), (box if opaque else None)
+    if safe:  # shrink the mark until its farthest point is at 90% of the safe circle
+        far = max(((x - 32) ** 2 + (y - 32) ** 2) ** 0.5 for p in raster.subpaths(ink_d, 1) for x, y in p)
+        s = min(s, SAFE * BOARD * 0.9 / far)
+    return layers + [(ink_d, s, ink, evenodd)], ground
+
+
+def favicon_png(size, layers, ground, radius):
+    k = size / BOARD
+    polys = []
+    for d, s, col, evenodd in layers:
+        if d is None:  # the rounded box
+            p = P(); round_rect(p, 0, 0, BOARD, BOARD, radius * BOARD); d, s = p.s(), 1
+        polys.append((raster.subpaths(d, s * k, (32 - 32 * s) * k, (32 - 32 * s) * k), col, evenodd))
+    return raster.png(raster.draw(size, polys, ground))
+
+
+def favicons():
+    spec = json.load(open(os.path.join(HERE, "forms.json")))
+    tokens = json.load(open(TOKENS))
+    for name in spec["colours"]:
+        out = os.path.join(HERE, "favicons", name)
+        os.makedirs(out, exist_ok=True)
+        clear, _ = favicon_layers(name, spec, tokens, opaque=False)
+        full, ground = favicon_layers(name, spec, tokens, opaque=True)
+        safe, _ = favicon_layers(name, spec, tokens, opaque=True, safe=True)
+        r = spec["radius"]
+        files = {
+            "icon-192.png": favicon_png(192, clear, None, r),
+            "icon-512.png": favicon_png(512, clear, None, r),
+            "apple-touch-icon.png": favicon_png(180, full, ground, r),
+            "icon-maskable-512.png": favicon_png(512, safe, ground, r),
+            "favicon.ico": raster.ico([(n, favicon_png(n, clear, None, r)) for n in ICO_SIZES]),
+        }
+        for f, data in files.items(): open(os.path.join(out, f), "wb").write(data)
+        open(os.path.join(out, "icon.svg"), "w").write(icon_svg(name, spec, tokens))
+        print(f"{name:14s} favicons: {', '.join(['icon.svg', *files])}")
+
+
+def icon_svg(name, spec, tokens):
+    """the box form for the light theme that turns into the dark box form on a dark browser theme."""
+    light = open(os.path.join(HERE, f"{name}-box-light.svg")).read()
+    dark = [colour(c, tokens) for c in spec["colours"][name]["box"][1] if c is not None]
+    paths = re.findall(r'<path fill="[^"]+"[^>]*/>', light)
+    names = ["box", "mark"] if len(paths) == 2 else ["box"]
+    style = "".join(f".{n}{{fill:{c}}}" for n, c in zip(names, dark))
+    classed = [p.replace("<path ", '<path class="' + n + '" ', 1) for n, p in zip(names, paths)]
+    body = "".join("  " + p + "\n" for p in classed)
+    head = light[:light.index("<path")]
+    return f'{head}<style>@media (prefers-color-scheme:dark){{{style}}}</style>\n{body}</svg>\n'
 
 
 def main():
-    notes = {}
-    for name, fn in MARKS:
-        d, evenodd, kind, note = fn()
-        title = TITLES.get(name, name.capitalize())
-        fr = ' fill-rule="evenodd"' if evenodd else ""
-        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {BOARD} {BOARD}">\n'
-               f'  <title>{title}</title>\n  <path fill="{COLOR}"{fr} d="{d}"/>\n</svg>\n')
-        open(os.path.join(HERE, name + ".svg"), "w").write(svg)
-        notes[name] = {"kind": kind, "note": note}
-        print(f"{name:14s} {kind:7s} {note}")
-    # before, fitted to the same box (for the overlay)
-    os.makedirs(os.path.join(HERE, "before-fit"), exist_ok=True)
-    for name, _ in MARKS:
-        f = "meridian-mark" if name == "meridian" else name
-        src = open(os.path.join(HERE, "before", f + ".svg")).read()
-        vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', src).group(1).split()]
-        inner = re.sub(r"^.*?<svg[^>]*>", "", src, flags=re.S).rsplit("</svg>", 1)[0]
-        inner = re.sub(r"<title[^>]*>.*?</title>", "", inner, flags=re.S)
-        kind, sc = fit_box(vb[2], vb[3])
-        cx, cy = vb[0] + vb[2] / 2, vb[1] + vb[3] / 2
-        out = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {BOARD} {BOARD}"><g transform="translate({32 - sc * cx:.3f} {32 - sc * cy:.3f}) scale({sc:.5f})">{inner}</g></svg>\n')
-        open(os.path.join(HERE, "before-fit", name + ".svg"), "w").write(out)
-    json.dump(notes, open(os.path.join(HERE, "notes.json"), "w"), indent=1)
+    args = sys.argv[1:]
+    if args != ["forms"]:
+        build = [(n, fn) for n, fn in MARKS if not args or n in args]
+        path = os.path.join(HERE, "notes.json")
+        notes = json.load(open(path)) if os.path.exists(path) else {}
+        for name, fn in build:
+            d, evenodd, kind, note = fn()
+            title = TITLES.get(name, name.capitalize())
+            fr = ' fill-rule="evenodd"' if evenodd else ""
+            svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {BOARD} {BOARD}">\n'
+                   f'  <title>{title}</title>\n  <path fill="{COLOR}"{fr} d="{d}"/>\n</svg>\n')
+            open(os.path.join(HERE, name + ".svg"), "w").write(svg)
+            notes[name] = {"kind": kind, "note": note}
+            print(f"{name:14s} {kind:7s} {note}")
+        # before, fitted to the same box (for the overlay); cops and zoyya have no older drawing in this folder
+        for name, _ in build:
+            f = "meridian-mark" if name == "meridian" else name
+            if not os.path.exists(os.path.join(HERE, "before", f + ".svg")): continue
+            os.makedirs(os.path.join(HERE, "before-fit"), exist_ok=True)
+            src = open(os.path.join(HERE, "before", f + ".svg")).read()
+            vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', src).group(1).split()]
+            inner = re.sub(r"^.*?<svg[^>]*>", "", src, flags=re.S).rsplit("</svg>", 1)[0]
+            inner = re.sub(r"<title[^>]*>.*?</title>", "", inner, flags=re.S)
+            kind, sc = fit_box(vb[2], vb[3])
+            cx, cy = vb[0] + vb[2] / 2, vb[1] + vb[3] / 2
+            out = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {BOARD} {BOARD}"><g transform="translate({32 - sc * cx:.3f} {32 - sc * cy:.3f}) scale({sc:.5f})">{inner}</g></svg>\n')
+            open(os.path.join(HERE, "before-fit", name + ".svg"), "w").write(out)
+        json.dump(notes, open(path, "w"), indent=1)
+    forms()
+    favicons()
 
 
 if __name__ == "__main__":

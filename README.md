@@ -204,7 +204,9 @@ source. Adding a product takes three steps:
 2. Its repository in `releaseRepos` in `app/lib/latest-releases.mjs`, once it publishes releases (until then the
    card says "Coming soon").
 3. Its 64 by 64 mark in `brand/logos/` (a family mark) or `scripts/art/marks/` (another site's mark), then
-   `node scripts/build-art.mjs`. A product with no mark shows its Meridian icon and skips this step.
+   `node scripts/build-art.mjs`. A mark in `brand/logos/` also gets its colours in `brand/logos/forms.json` and its
+   four coloured forms from `python3 brand/logos/build.py forms` (`brand/logos/README.md`). A product with no mark
+   shows its Meridian icon and skips this step.
 
 The pictures are isometric drawings made in code: `scripts/art/` holds the drawing kit and the scenes, and
 `node scripts/build-art.mjs` writes them, with the product marks, to `app/lib/site-art.generated.js`. Run it after
