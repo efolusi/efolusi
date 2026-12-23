@@ -32,7 +32,7 @@ const id = {
     meta: {
       title: 'Karier · Efolusi',
       description:
-        'Bekerja bersama perusahaan software kecil dari Indonesia yang dibiayai sendiri. Tim kecil, kepemilikan nyata, dan produk yang benar-benar dipakai orang.'
+        'Bekerja bersama perusahaan software dari Indonesia yang membangun dan menjalankan produknya sendiri. Kepemilikan nyata atas seluruh stack, dan produk yang benar-benar dipakai orang.'
     },
     heroA: 'Peduli pada cara software dibangun?',
     heroEm: 'Mari bicara.',
@@ -44,7 +44,7 @@ const id = {
       [
         'key',
         'Kepemilikan nyata',
-        'Semua produk dikembangkan oleh tim kecil yang memegang seluruh stack. Anda akan merilis hal yang dipakai orang di bulan yang sama.'
+        'Setiap produk dibangun oleh satu tim yang menjalankan semuanya, dari kode sampai server. Anda akan merilis hal yang dipakai orang di bulan yang sama.'
       ],
       [
         'globe',

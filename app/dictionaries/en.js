@@ -32,7 +32,7 @@ const en = {
     meta: {
       title: 'Careers · Efolusi',
       description:
-        'Work with a small, self-funded software company in Indonesia. Small teams, real ownership, and products people actually use.'
+        'Work with a software company in Indonesia that builds and runs its own products. Real ownership of the whole stack, and products people actually use.'
     },
     heroA: 'Care about how software gets built?',
     heroEm: "Let's talk.",
@@ -44,7 +44,7 @@ const en = {
       [
         'key',
         'Real ownership',
-        "Every product is built by a small team running the whole stack. You'll ship things people use the same month."
+        "Every product is built by one team that runs the whole stack. You'll ship things people use the same month."
       ],
       [
         'globe',
