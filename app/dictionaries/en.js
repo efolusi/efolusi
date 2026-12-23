@@ -48,8 +48,8 @@ const en = {
       ],
       [
         'globe',
-        'Distributed by default',
-        "We're in Indonesia and work async across timezones. We care what you ship, not when you're online."
+        'Online by default',
+        "We're in Indonesia and work online. We care what you ship, not when you're online."
       ],
       [
         'sparkles',

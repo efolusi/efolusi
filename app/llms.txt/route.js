@@ -11,7 +11,7 @@ const BODY = `# Efolusi
 ## Company
 - Legal entity: PT Efolusi Dunia Teknologi
 - Trade name: Efolusi
-- Headquarters: Indonesia, distributed team
+- Headquarters: Serang, Indonesia
 - Website: https://efolusi.com
 - Email: hi@efolusi.com
 - Open source: https://github.com/efolusi

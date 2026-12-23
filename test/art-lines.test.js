@@ -1,91 +1,217 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { PICTURES, LANGS, draw } from '../scripts/art/pictures.mjs';
 import { ART } from '../app/lib/site-art.generated.js';
 
-/* The lines of the isometric pictures, read from the generated file the pages render. A flow line never runs or ends
-   out of sight behind a box: the picture is painted in order, so a box drawn after a flow covers it wherever one
-   of its faces lies over the line. The dashed outline of the missing page on the 404 is held to the same rule. Label
-   leaders run on an axis of the drawing (vertical, or 30 degrees either side of horizontal) and stay clear of the
-   glyphs on the faces. */
+/* How a link joins two parts in the isometric pictures, read from the scene data scripts/art/iso.mjs records while it
+   draws (every box, link, label and glyph, in drawing order). Seen: links that ended in the air or on a hidden face,
+   ran over the tops of parts and along their edges, ran behind the laptop, or went under a label; the eye saw a line
+   that did not join the two things. The rules, for every picture in both languages:
+   1. a link lies on the ground (one z, on a part that carries it) and runs from the centre of one part's footprint
+      to the centre of the other's, along the ground axes, with one bend at most;
+   2. it is painted before every part that stands on that ground, so each part hides its own end;
+   3. where it shows, it crosses no third part, no label and no word;
+   4. at least four dashes of it show between the two parts (the dash repeats every 12 px), and where it shows it
+      never runs along an edge: no outline of a part parallel to it lies within 14 px;
+   5. a label stands clear of the art: a short upright leader from a free spot of its part's top. The end dot lies
+      on that top, in sight, off every logo and glyph, and shows in both themes; the leader runs over no edge of
+      another part, no glyph, link or chip; the chip is off every part but the ground and off every link and chip.
+   The angles of every line are test/art.test.js. A test can be passed by an ugly picture: every picture is also
+   looked at, at 2x in both themes. */
 
-const nums = (s) => s.match(/-?\d+(?:\.\d+)?/g).map(Number);
-const pairs = (list) => list.reduce((out, n, i) => (i % 2 ? out : [...out, [n, list[i + 1]]]), []);
-// Each drawn part in paint order: boxes (their three faces), flows, dashed outlines, leaders and glyph groups.
-function parts(body) {
-  const out = [];
-  const re = /<g class="iso-box([^"]*)">([\s\S]*?)<\/g>|<path class="flow" d="([^"]+)"|<polygon points="([^"]+)"[^>]*stroke-dasharray[^>]*\/>|<path d="([^"]+)" class="leader"\/>|<g transform="matrix\(([^)]+)\)" fill="none"[^>]*>/g;
-  for (const m of body.matchAll(re)) {
-    // A box covers what its three filled faces cover.
-    if (m[2]) out.push({ kind: 'box', float: /\bfloat\b/.test(m[1]), faces: [...m[2].matchAll(/<polygon points="([^"]+)" fill="var/g)].map((f) => pairs(nums(f[1]))) });
-    else if (m[3]) out.push({ kind: 'line', what: 'flow', pts: pairs(nums(m[3])) });
-    else if (m[4]) { const p = pairs(nums(m[4])); out.push({ kind: 'line', what: 'outline', pts: [...p, p[0]] }); }
-    else if (m[5]) out.push({ kind: 'leader', pts: pairs(nums(m[5])) });
-    else out.push({ kind: 'glyph', m: nums(m[6]) });
+// The colours of the end dot and of the top faces, light and dark, read from the site's own stylesheet.
+const CSS = readFileSync(new URL('../app/site.css', import.meta.url), 'utf8');
+const tokens = (block) => Object.fromEntries([...block.matchAll(/--([\w-]+):(#[0-9A-Fa-f]{6})/g)].map((m) => [m[1], m[2]]));
+const LIGHT = tokens(/:root\{([^}]*)\}/.exec(CSS)[1]);
+const THEMES = { light: LIGHT, dark: { ...LIGHT, ...tokens(/:root\[data-theme="dark"\]\{([^}]*)\}/.exec(CSS)[1]) } };
+const lum = (hex) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+
+const C = Math.cos(Math.PI / 6);
+const E = 1e-6;
+const DASH = 12;
+
+const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+// The outline of a box on screen: the convex hull of its eight corners, and of where they rise to when the part
+// floats (site.css, @keyframes bob: 6 px up).
+function hull(p, P) {
+  const corners = [];
+  for (const dx of [0, p.w]) for (const dy of [0, p.d]) for (const dz of [0, p.h]) {
+    const q = P(p.x + dx, p.y + dy, p.z + dz);
+    corners.push(q);
+    if (p.float) corners.push([q[0], q[1] - 6]);
   }
-  return out;
+  const pts = corners.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = (list) => {
+    const h = [];
+    for (const q of list) {
+      while (h.length >= 2 && cross(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop();
+      h.push(q);
+    }
+    return h.slice(0, -1);
+  };
+  return [...half(pts), ...half([...pts].reverse())];
 }
-// Distance from a point to the segment a-b.
 const segDist = ([x, y], [ax, ay], [bx, by]) => {
   const dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy;
   const t = l ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l)) : 0;
   return Math.hypot(x - ax - t * dx, y - ay - t * dy);
 };
-// Inside the polygon by more than `margin` px (a line that only touches a box's edge is in sight).
-const deepInside = (p, poly, margin) => {
-  let inside = false;
+const inPoly = (q, poly, margin = 0) => {
+  let c = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const [xi, yi] = poly[i], [xj, yj] = poly[j];
-    if ((yi > p[1]) !== (yj > p[1]) && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) inside = !inside;
+    if ((yi > q[1]) !== (yj > q[1]) && q[0] < ((xj - xi) * (q[1] - yi)) / (yj - yi) + xi) c = !c;
   }
-  return inside && poly.every((q, i) => segDist(p, q, poly[(i + 1) % poly.length]) > margin);
+  return c && poly.every((a, i) => segDist(q, a, poly[(i + 1) % poly.length]) > margin);
 };
-const samples = (pts, step = 2) => pts.slice(1).flatMap((b, i) => {
+// Inside the polygon, or within m px of its outline.
+const nearPoly = (q, poly, m) => inPoly(q, poly) || poly.some((a, i) => segDist(q, a, poly[(i + 1) % poly.length]) < m);
+const rect = ({ x, y, w, h }, m = 0) => [[x - m, y - m], [x + w + m, y - m], [x + w + m, y + h + m], [x - m, y + h + m]];
+const polysMeet = (a, b) => a.some((q) => inPoly(q, b)) || b.some((q) => inPoly(q, a)) || a.some((p, i) => b.some((q, j) => {
+  const p2 = a[(i + 1) % a.length], q2 = b[(j + 1) % b.length];
+  return cross(p, p2, q) * cross(p, p2, q2) < 0 && cross(q, q2, p) * cross(q, q2, p2) < 0;
+}));
+const inFoot = ([x, y], p) => x > p.x + E && x < p.x + p.w - E && y > p.y + E && y < p.y + p.d - E;
+const footsMeet = (a, b) => a.x < b.x + b.w - E && b.x < a.x + a.w - E && a.y < b.y + b.d - E && b.y < a.y + a.d - E;
+const sampleWorld = (pts, step) => pts.slice(1).flatMap((b, i) => {
   const a = pts[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step));
-  return Array.from({ length: n + 1 }, (_, k) => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+  return Array.from({ length: n }, (_, k) => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n, a[2]]);
 });
 
-// The pictures whose label leaders stand on an axis of the drawing; the others keep the leaders of their approved
-// design for now.
-const ON_AXIS = ['token', 'careers'];
-const angle = ([[x0, y0], [x1, y1]]) => (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI;
-const onAxis = (deg) => [90, -90, 30, -30, 150, -150].some((a) => Math.abs(deg - a) < 0.5);
+function readScene(name, lang) {
+  const { data } = draw(name, lang);
+  const { origin, scale: s } = data;
+  const P = (x, y, z) => [origin[0] + (x - y) * C * s, origin[1] + (x + y) * 0.5 * s - z * s];
+  const hulls = new Map(data.parts.map((p) => [p, hull(p, P)]));
+  return { ...data, P, hulls };
+}
 
-// The five pictures of the home, about, security and contact pages were approved and shipped before this rule was
-// measured: their flows still run into the laptop or under a box. They are listed here until they are redrawn; a
-// picture on this list whose flows all show fails as stale, so the list only shrinks.
-const KNOWN_HIDDEN = ['hero', 'trust', 'about', 'security', 'contact'];
+// The part a link end sits at: standing on the link's ground with the end at the centre of its footprint.
+const endPart = (parts, [x, y, z]) => parts.find((p) => Math.abs(p.z - z) < E && Math.abs(p.cx - x) < E && Math.abs(p.cy - y) < E);
+// A part and everything that stands on it or leans into its footprint (a laptop's lid, the pillars on a base).
+const stack = (parts, base) => parts.filter((p) => p === base || (p.z >= base.z - E && footsMeet(p, base)));
 
-const pictures = Object.entries(ART).flatMap(([lang, set]) => Object.entries(set).map(([name, p]) => [`${name} (${lang})`, p.body, KNOWN_HIDDEN.includes(name)]));
+// What a link looks like on screen: every sample point, whether it shows, and what covers it.
+function linkView(sc, link) {
+  const z = link.pts[0][2];
+  const standing = sc.parts.filter((p) => p.z >= z - E);
+  const a = endPart(sc.parts, link.pts[0]), b = endPart(sc.parts, link.pts[link.pts.length - 1]);
+  const ends = new Set([...(a ? stack(sc.parts, a) : []), ...(b ? stack(sc.parts, b) : [])]);
+  const step = 1 / sc.scale;
+  return sampleWorld(link.pts, step).map((q) => {
+    const at = sc.P(...q);
+    const cover = standing.find((p) => inPoly(at, sc.hulls.get(p)));
+    const third = standing.find((p) => !ends.has(p) && (inFoot(q, p) || (cover === p)));
+    const word = sc.labels.find((l) => inPoly(at, rect(l.chip, 2)));
+    return { q, at, shows: !cover, third, word };
+  });
+}
 
-describe.each(pictures)('the %s picture', (_, body, known) => {
-  const drawn = parts(body);
+const scenes = LANGS.flatMap((lang) => PICTURES.map((name) => [name, lang]));
 
-  it(known ? 'still hides a flow (known, listed above)' : 'shows every flow line, start to end, in front of the boxes', () => {
-    const hidden = [];
-    drawn.forEach((line, i) => {
-      if (line.kind !== 'line') return;
-      // A parcel carried along a flow (a floating box) sits on its line on purpose; the dashed outline has none.
-      const later = drawn.slice(i + 1).filter((b) => b.kind === 'box' && (line.what === 'outline' || !b.float));
-      for (const p of samples(line.pts)) {
-        const box = later.find((b) => b.faces.some((f) => deepInside(p, f, 2)));
-        if (box) hidden.push(`${line.what} ${line.pts.map((q) => q.join(' ')).join(' / ')} behind the box at ${box.faces[2][0].join(' ')}`);
+it('reads every picture: parts, links, labels and glyphs are found', () => {
+  const all = scenes.map(([n, l]) => readScene(n, l));
+  for (const k of ['parts', 'links', 'labels', 'glyphs']) expect(all.reduce((n, sc) => n + sc[k].length, 0), k).toBeGreaterThan(0);
+});
+
+describe.each(scenes)('the %s picture (%s)', (name, lang) => {
+  const sc = readScene(name, lang);
+  const where = (l) => l.pts.map((p) => p.slice(0, 2).join(',')).join(' > ');
+
+  it('runs every link on the ground, centre to centre, along the axes, with one bend at most', () => {
+    const bad = [];
+    for (const l of sc.links) {
+      const z = l.pts[0][2];
+      if (l.pts.some((p) => Math.abs(p[2] - z) > E)) bad.push(`${where(l)}: leaves the ground`);
+      if (!sc.parts.some((p) => Math.abs(p.z + p.h - z) < E && l.pts.every((q) => q[0] >= p.x - E && q[0] <= p.x + p.w + E && q[1] >= p.y - E && q[1] <= p.y + p.d + E))) bad.push(`${where(l)}: on no ground`);
+      if (l.pts.length > 3) bad.push(`${where(l)}: bends ${l.pts.length - 2} times`);
+      l.pts.slice(1).forEach((q, i) => { const p = l.pts[i]; if (Math.abs(q[0] - p[0]) > E && Math.abs(q[1] - p[1]) > E) bad.push(`${where(l)}: off the ground axes`); });
+      if (!endPart(sc.parts, l.pts[0])) bad.push(`${where(l)}: starts off the centre of a part`);
+      if (!endPart(sc.parts, l.pts[l.pts.length - 1])) bad.push(`${where(l)}: ends off the centre of a part`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('paints every link before every part that stands on its ground', () => {
+    const bad = sc.links.flatMap((l) => sc.parts.filter((p) => p.z >= l.pts[0][2] - E && p.order < l.order).map((p) => `${where(l)}: painted after the part at ${p.x},${p.y}`));
+    expect(bad).toEqual([]);
+    // and in the generated file the pages render: every link sits after the ground's box and before the next box
+    const body = ART[lang][name].body;
+    const boxes = [...body.matchAll(/<g class="iso-box/g)].map((m) => m.index);
+    const flows = [...body.matchAll(/<path class="flow"/g)].map((m) => m.index);
+    expect(flows.length).toBe(sc.links.length);
+    expect(flows.filter((at) => at < boxes[0] || at > boxes[1])).toEqual([]);
+  });
+
+  it('crosses no third part, label or word where a link shows', () => {
+    const bad = new Set();
+    for (const l of sc.links) for (const v of linkView(sc, l)) {
+      if (v.third) bad.add(`${where(l)}: crosses the part at ${v.third.x},${v.third.y}`);
+      if (v.shows && v.word) bad.add(`${where(l)}: runs under the label ${v.word.text}`);
+    }
+    expect([...bad]).toEqual([]);
+  });
+
+  it('shows at least four dashes of every link between its two parts, clear of every edge', () => {
+    const bad = new Set();
+    const outlines = sc.parts.filter((p) => p.z > E).map((p) => [p, sc.hulls.get(p)]);
+    for (const l of sc.links) {
+      const view = linkView(sc, l);
+      const shown = view.filter((v) => v.shows).length; // one sample per pixel along the ground
+      if (shown < 4 * DASH) bad.add(`${where(l)}: ${shown} px show`);
+      // where it shows, 8 px past the place it comes out from under a part
+      view.forEach((v, i) => {
+        if (!v.shows || i === 0 || view.slice(Math.max(0, i - 8), i + 9).some((u) => !u.shows)) return;
+        const d = [v.at[0] - view[i - 1].at[0], v.at[1] - view[i - 1].at[1]], dl = Math.hypot(...d);
+        const along = (a, b) => Math.abs(d[0] * (b[1] - a[1]) - d[1] * (b[0] - a[0])) / (dl * Math.hypot(b[0] - a[0], b[1] - a[1])) < 0.1;
+        const near = outlines.find(([, h]) => h.some((a, k) => along(a, h[(k + 1) % h.length]) && segDist(v.at, a, h[(k + 1) % h.length]) < 14));
+        if (near) bad.add(`${where(l)}: runs within 14 px of the part at ${near[0].x},${near[0].y}`);
+      });
+    }
+    expect([...bad]).toEqual([]);
+  });
+
+  it('stands every label clear of the art on a short upright leader from a free spot of its part\'s top', () => {
+    const bad = [];
+    const linkPts = sc.links.flatMap((l) => linkView(sc, l).filter((v) => v.shows).map((v) => v.at));
+    const grounds = sc.parts.filter((q) => q.z < E);
+    for (const l of sc.labels) {
+      const p = l.part;
+      const own = sc.hulls.get(p);
+      // the end dot (3.5 px and its ring): on the part's top, in sight, off every logo and glyph
+      const top = [[p.x, p.y], [p.x + p.w, p.y], [p.x + p.w, p.y + p.d], [p.x, p.y + p.d]].map(([x, y]) => sc.P(x, y, p.z + p.h));
+      const pin = sc.P(...l.at, p.z + p.h);
+      if (Math.abs(pin[0] - l.pin[0]) > 0.1 || Math.abs(pin[1] - l.pin[1]) > 0.1) bad.push(`${l.text}: dot off its point`);
+      if (!inPoly(l.pin, top, 4.5)) bad.push(`${l.text}: dot not on the top of its part`);
+      if (sc.parts.some((q) => q.order > p.order && nearPoly(l.pin, sc.hulls.get(q), 5))) bad.push(`${l.text}: dot hidden by a part in front`);
+      if (sc.glyphs.some((g) => nearPoly(l.pin, g.square, 5))) bad.push(`${l.text}: dot on a logo or glyph`);
+      for (const [theme, t] of Object.entries(THEMES)) {
+        const face = t[`iso-${p.tone}-t`];
+        if (Math.max(contrast(t['iso-chip-ink'], face), contrast(t['iso-chip'], face)) < 3) bad.push(`${l.text}: dot faint on its top (${theme})`);
       }
-    });
-    if (known) expect(hidden.length, 'stale: remove it from KNOWN_HIDDEN').toBeGreaterThan(0);
-    else expect([...new Set(hidden)]).toEqual([]);
-  });
-
-  it('runs every label leader past the glyphs, not across them', () => {
-    // The square a glyph is drawn in (24 by 24 on its face), less a 2 px edge where a leader may start beside it.
-    const glyphs = drawn.filter((g) => g.kind === 'glyph').map(({ m: [a, b, c, d, e, f] }) => [[0, 0], [24, 0], [24, 24], [0, 24]].map(([x, y]) => [a * x + c * y + e, b * x + d * y + f]));
-    const crossed = drawn.filter((l) => l.kind === 'leader' && samples(l.pts).slice(3).some((p) => glyphs.some((g) => deepInside(p, g, 2))));
-    expect(crossed.map((l) => l.pts.map((q) => q.join(' ')).join(' / '))).toEqual([]);
-  });
-});
-
-describe.each(Object.keys(ART))('the label leaders (%s)', (lang) => {
-  it.each(ON_AXIS)('of the %s picture lie on an axis of the drawing', (name) => {
-    const leaders = parts(ART[lang][name].body).filter((l) => l.kind === 'leader');
-    expect(leaders.length).toBeGreaterThan(0);
-    expect(leaders.map((l) => angle(l.pts)).filter((d) => !onAxis(d))).toEqual([]);
+      if (Math.abs(l.top[0] - l.pin[0]) > 0.1 || l.top[1] >= l.pin[1]) bad.push(`${l.text}: leader not upright`);
+      // the leader from 5 px above its dot to the chip
+      const lead = Array.from({ length: Math.max(0, Math.floor(l.pin[1] - l.top[1] - 5)) }, (_, k) => [l.pin[0], l.pin[1] - 5 - k]);
+      if (lead.length < 12 || lead.length > 160) bad.push(`${l.text}: leader ${lead.length} px long`);
+      // over its own part it may run only where nothing drawn later lies; past it, over no part but the ground
+      const over = sc.parts.find((q) => q !== p && !grounds.includes(q) && lead.some((t) => nearPoly(t, sc.hulls.get(q), 1) && (q.order > p.order || !inPoly(t, own))));
+      if (over) bad.push(`${l.text}: leader over the edge of the part at ${over.x},${over.y}`);
+      if (lead.some((q) => sc.glyphs.some((g) => nearPoly(q, g.square, 1)))) bad.push(`${l.text}: leader across a glyph`);
+      if (lead.some((q) => linkPts.some((r) => Math.hypot(q[0] - r[0], q[1] - r[1]) < 3))) bad.push(`${l.text}: leader across a link`);
+      const chip = rect(l.chip, 4);
+      const hit = sc.parts.find((q) => !grounds.includes(q) && polysMeet(chip, sc.hulls.get(q)));
+      if (hit) bad.push(`${l.text}: chip on the part at ${hit.x},${hit.y}`);
+      if (linkPts.some((q) => inPoly(q, chip))) bad.push(`${l.text}: chip on a link`);
+      for (const o of sc.labels) {
+        if (o === l) continue;
+        if (polysMeet(chip, rect(o.chip))) bad.push(`${l.text}: chip on the chip of ${o.text}`);
+        if (lead.some((q) => inPoly(q, rect(o.chip, 2)))) bad.push(`${l.text}: leader across the chip of ${o.text}`);
+      }
+    }
+    expect(bad).toEqual([]);
   });
 });
