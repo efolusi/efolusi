@@ -105,9 +105,8 @@ const en = {
     ],
     trustLink: 'Read how we work on security', txtTitle: 'security.txt on efolusi.com',
     trustArt: { file: 'security.txt names the inbox', inbox: 'security@efolusi.com', you: 'You, with a flaw to report', alt: 'Isometric drawing: a laptop reads security.txt from efolusi.com, and a path leads from it to a private inbox marked security@efolusi.com.' },
-    companyH: 'The $EFO token and open roles at Efolusi', tokenH: '$EFO on BNB Smart Chain', tokenBody: 'EFO is live on BNB Smart Chain and trades on Uniswap. This is the only contract address we publish.', tokenLink: 'About the token', copy: 'Copy the address', copied: 'Copied',
-    jobsH: 'Three open roles', jobsBody: 'Three open roles, all remote and full-time.',
-    roles: [['Senior JavaScript Engineer', 'Remote, full-time'], ['AI Research Engineer', 'Remote, full-time'], ['Product Designer (UI/UX)', 'Remote, full-time']],
+    companyH: 'The $EFO token and working at Efolusi', tokenH: '$EFO on BNB Smart Chain', tokenBody: 'EFO is live on BNB Smart Chain and trades on Uniswap. This is the only contract address we publish.', tokenLink: 'About the token', copy: 'Copy the address', copied: 'Copied',
+    jobsH: 'No open roles right now', jobsBody: 'If you like how we work, write and say hello anyway.', jobsLink: 'About working at Efolusi',
     closeH: 'Write to the Efolusi team',
     closeLead: 'Partnerships, press, a question about a product, or just hello. A person reads every message.',
   },
@@ -138,7 +137,7 @@ const en = {
     facts: [['house', 'Legal entity', 'PT Efolusi Dunia Teknologi'], ['globe', 'Headquarters', 'Indonesia, distributed team'], ['mail', 'Email', 'hi@efolusi.com'], ['shield', 'Security reports', 'security@efolusi.com'], ['github', 'Open source', 'github.com/efolusi and github.com/sgnd'], ['file-text', 'Who holds what', 'The open-source command lines are published by Sugeng Agung Suganda. The apps, online services, websites, the Efolusi name, the owl and the design systems belong to PT Efolusi Dunia Teknologi.']],
     pressH: 'Press kit', pressLead: 'Marks, facts and a contact for anyone writing about us.',
     press: [['image', 'Brand assets', 'The owl, the wordmark, the product marks and the rules for using them.', 'Open the brand page', `${LIVE}/en/brand`], ['file-text', 'Company facts', 'Name, location, contacts and who holds which rights.', 'Read the facts', '#company'], ['mail', 'Press contact', 'Questions for a story go to the same inbox as everything else.', 'hi@efolusi.com', 'mailto:hi@efolusi.com']],
-    closeH: 'Work with us', closeLead: 'Three roles are open, and we read every message from people who build things that help.', closeCta: 'See open roles',
+    closeH: 'Work with us', closeLead: 'No role is open right now, but we read every message from people who build things that help.', closeCta: 'About working at Efolusi',
   },
   security: {
     title: 'Security · Efolusi', desc: 'How Efolusi handles flaws, releases and data, and where to report a security problem.',
@@ -173,7 +172,7 @@ const en = {
     faq: [
       ['What is Efolusi?', 'A software company from Indonesia. We build our own products, publish the command lines as open source and run the services ourselves. The legal name is PT Efolusi Dunia Teknologi.'],
       ['Where are you based?', 'Indonesia. The team is distributed and works online.'],
-      ['Are you hiring?', 'Yes: a Senior JavaScript Engineer, an AI Research Engineer and a Product Designer. The careers page has the details.'],
+      ['Are you hiring?', 'Not right now: no role is open. If you like how we work, say hello through the form.'],
       ['I need help with a product. Where do I go?', 'Go to the product\u2019s own site: each one has its docs and its way to ask for help. This form is for everything else.'],
       ['Can we work together?', 'Yes. Send the idea through the form; rough is fine.'],
     ],
@@ -191,7 +190,8 @@ const en = {
     crumbLegal: 'Legal', crumbBrand: 'Brand', crumbNews: 'Newsletter', allProducts: 'All products', do: 'Do', dont: 'Don\u2019t',
     owlAlt: 'The Efolusi owl mark',
     tokenAlt: 'Isometric drawing: the revenue wallet funds the dev wallet, which buys EFO back in the EFO/USDT pool and sends it to the burn address.',
-    careersAlt: 'Isometric drawing: three remote desks, one for each open role, ship their work into one release.',
+    careersAlt: 'Isometric drawing: three desks, for code, AI and design, ship their work into one release.',
+    careersDesks: ['Code', 'AI', 'Design'],
   },
 };
 
@@ -277,9 +277,8 @@ const id = {
     ],
     trustLink: 'Baca cara kami bekerja soal keamanan', txtTitle: 'security.txt di efolusi.com',
     trustArt: { file: 'security.txt menyebut kotak masuknya', inbox: 'security@efolusi.com', you: 'Anda, dengan celah untuk dilaporkan', alt: 'Gambar isometrik: sebuah laptop membaca security.txt dari efolusi.com, lalu jalur dari sana menuju kotak masuk tertutup bertanda security@efolusi.com.' },
-    companyH: 'Token $EFO dan posisi terbuka di Efolusi', tokenH: '$EFO di BNB Smart Chain', tokenBody: 'EFO aktif di BNB Smart Chain dan diperdagangkan di Uniswap. Ini satu-satunya alamat kontrak yang kami terbitkan.', tokenLink: 'Tentang token', copy: 'Salin alamat', copied: 'Tersalin',
-    jobsH: 'Tiga posisi terbuka', jobsBody: 'Tiga posisi terbuka, semuanya jarak jauh dan penuh waktu.',
-    roles: [['Senior JavaScript Engineer', 'Jarak jauh, penuh waktu'], ['AI Research Engineer', 'Jarak jauh, penuh waktu'], ['Product Designer (UI/UX)', 'Jarak jauh, penuh waktu']],
+    companyH: 'Token $EFO dan bekerja di Efolusi', tokenH: '$EFO di BNB Smart Chain', tokenBody: 'EFO aktif di BNB Smart Chain dan diperdagangkan di Uniswap. Ini satu-satunya alamat kontrak yang kami terbitkan.', tokenLink: 'Tentang token', copy: 'Salin alamat', copied: 'Tersalin',
+    jobsH: 'Saat ini tidak ada posisi terbuka', jobsBody: 'Kalau Anda suka cara kami bekerja, tetap tulis dan sapa kami.', jobsLink: 'Tentang bekerja di Efolusi',
     closeH: 'Tulis ke tim Efolusi',
     closeLead: 'Kemitraan, pers, pertanyaan soal produk, atau sekadar menyapa. Setiap pesan dibaca oleh orang.',
   },
@@ -310,7 +309,7 @@ const id = {
     facts: [['house', 'Badan hukum', 'PT Efolusi Dunia Teknologi'], ['globe', 'Kantor pusat', 'Indonesia, tim tersebar'], ['mail', 'Email', 'hi@efolusi.com'], ['shield', 'Laporan keamanan', 'security@efolusi.com'], ['github', 'Open source', 'github.com/efolusi dan github.com/sgnd'], ['file-text', 'Pemegang hak', 'Command line open source diterbitkan oleh Sugeng Agung Suganda. Aplikasi, layanan daring, situs web, nama Efolusi, logo burung hantu, dan design system adalah milik PT Efolusi Dunia Teknologi.']],
     pressH: 'Kit pers', pressLead: 'Logo, fakta, dan kontak untuk siapa pun yang menulis tentang kami.',
     press: [['image', 'Aset brand', 'Burung hantu, wordmark, logo produk, dan aturan memakainya.', 'Buka halaman brand', `${LIVE}/id/brand`], ['file-text', 'Fakta perusahaan', 'Nama, lokasi, kontak, dan siapa memegang hak apa.', 'Baca faktanya', '#company'], ['mail', 'Kontak pers', 'Pertanyaan untuk liputan masuk ke kotak yang sama dengan pesan lain.', 'hi@efolusi.com', 'mailto:hi@efolusi.com']],
-    closeH: 'Bekerja bersama kami', closeLead: 'Tiga posisi terbuka, dan kami membaca setiap pesan dari orang yang membangun hal yang bermanfaat.', closeCta: 'Lihat posisi terbuka',
+    closeH: 'Bekerja bersama kami', closeLead: 'Saat ini tidak ada posisi terbuka, tetapi kami membaca setiap pesan dari orang yang membangun hal yang bermanfaat.', closeCta: 'Tentang bekerja di Efolusi',
   },
   security: {
     title: 'Keamanan · Efolusi', desc: 'Cara Efolusi menangani celah, rilis, dan data, serta ke mana melaporkan masalah keamanan.',
@@ -345,7 +344,7 @@ const id = {
     faq: [
       ['Apa itu Efolusi?', 'Perusahaan software dari Indonesia. Kami membangun produk sendiri, menerbitkan command line-nya sebagai open source, dan menjalankan layanannya sendiri. Nama resminya PT Efolusi Dunia Teknologi.'],
       ['Di mana kantor kalian?', 'Indonesia. Timnya tersebar dan bekerja secara daring.'],
-      ['Apakah sedang merekrut?', 'Ya: Senior JavaScript Engineer, AI Research Engineer, dan Product Designer. Rinciannya ada di halaman karier.'],
+      ['Apakah sedang merekrut?', 'Tidak untuk saat ini: tidak ada posisi terbuka. Kalau Anda suka cara kami bekerja, sapa kami lewat formulir.'],
       ['Saya butuh bantuan soal produk. Ke mana?', 'Buka situs produk itu: masing-masing punya dokumentasi dan cara meminta bantuannya sendiri. Formulir ini untuk semua hal lain.'],
       ['Bisakah kita bekerja sama?', 'Bisa. Kirim idenya lewat formulir; kasar pun tidak apa-apa.'],
     ],
@@ -363,7 +362,8 @@ const id = {
     crumbLegal: 'Legal', crumbBrand: 'Brand', crumbNews: 'Buletin', allProducts: 'Semua produk', do: 'Lakukan', dont: 'Jangan',
     owlAlt: 'Logo burung hantu Efolusi',
     tokenAlt: 'Gambar isometrik: wallet pendapatan mendanai dev wallet, yang membeli kembali EFO di pool EFO/USDT lalu mengirimnya ke alamat burn.',
-    careersAlt: 'Gambar isometrik: tiga meja kerja jarak jauh, satu untuk tiap posisi terbuka, mengirim hasilnya ke satu rilis.',
+    careersAlt: 'Gambar isometrik: tiga meja kerja, untuk kode, AI, dan desain, mengirim hasilnya ke satu rilis.',
+    careersDesks: ['Kode', 'AI', 'Desain'],
   },
 };
 
