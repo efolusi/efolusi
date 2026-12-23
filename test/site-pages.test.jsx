@@ -480,3 +480,13 @@ describe('the utility heading of the token page', () => {
     expect(html[`/${lang}/token`]).not.toMatch(/before it ships|sebelum dirilis/);
   });
 });
+
+describe('the home hero on a tall window', () => {
+  /* Seen at 1440 x 1500: the hero filled the whole window height and its heading started about 600 px down. It fills
+     the first screen up to 780 px, as the product sites do, and the next section follows. */
+  it('caps its height at 780 px and keeps it automatic on a phone', () => {
+    const css = readFileSync(new URL('../app/site.css', import.meta.url), 'utf8');
+    expect(css).toContain('.hero{padding-block:72px 96px;min-height:min(calc(100svh - 72px),780px);');
+    expect(css).toContain('.hero{min-height:auto;padding-block:40px 64px}');
+  });
+});
