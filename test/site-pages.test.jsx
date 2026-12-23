@@ -342,3 +342,23 @@ describe('where we are and how we work', () => {
     expect(html[`/${lang}/careers`]).toContain('<ul class="ask-list" role="list">');
   });
 });
+
+describe('the legend of a picture on a phone', () => {
+  /* Seen: after the pictures were redrawn as rows, the phone legend still listed the labels in their old order, so it
+     read in a different order from the picture. Each legend lists its labels in the order the chips stand, left to
+     right. */
+  it('lists the labels in the order the chips stand in the picture', () => {
+    let legends = 0;
+    for (const [url, page] of Object.entries(html)) {
+      for (const [, stage] of page.matchAll(/<figure class="stage[^"]*"[^>]*>([\s\S]*?)<\/figure>/g)) {
+        const plain = (t) => t.replace(/&amp;/g, '&');
+        const items = [...stage.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => plain(m[1]));
+        if (!items.length) continue;
+        legends++;
+        const chips = [...stage.matchAll(/<rect x="([-\d.]+)"[^>]*class="chip"\/><text[^>]*>([^<]*)<\/text>/g)].sort((a, b) => a[1] - b[1]).map((m) => plain(m[2]));
+        expect(items, url).toEqual(chips);
+      }
+    }
+    expect(legends).toBeGreaterThanOrEqual(16);
+  });
+});

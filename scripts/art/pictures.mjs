@@ -1,5 +1,5 @@
 // Every picture of efolusi.com by name, drawn for one language: its <svg> and the scene data the tests read.
-// build-art.mjs writes the svgs into app/lib/site-art.generated.js; test/art-links.test.js reads the data.
+// build-art.mjs writes the svgs into app/lib/site-art.generated.js; test/art-lines.test.js reads the data.
 import { LOCALES } from '../../app/dictionaries/site.mjs';
 import { getDictionary } from '../../app/dictionaries/config.js';
 import { lastScene } from './iso.mjs';

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PICTURES, LANGS, draw } from '../scripts/art/pictures.mjs';
+import { ART } from '../app/lib/site-art.generated.js';
 
 /* How a link joins two parts in the isometric pictures, read from the scene data scripts/art/iso.mjs records while it
    draws (every box, link, label and glyph, in drawing order). Seen: links that ended in the air or on a hidden face,
@@ -138,6 +139,12 @@ describe.each(scenes)('the %s picture (%s)', (name, lang) => {
   it('paints every link before every part that stands on its ground', () => {
     const bad = sc.links.flatMap((l) => sc.parts.filter((p) => p.z >= l.pts[0][2] - E && p.order < l.order).map((p) => `${where(l)}: painted after the part at ${p.x},${p.y}`));
     expect(bad).toEqual([]);
+    // and in the generated file the pages render: every link sits after the ground's box and before the next box
+    const body = ART[lang][name].body;
+    const boxes = [...body.matchAll(/<g class="iso-box/g)].map((m) => m.index);
+    const flows = [...body.matchAll(/<path class="flow"/g)].map((m) => m.index);
+    expect(flows.length).toBe(sc.links.length);
+    expect(flows.filter((at) => at < boxes[0] || at > boxes[1])).toEqual([]);
   });
 
   it('crosses no third part, label or word where a link shows', () => {
