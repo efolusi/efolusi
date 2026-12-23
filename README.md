@@ -217,7 +217,11 @@ centre of one part to the centre of the other, along the ground axes with one be
 (`a.link`); a label rises on a short upright leader from a free spot of its part's top (`a.label`, with `at` to keep
 its end dot off a glyph). `test/art-lines.test.js` and `test/art.test.js` hold every picture to these rules; look at
 each changed picture at 2x in both themes as well. The AI-answer-engine catalog is in
-`app/llms.txt/route.js`; site metadata and JSON-LD in `app/[lang]/layout.js`.
+`app/llms.txt/route.js`; site metadata and JSON-LD in `app/[lang]/layout.js`, the records themselves in
+`app/lib/structured-data.js`: the company and the holder on every page, the WebSite on home, a BreadcrumbList on
+every inner page (`Crumbs` in `SiteParts.jsx`) and an FAQPage of the contact page's questions. Each sitemap URL
+carries the day its content last changed, read from git at build time (`app/lib/page-dates.mjs` names the files of
+each page); a page git cannot date gets no `lastmod`.
 
 The one product list is `PRODUCTS` in `app/dictionaries/site.mjs`, with each product's copy, its
 platforms and how it installs (`INSTALLS`) in the same file. The pages, llms.txt and the JSON-LD

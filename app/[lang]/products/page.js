@@ -2,7 +2,7 @@ import { PRODUCTS } from '../../dictionaries/site.mjs';
 import { pageMetadata } from '../../lib/page-meta.js';
 import AnimFrame from '../../components/AnimFrame.jsx';
 import SitePage from '../../components/SitePage.jsx';
-import { Close, Icon, ProductCard, TierRow, Tile, ext, to } from '../../components/SiteParts.jsx';
+import { Close, Crumbs, Icon, ProductCard, TierRow, Tile, ext, to } from '../../components/SiteParts.jsx';
 import { siteCopy } from '../../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
@@ -47,6 +47,7 @@ export default async function ProductsPage({ params }) {
 
   return (
     <SitePage lang={lang}>
+      <Crumbs lang={lang} path="/products" name={d.crumb} />
       <section className="page-hero" data-enter="">
         <div className="wrap">
           <div className="ph-copy" data-align="page-hero-copy">

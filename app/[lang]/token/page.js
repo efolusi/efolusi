@@ -6,7 +6,7 @@ import CopyButton from '../../components/CopyButton.jsx';
 import SitePage from '../../components/SitePage.jsx';
 // After SitePage, so rest.css comes after site.css and wins where both set a value.
 import '../../rest.css';
-import { ArtFrame, Close, Icon, plainHead } from '../../components/SiteParts.jsx';
+import { ArtFrame, Close, Crumbs, Icon, plainHead } from '../../components/SiteParts.jsx';
 import { siteCopy } from '../../lib/site-copy.js';
 
 const POOL = '0xd604ddcd9aed73a761afe65ccc931a608fe36ede3478e71128b6633c5ec503f4';
@@ -48,6 +48,7 @@ export default async function TokenPage({ params }) {
 
   return (
     <SitePage lang={lang}>
+      <Crumbs lang={lang} path="/token" name={t.nav.token} />
       <section className="page-hero" data-enter="">
         <div className="wrap">
           <div className="ph-copy">

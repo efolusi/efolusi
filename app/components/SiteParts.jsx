@@ -7,6 +7,7 @@ import { EXTRA_SVGS } from '../lib/extra-icons.js';
 import { ART, BOXES, MARKS } from '../lib/site-art.generated.js';
 import { PRODUCTS, LIVE, installLine } from '../dictionaries/site.mjs';
 import { releases } from '../lib/products.js';
+import { breadcrumbLd, ldJson } from '../lib/structured-data.js';
 import AnimFrame from './AnimFrame.jsx';
 
 export const byId = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
@@ -67,6 +68,15 @@ export function Tile({ p, size = 30, className = '' }) {
       </svg>
     </span>
   );
+}
+
+/* The JSON-LD of any record, as a data block the browser never runs (the CSP hashes leave it out). */
+export function Ld({ data }) {
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(data) }} />;
+}
+/* The BreadcrumbList of an inner page: Efolusi, then the page under the name its crumb shows. */
+export function Crumbs({ lang, path, name }) {
+  return <Ld data={breadcrumbLd(lang, path, name)} />;
 }
 
 export function Soon({ t }) {

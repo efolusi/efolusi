@@ -30,7 +30,7 @@ const id = {
 
   careers: {
     meta: {
-      title: 'Karier · Efolusi',
+      title: 'Karier di Efolusi: cara kami bekerja dan cara menyapa',
       description:
         'Bekerja bersama perusahaan software dari Indonesia yang membangun dan menjalankan produknya sendiri, dengan kepemilikan nyata dari kode sampai server.'
     },
@@ -76,7 +76,7 @@ const id = {
 
   token: {
     meta: {
-      title: 'Token $EFO · Efolusi',
+      title: 'Token $EFO: alamat kontrak dan fakta on-chain · Efolusi',
       description:
         '$EFO adalah token Efolusi di BNB Smart Chain yang diperdagangkan di Uniswap. Alamat kontrak resmi, fakta on-chain, tautan trading, dan catatan keamanan.'
     },
@@ -174,7 +174,7 @@ const id = {
 
   brand: {
     meta: {
-      title: 'Brand · Efolusi',
+      title: 'Brand Efolusi: logo burung hantu, wordmark, dan logo produk',
       description:
         'Aset brand resmi Efolusi dan aturan penggunaannya: maskot owl, wordmark, logo produk, dan hal yang tidak boleh dilakukan padanya.'
     },

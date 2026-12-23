@@ -2,6 +2,10 @@ import { LEGAL_DRAFTS } from './lib/legal-drafts.js';
 
 const base = 'https://efolusi.com';
 
+// The day the content of each page last changed, from git at build time (app/lib/page-dates.mjs, next.config.mjs).
+// A page without one gets no lastmod: the build time would say every page changed on every release.
+const dates = JSON.parse(process.env.EFOLUSI_PAGE_DATES ?? '{}');
+
 const pages = [
   ['', 'monthly', 1],
   ['/products', 'monthly', 0.9],
@@ -27,6 +31,7 @@ export default function sitemap() {
     for (const lang of ['en', 'id']) {
       entries.push({
         url: `${base}/${lang}${path}`,
+        ...(dates[path] ? { lastModified: dates[path] } : {}),
         changeFrequency,
         priority,
         alternates: { languages }

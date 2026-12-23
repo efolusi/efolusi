@@ -4,6 +4,7 @@ import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { latestReleases, releaseRepos } from './app/lib/latest-releases.mjs';
+import { pageDates } from './app/lib/page-dates.mjs';
 import { pagePaths } from './app/lib/page-paths.mjs';
 import { pageSettings } from './app/lib/page-settings.mjs';
 
@@ -38,6 +39,9 @@ const publicFiles = readdirSync(publicDir, { recursive: true, withFileTypes: tru
 // through env too.
 const pages = pagePaths(fileURLToPath(new URL('./app', import.meta.url)));
 
+// The day the content of each sitemap page last changed, read from git (app/lib/page-dates.mjs).
+const dates = pageDates(fileURLToPath(new URL('.', import.meta.url)));
+
 // The two public answers the contact and privacy pages show (the Turnstile site key, whether the newsletter is open),
 // fixed at build time so those pages are prerendered. scripts/page-settings.mjs works them out before the build.
 const settings = pageSettings(process.env);
@@ -61,7 +65,7 @@ const releases = await readReleases();
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
-  env: { NEXT_PUBLIC_RELEASE_SHA: releaseSha, EFOLUSI_PUBLIC_FILES: JSON.stringify(publicFiles), EFOLUSI_PAGE_PATHS: JSON.stringify(pages), ...settings, EFOLUSI_RELEASES: JSON.stringify(releases), EFOLUSI_SECURITY_TXT: JSON.stringify(securityTxt) },
+  env: { NEXT_PUBLIC_RELEASE_SHA: releaseSha, EFOLUSI_PUBLIC_FILES: JSON.stringify(publicFiles), EFOLUSI_PAGE_PATHS: JSON.stringify(pages), ...settings, EFOLUSI_RELEASES: JSON.stringify(releases), EFOLUSI_SECURITY_TXT: JSON.stringify(securityTxt), EFOLUSI_PAGE_DATES: JSON.stringify(dates) },
   // app/global-not-found.js renders every unknown URL. The root layout sits
   // under [lang], so without it unknown URLs got an empty error shell.
   experimental: { globalNotFound: true },

@@ -30,7 +30,7 @@ const en = {
 
   careers: {
     meta: {
-      title: 'Careers · Efolusi',
+      title: 'Careers at Efolusi: how we work and how to say hello',
       description:
         'Work with a software company in Indonesia that builds and runs its own products. Real ownership of the whole stack, from code to servers.'
     },
@@ -76,7 +76,7 @@ const en = {
 
   token: {
     meta: {
-      title: '$EFO token · Efolusi',
+      title: '$EFO token: contract address and on-chain facts · Efolusi',
       description:
         "$EFO is Efolusi's own token on BNB Smart Chain, traded on Uniswap. The official contract address, on-chain facts, trading links and safety notes."
     },
@@ -174,7 +174,7 @@ const en = {
 
   brand: {
     meta: {
-      title: 'Brand · Efolusi',
+      title: 'Efolusi brand: the owl, the wordmark and product logos',
       description:
         'Official Efolusi brand assets and usage rules: the owl mark, the wordmark, the product marks, and what not to do with them.'
     },
