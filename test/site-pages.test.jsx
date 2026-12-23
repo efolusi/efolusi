@@ -290,3 +290,55 @@ describe('no open role is offered', () => {
     expect(buttons).toEqual([[`/${lang}/contact`, button], [`/${lang}/contact`, button], [`/${lang}/contact`, button]]);
   });
 });
+
+describe('where we are and how we work', () => {
+  /* The about page said "Indonesia, distributed team" as the headquarters and the careers page "async across
+     timezones": both suggested a team spread over several countries and offices. The company is in Serang, Indonesia,
+     and works online. Every page, the art labels and llms.txt say so in the same words, in both languages. */
+  const OLD = /distributed|work async|bekerja async|across timezones|tersebar|lintas zona waktu/i;
+
+  it.each([
+    ['en', 'Online by default', "We&#x27;re in Indonesia and work online. We care what you ship, not when you&#x27;re online."],
+    ['id', 'Bekerja daring', 'Kami di Indonesia dan bekerja daring. Kami peduli apa yang Anda rilis, bukan jam berapa Anda online.']
+  ])('the careers page (%s) names the perk of working online', (lang, title, text) => {
+    expect(html[`/${lang}/careers`]).toContain(`>${title}</`);
+    expect(html[`/${lang}/careers`]).toContain(text);
+  });
+
+  it.each([
+    ['en', 'Headquarters', "We&#x27;re in Indonesia and work online."],
+    ['id', 'Kantor pusat', 'Kami di Indonesia dan bekerja daring.']
+  ])('about and contact (%s) give Serang, Indonesia, and nothing after it', (lang, fact, answer) => {
+    const about = html[`/${lang}/about`];
+    expect(about.slice(about.indexOf(`>${fact}<`)).match(/Serang, Indonesia(<|$)/)).not.toBeNull();
+    expect(html[`/${lang}/contact`]).toContain('>Serang, Indonesia<');
+    expect(html[`/${lang}/contact`]).toContain(answer);
+  });
+
+  it.each([['en', 'Our team in Indonesia'], ['id', 'Tim kami di Indonesia']])('the about picture (%s) labels the team "%s"', async (lang, label) => {
+    const { ART } = await import('../app/lib/site-art.generated.js');
+    expect(ART[lang].about.body).toContain(`>${label}</text>`);
+  });
+
+  it('no page, picture or llms.txt line calls the team distributed or async', async () => {
+    const { ART } = await import('../app/lib/site-art.generated.js');
+    const { GET } = await import('../app/llms.txt/route.js');
+    for (const [url, page] of Object.entries(html)) expect(page.match(OLD), url).toBeNull();
+    for (const lang of ['en', 'id']) expect(JSON.stringify(ART[lang]).match(OLD), lang).toBeNull();
+    const body = await GET().text();
+    expect(body.match(OLD)).toBeNull();
+    expect(body).toContain('- Headquarters: Serang, Indonesia\n');
+  });
+
+  it('the Indonesian careers and token pages invite a message in standard words', () => {
+    expect(html['/id/careers']).toContain('Kalau Anda suka cara kami bekerja, Anda tetap bisa menulis dan menyapa kami.');
+    expect(html['/id/careers']).toContain('Tulis kepada kami. Kalau');
+    expect(html['/id/token']).toContain('Tulis kepada kami dan');
+    for (const [url, page] of Object.entries(html)) expect(page.match(/Tulis ke kami|tetap tulis dan sapa/), url).toBeNull();
+  });
+
+  it.each(['en', 'id'])('the careers page (%s) keeps the list role on its list of what to tell us', (lang) => {
+    // Safari drops the list role of a list styled with list-style:none, so the role is given back by hand.
+    expect(html[`/${lang}/careers`]).toContain('<ul class="ask-list" role="list">');
+  });
+});

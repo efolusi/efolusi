@@ -60,7 +60,7 @@ export default async function CareersPage({ params }) {
           </div>
           <div className="card col-7-6">
             <h3 className="t-h4">{d.askTitle}</h3>
-            <ul className="ask-list">
+            <ul className="ask-list" role="list">
               {d.askItems.map(([icon, item]) => (
                 <li key={item}><span className="disc disc-s"><Icon name={icon} size={18} /></span>{item}</li>
               ))}

@@ -48,8 +48,8 @@ const id = {
       ],
       [
         'globe',
-        'Terdistribusi secara default',
-        'Kami di Indonesia dan bekerja async lintas zona waktu. Kami peduli apa yang Anda rilis, bukan jam berapa Anda online.'
+        'Bekerja daring',
+        'Kami di Indonesia dan bekerja daring. Kami peduli apa yang Anda rilis, bukan jam berapa Anda online.'
       ],
       [
         'sparkles',
@@ -59,7 +59,7 @@ const id = {
       ['trending-up', 'Portofolio yang tumbuh', 'Produk baru berarti masalah baru yang perlu digali, bukan diabaikan tanpa solusi.']
     ],
     rolesTitle: 'Saat ini tidak ada posisi terbuka',
-    rolesBody: 'Kalau Anda suka cara kami bekerja, tetap tulis dan sapa kami.',
+    rolesBody: 'Kalau Anda suka cara kami bekerja, Anda tetap bisa menulis dan menyapa kami.',
     reachOut: 'Sapa kami',
     askTitle: 'Yang bisa Anda ceritakan',
     askItems: [
@@ -70,7 +70,7 @@ const id = {
     closerA: 'Punya karya yang',
     closerEm: 'layak ditunjukkan',
     closerB: '?',
-    closerBody: 'Tulis ke kami. Kalau Anda peduli pada software yang berguna dan bisa menunjukkan sesuatu yang Anda buat, kami ingin mendengarnya.',
+    closerBody: 'Tulis kepada kami. Kalau Anda peduli pada software yang berguna dan bisa menunjukkan sesuatu yang Anda buat, kami ingin mendengarnya.',
     closerCta: 'Sapa kami'
   },
 
@@ -168,7 +168,7 @@ const id = {
     closerA: 'Ada pertanyaan soal',
     closerEm: '$EFO',
     closerB: '?',
-    closerBody: 'Kerja sama, integrasi, atau apa pun soal token. Tulis ke kami dan akan dibaca oleh orang sungguhan.',
+    closerBody: 'Kerja sama, integrasi, atau apa pun soal token. Tulis kepada kami dan akan dibaca oleh orang sungguhan.',
     closerCta: 'Hubungi kami'
   },
 
