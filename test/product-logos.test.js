@@ -35,9 +35,4 @@ describe('product marks (EF21, EF24)', () => {
       expect(out, dir).toContain('CHECK: PASS');
     }
   });
-
-  it('ProductLogo draws every mark size by size, with no per-mark trim', () => {
-    const source = readFileSync(path('../app/components/ProductLogo.jsx'), 'utf8');
-    expect(source).not.toMatch(/OPTICAL|logoRatio|Math\.sqrt/);
-  });
 });

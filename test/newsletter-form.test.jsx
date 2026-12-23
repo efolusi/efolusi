@@ -202,16 +202,10 @@ describe('what a person reads', () => {
 describe('the confirmation page', () => {
   const page = read('app/[lang]/newsletter/confirmed/page.js');
 
-  it('stands in the site shell like its sibling pages, with the same header and footer', () => {
-    expect(page).toContain('<SiteHeader lang={lang}');
-    expect(page).toContain('<SiteFooter lang={lang}');
-    expect(page).toContain('className="page-hero"');
-  });
-
-  it('centres its button under the centred heading, as the 404 does', () => {
-    expect(page).toContain('className="newsletter-confirmed"');
-    expect(read('app/globals.css')).toMatch(/\.newsletter-confirmed \.hero-actions \{[^}]*justify-content: center;/);
-    expect(read('app/globals.css')).toMatch(/\.not-found \.hero-actions \{[^}]*justify-content: center;/);
+  it('stands in the site frame like its sibling pages, with the way back home and to the products', () => {
+    expect(page).toContain('<SitePage lang={lang}>');
+    expect(page).toContain('href={`/${lang}`}');
+    expect(page).toContain('href={`/${lang}/products`}');
   });
 
   it('tells crawlers to stay out and is not in the sitemap', () => {

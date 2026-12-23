@@ -55,7 +55,7 @@ export default async function ProductsPage({ params }) {
           </div>
           <div className="enter enter-art col-full mt-48">
             <AnimFrame className="tree" pauseLabel={t.pause} pauseIcons={<PauseIcons />}>
-              <div className="tree-root"><img src="/efolusi/logo-owl-240.png" width="32" height="32" alt="" />Efolusi</div>
+              <div className="tree-root"><img src="/efolusi/logo-owl-64.png" width="32" height="32" alt="" />Efolusi</div>
               <div className="tree-trunk" aria-hidden="true" />
               <div className="tree-bar" aria-hidden="true" />
               <div className="tree-cols">

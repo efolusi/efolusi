@@ -1,8 +1,9 @@
 /* The building blocks of the five redesigned pages, as server components. Each one renders the markup of the
    approved design (2026-12-22) with the classes of app/site.css; the icons are Meridian's own glyphs. */
 import { Fragment } from 'react';
-import { SVGS } from '@efolusi/meridian/icons/_svg.js';
+import { SVGS as MERIDIAN } from '@efolusi/meridian/icons/_svg.js';
 
+import { EXTRA_SVGS } from '../lib/extra-icons.js';
 import { ART, MARKS } from '../lib/site-art.generated.js';
 import { PRODUCTS, LIVE } from '../dictionaries/site.mjs';
 import { releases } from '../lib/products.js';
@@ -19,9 +20,14 @@ export function to(lang, href) {
   if (page) return `/${lang}${page[1] === 'index' ? '' : `/${page[1]}`}${page[2] ?? ''}`;
   return href;
 }
+/* A heading of the older copy, written in parts around an accent word (heroA, heroEm, heroB), as one plain line:
+   the approved design has no accent word. "Don't get it wrong" + "." reads "Don't get it wrong." */
+export const plainHead = (...parts) => parts.filter(Boolean).join(' ').replace(/ ([.?!,])/g, '$1');
+
 /* An outside address opens with rel="noopener", as in the design. */
 export const ext = (href) => (/^https?:/.test(href) ? { rel: 'noopener' } : {});
 
+const SVGS = { ...MERIDIAN, ...EXTRA_SVGS };
 const inner = (name) => {
   const svg = SVGS[name];
   if (!svg) throw new Error(`not a Meridian icon: ${name}`);
@@ -62,12 +68,14 @@ export function PauseIcons() {
   return <><Icon name="pause" size={16} className="i i-pause" /><Icon name="play" size={16} className="i i-play" /></>;
 }
 
-/* An isometric picture on its stage, with its pause button and, on a phone, the legend of its labels. */
+/* An isometric picture on its stage, with its pause button and, on a phone, the legend of its labels. A picture
+   without a label (the 404 and newsletter pages) is decoration and hidden from screen readers. */
 export function ArtFrame({ t, art, labels }) {
   const a = ART[t.lang][art];
+  const name = a.label ? { role: 'img', 'aria-label': a.label } : { 'aria-hidden': 'true' };
   return (
     <AnimFrame as="figure" className="stage" pauseLabel={t.pause} pauseIcons={<PauseIcons />} after={labels ? <Legend labels={labels} /> : null}>
-      <svg className={a.className} viewBox={a.viewBox} role="img" aria-label={a.label} dangerouslySetInnerHTML={{ __html: a.body }} />
+      <svg className={a.className} viewBox={a.viewBox} {...name} dangerouslySetInnerHTML={{ __html: a.body }} />
     </AnimFrame>
   );
 }
@@ -192,7 +200,7 @@ export function Close({ t, lang, h, lead, cta, href }) {
             <a href="mailto:security@efolusi.com"><Icon name="shield" size={16} />security@efolusi.com</a>
           </div>
         </div>
-        <div className="s-art col-7-6 owl-stage"><img className="owl" src="/efolusi/logo-owl.png" width="240" height="240" alt="Efolusi" /></div>
+        <div className="s-art col-7-6 owl-stage"><img className="owl" src="/efolusi/logo-owl-480.webp" width="240" height="240" alt="Efolusi" loading="lazy" decoding="async" /></div>
       </div>
     </section>
   );

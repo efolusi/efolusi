@@ -122,8 +122,14 @@ a.card,.lift{transition:transform var(--dur-base) var(--ease-enter),box-shadow v
 
 .t-hero{font-size:var(--text-6xl)}
 .legend{display:none}
-/* entrance: the hero enters once on load */
+/* entrance: the hero enters once on load. The heading and the lead are the largest paints of the pages (the lead
+   where the heading is short, as on token and contact), and a transparent element is no paint for LCP: faded in, they
+   counted only when they appeared, after the fonts, which held Lighthouse's mobile LCP at 3.2 to 3.9 s. So the heading
+   stands in its place from the first frame, the lead rises and sharpens without fading, and the crumb, actions and
+   picture enter around them. */
 html.m-enter [data-enter] .enter{opacity:0;transform:translateY(12px);filter:blur(4px)}
+html.m-enter [data-enter] h1.enter{opacity:1;transform:none;filter:none}
+html.m-enter [data-enter] .t-lead.enter{opacity:1}
 html.m-enter-done [data-enter] .enter{opacity:1;transform:none;filter:none;transition:opacity 300ms var(--ease-enter),transform 300ms var(--ease-enter),filter 300ms var(--ease-enter)}
 html.m-enter-done [data-enter] .enter:nth-child(2){transition-delay:100ms}
 html.m-enter-done [data-enter] .enter:nth-child(3){transition-delay:200ms}

@@ -1,0 +1,82 @@
+import { createHash } from 'node:crypto';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+
+import { getDictionary, locales } from '../app/dictionaries/config.js';
+import { parseInline } from '../app/lib/legal-inline.js';
+import { withNewsletter } from '../app/lib/legal-newsletter.js';
+
+vi.mock('next/navigation', () => ({ usePathname: () => '/en/terms' }));
+// SitePage reads the request headers (the nonce); outside a request it is the header, <main id="main"> and footer.
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
+vi.mock('../app/components/SitePage.jsx', () => ({ default: ({ children }) => <main id="main">{children}</main> }));
+const { default: LegalDocument, LEGAL } = await import('../app/components/LegalDocument.jsx');
+
+/* The legal text is the lawyers' text: a page redesign moves it into a new layout and changes no word of it.
+   1. The dictionaries are the ones of main at 196d708 (v0.0.38). A change that edits legal text on purpose updates
+      the fingerprint of that document here and says so in its description; any other change leaves them alone.
+   2. Every string of every document (title, meta line, contents heading, intro, headings, paragraphs, lists, tables)
+      is on the rendered page word for word, and every section and subsection keeps its anchor. */
+const MAIN_196D708 = {
+  'en/terms': '61dd1013a2a80d72', 'en/privacy': '97ba3aaec32d9e03', 'en/dpa': '429895d4d87d50f4', 'en/sla': '92cff6dcad1d20fb',
+  'en/aup': '0918a1478fa8207c', 'en/cookie': '598808030d6dc53f', 'en/trust': '1db000d579609d8d',
+  'id/terms': '8d64dbc13160b794', 'id/privacy': 'a5fb396ebee4178e', 'id/dpa': '92a1af8989b7f363', 'id/sla': '52ff61263b5524bc',
+  'id/aup': '84fe0a32a3e016e7', 'id/cookie': 'cfaa21c9167a4061', 'id/trust': 'c2d1255b27e3ee63'
+};
+const fingerprint = (doc) => createHash('sha256').update(JSON.stringify(doc)).digest('hex').slice(0, 16);
+
+const unescape = (s) => s.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const pageText = (html) => unescape(html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<br\/?>/g, ' ').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ');
+const strings = (doc) => {
+  const out = [doc.title, ...doc.metaLine.split(' · '), doc.contentsHead];
+  const walk = (v, key) => {
+    if (key === 'id' || key === 'meta') return;
+    if (typeof v === 'string') out.push(v);
+    else if (Array.isArray(v)) v.forEach((x) => walk(x));
+    else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => walk(x, k));
+  };
+  walk(doc.intro);
+  walk(doc.sections);
+  return out;
+};
+const plain = (s, lang) => parseInline(s, lang).map((p) => p.text).join('').replace(/\s+/g, ' ');
+
+describe('the legal dictionaries are the ones of main', () => {
+  it.each(locales.flatMap((lang) => LEGAL.map((kind) => `${lang}/${kind}`)))('%s', (key) => {
+    const [lang, kind] = key.split('/');
+    expect(fingerprint(getDictionary(lang)[kind])).toBe(MAIN_196D708[key]);
+  });
+});
+
+describe.each(locales)('every legal page shows its text word for word (%s)', (lang) => {
+  const docs = LEGAL.flatMap((kind) => (kind === 'privacy'
+    ? [['privacy (newsletter open)', withNewsletter(getDictionary(lang).privacy, true)], ['privacy (newsletter closed)', withNewsletter(getDictionary(lang).privacy, false)]]
+    : [[kind, getDictionary(lang)[kind]]]));
+
+  it.each(docs)('%s', (label, doc) => {
+    const html = renderToStaticMarkup(<LegalDocument name={label.split(' ')[0]} doc={doc} lang={lang} />);
+    const text = pageText(html);
+    const missing = strings(doc).map((s) => plain(s, lang)).filter((s) => !text.includes(s));
+    expect(missing).toEqual([]);
+    for (const s of doc.sections) {
+      expect(html, s.id).toContain(`<section id="${s.id}"`);
+      expect(html, s.id).toContain(`href="#${s.id}"`);
+      for (const b of s.blocks.filter((x) => x?.h3)) {
+        expect(html, b.id).toContain(`id="${b.id}"`);
+        expect(html, b.id).toContain(`href="#${b.id}"`);
+      }
+    }
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+});
+
+describe('the anchors other sites link to', () => {
+  it.each(locales)('/%s/terms#pay and /%s/privacy#pay with its #pay-* parts are on the pages', (lang) => {
+    const terms = renderToStaticMarkup(<LegalDocument name="terms" doc={getDictionary(lang).terms} lang={lang} />);
+    const privacy = renderToStaticMarkup(<LegalDocument name="privacy" doc={withNewsletter(getDictionary(lang).privacy, true)} lang={lang} />);
+    expect(terms).toContain('<section id="pay"');
+    expect(privacy).toContain('<section id="pay"');
+    expect(terms).toContain('id="pay-refunds"');
+  });
+});

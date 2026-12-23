@@ -1,114 +1,79 @@
-import '@efolusi/meridian/components.css';
-import '../../globals.css';
-import { Icon } from '@efolusi/meridian';
+import { LOCALES } from '../../dictionaries/site.mjs';
 import { getDictionary } from '../../dictionaries/config.js';
-import { socialMeta } from '../../lib/page-meta.js';
-import CtaLink from '../../components/CtaLink.jsx';
-import SiteHeader from '../../components/SiteHeader.jsx';
-import SiteFooter from '../../components/SiteFooter.jsx';
+import { pageMetadata } from '../../lib/page-meta.js';
+import Roving from '../../components/Roving.jsx';
+import SitePage from '../../components/SitePage.jsx';
+// After SitePage, so rest.css comes after site.css and wins where both set a value.
+import '../../rest.css';
+import { ArtFrame, Close, Icon, plainHead, to } from '../../components/SiteParts.jsx';
+
+// The copy names a perk icon; `sparkles` is a generic-AI glyph, so the real-review perk shows a checked badge.
+const PERK_ICONS = { key: 'key-round', sparkles: 'badge-check' };
+// One icon per open role, in the order of the copy: engineering, AI research, design.
+const ROLE_ICONS = ['code', 'bot', 'pencil'];
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const d = getDictionary(lang);
-  return {
-    title: d.careers.meta.title,
-    description: d.careers.meta.description,
-    alternates: {
-      canonical: `/${lang}/careers`,
-      languages: { en: '/en/careers', id: '/id/careers', 'x-default': '/en/careers' }
-    },
-    ...socialMeta(lang, '/careers', d.careers.meta.title, d.careers.meta.description)
-  };
+  const { meta } = getDictionary(lang).careers;
+  return pageMetadata(lang, '/careers', meta.title, meta.description);
 }
 
 export default async function CareersPage({ params }) {
   const { lang } = await params;
-  const dict = getDictionary(lang);
-  const d = dict.careers;
-  const contact = `/${lang}/contact`;
+  const t = LOCALES[lang];
+  const d = getDictionary(lang).careers;
+  const contact = to(lang, 'contact.html');
+  const [a, b, c] = d.roles.map(([role]) => role);
 
   return (
-    <>
-      <SiteHeader lang={lang} skipTo="#top" />
-    <main id="top" tabIndex={-1}>
-      <section className="page-hero">
+    <SitePage lang={lang}>
+      <section className="page-hero" data-enter="">
         <div className="wrap">
-          <h1>
-            {d.heroA} <span className="script accent">{d.heroEm}</span>
-          </h1>
-          <p className="page-lede">{d.lede}</p>
+          <div className="ph-copy">
+            <p className="crumb enter"><Icon name="users" size={16} />Efolusi / {t.nav.careers}</p>
+            <h1 className="t-display enter">{plainHead(d.heroA, d.heroEm)}</h1>
+            <p className="t-lead enter">{d.lede}</p>
+            <div className="actions enter"><a className="btn btn-primary" href={contact}><Icon name="mail" size={18} />{d.reachOut}</a></div>
+          </div>
+          <div className="ph-art enter enter-art"><ArtFrame t={t} art="careers" labels={{ a, b, c }} /></div>
         </div>
       </section>
 
-      <section className="csec csec--rule">
+      <section className="sec" id="life" aria-labelledby="life-h">
         <div className="wrap">
-          <div className="csec-head">
-            <h2>
-              {d.whatTitleA} <span className="script accent">{d.whatTitleEm}</span>
-              {d.whatTitleB}
-            </h2>
-          </div>
-          <div className="ruled-cells" data-cols="2" style={{ marginTop: 36 }}>
-            {d.perks.map(([icon, title, body], index) => (
-              <div className="perk" key={title}>
-                <span className={`tick tick--${['caramel', 'green', 'amber', 'coral'][index % 4]}`}>
-                  <Icon name={icon} size={16} />
-                </span>
-                <h3>{title}</h3>
-                <p>{body}</p>
+          <div className="sec-head"><h2 className="t-h2" id="life-h">{plainHead(d.whatTitleA, d.whatTitleEm, d.whatTitleB)}</h2></div>
+          <div className="feats sec-body">
+            {d.perks.map(([icon, title, body]) => (
+              <div className="card feat col-s3" key={title}>
+                <span className="disc"><Icon name={PERK_ICONS[icon] ?? icon} size={22} /></span>
+                <h3 className="t-h4">{title}</h3>
+                <p className="t-small">{body}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="csec csec--rule">
-        <div className="wrap">
-          <div className="careers-grid">
-            <div>
-              <h2 className="section-title">
-                {d.hiringTitleA} <span className="script accent">{d.hiringTitleEm}</span>
-              </h2>
-              <p className="body">{d.hiringBody}</p>
-              <CtaLink variant="primary" href={contact}>
-                {d.reachOut}
-              </CtaLink>
-            </div>
-
-            <div className="roles">
-              {d.roles.map(([title, meta]) => (
-                <a className="role" href={contact} key={title}>
-                  <div>
-                    <div className="rt">{title}</div>
-                    <div className="rm">{meta}</div>
-                  </div>
-                  <span className="role-arrow">
-                    <Icon name="arrow-right" size={18} />
-                  </span>
+      <section className="sec sunken" id="roles" aria-labelledby="roles-h">
+        <div className="wrap split ai-start">
+          <div className="s-copy">
+            <h2 className="t-h2" id="roles-h">{plainHead(d.hiringTitleA, d.hiringTitleEm)}</h2>
+            <p className="t-lead mt-16">{d.hiringBody}</p>
+          </div>
+          <div className="card col-7-6">
+            <Roving className="roles roles-list">
+              {d.roles.map(([role, terms], i) => (
+                <a href={contact} key={role}>
+                  <span className="row-12"><span className="disc disc-s"><Icon name={ROLE_ICONS[i]} size={18} /></span>{role}</span>
+                  <span className="row-8">{terms}<Icon name="arrow-right" size={16} /></span>
                 </a>
               ))}
-            </div>
+            </Roving>
           </div>
         </div>
       </section>
 
-      <section className="band closer">
-        <div className="wrap">
-          <h2>
-            {d.closerA} <span className="script accent">{d.closerEm}</span>
-            {d.closerB}
-          </h2>
-          <p>{d.closerBody}</p>
-          <div className="closer-actions">
-            <CtaLink variant="band" href={contact}>
-              {d.closerCta}
-            </CtaLink>
-          </div>
-        </div>
-      </section>
-    </main>
-
-      <SiteFooter lang={lang} />
-    </>
+      <Close t={t} lang={lang} h={plainHead(d.closerA, d.closerEm, d.closerB)} lead={d.closerBody} cta={d.closerCta} href="contact.html" />
+    </SitePage>
   );
 }

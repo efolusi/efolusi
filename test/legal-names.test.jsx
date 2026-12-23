@@ -7,6 +7,13 @@ import LegalDocument from '../app/components/LegalDocument.jsx';
 import { GET as llms } from '../app/llms.txt/route.js';
 
 vi.mock('next/navigation', () => ({ usePathname: () => globalThis.__pathname }));
+// SitePage reads the request headers (the nonce); outside a request it is the header, <main id="main"> and footer.
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
+vi.mock('../app/components/SitePage.jsx', async () => {
+  const { default: SiteHeader } = await import('../app/components/SiteHeader.jsx');
+  const { default: SiteFooter } = await import('../app/components/SiteFooter.jsx');
+  return { default: ({ lang, children }) => <><SiteHeader lang={lang} /><main id="main">{children}</main><SiteFooter lang={lang} /></> };
+});
 // social-icons.js holds JSX in a .js file, which Vitest does not transform; the icons are not under test.
 vi.mock('../app/lib/social-icons.js', () => ({ SocialIcon: () => null }));
 
@@ -49,7 +56,7 @@ const labels = (html) => [...html.matchAll(/<(a|h1|h2|h3)\b[^>]*>([\s\S]*?)<\/\1
 function page(lang, kind) {
   globalThis.__pathname = `/${lang}/${kind}`;
   const dict = getDictionary(lang);
-  return renderToStaticMarkup(<LegalDocument doc={dict[kind]} lang={lang} t={dict.common} />);
+  return renderToStaticMarkup(<LegalDocument name={kind} doc={dict[kind]} lang={lang} />);
 }
 
 describe.each(locales)('legal pages name only what exists (%s)', (lang) => {

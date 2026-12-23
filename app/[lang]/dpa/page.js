@@ -9,5 +9,5 @@ export function generateMetadata({ params }) {
 export default async function DpaPage({ params }) {
   const { lang } = await params;
   const d = getDictionary(lang);
-  return <LegalDocument doc={d.dpa} lang={d.htmlLang} />;
+  return <LegalDocument name="dpa" doc={d.dpa} lang={lang} />;
 }

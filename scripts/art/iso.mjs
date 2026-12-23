@@ -4,11 +4,14 @@
 // (24px grid, 2px stroke); product marks are the official 64px marks from each product's site.
 // Copied from the approved design (2026-12-22); only the two file readers below differ.
 import { readFileSync } from 'node:fs';
-import { SVGS } from '@efolusi/meridian/icons/_svg.js';
+import { SVGS as MERIDIAN } from '@efolusi/meridian/icons/_svg.js';
+import { EXTRA_SVGS } from '../../app/lib/extra-icons.js';
 const C = Math.cos(Math.PI / 6), S = 0.5;
 const r = (n) => Math.round(n * 10) / 10;
 
-// The glyphs come from the installed Meridian package, the same table its Icon component draws from.
+// The glyphs come from the installed Meridian package, the same table its Icon component draws from, and the few
+// glyphs it lacks (app/lib/extra-icons.js).
+const SVGS = { ...MERIDIAN, ...EXTRA_SVGS };
 export const iconInner = (name) => {
   const s = SVGS[name];
   if (!s) throw new Error(`not a Meridian icon: ${name}`);
@@ -66,11 +69,14 @@ export function scene(o) {
       const d = list.map((p, i) => (i ? 'L' : 'M') + P(p[0], p[1], z).map(r).join(' ')).join(' ');
       out.push(`<path class="${cls}" d="${d}" fill="none"/>`);
     },
-    // A flat callout chip with a leader to a world point. side: the chip's anchor side.
+    // A flat callout chip with a leader to a world point. opts.align: the chip's anchor side. opts.axis lays the
+    // leader on an axis of the drawing, dy long: z (vertical), x (down to the right) or y (down to the left); dx is
+    // then ignored.
     label(text, at, dx, dy, opts = {}) {
       const [ax, ay] = P(...at);
       const w = Math.round(text.length * 7.1 + 28), h = 30;
-      const cx = ax + dx, cy = ay + dy;
+      const run = { z: 0, x: dy * C / S, y: -dy * C / S }[opts.axis] ?? dx;
+      const cx = ax + run, cy = ay + dy;
       const left = opts.align === 'end' ? cx - w : opts.align === 'middle' ? cx - w / 2 : cx;
       grow(left, cy - h / 2); grow(left + w, cy + h / 2);
       out.push(`<g class="iso-label${opts.soon ? ' is-soon' : ''}"><path d="M${r(ax)} ${r(ay)} L${r(cx)} ${r(cy)}" class="leader"/><circle cx="${r(ax)}" cy="${r(ay)}" r="3.5" class="pin"/>`

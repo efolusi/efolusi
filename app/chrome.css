@@ -1,7 +1,7 @@
 /* efolusi.com chrome: the header and footer of every page, and the buttons, links and type roles they use.
-   It loads on every page (app/[lang]/layout.js). The five redesigned pages add app/site.css; the pages kept
-   from before (token, brand, careers, the legal pages, the newsletter and 404 pages) keep app/globals.css, so the
-   element resets here are scoped to the header and footer. Values are Meridian 2.16.0 tokens. */
+   It loads on every page (app/[lang]/layout.js and the 404); every page adds app/site.css through SitePage, and
+   the token, brand, careers, legal, newsletter and 404 pages add app/rest.css. The element resets here are scoped
+   to the header and footer. Values are Meridian 2.16.0 tokens. */
 :where(.site-header,.site-footer) :where(*){box-sizing:border-box;margin:0;padding:0}
 :where(.site-header,.site-footer) a{color:inherit;text-decoration:none}
 :where(.site-header,.site-footer) img{display:block;max-width:100%}
@@ -20,7 +20,7 @@ svg.i{flex-shrink:0;display:block}
 .btn svg{width:18px;height:18px}
 .btn-m{height:40px;padding:0 16px;border-radius:10px;font-size:var(--text-md)}
 .btn-m svg{width:16px;height:16px}
-.btn-primary{background:var(--accent);color:var(--accent-contrast);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 2px rgba(46,41,34,.12),0 6px 16px rgba(205,143,105,.32)}
+.btn-primary{background:var(--accent);color:var(--accent-contrast)}
 .btn-secondary{background:var(--surface-card);color:var(--text-primary);border-color:var(--border-strong)}
 .btn:not(:disabled):active{transform:scale(.96)}
 @media (hover:hover){.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px)}.btn-secondary:hover{border-color:var(--text-muted);transform:translateY(-1px)}}

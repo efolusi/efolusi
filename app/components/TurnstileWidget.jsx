@@ -26,7 +26,7 @@ const TurnstileWidget = forwardRef(function TurnstileWidget({ siteKey, action, l
   useEffect(() => {
     let cancelled = false;
     // Measured before the script loads: the flexible widget needs 300px, and a narrower host takes the
-    // compact one. The CSS reserves the matching height by the same 300px line (globals.css).
+    // compact one. The CSS reserves the slot height (.check-slot.is-live in site.css).
     // Measured once: a box that later shrinks below 300px (a phone turned) keeps the flexible size.
     const size = widgetSize(hostRef.current.clientWidth).size;
     loadTurnstile()

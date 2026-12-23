@@ -2,7 +2,7 @@
 
 The spec and the eight product marks (komando, trady, toolips, cuwan, kongkow, meridian, glamor, design-tokens). The SVG files in this folder are the source of truth. `public/<product>.svg` is a byte-for-byte copy of each one; `test/product-logos.test.js` checks that, and that every file passes `check.mjs`.
 
-Run `node check.mjs` here to check the eight files against this spec. `build.py` and `curvefit.py` rebuild the files from the construction numbers below; the trady mark is fitted from its traced original, which is kept in the brainOS notes, not in this repo, so `build.py` runs only where that original is. Colour is `#2C1709` in the files; the site paints every mark through a mask (`ProductLogo`), so the colour never shows.
+Run `node check.mjs` here to check the eight files against this spec. `build.py` and `curvefit.py` rebuild the files from the construction numbers below; the trady mark is fitted from its traced original, which is kept in the brainOS notes, not in this repo, so `build.py` runs only where that original is. Colour is `#2C1709` in the files; the site reads the path data of each file into an inline SVG (`Mark` in `app/components/SiteParts.jsx`) filled with the text colour, so the colour never shows.
 
 ## Artboard and grid
 
@@ -26,7 +26,7 @@ Every file is the same square, so the site sizes every mark the same way (`size`
 
 - Root: exactly `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">`, then `<title>`, then one `<path>`.
 - Path attributes in this order: `fill="#2C1709"`, optional `fill-rule="evenodd"`, `d`.
-- One fill colour (the site paints it through a mask, so the colour never shows).
+- One fill colour (the site fills the paths with its own text colour, so the colour never shows).
 - No transforms, ids, styles, classes, strokes, groups, defs, masks, comments or editor metadata.
 - Absolute commands only: M L H V Q C Z. Numbers have at most two decimals. No segment shorter than 0.5, and no more segments than the mark's ceiling.
 - Name: `<product>.svg` for all eight, lowercase, hyphens.

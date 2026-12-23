@@ -9,6 +9,13 @@ import { withNewsletter } from '../app/lib/legal-newsletter.js';
 import LegalDocument from '../app/components/LegalDocument.jsx';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/en/privacy' }));
+// SitePage reads the request headers (the nonce); outside a request it is the header, <main id="main"> and footer.
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
+vi.mock('../app/components/SitePage.jsx', async () => {
+  const { default: SiteHeader } = await import('../app/components/SiteHeader.jsx');
+  const { default: SiteFooter } = await import('../app/components/SiteFooter.jsx');
+  return { default: ({ lang, children }) => <><SiteHeader lang={lang} /><main id="main">{children}</main><SiteFooter lang={lang} /></> };
+});
 // social-icons.js holds JSX in a .js file, which Vitest does not transform; the icons are not under test.
 vi.mock('../app/lib/social-icons.js', () => ({ SocialIcon: () => null }));
 
@@ -102,7 +109,7 @@ describe.each(locales)('the privacy notice (%s)', (lang) => {
   });
 
   it('renders on the page in the state it is given', () => {
-    const html = (open) => renderToStaticMarkup(<LegalDocument doc={withNewsletter(privacy, open)} lang={lang} t={getDictionary(lang).common} />);
+    const html = (open) => renderToStaticMarkup(<LegalDocument name="privacy" doc={withNewsletter(privacy, open)} lang={lang} />);
     expect(html(false)).toContain(lang === 'en' ? 'not accepting sign-ups' : 'belum menerima pendaftaran');
     expect(html(true)).toContain(lang === 'en' ? 'link to unsubscribe' : 'tautan untuk berhenti berlangganan');
   });

@@ -1,39 +1,32 @@
-import '@efolusi/meridian/components.css';
-import '../globals.css';
+import { LOCALES } from '../dictionaries/site.mjs';
 import { getDictionary } from '../dictionaries/config.js';
-import CtaLink from './CtaLink.jsx';
-import SiteHeader from './SiteHeader.jsx';
-import SiteFooter from './SiteFooter.jsx';
+import SitePage from './SitePage.jsx';
+// After SitePage, so rest.css comes after site.css and wins where both set a value.
+import '../rest.css';
+import { ArtFrame, Icon, plainHead } from './SiteParts.jsx';
 
-/* The branded 404 body, shared by app/global-not-found.js (server render of
-   every unknown URL) and app/[lang]/not-found.js (client navigation). */
+/* The 404, shared by app/global-not-found.js (every unknown URL) and app/[lang]/not-found.js (a page under /en or
+   /id that calls notFound()): what happened, the way back home or to the products, and the picture of the missing
+   page. */
 export default function NotFoundView({ lang }) {
-  const dict = getDictionary(lang);
-  const t = dict.notFound;
-
+  const t = LOCALES[lang];
+  const d = getDictionary(lang).notFound;
   return (
-    <>
-      <SiteHeader lang={lang} skipTo="#top" />
-      <main id="top" tabIndex={-1} className="not-found">
-        <section className="page-hero">
-          <div className="wrap">
-            <span className="eyebrow">{t.code}</span>
-            <h1>
-              {t.titleA} <span className="script accent">{t.titleEm}</span> {t.titleB}
-            </h1>
-            <p className="page-lede">{t.body}</p>
-            <div className="hero-actions">
-              <CtaLink variant="primary" href={`/${lang}`}>
-                {t.home}
-              </CtaLink>
-              <CtaLink variant="secondary" href={`/${lang}/products`}>
-                {t.products}
-              </CtaLink>
+    <SitePage lang={lang}>
+      <section className="hero short-hero" data-enter="">
+        <div className="wrap">
+          <div className="hero-copy">
+            <p className="crumb enter"><Icon name="circle-alert" size={16} />{d.code}</p>
+            <h1 className="t-display t-hero enter">{plainHead(d.titleA, d.titleEm, d.titleB)}</h1>
+            <p className="t-lead enter">{d.body}</p>
+            <div className="actions enter">
+              <a className="btn btn-primary" href={`/${lang}`}><Icon name="house" size={18} />{d.home}</a>
+              <a className="btn btn-secondary" href={`/${lang}/products`}><Icon name="layout-dashboard" size={18} />{d.products}</a>
             </div>
           </div>
-        </section>
-      </main>
-      <SiteFooter lang={lang} />
-    </>
+          <div className="hero-art enter enter-art"><ArtFrame t={t} art="lost" /></div>
+        </div>
+      </section>
+    </SitePage>
   );
 }

@@ -1,225 +1,175 @@
-import '@efolusi/meridian/components.css';
-import '../../globals.css';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Badge, Icon } from '@efolusi/meridian';
+import { LOCALES, TOKEN } from '../../dictionaries/site.mjs';
 import { getDictionary } from '../../dictionaries/config.js';
-import { socialMeta } from '../../lib/page-meta.js';
-import CtaLink from '../../components/CtaLink.jsx';
-import SiteHeader from '../../components/SiteHeader.jsx';
-import SiteFooter from '../../components/SiteFooter.jsx';
+import { pageMetadata } from '../../lib/page-meta.js';
 import BuybackBurn from '../../components/BuybackBurn.jsx';
+import CopyButton from '../../components/CopyButton.jsx';
+import SitePage from '../../components/SitePage.jsx';
+// After SitePage, so rest.css comes after site.css and wins where both set a value.
+import '../../rest.css';
+import { ArtFrame, Close, Icon, plainHead } from '../../components/SiteParts.jsx';
 
-const CONTRACT = '0xb61a09e93b4f14585e9afbac3adaea626f25fb07';
 const POOL = '0xd604ddcd9aed73a761afe65ccc931a608fe36ede3478e71128b6633c5ec503f4';
+const OUT = { target: '_blank', rel: 'noopener noreferrer' };
+// One icon per row of the facts (contract, name, symbol, network, decimals, supply, pool) and of the allocations.
+const FACT_ICONS = ['file-text', 'badge-check', 'coins', 'network', 'sliders-horizontal', 'layers', 'refresh-cw'];
+const ALLOC_ICONS = ['coins', 'refresh-cw', 'lock', 'flame'];
+const STEP_ICONS = ['banknote', 'search', 'flame'];
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const d = getDictionary(lang);
-  return {
-    title: d.token.meta.title,
-    description: d.token.meta.description,
-    alternates: {
-      canonical: `/${lang}/token`,
-      languages: { en: '/en/token', id: '/id/token', 'x-default': '/en/token' }
-    },
-    ...socialMeta(lang, '/token', d.token.meta.title, d.token.meta.description)
-  };
+  const { meta } = getDictionary(lang).token;
+  return pageMetadata(lang, '/token', meta.title, meta.description);
 }
 
 export default async function TokenPage({ params }) {
   const { lang } = await params;
-  const dict = getDictionary(lang);
-  const d = dict.token;
+  const t = LOCALES[lang];
+  const d = getDictionary(lang).token;
+  const locale = lang === 'id' ? 'id-ID' : 'en-US';
+  const copy = (
+    <CopyButton value={TOKEN} label={t.home.copy} copied={t.home.copied}><Icon name="copy" size={16} /></CopyButton>
+  );
+  const art = { revenue: d.bbRevenue, pool: d.facts[6][1], dev: d.bbWallets[0][0], burn: d.bbWallets[2][0] };
+  const trade = [
+    ['refresh-cw', d.trade.swapTitle, d.trade.swapDesc, `https://app.uniswap.org/swap?chain=bnb&outputCurrency=${TOKEN}`],
+    ['chart-line', d.trade.chartTitle, d.trade.chartDesc, `https://www.geckoterminal.com/bsc/pools/${POOL}`],
+    ['file-text', d.trade.contractTitle, d.trade.contractDesc, `https://bscscan.com/token/${TOKEN}`]
+  ];
+  const bbIcons = {
+    burned: <Icon name="flame" size={16} />,
+    buyback: <Icon name="wallet" size={16} />,
+    revenue: <Icon name="banknote" size={16} />,
+    live: <Icon name="signal" size={16} />,
+    loading: <Icon name="loader-circle" size={16} className="i spin" />,
+    failed: <Icon name="circle-alert" size={16} />,
+    link: <Icon name="arrow-up-right" size={14} />
+  };
 
   return (
-    <>
-      <SiteHeader lang={lang} skipTo="#top" />
-    <main id="top" tabIndex={-1}>
-      <section className="page-hero">
+    <SitePage lang={lang}>
+      <section className="page-hero" data-enter="">
         <div className="wrap">
-          <h1>
-            <span className="accent">$EFO</span>, {d.heroA} <span className="script accent">{d.heroEm}</span>
-            {d.heroB}
-          </h1>
-          <p className="page-lede">{d.lede}</p>
-          <div className="token-status">
-            <Badge variant="success">{d.tradable}</Badge>
-            <Badge variant="secondary">{d.bep20}</Badge>
+          <div className="ph-copy">
+            <p className="crumb enter"><Icon name="coins" size={16} />Efolusi / {t.nav.token}</p>
+            <h1 className="t-display enter">$EFO, {plainHead(d.heroA, d.heroEm, d.heroB)}</h1>
+            <p className="t-lead enter">{d.lede}</p>
+            <div className="enter token-hero-addr">
+              <div className="row-wrap">
+                <span className="badge badge-ready"><Icon name="check" size={12} />{d.tradable}</span>
+                <span className="badge badge-ver">{d.bep20}</span>
+              </div>
+              <div className="addr mt-16" data-ui="address"><span className="grow">{TOKEN}</span>{copy}</div>
+            </div>
+            <div className="actions enter">
+              <a className="btn btn-secondary" href={`https://bscscan.com/token/${TOKEN}`} {...OUT}><Icon name="file-text" size={18} />{d.viewBscscan}</a>
+            </div>
           </div>
+          <div className="ph-art enter enter-art"><ArtFrame t={t} art="token" labels={art} /></div>
         </div>
       </section>
 
-      <section className="csec csec--rule">
-        <div className="wrap">
-          <div className="csec-head">
-            <h2>
-              {d.addrTitleA} <span className="script accent">{d.addrTitleEm}</span>
-              {d.addrTitleB}
-            </h2>
-            <p className="section-lede">{d.addrLede}</p>
+      <section className="sec" id="address" aria-labelledby="address-h">
+        <div className="wrap split ai-start">
+          <div className="s-copy">
+            <h2 className="t-h2" id="address-h">{plainHead(d.addrTitleA, d.addrTitleEm, d.addrTitleB)}</h2>
+            <p className="t-lead mt-16">{d.addrLede}</p>
+            <p className="t-small row-8 mt-24"><Icon name="clock" size={16} />{d.readNote}</p>
           </div>
-
-          <div className="token-facts" style={{ maxWidth: 760, margin: '36px auto 0' }}>
-            {d.facts.map(([k, v], index) => (
-              <div className="token-fact" key={k}>
-                <div className="k">{k}</div>
-                <div className={`v${index === 0 ? ' v--address' : ''}`}>{v}</div>
-              </div>
+          <dl className="facts col-7-6">
+            {d.facts.map(([k, v], i) => (
+              <FactRow key={k} icon={FACT_ICONS[i]} label={k} value={v} address={i === 0 ? copy : null} />
             ))}
-          </div>
-
-          <div className="fact-foot">
-            <span className="eco-note">{d.readNote}</span>
-            <a className="ca-link" href={`https://bscscan.com/token/${CONTRACT}`} target="_blank" rel="noopener noreferrer">
-              {d.viewBscscan} <Icon name="arrow-up-right" size={14} />
-            </a>
-          </div>
+          </dl>
         </div>
       </section>
 
-      <section className="csec csec--rule">
+      <section className="sec band" id="pool" aria-labelledby="pool-h">
         <div className="wrap">
-          <div className="csec-head">
-            <h2>
-              {d.poolTitleA} <span className="script accent">{d.poolTitleEm}</span>
-              {d.poolTitleB}
-            </h2>
-            <p className="section-lede">{d.poolLede}</p>
-          </div>
-
-          <div className="ruled-cells trade-cells" data-cols="3" style={{ marginTop: 40 }}>
-            <a
-              className="trade-link"
-              href={`https://app.uniswap.org/swap?chain=bnb&outputCurrency=${CONTRACT}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <div>
-                <div className="nm">{d.trade.swapTitle}</div>
-                <div className="ro">{d.trade.swapDesc}</div>
-              </div>
-              <Icon name="arrow-up-right" size={16} />
-            </a>
-            <a className="trade-link" href={`https://www.geckoterminal.com/bsc/pools/${POOL}`} target="_blank" rel="noopener noreferrer">
-              <div>
-                <div className="nm">{d.trade.chartTitle}</div>
-                <div className="ro">{d.trade.chartDesc}</div>
-              </div>
-              <Icon name="arrow-up-right" size={16} />
-            </a>
-            <a className="trade-link" href={`https://bscscan.com/token/${CONTRACT}`} target="_blank" rel="noopener noreferrer">
-              <div>
-                <div className="nm">{d.trade.contractTitle}</div>
-                <div className="ro">{d.trade.contractDesc}</div>
-              </div>
-              <Icon name="arrow-up-right" size={16} />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section className="csec csec--rule">
-        <div className="wrap">
-          <div className="csec-head">
-            <h2>
-              {d.nomicsTitleA} <span className="script accent">{d.nomicsTitleEm}</span>
-              {d.nomicsTitleB}
-            </h2>
-            <p className="section-lede">{d.nomicsLede}</p>
-          </div>
-
-          <div className="nomics" style={{ maxWidth: 760, margin: '36px auto 0' }}>
-            {d.allocations.map(([label, share, note]) => (
-              <div className="nomics-row" key={label}>
-                <div className="nomics-head">
-                  <span className="nomics-label">{label}</span>
-                  <span className="nomics-share">{share}%</span>
-                </div>
-                <div className="nomics-track">
-                  <div className="nomics-fill" style={{ width: `${share}%` }} />
-                </div>
-                <p className="nomics-note">{note}</p>
-              </div>
+          <div className="sec-head"><h2 className="t-h2" id="pool-h">{plainHead(d.poolTitleA, d.poolTitleEm, d.poolTitleB)}</h2><p className="t-lead">{d.poolLede}</p></div>
+          <div className="tiers sec-body pay-grid">
+            {trade.map(([icon, b, s, href]) => (
+              <a className="tier lift" href={href} key={href} {...OUT}>
+                <span className="disc"><Icon name={icon} size={20} /></span>
+                <span><b>{b}</b><p className="t-small">{s}</p></span>
+                <Icon name="arrow-up-right" size={18} />
+              </a>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="csec csec--rule">
-        <div className="wrap">
-          <div className="csec-head">
-            <h2>
-              {d.bbTitleA} <span className="script accent">{d.bbTitleEm}</span>
-              {d.bbTitleB}
-            </h2>
-            <p className="section-lede">{d.bbLede}</p>
+      <section className="sec" id="supply" aria-labelledby="supply-h">
+        <div className="wrap split ai-start">
+          <div className="s-copy">
+            <h2 className="t-h2" id="supply-h">{plainHead(d.nomicsTitleA, d.nomicsTitleEm, d.nomicsTitleB)}</h2>
+            <p className="t-lead mt-16">{d.nomicsLede}</p>
           </div>
-
-          <BuybackBurn t={d} lang={lang} />
-        </div>
-      </section>
-
-      <section className="csec csec--rule">
-        <div className="wrap">
-          <div className="csec-head">
-            <h2>
-              {d.utilTitleA} <span className="script accent">{d.utilTitleEm}</span>
-              {d.utilTitleB}
-            </h2>
-            <p className="section-lede">{d.utilLede}</p>
-          </div>
-
-          <div className="ruled-cells flywheel-cells" data-cols="3" style={{ marginTop: 40 }}>
-            {d.flywheel.map(([title, body], i) => (
-              <div className="flywheel-cell" key={title}>
-                <div className="flywheel-step">{i + 1}</div>
-                <div>
-                  <div className="nm">{title}</div>
-                  <div className="ro">{body}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="csec csec--rule">
-        <div className="wrap">
-          <div className="csec-head">
-            <h2>
-              {d.faqTitleA} <span className="script accent">{d.faqTitleEm}</span>
-              {d.faqTitleB}
-            </h2>
-          </div>
-          <div style={{ maxWidth: 760, margin: '36px auto 0' }}>
-            <Accordion type="single" collapsible>
-              {d.faq.map(([question, answer], index) => (
-                <AccordionItem key={question} value={`token-faq-${index}`}>
-                  <AccordionTrigger>{question}</AccordionTrigger>
-                  <AccordionContent>{answer}</AccordionContent>
-                </AccordionItem>
+          <div className="card alloc col-7-6">
+            <ul className="meters">
+              {d.allocations.map(([label, share, note], i) => (
+                <li className="meter" key={label}>
+                  <div className="meter-head">
+                    <span className="row-8 meter-label"><Icon name={ALLOC_ICONS[i]} size={16} />{label}</span>
+                    <span className="meter-val">{share.toLocaleString(locale)}%</span>
+                  </div>
+                  <div className="meter-track" aria-hidden="true"><i style={{ '--w': `${share}%` }} /></div>
+                  <p className="t-small">{note}</p>
+                </li>
               ))}
-            </Accordion>
+            </ul>
           </div>
         </div>
       </section>
 
-      <section className="band closer">
+      <section className="sec sunken" id="buyback" aria-labelledby="buyback-h">
+        <div className="wrap split ai-start">
+          <div className="s-copy">
+            <h2 className="t-h2" id="buyback-h">{plainHead(d.bbTitleA, d.bbTitleEm, d.bbTitleB)}</h2>
+            <p className="t-lead mt-16">{d.bbLede}</p>
+          </div>
+          <BuybackBurn t={d} lang={lang} icons={bbIcons} />
+        </div>
+      </section>
+
+      <section className="sec" id="utility" aria-labelledby="utility-h">
         <div className="wrap">
-          <h2>
-            {d.closerA} <span className="script accent">{d.closerEm}</span>
-            {d.closerB}
-          </h2>
-          <p>{d.closerBody}</p>
-          <div className="closer-actions">
-            <CtaLink variant="band" href={`/${lang}/contact`}>
-              {d.closerCta}
-            </CtaLink>
+          <div className="sec-head"><h2 className="t-h2" id="utility-h">{plainHead(d.utilTitleA, d.utilTitleEm, d.utilTitleB)}</h2><p className="t-lead">{d.utilLede}</p></div>
+          <ol className="steps sec-body">
+            {d.flywheel.map(([b, s], i) => (
+              <li className="card step step-item" key={b}>
+                <div className="step-top"><span className="disc"><Icon name={STEP_ICONS[i]} size={22} /></span><span className="t-label">{i + 1} / {d.flywheel.length}</span></div>
+                <h3 className="t-h4">{b}</h3>
+                <p className="t-small">{s}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="sec sunken" id="faq" aria-labelledby="faq-h">
+        <div className="wrap split ai-start">
+          <div className="s-copy col-1-4"><h2 className="t-h2" id="faq-h">{plainHead(d.faqTitleA, d.faqTitleEm, d.faqTitleB)}</h2></div>
+          <div className="faq col-6-7">
+            {d.faq.map(([q, a], i) => (
+              <details key={q} open={i === 0}>
+                <summary>{q}<Icon name="chevron-down" size={20} /></summary>
+                <p className="t-body">{a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
-    </main>
 
-      <SiteFooter lang={lang} />
+      <Close t={t} lang={lang} h={plainHead(d.closerA, d.closerEm, d.closerB)} lead={d.closerBody} cta={d.closerCta} href="contact.html" />
+    </SitePage>
+  );
+}
+
+function FactRow({ icon, label, value, address }) {
+  return (
+    <>
+      <dt><Icon name={icon} size={16} />{label}</dt>
+      <dd className={address ? 'mono dd-addr' : undefined}>{value}{address}</dd>
     </>
   );
 }

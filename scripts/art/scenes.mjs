@@ -84,7 +84,8 @@ export function platformArt(L) {
     a.box(x, 2.0, 3.6, 3.3, 6.0, 1.0, t, i ? 'is-soon' : '');
     a.glyph(ic, 'top', x + 0.65, 3.6, 4.6, 2.0, i ? 'var(--iso-ink)' : 'var(--iso-ink-warm)');
   });
-  a.label(L.cli, [3.25, 8, 4.6], -60, 96, { align: 'middle' });
+  // Vertical, so the leader clears the key glyph on the layer below.
+  a.label(L.cli, [3.25, 8, 4.6], 0, 170, { align: 'end', axis: 'z' });
   a.label(L.apps, [7.15, 2, 4.6], -40, -84, { align: 'middle', soon: true });
   a.label(L.cloud, [11.05, 2, 4.6], 50, -50, { align: 'middle', soon: true });
   a.label(L.account, [13, 4.5, 2.6], 40, 22, { align: 'start' });
