@@ -3,17 +3,22 @@
  * Isinya harus sama dengan legal-base-en.js: id bagian yang sama, fakta yang sama. Lihat komentar di sana.
  */
 
-import { ADDRESS, EMAIL, ENTITY, LEGAL_VERSION, SECURITY_EMAIL } from './legal-base-en.js';
+import { ADDRESS, EMAIL, ENTITY, LEGAL_UPDATED, LEGAL_VERSION, SECURITY_EMAIL } from './legal-base-en.js';
 
-const META_LINE = `${ENTITY} · Versi ${LEGAL_VERSION} · Terakhir diperbarui 21 Desember 2026`;
+const DATE = new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const metaLine = (updated) => `${ENTITY} · Versi ${LEGAL_VERSION} · Terakhir diperbarui ${DATE.format(new Date(`${updated}T00:00:00Z`))}`;
 
 const SECURITY_REPORT = `Untuk melaporkan masalah keamanan, kirim email ke ${SECURITY_EMAIL} secara pribadi beserta rinciannya. Jangan melaporkannya di issue publik atau forum.`;
 
 const language =
   'Teks ini diterbitkan dalam Bahasa Indonesia dan Bahasa Inggris. Bila keduanya berbeda, versi Bahasa Indonesia yang berlaku bagi orang di Indonesia dan versi Bahasa Inggris bagi orang lainnya.';
 
+export const webAnalytics =
+  '**Statistik kunjungan:** Web Analytics milik Cloudflare berjalan di situs ini. Untuk setiap kunjungan halaman, sebuah skrip di peramban Anda melaporkan kepada Cloudflare berapa lama halaman itu dimuat. Cloudflare mencatat alamat halaman tanpa bagian setelah tanda tanya (query string), halaman yang menautkannya, serta negara, peramban, sistem operasi, dan jenis perangkat Anda. Web Analytics tidak memasang cookie dan tidak menyimpan apa pun di penyimpanan peramban Anda. Cloudflare tidak memakainya untuk mengikuti Anda dari satu situs web ke situs web lain. Cloudflare menyimpan setiap kunjungan halaman selama 7 hari, lalu hanya sampel sekitar 10 persen. Cloudflare menampilkan kepada kami statistik enam bulan terakhir. Dasar pemrosesan: kepentingan yang sah, untuk melihat cara situs dipakai dan seberapa cepat situs dimuat.';
+
 export const terms = {
-  metaLine: META_LINE,
+  updated: LEGAL_UPDATED,
+  metaLine,
   contentsHead: 'Daftar isi',
   intro: [
     `Ketentuan ini adalah perjanjian antara Anda dan ${ENTITY} ("Efolusi", "kami"), sebuah perusahaan di Indonesia. Ketentuan ini berlaku saat Anda memakai perangkat lunak, situs web, dan layanan daring Efolusi ("produk"), termasuk command line open source yang diterbitkan pembuatnya. Cara kami menangani data pribadi dijelaskan dalam [pemberitahuan privasi]({privacy}) kami, yang merupakan bagian dari ketentuan ini.`,
@@ -40,7 +45,7 @@ export const terms = {
       id: 'licences',
       head: 'Lisensi open source',
       blocks: [
-        'Bila kode sumber sebuah produk diterbitkan di bawah lisensi open source, bagian produk menyebut lisensi itu, dan lisensi itulah yang mengatur cara Anda memakai, menyalin, mengubah, dan membagikan kode tersebut. Tidak ada isi ketentuan ini yang membatasi hak yang diberikan lisensi open source kepada Anda.',
+        'Bila kode sumber sebuah produk diterbitkan di bawah lisensi open source, bagian produk menyebut lisensi itu dan lisensi itulah yang mengatur cara Anda memakai, menyalin, mengubah, dan membagikan kode tersebut. Tidak ada isi ketentuan ini yang membatasi hak yang diberikan lisensi open source kepada Anda.',
         `Command line open source diterbitkan oleh Sugeng Agung Suganda, pemegang hak ciptanya, kecuali kode buatan pihak lain yang disertakan di dalamnya. Aplikasi, layanan daring, dan situs web dibuat oleh ${ENTITY}, pemegang hak atasnya, yang menjalankan layanan daring itu dan memakai command line itu dengan izin pemegang hak ciptanya.`,
         'Bila sebuah produk menjalankan atau menyertakan program buatan pihak lain, program itu tunduk pada lisensinya sendiri.'
       ]
@@ -70,14 +75,14 @@ export const terms = {
           ]
         },
         'Anda bertanggung jawab mematuhi hukum yang berlaku bagi Anda di tempat Anda memakai produk, termasuk aturan tentang pajak, perdagangan, dan posting otomatis.',
-        'Bila Anda melanggar aturan ini, kami bisa menghentikan pemakaian Anda atas layanan daring yang kami jalankan, dan kami bisa melaporkan kegiatan yang melanggar hukum kepada pihak berwenang. Bila wajar, kami menjelaskan alasannya lebih dulu dan memberi Anda kesempatan menanggapi.'
+        'Bila Anda melanggar aturan ini, kami bisa menghentikan pemakaian Anda atas layanan daring yang kami jalankan dan kami bisa melaporkan kegiatan yang melanggar hukum kepada pihak berwenang. Bila wajar, kami menjelaskan alasannya lebih dulu dan memberi Anda kesempatan menanggapi.'
       ]
     },
     {
       id: 'content',
       head: 'Konten Anda',
       blocks: [
-        'Apa yang Anda masukkan ke sebuah produk, dan apa yang dibuat produk untuk Anda, tetap milik Anda, sejauh diizinkan hukum. Konten yang tetap berada di perangkat Anda tidak pernah sampai ke kami.',
+        'Apa yang Anda masukkan ke sebuah produk dan apa yang dibuat produk untuk Anda tetap milik Anda, sejauh diizinkan hukum. Konten yang tetap berada di perangkat Anda tidak pernah sampai ke kami.',
         'Bila layanan daring kami menyimpan konten Anda, Anda mengizinkan kami menyimpan, menyalin, memproses, dan menampilkannya hanya sejauh diperlukan untuk menjalankan layanan itu bagi Anda, menjaga keamanannya, dan memenuhi kewajiban hukum kami. Izin ini berakhir saat konten dihapus, kecuali salinan di cadangan sampai cadangan itu kedaluwarsa.',
         'Anda menyatakan berhak memakai konten yang Anda masukkan ke sebuah produk, termasuk apa yang Anda rekam, dan konten itu tidak memuat data pribadi orang lain kecuali Anda memang boleh membagikannya.',
         'Bila Anda mengirim ide atau masukan, kami boleh memakainya tanpa kewajiban apa pun kepada Anda.'
@@ -87,7 +92,7 @@ export const terms = {
       id: 'marks',
       head: 'Nama dan merek',
       blocks: [
-        `Nama Efolusi, logo burung hantu, nama design system, dan nama produk yang hanya berupa aplikasi tanpa command line di baliknya adalah milik ${ENTITY}, juga bila nama Efolusi menjadi bagian dari nama produk. Nama command line dan nama produk yang dibangun di atas command line adalah milik Sugeng Agung Suganda, dan kami memakainya dengan izin pemiliknya. Lisensi open source mencakup kode, bukan nama-nama ini atau logo itu. Di luar apa yang diterbitkan di bawah lisensi open source, aplikasi, layanan daring, dan situs web beserta desainnya tetap milik kami.`
+        `Nama Efolusi, logo burung hantu, nama design system, dan nama produk yang hanya berupa aplikasi tanpa command line di baliknya adalah milik ${ENTITY}, juga bila nama Efolusi menjadi bagian dari nama produk. Nama command line dan nama produk yang dibangun di atas command line adalah milik Sugeng Agung Suganda dan kami memakainya dengan izin pemiliknya. Lisensi open source mencakup kode, bukan nama-nama ini atau logo itu. Di luar apa yang diterbitkan di bawah lisensi open source, aplikasi, layanan daring, dan situs web beserta desainnya tetap milik kami.`
       ]
     },
     {
@@ -127,7 +132,7 @@ export const terms = {
       id: 'ending',
       head: 'Berakhirnya ketentuan',
       blocks: [
-        'Anda bisa berhenti memakai produk kapan saja, dan Anda bisa menghapus perangkat lunak yang berjalan di perangkat Anda kapan saja.',
+        'Anda bisa berhenti memakai produk kapan saja dan Anda bisa menghapus perangkat lunak yang berjalan di perangkat Anda kapan saja.',
         'Kami bisa berhenti menyediakan layanan daring kepada Anda bila Anda melanggar ketentuan ini, bila hukum mewajibkannya, atau bila pemakaian Anda membahayakan layanan atau orang lain. Kecuali dalam keadaan mendesak atau bila dilarang hukum, kami memberi tahu Anda lebih dulu.',
         'Bagian tentang konten Anda, nama dan merek, tanpa jaminan, batas tanggung jawab kami, dan hukum yang berlaku tetap berlaku setelah Anda berhenti.'
       ]
@@ -146,21 +151,22 @@ export const terms = {
       id: 'changes',
       head: 'Perubahan ketentuan ini',
       blocks: [
-        'Kami memperbarui ketentuan ini seiring perubahan produk. Tiap versi memuat nomor versi dan tanggal yang tertera di bagian atas halaman, dan berlaku sejak hari versi itu diterbitkan di halaman ini.',
-        'Bila Anda punya akun di kami dan versi baru mengubah hak atau kewajiban Anda, kami meminta Anda membaca dan menyetujuinya di halaman akun Anda. Sampai Anda menyetujuinya, versi yang sudah Anda setujui sebelumnya tetap berlaku untuk akun Anda.',
+        'Kami memperbarui ketentuan ini seiring perubahan produk. Tiap versi memuat nomor versi dan tanggal yang tertera di bagian atas halaman dan berlaku sejak hari versi itu diterbitkan di halaman ini.',
+        'Bila Anda punya akun pada kami dan versi baru mengubah hak atau kewajiban Anda, kami meminta Anda membaca dan menyetujuinya di halaman akun Anda. Sampai Anda menyetujuinya, versi yang sudah Anda setujui sebelumnya tetap berlaku untuk akun Anda.',
         language
       ]
     },
     {
       id: 'contact',
       head: 'Kontak',
-      blocks: [`${ENTITY}, ${ADDRESS}.`, `Pertanyaan soal ketentuan ini, dan keluhan: ${EMAIL}.`, SECURITY_REPORT]
+      blocks: [`${ENTITY}, ${ADDRESS}.`, `Pertanyaan soal ketentuan ini dan keluhan: ${EMAIL}.`, SECURITY_REPORT]
     }
   ]
 };
 
 export const privacy = {
-  metaLine: META_LINE,
+  updated: LEGAL_UPDATED,
+  metaLine,
   contentsHead: 'Daftar isi',
   intro: [
     `Pemberitahuan ini menjelaskan data pribadi apa yang dikumpulkan ${ENTITY} ("Efolusi", "kami"), untuk apa, dengan dasar pemrosesan apa, dengan siapa kami membagikannya, berapa lama kami menyimpannya, dan apa hak Anda. Kami adalah pengendali data pribadi itu. Kami tidak menjual data pribadi dan tidak memakainya untuk iklan.`
@@ -208,7 +214,7 @@ export const privacy = {
         {
           ul: [
             '**Penyedia layanan** yang memproses data untuk kami, atas perintah kami. Bagian produk menyebut nama mereka.',
-            '**Layanan yang Anda pilih sendiri**, seperti penyedia masuk atau layanan yang Anda tuju lewat produk. Mereka menerima apa yang diperlukan untuk permintaan Anda, dan menanganinya berdasarkan kebijakan privasi mereka sendiri.',
+            '**Layanan yang Anda pilih sendiri**, seperti penyedia masuk atau layanan yang Anda tuju lewat produk. Mereka menerima apa yang diperlukan untuk permintaan Anda dan menanganinya berdasarkan kebijakan privasi mereka sendiri.',
             '**Pihak berwenang**, bila diwajibkan hukum, dan pihak lain bila kami perlu menetapkan, menjalankan, atau membela klaim hukum.',
             '**Pembeli atau penerus**, bila seluruh atau sebagian usaha kami dijual atau digabungkan. Pemberitahuan ini tetap berlaku untuk data Anda.'
           ]
@@ -238,7 +244,7 @@ export const privacy = {
         'Anda bisa meminta kami untuk:',
         {
           ul: [
-            'memberi tahu apakah kami menyimpan data pribadi tentang Anda, dan memberikan salinannya;',
+            'memberi tahu apakah kami menyimpan data pribadi tentang Anda dan memberikan salinannya;',
             'memperbaikinya;',
             'menghapusnya;',
             'membatasi cara kami memakainya;',
@@ -248,7 +254,7 @@ export const privacy = {
         },
         'Bila kami bersandar pada persetujuan Anda, Anda bisa menariknya kapan saja.',
         'Bila Anda berada di EEA atau Britania Raya, hak-hak ini berasal dari GDPR. Bila Anda berada di Indonesia, hak-hak ini berasal dari Undang-Undang Nomor 27 Tahun 2022. Sebagian hak punya batas yang ditetapkan hukum.',
-        `Untuk memakai sebuah hak, tulis ke ${EMAIL}. Bila Anda punya akun di kami, tulislah dari alamat email akun itu. Kami mungkin meminta Anda membuktikan bahwa itu memang Anda, dan kami membalas dalam jangka waktu yang diwajibkan hukum.`,
+        `Untuk memakai sebuah hak, tulis ke ${EMAIL}. Bila Anda punya akun pada kami, tulislah dari alamat email akun itu. Kami mungkin meminta Anda membuktikan bahwa itu memang Anda dan kami membalas dalam jangka waktu yang diwajibkan hukum.`,
         'Bila menurut Anda kami belum menangani data Anda dengan benar, beri tahu kami lebih dulu supaya bisa kami perbaiki. Anda juga bisa mengadu ke otoritas pelindungan data: di EEA atau Britania Raya, otoritas di tempat Anda tinggal atau bekerja; di Indonesia, lembaga yang berwenang di bidang pelindungan data pribadi.'
       ]
     },
@@ -271,7 +277,7 @@ export const privacy = {
       id: 'changes',
       head: 'Perubahan pemberitahuan ini',
       blocks: [
-        'Saat kami mengubah pemberitahuan ini, versi barunya kami terbitkan di halaman ini dengan nomor versi dan tanggal baru, dan versi itu berlaku sejak hari tersebut. Bila Anda punya akun di kami dan sebuah perubahan penting bagi Anda, kami meminta Anda membaca dan menyetujuinya di halaman akun Anda.',
+        'Saat kami mengubah pemberitahuan ini, versi barunya kami terbitkan di halaman ini dengan nomor versi dan tanggal baru dan versi itu berlaku sejak hari tersebut. Bila Anda punya akun pada kami dan sebuah perubahan penting bagi Anda, kami meminta Anda membaca dan menyetujuinya di halaman akun Anda.',
         language
       ]
     },

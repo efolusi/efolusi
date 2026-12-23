@@ -4,15 +4,17 @@
  * See docs/legal-base.md. Keep legal-id.js in step: the same section ids, the same facts.
  */
 
-import { ADDRESS, EMAIL, ENTITY, privacy as basePrivacy, terms as baseTerms } from './legal-base-en.js';
+import { ADDRESS, EMAIL, ENTITY, privacy as basePrivacy, terms as baseTerms, webAnalytics } from './legal-base-en.js';
 import { composeLegal } from '../lib/legal-compose.js';
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' };
 const PAGE_META_LINE = `${ENTITY} · Last updated 28 November 2026`;
+const TRUST_META_LINE = `${ENTITY} · Last updated 23 December 2026`;
 const DRAFT = '**Draft: pending legal review and not yet in effect.**';
 
 export const terms = composeLegal(baseTerms, {
   links: LINKS,
+  updated: '2026-12-20',
   meta: {
     title: 'Terms of service · Efolusi',
     description: 'The terms for the Efolusi products: the base text for every product, and the parts for efolusi.com, the Efolusi account, Komando and Efolusi Pay.'
@@ -124,6 +126,7 @@ export const terms = composeLegal(baseTerms, {
 
 export const privacy = composeLegal(basePrivacy, {
   links: LINKS,
+  updated: '2026-12-23',
   meta: {
     title: 'Privacy notice · Efolusi',
     description: 'How PT Efolusi Dunia Teknologi handles personal data: the base text for every product, and the parts for efolusi.com, the Efolusi account, Komando and Efolusi Pay.'
@@ -165,7 +168,7 @@ export const privacy = composeLegal(basePrivacy, {
             '{newsletter.website}',
             '**Bot check:** the contact and newsletter forms use Cloudflare Turnstile, which checks your browser to tell people from bots before a form is sent. Legal basis: legitimate interests, to keep the forms free of abuse.',
             '**Requests and security:** the site is served through Cloudflare, which processes request data such as your IP address and browser to deliver and protect the site. The site also uses your IP address to limit how often a form can be sent. Legal basis: legitimate interests, to run and protect the site.',
-            "**Visit statistics:** Cloudflare Web Analytics runs on the site. It reports page views and page load times to Cloudflare and sets no cookie. Legal basis: legitimate interests, to see how the site is used and how fast it loads.",
+            webAnalytics,
             '**Language:** a cookie named lang remembers whether you read the site in English or Indonesian. Legal basis: legitimate interests, to show the site in your language.',
             '**Theme:** when you choose light or dark, a cookie named efolusi_theme keeps your choice for efolusi.com and its subdomains for one year, and your browser storage keeps it too. Legal basis: legitimate interests, to show the site in the look you chose.'
           ]
@@ -417,7 +420,7 @@ export const trust = {
     description: 'The security controls, card data scope and sub-processor list of Efolusi Pay.'
   },
   title: 'Efolusi Pay security and trust',
-  metaLine: PAGE_META_LINE,
+  metaLine: TRUST_META_LINE,
   contentsHead: 'Contents',
   intro: ['How Pay protects data and funds: a summary of security controls, PCI scope, and our sub-processor list.'],
   sections: [
@@ -447,9 +450,9 @@ export const trust = {
           table: {
             head: ['Party', 'Purpose', 'Region'],
             rows: [
-              ['Mayar', 'Payment gateway (Indonesia)', 'ID'],
-              ['NOWPayments', 'Payment gateway (crypto)', 'TBD'],
-              ['(Cloud/hosting)', 'Infrastructure & object storage (self-host available)', 'TBD']
+              ['Contabo', 'The server that runs the Pay API and its database', 'Germany'],
+              ['Cloudflare', 'Protection and delivery of the Pay API, and the second copy of the backups', 'Worldwide network; backups in Europe'],
+              ['Resend', 'Operational alerts to the Efolusi team', 'United States']
             ]
           }
         },

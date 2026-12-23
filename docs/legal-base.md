@@ -6,7 +6,7 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
 
 | File | What it holds |
 |---|---|
-| `app/dictionaries/legal-base-en.js`, `legal-base-id.js` | The base: `LEGAL_VERSION`, the company's name, address, contact email and security email, and `terms` and `privacy`. Each document has `intro`, `before` (sections placed before the product part) and `after` (sections placed after it). The two files import nothing but each other |
+| `app/dictionaries/legal-base-en.js`, `legal-base-id.js` | The base: `LEGAL_VERSION`, `LEGAL_UPDATED`, the company's name, address, contact email and security email, the `webAnalytics` paragraph, and `terms` and `privacy`. Each document has `intro`, `before` (sections placed before the product part), `after` (sections placed after it), `updated` and `metaLine`. The two files import nothing but each other |
 | `app/lib/legal-compose.js` | `composeLegal(base, part)`: builds one page from the base and a part |
 | `app/lib/legal-inline.js` | The markup inside the text: `[label](href)` and `**strong**`; `{lang}` in a link becomes the page language |
 | `app/dictionaries/legal-en.js`, `legal-id.js` | The part of efolusi.com (this site, the Efolusi account, Komando, Efolusi Pay) and the Efolusi Pay documents. Read them as a worked example |
@@ -37,6 +37,7 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
 
    export const privacy = composeLegal(base, {
      links: { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }, // where this site serves the two pages
+     updated: '2026-12-23', // the day this part last changed, YYYY-MM-DD
      meta: { title: 'Privacy notice · Example', description: '...' },
      title: 'Example privacy notice',
      scope: [{ ul: ['**Example**, a command line that runs on your device. See [Example](#example).'] }], // required, may be []
@@ -45,7 +46,7 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
    ```
 
 3. Render each page. A section is `{ id, head, blocks }`; a block is a paragraph string, `{ h3, id }`, `{ ul: [...] }` or `{ table: { head, rows } }`. `app/components/LegalDocument.jsx` shows one way.
-4. Test that both languages have the same section ids and the same facts. `composeLegal` refuses a part without `scope` or `sections` (both are required; give `[]` when the page adds none), a part section whose id the base already uses, and a `{terms}` or `{privacy}` link the part gives no address for.
+4. Test that both languages have the same section ids and the same facts. `composeLegal` refuses a part without `scope` or `sections` (both are required; give `[]` when the page adds none), a part without an `updated` date in the form YYYY-MM-DD, a part section whose id the base already uses, and a `{terms}` or `{privacy}` link the part gives no address for.
 
 ## What a part says
 
@@ -53,6 +54,7 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
 - The licence of the product's code, and the licences of programs it runs that others made.
 - For each service it runs: what personal data, why, the legal basis (one of the four in the base section `bases`), how long it is kept, and which service providers process it.
 - A risk notice, or a link to the product's own risk page, where the product needs one.
+- Visit statistics, when the site runs Cloudflare Web Analytics: put the base's `webAnalytics` in the list of what the site processes, as it is, and write no paragraph of your own (see "Cloudflare Web Analytics" below). Name Cloudflare among the site's service providers. A site that does not run it leaves the paragraph out.
 - Nothing that is not built yet. A part grows when the product does: a paid plan or an Efolusi sign-in is added to the part on the day it exists.
 
 ## Ids the base uses
@@ -62,6 +64,22 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
 | Terms | `scope`, `device`, `licences`, `third-party`, `use`, `content`, `marks`, `output` | `availability`, `warranty`, `liability`, `ending`, `law`, `changes`, `contact` |
 | Privacy | `scope`, `device`, `bases` | `sharing`, `transfers`, `retention`, `rights`, `security`, `children`, `changes`, `contact` |
 
+## Cloudflare Web Analytics
+
+`webAnalytics`, in both base files, is one list item that says what Cloudflare Web Analytics records and keeps. It holds only what Cloudflare's own pages said on 2026-12-23:
+
+| Fact | Cloudflare's page |
+|---|---|
+| The script reports on every page view, with load timing | https://developers.cloudflare.com/web-analytics/faq/, https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/ |
+| Page address without the query string, referring page, country, browser, operating system, device type | https://developers.cloudflare.com/web-analytics/data-metrics/dimensions/, https://developers.cloudflare.com/web-analytics/faq/ |
+| No cookie and no browser storage | https://www.cloudflare.com/web-analytics/ |
+| No tracking of a person across sites | https://developers.cloudflare.com/web-analytics/data-metrics/data-origin-and-collection/ |
+| Every page view for 7 days, then a sample of about 10 percent; six months shown | https://developers.cloudflare.com/web-analytics/faq/ |
+
+When Cloudflare changes what it records, the paragraph changes here first, with these links read again.
+
 ## Version
 
-`LEGAL_VERSION` in `legal-base-en.js` is the version every page shows, with its date. A version takes effect on the day it is published on a page (the "changes" sections say so). A change that matters to people (a new rule, a new use of data) gets a new version and date. A correction that changes no rule, no duty and no use of data keeps the version and moves only the "Last updated" date in the top line; accounts are not asked again. my.efolusi.com shows a banner on the account page that asks the person to accept a new version once its settings `LEGAL_TERMS_VERSION` and `LEGAL_PRIVACY_VERSION` change; until then the version the account accepted earlier keeps applying to it. So the new text goes live on efolusi.com first, and the settings change after. A product site then copies the base at the new commit.
+`LEGAL_VERSION` in `legal-base-en.js` is the version every page shows, with its date. A version takes effect on the day it is published on a page (the "changes" sections say so). A change that matters to people (a new rule, a new use of data) gets a new version and date. A correction that changes no rule, no duty and no use of data keeps the version and moves only the "Last updated" date in the top line; accounts are not asked again. Spelling and grammar that keep the meaning are such a correction. So is a more exact account of a use of data the notice already names, with the same purpose, legal basis and provider (for example the `webAnalytics` paragraph in place of a shorter one); a new purpose, provider or kind of data that was not processed before is not.
+
+The top line of a page shows the base's version and one date: the later of the base's `LEGAL_UPDATED` and the part's own `updated`. `composeLegal` picks it, and the base writes it in the page's language. So a change to the base moves the date on every site that copies it, and a change to a part moves only that site's date; neither moves the version. Set `LEGAL_UPDATED` on each change to the base, and `updated` on each change to a part. my.efolusi.com shows a banner on the account page that asks the person to accept a new version once its settings `LEGAL_TERMS_VERSION` and `LEGAL_PRIVACY_VERSION` change; until then the version the account accepted earlier keeps applying to it. So the new text goes live on efolusi.com first, and the settings change after. A product site then copies the base at the new commit.

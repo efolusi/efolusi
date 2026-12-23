@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { composeLegal } from './legal-compose.js';
 
 const base = {
-  metaLine: 'Entity · Version 1',
+  updated: '2026-12-10',
+  metaLine: (updated) => `Entity · Version 1 · Updated ${updated}`,
   contentsHead: 'Contents',
   intro: ['Read the [notice]({privacy}) and the [terms]({terms}).'],
   before: [
@@ -15,6 +16,7 @@ const base = {
 
 const part = {
   links: { terms: '/{lang}/terms', privacy: '/{lang}/privacy' },
+  updated: '2026-12-01',
   meta: { title: 'Terms · Site', description: 'd' },
   title: 'Site terms',
   scope: [{ ul: ['**The site**'] }],
@@ -41,19 +43,35 @@ describe('composeLegal', () => {
     const doc = composeLegal(base, part);
     expect(doc.title).toBe('Site terms');
     expect(doc.meta).toEqual(part.meta);
-    expect(doc.metaLine).toBe('Entity · Version 1');
+    expect(doc.metaLine).toBe('Entity · Version 1 · Updated 2026-12-10');
     expect(doc.contentsHead).toBe('Contents');
+  });
+
+  it.each([
+    ['the base changed last', '2026-12-01', '2026-12-10'],
+    ['the part changed last', '2026-12-22', '2026-12-22'],
+    ['the part changed last, in a later year', '2027-01-03', '2027-01-03'],
+    ['both changed the same day', '2026-12-10', '2026-12-10']
+  ])('shows the later of the two dates when %s, and always the base version', (_, partDay, shown) => {
+    const doc = composeLegal(base, { ...part, updated: partDay });
+    expect(doc.updated).toBe(shown);
+    expect(doc.metaLine).toBe(`Entity · Version 1 · Updated ${shown}`);
+  });
+
+  it.each([undefined, '', '23 December 2026', '2026-12-5', '2026-13-01', '2026-12-32'])('refuses a part whose updated date is %j', (day) => {
+    expect(() => composeLegal(base, { ...part, updated: day })).toThrow(/updated date/);
   });
 
   it('carries other keys of the part, such as the newsletter texts, and keeps no links, scope, before or after', () => {
     const doc = composeLegal(base, { ...part, newsletter: { open: {}, closed: {} } });
     expect(doc.newsletter).toEqual({ open: {}, closed: {} });
     for (const key of ['links', 'scope', 'before', 'after']) expect(key in doc).toBe(false);
+    expect(doc.updated).toBe('2026-12-10');
   });
 
   it('does not change the base or the part', () => {
     const copies = [JSON.stringify(base), JSON.stringify(part)];
-    composeLegal(base, part);
+    composeLegal(base, { ...part, updated: '2026-12-22' });
     expect([JSON.stringify(base), JSON.stringify(part)]).toEqual(copies);
   });
 
