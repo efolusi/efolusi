@@ -95,13 +95,8 @@ describe('touch targets on a phone (760 px and down)', () => {
     expect(phone(chrome)).toContain('.foot-col a,.foot-bottom a,.logo{min-height:44px;display:inline-flex;align-items:center}');
   });
 
-  it('the lanes of about, still on a phone, carry no pause button there, so no dead target', () => {
-    expect(site).toMatch(/@media \(max-width:760px\)\{[^@]*\.lanes \.art-pause\{display:none\}/);
-  });
-
-  it('the links of the pages are at least 44 px tall, and the picture pause buttons 44 px', () => {
+  it('the links of the pages are at least 44 px tall', () => {
     expect(phone(site)).toContain('.close .mails a,p > a.link,.tier .link,.table td a,.mailbox a{min-height:44px;display:inline-flex;align-items:center}');
-    expect(phone(site)).toMatch(/\.art-pause\{right:12px;bottom:auto;top:12px;width:44px;height:44px\}/);
   });
 });
 

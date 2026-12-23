@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 const { ENTRANCE } = await import('../app/components/SitePage.jsx');
 
 /* The motion of the redesigned pages (the approved motion spec of 2026-12-22): the hero enters once, every control
-   answers the pointer, the loops pause and stop, and under reduced motion everything rests and nothing stays hidden.
+   answers the pointer, the loops come to rest by themselves, and under reduced motion everything rests and nothing
+   stays hidden.
    No section fades or slides in on scroll. */
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const site = read('app/site.css');
@@ -93,9 +94,16 @@ describe('the hero enters once on load', () => {
 
 describe('nothing moves because the page scrolled, except the one moment in its own section', () => {
   it('no component reveals a section on scroll', () => {
-    for (const file of ['app/components/SiteParts.jsx', 'app/components/SitePage.jsx', 'app/components/AnimFrame.jsx', 'app/[lang]/page.js']) {
+    for (const file of ['app/components/SiteParts.jsx', 'app/components/SitePage.jsx', 'app/[lang]/page.js']) {
       expect(read(file), file).not.toMatch(/IntersectionObserver|\breveal\b/);
     }
+  });
+
+  it('a picture frame watches the view only to play its loops again, never to show or hide anything', () => {
+    const frame = read('app/components/AnimFrame.jsx');
+    expect(frame.match(/IntersectionObserver\(/g)).toHaveLength(1);
+    expect(frame).toContain('new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && play())');
+    expect(frame).not.toMatch(/\breveal\b|opacity|hidden|visible/);
   });
 
   it('the statement moment rests in full ink without script and under reduced motion', () => {
@@ -121,16 +129,9 @@ describe('the loops (pulses on the pictures and diagrams)', () => {
     expect(reduced(site)).toContain(selector);
   });
 
-  it.each(loops)('%s pauses inside a paused frame', (selector) => {
-    const paused = [...site.matchAll(/\[data-paused\][^{]*\{animation-play-state:paused\}/g)].map((m) => m[0]).join(' ');
-    expect(paused).toContain(`[data-paused] ${selector.replace('.art ', '')}`);
-  });
-
-  it('every frame stops by itself after 30 s unless the pointer is on it, and its button says whether it is paused', () => {
-    const frame = read('app/components/AnimFrame.jsx');
-    expect(frame).toContain('const STOP_AFTER_MS = 30000;');
-    expect(frame).toContain("if (!ref.current?.matches(':hover')) setPaused(true);");
-    expect(frame).toContain("aria-pressed={paused ? 'true' : 'false'}");
+  it.each(loops)('%s rests inside a resting frame', (selector) => {
+    const rested = [...site.matchAll(/\[data-rest\][^{]*\{animation:none\}/g)].map((m) => m[0]).join(' ');
+    expect(rested).toContain(`[data-rest] ${selector.replace('.art ', '')}`);
   });
 });
 

@@ -64,17 +64,13 @@ export function Ver({ p, t }) {
   return tag ? <span className="badge badge-ver">{tag}</span> : <Soon t={t} />;
 }
 
-export function PauseIcons() {
-  return <><Icon name="pause" size={16} className="i i-pause" /><Icon name="play" size={16} className="i i-play" /></>;
-}
-
-/* An isometric picture on its stage, with its pause button and, on a phone, the legend of its labels. A picture
+/* An isometric picture on its stage, with, on a phone, the legend of its labels. A picture
    without a label (the 404 and newsletter pages) is decoration and hidden from screen readers. */
 export function ArtFrame({ t, art, labels }) {
   const a = ART[t.lang][art];
   const name = a.label ? { role: 'img', 'aria-label': a.label } : { 'aria-hidden': 'true' };
   return (
-    <AnimFrame as="figure" className="stage" pauseLabel={t.pause} pauseIcons={<PauseIcons />} after={labels ? <Legend labels={labels} /> : null}>
+    <AnimFrame as="figure" className="stage" after={labels ? <Legend labels={labels} /> : null}>
       <svg className={a.className} viewBox={a.viewBox} {...name} dangerouslySetInnerHTML={{ __html: a.body }} />
     </AnimFrame>
   );
@@ -120,10 +116,10 @@ export function ProductRow({ p, t }) {
   );
 }
 
-/* Three products of one line in a row, with pulses on the wires between them, and the pause button of every loop. */
+/* Three products of one line in a row, with pulses on the wires between them. */
 export function Chain({ list, t }) {
   return (
-    <AnimFrame className="chain" diagram="chain" pauseLabel={t.pause} pauseIcons={<PauseIcons />}>
+    <AnimFrame className="chain" diagram="chain">
       {list.map(([id, verb], i) => (
         <ChainNode key={id} first={i === 0} p={byId[id]} verb={verb} />
       ))}
@@ -153,7 +149,7 @@ export function TierRow({ row: [icon, b, s, state], t }) {
 export function Blocks({ labels, t }) {
   const family = PRODUCTS.filter((p) => p.mark && !['meridian', 'glamor', 'design-tokens'].includes(p.id));
   return (
-    <AnimFrame className="blocks" diagram="stack" pauseLabel={t.pause} pauseIcons={<PauseIcons />}>
+    <AnimFrame className="blocks" diagram="stack">
       <div className="b-row">
         <span className="b-node b-top"><Icon name="package" size={18} />{labels[0]}
           <span className="b-marks">{family.map((p) => <span className="mark" key={p.id}><Mark p={p} size={16} /></span>)}</span>

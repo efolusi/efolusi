@@ -97,7 +97,15 @@ describe.each(['en', 'id'])('the products page (%s)', (lang) => {
 });
 
 describe.each(Object.keys(PAGES).flatMap((path) => ['en', 'id'].map((lang) => `/${lang}${path}`)))('%s', (url) => {
-  it('has one h1 and never skips a heading level', () => {
+  it('has no button that starts or pauses the motion: the loops come to rest by themselves', () => {
+  for (const [path, markup] of Object.entries(html)) {
+    expect(markup, path).not.toMatch(/art-pause|aria-pressed|Pause the animation|Jeda animasi/);
+    for (const frame of markup.match(/<[a-z]+ [^>]*data-anim=""[^>]*>/g) ?? []) expect(frame, path).not.toContain('<button');
+  }
+  expect(Object.values(html).filter((markup) => markup.includes('data-anim=""')).length).toBeGreaterThan(10);
+});
+
+it('has one h1 and never skips a heading level', () => {
     const page = html[url];
     const levels = [...page.matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
     expect(levels.filter((l) => l === 1)).toHaveLength(1);

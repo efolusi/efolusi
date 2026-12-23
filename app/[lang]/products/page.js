@@ -2,7 +2,7 @@ import { PRODUCTS } from '../../dictionaries/site.mjs';
 import { pageMetadata } from '../../lib/page-meta.js';
 import AnimFrame from '../../components/AnimFrame.jsx';
 import SitePage from '../../components/SitePage.jsx';
-import { Close, Icon, Mark, PauseIcons, ProductCard, TierRow, ext, to } from '../../components/SiteParts.jsx';
+import { Close, Icon, Mark, ProductCard, TierRow, ext, to } from '../../components/SiteParts.jsx';
 import { siteCopy } from '../../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
@@ -55,7 +55,7 @@ export default async function ProductsPage({ params }) {
             <p className="t-lead enter">{d.lead}</p>
           </div>
           <div className="enter enter-art col-full mt-48">
-            <AnimFrame className="tree" pauseLabel={t.pause} pauseIcons={<PauseIcons />}>
+            <AnimFrame className="tree">
               <div className="tree-root"><img src="/efolusi/logo-owl-64.png" width="32" height="32" alt="" />Efolusi</div>
               <div className="tree-trunk" aria-hidden="true" />
               <div className="tree-bar" aria-hidden="true" />
