@@ -140,7 +140,7 @@ const en = {
       ['Burn address', '0x000000000000000000000000000000000000dEaD']
     ],
     utilTitleA: 'Utility, documented',
-    utilTitleEm: 'before it ships',
+    utilTitleEm: 'when it ships',
     utilTitleB: '.',
     utilLede: "We wire EFO into our products one piece at a time. Each bit of utility, tokenomics, and documentation shows up here once it's live. We'd rather show you something that works than talk about something that might.",
     flywheel: [

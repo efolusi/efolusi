@@ -140,7 +140,7 @@ const id = {
       ['Alamat burn', '0x000000000000000000000000000000000000dEaD']
     ],
     utilTitleA: 'Utilitas, didokumentasikan',
-    utilTitleEm: 'sebelum dirilis',
+    utilTitleEm: 'saat dirilis',
     utilTitleB: '.',
     utilLede: 'Kami menyambungkan EFO ke produk-produk kami sepotong demi sepotong. Tiap utilitas, tokenomik, dan dokumentasi muncul di sini saat sudah live. Kami lebih suka menunjukkan yang sudah jalan daripada menjanjikan yang belum.',
     flywheel: [

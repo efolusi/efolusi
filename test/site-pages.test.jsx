@@ -471,3 +471,12 @@ describe('the product facts on the products page', () => {
     expect(text(card('en', 'glamor').replace('<a class="card pcard" id="glamor"', ''))).toContain('Mac, iPhone and iPad');
   });
 });
+
+describe('the utility heading of the token page', () => {
+  /* Seen 2026-12-23: the heading said utility is documented "before it ships" while its lead says it shows up "once
+     it's live". The heading now agrees with the lead. */
+  it.each([['en', 'Utility, documented when it ships.'], ['id', 'Utilitas, didokumentasikan saat dirilis.']])('%s', (lang, heading) => {
+    expect(html[`/${lang}/token`]).toContain(`id="utility-h">${heading}</h2>`);
+    expect(html[`/${lang}/token`]).not.toMatch(/before it ships|sebelum dirilis/);
+  });
+});
