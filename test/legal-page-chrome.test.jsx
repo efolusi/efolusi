@@ -150,3 +150,32 @@ describe('the language link (EF38)', () => {
     expect(html).toMatch(new RegExp(`<a class="icon-btn lang hide-s" href="/${other}/terms" hreflang="${other}" lang="${other}" aria-label="${LOCALES[lang].otherName}">`, 'i'));
   });
 });
+
+describe.each(locales)('the sub-processor table of /%s/trust on a phone', (lang) => {
+  /* Seen 2026-12-23: at 390 px the table was 520 px wide in a 356 px region, and its third column ("Region") was off
+     screen with no cue. Under 560 px each row is now a block with a labelled line per column. */
+  const html = render(lang, 'trust');
+  const { head, rows } = getDictionary(lang).trust.sections.find((s) => s.id === 'sub-processors').blocks.find((b) => b?.table).table;
+
+  it('gives every cell after the first the label of its column, hidden from screen readers, which read the headers', () => {
+    const cells = [...html.matchAll(/<td role="cell"><span class="cell-label" aria-hidden="true">([^<]*)<\/span><span>([^<]*)<\/span><\/td>/g)];
+    expect(cells.map((m) => m[1])).toEqual(rows.flatMap(() => head.slice(1)));
+    expect(cells.map((m) => m[2].replace(/&amp;/g, '&'))).toEqual(rows.flatMap((row) => row.slice(1)));
+  });
+
+  it('keeps its table roles when the rows become blocks', () => {
+    expect(html).toContain('<table class="table" role="table">');
+    expect(html.match(/<tr role="row">/g)).toHaveLength(rows.length + 1);
+    expect(html.match(/role="columnheader"/g)).toHaveLength(head.length);
+    expect(html.match(/role="rowheader"/g)).toHaveLength(rows.length);
+  });
+
+  it('shows each row as a block under 560 px, with the labels and without the 520 px minimum width', () => {
+    const css = read('app/rest.css');
+    const phone = css.slice(css.indexOf('@media (max-width:560px){'));
+    expect(css).toMatch(/\.legal-table \.cell-label\{display:none\}/);
+    expect(phone).toMatch(/\.legal-table \.table\{min-width:0\}/);
+    expect(phone).toMatch(/\.legal-table tbody,\.legal-table tr,\.legal-table tbody th,\.legal-table td\{display:block\}/);
+    expect(phone).toMatch(/\.legal-table \.cell-label\{display:block;/);
+  });
+});

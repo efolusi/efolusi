@@ -40,14 +40,21 @@ function Block({ block, lang }) {
   if (block.h3) return <h3 id={block.id} className="legal-h3"><Inline text={block.h3} lang={lang} /></h3>;
   if (block.table) {
     const { head, rows } = block.table;
+    /* On a wide screen a table, which scrolls sideways inside its own region if it must. Under 560 px each row is a
+       block (rest.css): the first cell as its heading, then one labelled line per other column, so no column is off
+       screen. The visible labels are for the eye; a screen reader gets the column headers, so they are aria-hidden,
+       and the explicit roles keep the table a table when the CSS turns its rows into blocks. */
     return (
-      // A table wider than a phone scrolls sideways inside its own region, which the keyboard can reach.
       <div className="legal-table card card-flush" tabIndex={0} role="region" aria-label={head.join(', ')}>
-        <table className="table">
-          <thead><tr>{head.map((cell) => <th key={cell} scope="col">{cell}</th>)}</tr></thead>
-          <tbody>
+        <table className="table" role="table">
+          <thead role="rowgroup"><tr role="row">{head.map((cell) => <th key={cell} scope="col" role="columnheader">{cell}</th>)}</tr></thead>
+          <tbody role="rowgroup">
             {rows.map((row) => (
-              <tr key={row[0]}>{row.map((cell, i) => (i ? <td key={i}>{cell}</td> : <th key={i} scope="row">{cell}</th>))}</tr>
+              <tr key={row[0]} role="row">
+                {row.map((cell, i) => (i
+                  ? <td key={i} role="cell"><span className="cell-label" aria-hidden="true">{head[i]}</span><span>{cell}</span></td>
+                  : <th key={i} scope="row" role="rowheader">{cell}</th>))}
+              </tr>
             ))}
           </tbody>
         </table>

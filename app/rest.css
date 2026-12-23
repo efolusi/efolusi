@@ -57,6 +57,18 @@
 .legal-table .table{min-width:520px}
 .legal-table .table th,.legal-table .table td{font-size:var(--text-md);line-height:1.5}
 .legal-table .table tbody th{font-weight:600}
+.legal-table .cell-label{display:none}
+/* Under 560 px a legal table shows each row as a block, so no column is off screen (LegalDocument.jsx). */
+@media (max-width:560px){
+  .legal-table .table{min-width:0}
+  .legal-table thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .legal-table tbody,.legal-table tr,.legal-table tbody th,.legal-table td{display:block}
+  .legal-table tr{padding:16px;border-bottom:1px solid var(--border-default)}
+  .legal-table tr:last-child{border-bottom:0}
+  .legal-table .table tbody th,.legal-table .table td{padding:0;border-bottom:0}
+  .legal-table .table td{display:grid;gap:2px;margin-top:12px}
+  .legal-table .cell-label{display:block;font:600 var(--text-sm)/1.4 var(--font-sans);color:var(--text-muted)}
+}
 .tlink{color:var(--text-link);font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--text-link) 45%,transparent);transition:text-decoration-color var(--dur-fast),text-decoration-thickness var(--dur-fast);border-radius:4px}
 @media (hover:hover){.tlink:hover{text-decoration-color:currentColor;text-decoration-thickness:2px}}
 
