@@ -140,6 +140,12 @@ describe('every control answers the pointer', () => {
     expect(chrome).toMatch(/@media \(hover:hover\)\{\.btn-primary:hover\{background:var\(--accent-hover\);transform:translateY\(-1px\)\}/);
   });
 
+  it('the primary button lies flat: no rule gives it a shadow', () => {
+    const rules = [...chrome.matchAll(/([^{}]*\.btn-primary[^{}]*)\{([^{}]*)\}/g)];
+    expect(rules.length).toBeGreaterThan(0);
+    for (const [, selector, body] of rules) expect(body, selector).not.toContain('box-shadow');
+  });
+
   it('linked cards lift 2 px and their arrow moves up and right', () => {
     expect(site).toContain('@media (hover:hover){a.card:hover,.lift:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--border-strong)}}');
     expect(site).toContain('@media (hover:hover){a.pcard:hover .foot svg{transform:translate(2px,-2px)}}');

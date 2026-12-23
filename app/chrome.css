@@ -20,7 +20,7 @@ svg.i{flex-shrink:0;display:block}
 .btn svg{width:18px;height:18px}
 .btn-m{height:40px;padding:0 16px;border-radius:10px;font-size:var(--text-md)}
 .btn-m svg{width:16px;height:16px}
-.btn-primary{background:var(--accent);color:var(--accent-contrast);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 2px rgba(46,41,34,.12),0 6px 16px rgba(205,143,105,.32)}
+.btn-primary{background:var(--accent);color:var(--accent-contrast)}
 .btn-secondary{background:var(--surface-card);color:var(--text-primary);border-color:var(--border-strong)}
 .btn:not(:disabled):active{transform:scale(.96)}
 @media (hover:hover){.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px)}.btn-secondary:hover{border-color:var(--text-muted);transform:translateY(-1px)}}
