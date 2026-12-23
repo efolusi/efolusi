@@ -118,14 +118,15 @@ describe('the base text every product uses', () => {
     for (const fixed of [
       'menyebut lisensi itu dan lisensi itulah',
       'yang kami jalankan dan kami bisa melaporkan',
-      'Sugeng Agung Suganda dan kami memakainya',
+      'Sugeng Agung Suganda. Kami memakainya',
       'memakai produk kapan saja dan Anda bisa menghapus',
       'di bagian atas halaman. Tiap versi berlaku sejak',
-      'untuk permintaan Anda dan menanganinya',
-      'tentang Anda dan memberikan salinannya',
-      'memang Anda dan kami membalas',
+      'untuk permintaan Anda. Mereka menanganinya',
+      // Kept with its comma: without it, "dan memberikan salinannya" can read as part of "apakah".
+      'tentang Anda, dan memberikan salinannya',
+      'memang Anda. Kami membalas',
       'tanggal baru. Versi itu berlaku',
-      'ketentuan ini dan keluhan',
+      'ketentuan ini, serta keluhan',
       'ke sebuah produk dan apa yang dibuat produk untuk Anda tetap milik Anda'
     ]) {
       expect(text, fixed).toContain(fixed);

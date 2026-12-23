@@ -92,7 +92,7 @@ export const terms = {
       id: 'marks',
       head: 'Nama dan merek',
       blocks: [
-        `Nama Efolusi, logo burung hantu, nama design system, dan nama produk yang hanya berupa aplikasi tanpa command line di baliknya adalah milik ${ENTITY}, juga bila nama Efolusi menjadi bagian dari nama produk. Nama command line dan nama produk yang dibangun di atas command line adalah milik Sugeng Agung Suganda dan kami memakainya dengan izin pemiliknya. Lisensi open source mencakup kode, bukan nama-nama ini atau logo itu. Di luar apa yang diterbitkan di bawah lisensi open source, aplikasi, layanan daring, dan situs web beserta desainnya tetap milik kami.`
+        `Nama Efolusi, logo burung hantu, nama design system, dan nama produk yang hanya berupa aplikasi tanpa command line di baliknya adalah milik ${ENTITY}, juga bila nama Efolusi menjadi bagian dari nama produk. Nama command line dan nama produk yang dibangun di atas command line adalah milik Sugeng Agung Suganda. Kami memakainya dengan izin pemiliknya. Lisensi open source mencakup kode, bukan nama-nama ini atau logo itu. Di luar apa yang diterbitkan di bawah lisensi open source, aplikasi, layanan daring, dan situs web beserta desainnya tetap milik kami.`
       ]
     },
     {
@@ -159,7 +159,7 @@ export const terms = {
     {
       id: 'contact',
       head: 'Kontak',
-      blocks: [`${ENTITY}, ${ADDRESS}.`, `Pertanyaan soal ketentuan ini dan keluhan: ${EMAIL}.`, SECURITY_REPORT]
+      blocks: [`${ENTITY}, ${ADDRESS}.`, `Pertanyaan soal ketentuan ini, serta keluhan: ${EMAIL}.`, SECURITY_REPORT]
     }
   ]
 };
@@ -214,7 +214,7 @@ export const privacy = {
         {
           ul: [
             '**Penyedia layanan** yang memproses data untuk kami, atas perintah kami. Bagian produk menyebut nama mereka.',
-            '**Layanan yang Anda pilih sendiri**, seperti penyedia masuk atau layanan yang Anda tuju lewat produk. Mereka menerima apa yang diperlukan untuk permintaan Anda dan menanganinya berdasarkan kebijakan privasi mereka sendiri.',
+            '**Layanan yang Anda pilih sendiri**, seperti penyedia masuk atau layanan yang Anda tuju lewat produk. Mereka menerima apa yang diperlukan untuk permintaan Anda. Mereka menanganinya berdasarkan kebijakan privasi mereka sendiri.',
             '**Pihak berwenang**, bila diwajibkan hukum, dan pihak lain bila kami perlu menetapkan, menjalankan, atau membela klaim hukum.',
             '**Pembeli atau penerus**, bila seluruh atau sebagian usaha kami dijual atau digabungkan. Pemberitahuan ini tetap berlaku untuk data Anda.'
           ]
@@ -244,7 +244,7 @@ export const privacy = {
         'Anda bisa meminta kami untuk:',
         {
           ul: [
-            'memberi tahu apakah kami menyimpan data pribadi tentang Anda dan memberikan salinannya;',
+            'memberi tahu apakah kami menyimpan data pribadi tentang Anda, dan memberikan salinannya;',
             'memperbaikinya;',
             'menghapusnya;',
             'membatasi cara kami memakainya;',
@@ -254,7 +254,7 @@ export const privacy = {
         },
         'Bila kami bersandar pada persetujuan Anda, Anda bisa menariknya kapan saja.',
         'Bila Anda berada di EEA atau Britania Raya, hak-hak ini berasal dari GDPR. Bila Anda berada di Indonesia, hak-hak ini berasal dari Undang-Undang Nomor 27 Tahun 2022. Sebagian hak punya batas yang ditetapkan hukum.',
-        `Untuk memakai sebuah hak, tulis ke ${EMAIL}. Bila Anda punya akun pada kami, tulislah dari alamat email akun itu. Kami mungkin meminta Anda membuktikan bahwa itu memang Anda dan kami membalas dalam jangka waktu yang diwajibkan hukum.`,
+        `Untuk memakai sebuah hak, tulis ke ${EMAIL}. Bila Anda punya akun pada kami, tulislah dari alamat email akun itu. Kami mungkin meminta Anda membuktikan bahwa itu memang Anda. Kami membalas dalam jangka waktu yang diwajibkan hukum.`,
         'Bila menurut Anda kami belum menangani data Anda dengan benar, beri tahu kami lebih dulu supaya bisa kami perbaiki. Anda juga bisa mengadu ke otoritas pelindungan data: di EEA atau Britania Raya, otoritas di tempat Anda tinggal atau bekerja; di Indonesia, lembaga yang berwenang di bidang pelindungan data pribadi.'
       ]
     },
