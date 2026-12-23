@@ -1,7 +1,8 @@
 /* llms.txt: a plain-text brief for AI answer engines, so what they say about
    Efolusi comes from us rather than from guesswork. */
-import { LOCALES, installLine } from '../dictionaries/site.mjs';
+import { LOCALES, PRODUCTS, installLine } from '../dictionaries/site.mjs';
 import { productById, releases, withRelease } from '../lib/products.js';
+import { HOLDER_NAME } from '../lib/structured-data.js';
 
 /* " Runs on macOS, Linux and Windows; installs with Homebrew, Scoop or the install script." from the products page's
    own facts (the platform line of the copy and INSTALLS), so llms.txt cannot say something the page does not. */
@@ -81,10 +82,21 @@ The site is available in English (/en) and Indonesian (/id); English URLs are li
 - https://efolusi.com/en/trust: Efolusi Pay security controls and sub-processor list
 `;
 
+/* Who makes each product, from its holder in PRODUCTS: an open-source command line is made and published by its author
+   in person, as the terms say; an app-only product and a design system are made by the company. The sentence goes before
+   the product's "Source:" link, or at the end of its line when it has none. */
+const madeBy = (p) => (p.holder === 'person' ? `Made and published by ${HOLDER_NAME}.` : 'Made by PT Efolusi Dunia Teknologi.');
+const TEXT = BODY.split('\n').map((line) => {
+  const p = PRODUCTS.find((x) => line.startsWith(`- ${x.name} (`) || line.startsWith(`- ${x.name}:`));
+  if (!p) return line;
+  const at = line.indexOf(' Source: ');
+  return at < 0 ? `${line} ${madeBy(p)}` : `${line.slice(0, at)} ${madeBy(p)}${line.slice(at)}`;
+}).join('\n');
+
 export const dynamic = 'force-static';
 
 export function GET() {
-  return new Response(BODY, {
+  return new Response(TEXT, {
     headers: { 'content-type': 'text/plain; charset=utf-8' }
   });
 }

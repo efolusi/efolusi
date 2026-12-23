@@ -3,14 +3,15 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
 /* The JSON-LD of efolusi.com: the company record with the @id every Efolusi site points to, exactly as the shared
-   shape gives it, plus one Brand per product, and the WebSite record on the home page. Each block parses as JSON,
+   shape gives it, the holder of the open-source command lines as a Person, each product a Brand of its holder, and
+   the WebSite record on the home page. Each block parses as JSON,
    carries no "<" that could close its tag, and is a data block the CSP hashes leave out. */
 vi.mock('next/navigation', () => ({ usePathname: () => '/en', notFound: () => { throw new Error('not found'); } }));
 vi.mock('../app/components/SitePage.jsx', () => ({ default: ({ children }) => <main id="main">{children}</main> }));
 
 const { PRODUCTS, LOCALES } = await import('../app/dictionaries/site.mjs');
 const { getDictionary } = await import('../app/dictionaries/config.js');
-const { ORGANIZATION_ID, organizationLd, websiteLd, ldJson } = await import('../app/lib/structured-data.js');
+const { HOLDER_ID, HOLDER_NAME, ORGANIZATION_ID, holderLd, organizationLd, siteGraphLd, websiteLd, ldJson } = await import('../app/lib/structured-data.js');
 const { default: Layout } = await import('../app/[lang]/layout.js');
 const { default: Home } = await import('../app/[lang]/page.js');
 const { inlineScripts } = await import('../scripts/csp-hashes.mjs');
@@ -21,7 +22,6 @@ describe('the company record', () => {
   it('is the shared Organization record, field for field', () => {
     const { brand, ...rest } = organizationLd;
     expect(rest).toEqual({
-      '@context': 'https://schema.org',
       '@type': 'Organization',
       '@id': 'https://efolusi.com/#organization',
       name: 'Efolusi',
@@ -35,9 +35,24 @@ describe('the company record', () => {
     expect(ORGANIZATION_ID).toBe('https://efolusi.com/#organization');
   });
 
-  it('names every one of the 13 products as a Brand, with its address where it has one', () => {
-    expect(organizationLd.brand).toHaveLength(13);
-    expect(organizationLd.brand).toEqual(PRODUCTS.map((p) => (p.href ? { '@type': 'Brand', name: p.name, url: p.href } : { '@type': 'Brand', name: p.name })));
+  it('names every one of the 13 products as a Brand of its holder, with its address where it has one', () => {
+    const brand = (p) => (p.href ? { '@type': 'Brand', name: p.name, url: p.href } : { '@type': 'Brand', name: p.name });
+    expect(organizationLd.brand.length + holderLd.brand.length).toBe(13);
+    expect(organizationLd.brand).toEqual(PRODUCTS.filter((p) => p.holder === 'company').map(brand));
+    expect(holderLd.brand).toEqual(PRODUCTS.filter((p) => p.holder === 'person').map(brand));
+    // The open-source command lines are held by their author in person; the app-only product and the design systems
+    // by the company (the about page, "Who holds what").
+    expect(holderLd.brand.map((b) => b.name)).toEqual(['Komando', 'cops', 'zoyya', 'Trady', 'Kongkow', 'Toolips', 'Cuwan', 'serv']);
+    expect(organizationLd.brand.map((b) => b.name)).toEqual(['Kidstream', 'Meridian', 'Glamor', 'Design Tokens', 'Studio']);
+  });
+
+  it('names the holder of the command lines as the about page and the footer do', () => {
+    expect(holderLd).toMatchObject({ '@type': 'Person', '@id': 'https://efolusi.com/#holder', name: HOLDER_NAME });
+    expect(HOLDER_ID).toBe('https://efolusi.com/#holder');
+    for (const lang of ['en', 'id']) {
+      expect(LOCALES[lang].about.people[0][1]).toBe(HOLDER_NAME);
+      expect(LOCALES[lang].footer.holders).toContain(HOLDER_NAME);
+    }
   });
 
   it('claims no rating, review, award or user number', () => {
@@ -47,7 +62,9 @@ describe('the company record', () => {
   it.each(['en', 'id'])('is on every page of %s through the layout, as valid JSON', async (lang) => {
     const html = renderToStaticMarkup(await Layout({ params: Promise.resolve({ lang }), children: <p>page</p> }));
     const [block] = blocks(html);
-    expect(JSON.parse(block)).toEqual(organizationLd);
+    expect(JSON.parse(block)).toEqual(siteGraphLd);
+    expect(siteGraphLd['@context']).toBe('https://schema.org');
+    expect(siteGraphLd['@graph']).toEqual([organizationLd, holderLd]);
   });
 
   it('the logo it names is a file of the site', () => {

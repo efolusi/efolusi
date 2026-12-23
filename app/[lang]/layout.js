@@ -6,7 +6,7 @@ import { notFound } from 'next/navigation';
 import { themeInitScript } from '@efolusi/meridian/theme';
 import { getDictionary, locales } from '../dictionaries/config.js';
 import { RELEASE_SHA } from '../lib/release.js';
-import { ldJson, organizationLd } from '../lib/structured-data.js';
+import { ldJson, siteGraphLd } from '../lib/structured-data.js';
 import { siteCopy } from '../lib/site-copy.js';
 
 const siteUrl = 'https://efolusi.com';
@@ -80,7 +80,7 @@ export default async function LangLayout({ children, params }) {
       <body>
         <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
         {/* JSON-LD is a data block the browser never runs, so the CSP hashes leave it out (scripts/csp-hashes.mjs). */}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(organizationLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(siteGraphLd) }} />
         {children}
       </body>
     </html>

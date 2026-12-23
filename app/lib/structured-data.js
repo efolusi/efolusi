@@ -1,14 +1,21 @@
-/* The JSON-LD of efolusi.com, in the one shape every Efolusi site shares: the company record carries the @id
-   https://efolusi.com/#organization, which the product sites point to. Only facts the pages show: the name and legal
-   name (header, about), the owl (public/efolusi/), the contact inbox (contact), the address (about, legal pages), the
-   footer's three profiles, and one Brand per product of PRODUCTS. No rating, review, award or user number. */
+/* The JSON-LD of efolusi.com, in the one shape every Efolusi site shares (the search JSON-LD note of the landing site):
+   the company record carries the @id https://efolusi.com/#organization, which the product sites point to, and the
+   holder of the open-source command lines carries https://efolusi.com/#holder. Only facts the pages show: the name and
+   legal name (header, about), the owl (public/efolusi/), the contact inbox (contact), the address (about, legal pages),
+   the footer's three profiles, and who holds what (about, "Who holds what"; the legal pages). Each product of PRODUCTS
+   is a Brand of its holder: an open-source command line of the person, an app-only product or a design system of the
+   company. No rating, review, award or user number. */
 import { PRODUCTS } from '../dictionaries/site.mjs';
 
 const SITE = 'https://efolusi.com';
 export const ORGANIZATION_ID = `${SITE}/#organization`;
+export const HOLDER_ID = `${SITE}/#holder`;
+// The author and holder of the open-source command lines, as the about page and the legal text name him.
+export const HOLDER_NAME = 'Sugeng Agung Suganda';
+
+const brands = (holder) => PRODUCTS.filter((p) => p.holder === holder).map((p) => ({ '@type': 'Brand', name: p.name, ...(p.href ? { url: p.href } : {}) }));
 
 export const organizationLd = {
-  '@context': 'https://schema.org',
   '@type': 'Organization',
   '@id': ORGANIZATION_ID,
   name: 'Efolusi',
@@ -18,8 +25,18 @@ export const organizationLd = {
   email: 'hi@efolusi.com',
   address: { '@type': 'PostalAddress', addressLocality: 'Serang', addressRegion: 'Banten', addressCountry: 'ID' },
   sameAs: ['https://github.com/efolusi', 'https://linkedin.com/company/efolusi', 'https://x.com/efolusicom'],
-  brand: PRODUCTS.map((p) => ({ '@type': 'Brand', name: p.name, ...(p.href ? { url: p.href } : {}) }))
+  brand: brands('company')
 };
+
+export const holderLd = {
+  '@type': 'Person',
+  '@id': HOLDER_ID,
+  name: HOLDER_NAME,
+  brand: brands('person')
+};
+
+/** What every page carries: the company and the holder of the command lines, in one graph. */
+export const siteGraphLd = { '@context': 'https://schema.org', '@graph': [organizationLd, holderLd] };
 
 /** The WebSite record of the home page: one site in two languages, under one address, published by the company. */
 export const websiteLd = {

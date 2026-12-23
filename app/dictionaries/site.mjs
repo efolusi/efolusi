@@ -7,20 +7,23 @@ export const STATUS = 'https://stats.uptimerobot.com/SrVLCmD6V7';
 export const TOKEN = '0xb61a09e93b4f14585e9afbac3adaea626f25fb07';
 
 // The release tag of each product is read from GitHub at build time (app/lib/latest-releases.mjs); none shows "Coming soon".
+// `holder`: who holds the code and the name. 'person' for an open-source command line, made, held and published by its
+// author in person (the terms, the footer and the about page say so); 'company' for an app-only product and the design
+// systems, held by PT Efolusi Dunia Teknologi. The JSON-LD (app/lib/structured-data.js) and llms.txt follow it.
 export const PRODUCTS = [
-  { id: 'komando', name: 'Komando', mark: 'komando', group: 'security', href: 'https://komando.efolusi.com', icon: 'server' },
-  { id: 'cops', name: 'cops', mark: 'cops', group: 'security', href: 'https://cops.efolusi.com', icon: 'shield-check' },
-  { id: 'zoyya', name: 'zoyya', mark: 'zoyya', group: 'security', href: 'https://zoyya.efolusi.com', icon: 'network' },
-  { id: 'trady', name: 'Trady', mark: 'trady', group: 'content', href: 'https://trady.efolusi.com', icon: 'mic' },
-  { id: 'kongkow', name: 'Kongkow', mark: 'kongkow', group: 'content', href: 'https://kongkow.efolusi.com', icon: 'send' },
-  { id: 'toolips', name: 'Toolips', mark: 'toolips', group: 'content', href: 'https://toolips.efolusi.com', icon: 'files' },
-  { id: 'cuwan', name: 'Cuwan', mark: 'cuwan', group: 'experiments', href: 'https://cuwan.efolusi.com', icon: 'chart-candlestick' },
-  { id: 'serv', name: 'serv', mark: 'serv', group: 'experiments', href: 'https://github.com/sgnd/serv', icon: 'database', source: true },
-  { id: 'kidstream', name: 'Kidstream', mark: null, group: 'app', href: null, icon: 'play' },
-  { id: 'meridian', name: 'Meridian', mark: 'meridian', group: 'blocks', href: 'https://meridian.efolusi.com', icon: 'layers' },
-  { id: 'glamor', name: 'Glamor', mark: 'glamor', group: 'blocks', href: 'https://github.com/efolusi/glamor', icon: 'smartphone', source: true },
-  { id: 'design-tokens', name: 'Design Tokens', mark: 'design-tokens', group: 'blocks', href: 'https://github.com/efolusi/design-tokens', icon: 'sliders-horizontal', source: true },
-  { id: 'studio', name: 'Studio', mark: null, group: 'blocks', href: null, icon: 'layout-dashboard' },
+  { id: 'komando', name: 'Komando', mark: 'komando', group: 'security', href: 'https://komando.efolusi.com', icon: 'server', holder: 'person' },
+  { id: 'cops', name: 'cops', mark: 'cops', group: 'security', href: 'https://cops.efolusi.com', icon: 'shield-check', holder: 'person' },
+  { id: 'zoyya', name: 'zoyya', mark: 'zoyya', group: 'security', href: 'https://zoyya.efolusi.com', icon: 'network', holder: 'person' },
+  { id: 'trady', name: 'Trady', mark: 'trady', group: 'content', href: 'https://trady.efolusi.com', icon: 'mic', holder: 'person' },
+  { id: 'kongkow', name: 'Kongkow', mark: 'kongkow', group: 'content', href: 'https://kongkow.efolusi.com', icon: 'send', holder: 'person' },
+  { id: 'toolips', name: 'Toolips', mark: 'toolips', group: 'content', href: 'https://toolips.efolusi.com', icon: 'files', holder: 'person' },
+  { id: 'cuwan', name: 'Cuwan', mark: 'cuwan', group: 'experiments', href: 'https://cuwan.efolusi.com', icon: 'chart-candlestick', holder: 'person' },
+  { id: 'serv', name: 'serv', mark: 'serv', group: 'experiments', href: 'https://github.com/sgnd/serv', icon: 'database', source: true, holder: 'person' },
+  { id: 'kidstream', name: 'Kidstream', mark: null, group: 'app', href: null, icon: 'play', holder: 'company' },
+  { id: 'meridian', name: 'Meridian', mark: 'meridian', group: 'blocks', href: 'https://meridian.efolusi.com', icon: 'layers', holder: 'company' },
+  { id: 'glamor', name: 'Glamor', mark: 'glamor', group: 'blocks', href: 'https://github.com/efolusi/glamor', icon: 'smartphone', source: true, holder: 'company' },
+  { id: 'design-tokens', name: 'Design Tokens', mark: 'design-tokens', group: 'blocks', href: 'https://github.com/efolusi/design-tokens', icon: 'sliders-horizontal', source: true, holder: 'company' },
+  { id: 'studio', name: 'Studio', mark: null, group: 'blocks', href: null, icon: 'layout-dashboard', holder: 'company' },
 ];
 
 /* What the newest GitHub release of each command line carries to check it by, read from its release assets and the

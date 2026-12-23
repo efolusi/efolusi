@@ -46,4 +46,15 @@ describe('llms.txt', () => {
   it('writes no release number by hand: without the build-time lookup it shows none', () => {
     expect(body).not.toMatch(/\bv\d+\.\d+\.\d+/);
   });
+
+  it('says who makes each product, as the terms do: the command lines are made and published by their author, the rest by the company', () => {
+    for (const p of PRODUCTS) {
+      const line = body.split('\n').find((l) => l.startsWith(`- ${p.name} (`) || l.startsWith(`- ${p.name}:`));
+      expect(line, p.id).toBeDefined();
+      expect(line, p.id).toMatch(p.holder === 'person'
+        ? /\. Made and published by Sugeng Agung Suganda\.( Source: https:\/\/github\.com\/sgnd\/[a-z]+)?$/
+        : /\. Made by PT Efolusi Dunia Teknologi\.( Source: \S+)?$/);
+      expect(line, p.id).not.toMatch(/published by PT/);
+    }
+  });
 });
