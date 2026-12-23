@@ -4,7 +4,7 @@ import { Fragment } from 'react';
 import { SVGS as MERIDIAN } from '@efolusi/meridian/icons/_svg.js';
 
 import { EXTRA_SVGS } from '../lib/extra-icons.js';
-import { ART, MARKS } from '../lib/site-art.generated.js';
+import { ART, BOXES, MARKS } from '../lib/site-art.generated.js';
 import { PRODUCTS, LIVE, installLine } from '../dictionaries/site.mjs';
 import { releases } from '../lib/products.js';
 import AnimFrame from './AnimFrame.jsx';
@@ -42,13 +42,30 @@ export function Icon({ name, size = 20, className = 'i' }) {
   return <svg className={className} width={size} height={size} viewBox="0 0 24 24" {...paint} aria-hidden="true" dangerouslySetInnerHTML={{ __html: inner(name) }} />;
 }
 
-/* A product's official mark; a product without one shows its Meridian icon in the same disc. */
+/* A product's official mark in one colour, the text colour; a product without one shows its Meridian icon. */
 export function Mark({ p, size = 30 }) {
   if (!p.mark) return <Icon name={p.icon} size={Math.round(size * 0.8)} />;
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
       {MARKS[p.id].map((d, i) => <path key={i} fill="currentColor" fillRule="evenodd" d={d} />)}
     </svg>
+  );
+}
+
+/* The tile of a product: its logo on the box, in its own colours (brand/logos/<id>-box-light.svg and -box-dark.svg).
+   The colours of both themes ride on the svg as custom properties; app/site.css picks the pair of the theme. A
+   product without a box form (serv) keeps its one-colour mark on the plain tile, one without a mark its icon.
+   `size` is the size of the mark on the plain tile; the box fills the tile. */
+export function Tile({ p, size = 30, className = '' }) {
+  const box = BOXES[p.id];
+  if (!box) return <span className={`mark${className ? ` ${className}` : ''}`}><Mark p={p} size={size} /></span>;
+  const style = Object.fromEntries(box.light.flatMap((c, i) => [[`--${'bk'[i]}`, c], [`--${'bk'[i]}d`, box.dark[i]]]));
+  return (
+    <span className={`mark box${className ? ` ${className}` : ''}`}>
+      <svg className="mbox" viewBox="0 0 64 64" aria-hidden="true" style={style}>
+        {box.paths.map(({ d, rule }, i) => <path key={i} className={`p${i}`} fillRule={rule} d={d} />)}
+      </svg>
+    </span>
   );
 }
 
@@ -88,7 +105,7 @@ export function ProductCard({ p, t, lang, long = false, id }) {
   const c = t.p[p.id];
   const body = (
     <>
-      <div className="top"><span className="mark"><Mark p={p} /></span><Ver p={p} t={t} /></div>
+      <div className="top"><Tile p={p} /><Ver p={p} t={t} /></div>
       <div>
         {long ? <h3 className="t-h3">{p.name}</h3> : <h3 className="t-h4">{p.name}</h3>}
         <p className="t-small mt-8">{long ? c.long : c.short}</p>
@@ -108,7 +125,7 @@ export function ProductCard({ p, t, lang, long = false, id }) {
 export function ProductRow({ p, t }) {
   return (
     <a className="prow" href={p.href} rel="noopener">
-      <span className="mark mark-s"><Mark p={p} size={22} /></span>
+      <Tile p={p} size={22} className="mark-s" />
       <div>
         <span className="name">{p.name}<Icon name="arrow-up-right" size={16} /><Ver p={p} t={t} /></span>
         <p className="t-small">{t.p[p.id].short}</p>
@@ -131,7 +148,7 @@ function ChainNode({ first, p, verb }) {
   return (
     <>
       {first ? null : <span className="wire" aria-hidden="true" />}
-      <div className="node"><span className="mark"><Mark p={p} size={22} /></span><b>{p.name}</b><span>{verb}</span></div>
+      <div className="node"><Tile p={p} size={22} /><b>{p.name}</b><span>{verb}</span></div>
     </>
   );
 }
@@ -153,16 +170,16 @@ export function Blocks({ labels, t }) {
     <AnimFrame className="blocks" diagram="stack">
       <div className="b-row">
         <span className="b-node b-top"><Icon name="package" size={18} />{labels[0]}
-          <span className="b-marks">{family.map((p) => <span className="mark" key={p.id}><Mark p={p} size={16} /></span>)}</span>
+          <span className="b-marks">{family.map((p) => <Tile key={p.id} p={p} size={16} />)}</span>
         </span>
       </div>
       <div className="b-wires" aria-hidden="true"><i /><i /></div>
       <div className="b-row two">
-        <span className="b-node"><span className="mark"><Mark p={byId.meridian} size={20} /></span>{labels[1]}</span>
-        <span className="b-node"><span className="mark"><Mark p={byId.glamor} size={20} /></span>{labels[2]}</span>
+        <span className="b-node"><Tile p={byId.meridian} size={20} />{labels[1]}</span>
+        <span className="b-node"><Tile p={byId.glamor} size={20} />{labels[2]}</span>
       </div>
       <div className="b-wires" aria-hidden="true"><i /><i /></div>
-      <div className="b-row"><span className="b-node b-base"><span className="mark"><Mark p={byId['design-tokens']} size={20} /></span>{labels[3]}</span></div>
+      <div className="b-row"><span className="b-node b-base"><Tile p={byId['design-tokens']} size={20} />{labels[3]}</span></div>
     </AnimFrame>
   );
 }

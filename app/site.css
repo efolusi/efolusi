@@ -463,3 +463,12 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 @container (max-width:299.98px){.turnstile>div{min-height:140px}}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
+
+/* A product's logo on its box (Tile in SiteParts.jsx): the box fills the tile in place of the plain disc, in the
+   product's own colours, the light pair or the dark pair as the theme is. Last in the file, so it wins over the
+   sizes each place gives a plain tile's mark. */
+.mark.box{background:none;border-radius:0}
+.mark.box>svg.mbox{width:100%;height:100%}
+.mbox .p0{fill:var(--b)}.mbox .p1{fill:var(--k)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mbox .p0{fill:var(--bd)}:root:not([data-theme="light"]) .mbox .p1{fill:var(--kd)}}
+:root[data-theme="dark"] .mbox .p0{fill:var(--bd)}:root[data-theme="dark"] .mbox .p1{fill:var(--kd)}

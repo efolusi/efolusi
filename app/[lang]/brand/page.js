@@ -3,11 +3,17 @@ import { pageMetadata } from '../../lib/page-meta.js';
 import SitePage from '../../components/SitePage.jsx';
 // After SitePage, so rest.css comes after site.css and wins where both set a value.
 import '../../rest.css';
-import { Close, Icon, Mark, byId, plainHead } from '../../components/SiteParts.jsx';
+import { PRODUCTS } from '../../dictionaries/site.mjs';
+import { BOXES } from '../../lib/site-art.generated.js';
+import { Close, Icon, Soon, Tile, plainHead } from '../../components/SiteParts.jsx';
 import { siteCopy } from '../../lib/site-copy.js';
 
-/* The eight family marks of brand/logos/ (served as public/<id>.svg), in the order this page has always shown them. */
-const FAMILY = ['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', 'glamor', 'design-tokens'];
+/* Every product with a mark, in the order of the products page. Each logo of brand/logos/ is offered in its four
+   coloured forms (served as public/<id>-box-light.svg and so on); serv has no colour form yet: it shows its one-colour
+   mark, and "Coming soon" where its files will be. */
+const MARKED = PRODUCTS.filter((p) => p.mark);
+const FORMS = [['box', '-box'], ['plain', '']];
+const THEMES = ['light', 'dark'];
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
@@ -68,11 +74,25 @@ export default async function BrandPage({ params }) {
         <div className="wrap">
           <div className="sec-head"><h2 className="t-h2" id="marks-h">{plainHead(d.marksTitleA, d.marksTitleEm, d.marksTitleB)}</h2><p className="t-lead">{d.marksNote}</p></div>
           <div className="marks-grid sec-body">
-            {FAMILY.map((id) => (
-              <div className="card mtile" key={id}>
-                <span className="mark mark-l"><Mark p={byId[id]} size={44} /></span>
-                <div><h3 className="t-h4" id={`m-${id}`}>{byId[id].name}</h3><p className="t-small mono">{d.marksMeta}</p></div>
-                <Download href={`/${id}.svg`} file={`${id}.svg`} of={`m-${id}`} label={d.download} />
+            {MARKED.map((p) => (
+              <div className="card mtile" key={p.id}>
+                <Tile p={p} size={44} className="mark-l" />
+                <div><h3 className="t-h4" id={`m-${p.id}`}>{p.name}</h3><p className="t-small mono">{d.marksMeta}</p></div>
+                {BOXES[p.id] ? (
+                  <div className="dl-forms">
+                    {FORMS.map(([form, suffix]) => (
+                      <div className="dl-form" key={form}>
+                        <p className="t-label" id={`f-${p.id}-${form}`}>{d.forms[form]}</p>
+                        <div className="dl-pair">
+                          {THEMES.map((theme) => {
+                            const file = `${p.id}${suffix}-${theme}.svg`;
+                            return <Download key={theme} href={`/${file}`} file={file} of={`m-${p.id} f-${p.id}-${form}`} label={d.themes[theme]} />;
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : <Soon t={t} />}
               </div>
             ))}
           </div>

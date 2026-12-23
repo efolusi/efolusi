@@ -113,6 +113,12 @@ html.m-enter [data-enter] .brand-art{opacity:1}
 .mtile{display:flex;flex-direction:column;gap:16px}
 .mark-l{width:72px;height:72px;border-radius:16px}
 .mark-l svg{width:44px;height:44px}
+/* the four coloured files of a logo: with box and without, each for a light and a dark page */
+.dl-forms{display:flex;flex-direction:column;gap:12px;margin-top:auto}
+.dl-form{display:flex;flex-direction:column;gap:8px}
+.dl-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mtile .dl-pair .btn{align-self:auto;padding:0 8px}
+.mtile .badge{align-self:flex-start;margin-top:auto}
 .rules{display:flex;flex-direction:column;gap:8px}
 .rules h3 svg{width:20px;height:20px}
 .rules-do h3 svg,.rules-do .checks svg{color:var(--status-success-text)}
@@ -162,6 +168,8 @@ html.m-enter [data-enter] .brand-art{opacity:1}
   .mtile{padding:16px}
   .mtile .btn{align-self:stretch}
   .mark-l{width:56px;height:56px}.mark-l svg{width:34px;height:34px}
+  .mtile .dl-pair .btn{font-size:var(--text-sm)}
+  .mtile .dl-pair .btn svg{display:none}
   .asset .btn{align-self:stretch;height:44px}
   .mtile .btn{height:44px}
   .split > .card,.split > .facts{margin-top:32px}

@@ -2,7 +2,7 @@ import { PRODUCTS } from '../../dictionaries/site.mjs';
 import { pageMetadata } from '../../lib/page-meta.js';
 import AnimFrame from '../../components/AnimFrame.jsx';
 import SitePage from '../../components/SitePage.jsx';
-import { Close, Icon, Mark, ProductCard, TierRow, ext, to } from '../../components/SiteParts.jsx';
+import { Close, Icon, ProductCard, TierRow, Tile, ext, to } from '../../components/SiteParts.jsx';
 import { siteCopy } from '../../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
@@ -64,7 +64,7 @@ export default async function ProductsPage({ params }) {
                   <div className="tcol" key={g}>
                     <b>{t.groups[g].name}</b>
                     {PRODUCTS.filter((p) => p.group === g).map((p) => (
-                      <a className="tchip" href={`#${p.id}`} key={p.id}><span className="mark"><Mark p={p} size={18} /></span>{p.name}</a>
+                      <a className="tchip" href={`#${p.id}`} key={p.id}><Tile p={p} size={18} />{p.name}</a>
                     ))}
                   </div>
                 ))}

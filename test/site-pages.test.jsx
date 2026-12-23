@@ -153,10 +153,11 @@ it('has one h1 and never skips a heading level', () => {
 });
 
 describe.each(['en', 'id'])('the brand page (%s)', (lang) => {
-  it('offers the owl and the eight family marks as real downloads of files that exist', () => {
+  it('offers the owl and the four coloured files of every logo as real downloads of files that exist', () => {
     const page = html[`/${lang}/brand`];
     const downloads = [...page.matchAll(/<a\b[^>]*\shref="([^"]+\.(?:png|svg))"[^>]*>/g)];
-    expect(downloads.map(([, href]) => href)).toEqual(['/efolusi/logo-owl.png', ...['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', 'glamor', 'design-tokens'].map((id) => `/${id}.svg`)]);
+    const logos = ['komando', 'cops', 'zoyya', 'trady', 'kongkow', 'toolips', 'cuwan', 'meridian', 'glamor', 'design-tokens'];
+    expect(downloads.map(([, href]) => href)).toEqual(['/efolusi/logo-owl.png', ...logos.flatMap((id) => ['-box-light', '-box-dark', '-light', '-dark'].map((f) => `/${id}${f}.svg`))]);
     for (const [tag, href] of downloads) {
       expect(tag, href).toMatch(/\sdownload="[^"]+"/);
       expect(routeExists(href), href).toBe(true);
@@ -488,5 +489,56 @@ describe('the home hero on a tall window', () => {
     const css = readFileSync(new URL('../app/site.css', import.meta.url), 'utf8');
     expect(css).toContain('.hero{padding-block:72px 96px;min-height:min(calc(100svh - 72px),780px);');
     expect(css).toContain('.hero{min-height:auto;padding-block:40px 64px}');
+  });
+});
+
+describe('the coloured product logos', () => {
+  /* The product cards, rows, chips, chains and the brand page show each product on its box form in its own colour
+     (brand/logos, the plan of 2026-12-23: the box where a tile shows); serv has no colour form yet and keeps its
+     one-colour mark on the plain tile; Kidstream and Studio have no mark and keep their icon. */
+  const boxed = ['komando', 'cops', 'zoyya', 'trady', 'kongkow', 'toolips', 'cuwan', 'meridian', 'glamor', 'design-tokens'];
+  const tile = (page, id) => {
+    const at = page.indexOf(`class="card pcard" id="${id}"`);
+    return page.slice(at, page.indexOf('</svg>', at));
+  };
+
+  it.each(['en', 'id'])('every product card with a logo shows its box form in the light and dark colours (%s)', async (lang) => {
+    const { BOXES } = await import('../app/lib/site-art.generated.js');
+    const page = html[`/${lang}/products`];
+    for (const id of boxed) {
+      const card = tile(page, id);
+      expect(card, id).toContain('<span class="mark box">');
+      const [b, k] = BOXES[id].light, [bd, kd] = BOXES[id].dark;
+      expect(card, id).toContain(`--b:${b}`);
+      expect(card, id).toContain(`--bd:${bd}`);
+      if (k) expect(card, id).toContain(`--k:${k};--kd:${kd}`);
+    }
+    expect(tile(page, 'serv')).toContain('<span class="mark"><svg viewBox="0 0 64 64"');
+    for (const id of ['kidstream', 'studio']) expect(tile(page, id)).toContain('<span class="mark"><svg class="i"');
+  });
+
+  it('the box form takes its colours from the theme, light and dark, in the stylesheet', () => {
+    const css = readFileSync(new URL('../app/site.css', import.meta.url), 'utf8');
+    expect(css).toContain('.mbox .p0{fill:var(--b)}.mbox .p1{fill:var(--k)}');
+    expect(css).toContain(':root[data-theme="dark"] .mbox .p0{fill:var(--bd)}');
+    expect(css).toMatch(/@media \(prefers-color-scheme:dark\)\{:root:not\(\[data-theme="light"\]\) \.mbox \.p0\{fill:var\(--bd\)\}/);
+  });
+
+  it.each(['en', 'id'])('the brand page offers every product logo that has a file, eleven in all (%s)', (lang) => {
+    const page = html[`/${lang}/brand`];
+    const tiles = [...page.matchAll(/<h3 class="t-h4" id="m-([a-z-]+)"/g)].map((m) => m[1]);
+    expect(tiles).toEqual(PRODUCTS.filter((p) => p.mark).map((p) => p.id));
+    expect(tiles).toHaveLength(11);
+    for (const id of boxed) {
+      for (const file of [`${id}-box-light.svg`, `${id}-box-dark.svg`, `${id}-light.svg`, `${id}-dark.svg`]) {
+        expect(page, file).toContain(`href="/${file}" download="${file}"`);
+        expect(existsSync(new URL(`../public/${file}`, import.meta.url)), file).toBe(true);
+      }
+    }
+    // serv: its mark, and "Coming soon" where the colour files will be
+    const serv = page.slice(page.indexOf('id="m-serv"'), page.indexOf('class="card mtile"', page.indexOf('id="m-serv"')));
+    expect(serv).toContain('badge badge-soon');
+    expect(serv).not.toContain('download=');
+    expect(page).not.toMatch(/all eight|kedelapannya/);
   });
 });
