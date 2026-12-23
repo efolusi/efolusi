@@ -4,6 +4,8 @@ import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { latestReleases, releaseRepos } from './app/lib/latest-releases.mjs';
+import { pagePaths } from './app/lib/page-paths.mjs';
+import { pageSettings } from './app/lib/page-settings.mjs';
 
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -32,6 +34,14 @@ const publicFiles = readdirSync(publicDir, { recursive: true, withFileTypes: tru
   .filter((entry) => entry.isFile() && !entry.name.startsWith('_'))
   .map((entry) => `/${relative(publicDir, `${entry.parentPath}/${entry.name}`)}`);
 
+// Every page under app/[lang], without the language. Middleware sends any other path to the 404, so it gets this list
+// through env too.
+const pages = pagePaths(fileURLToPath(new URL('./app', import.meta.url)));
+
+// The two public answers the contact and privacy pages show (the Turnstile site key, whether the newsletter is open),
+// fixed at build time so those pages are prerendered. scripts/page-settings.mjs works them out before the build.
+const settings = pageSettings(process.env);
+
 // The newest release tag of each product, read from GitHub on every build so the cards cannot go stale.
 // A failed lookup leaves that product on "Coming soon" and says so in the build log.
 // `next build` evaluates this file in several processes (four in Next 15). The first one asks GitHub and hands the
@@ -51,7 +61,7 @@ const releases = await readReleases();
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
-  env: { NEXT_PUBLIC_RELEASE_SHA: releaseSha, EFOLUSI_PUBLIC_FILES: JSON.stringify(publicFiles), EFOLUSI_RELEASES: JSON.stringify(releases), EFOLUSI_SECURITY_TXT: JSON.stringify(securityTxt) },
+  env: { NEXT_PUBLIC_RELEASE_SHA: releaseSha, EFOLUSI_PUBLIC_FILES: JSON.stringify(publicFiles), EFOLUSI_PAGE_PATHS: JSON.stringify(pages), ...settings, EFOLUSI_RELEASES: JSON.stringify(releases), EFOLUSI_SECURITY_TXT: JSON.stringify(securityTxt) },
   // app/global-not-found.js renders every unknown URL. The root layout sits
   // under [lang], so without it unknown URLs got an empty error shell.
   experimental: { globalNotFound: true },
@@ -72,7 +82,7 @@ const nextConfig = {
         missing: [{ type: 'host', value: 'efolusi.com' }],
         headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
       },
-      // Pages get their CSP, with a per-request nonce, from middleware.ts.
+      // Pages get their CSP from middleware.ts: the hashes of their inline scripts, or a per-request nonce.
       // API routes answer JSON and run no scripts.
       {
         source: '/api/:path*',

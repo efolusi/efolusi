@@ -136,12 +136,13 @@ describe('withNewsletter', () => {
 });
 
 describe('the page and the form agree', () => {
-  it('reads the same function as the contact page, per request', () => {
+  it('shows the same build answer as the contact page, which the deploy works out with the route\'s function', () => {
     const page = read('app/[lang]/privacy/page.js');
-    expect(page).toContain("import { newsletterOpen } from '../../api/_lib/newsletter.js'");
-    expect(page).toContain('withNewsletter(d.privacy, newsletterOpen())');
-    expect(page).toContain('await connection()');
-    expect(read('app/[lang]/contact/page.js')).toContain('const open = newsletterOpen();');
+    expect(page).toContain("import { shownNewsletterOpen } from '../../lib/page-settings.mjs';");
+    expect(page).toContain('withNewsletter(d.privacy, shownNewsletterOpen())');
+    expect(page).not.toContain('connection()');
+    expect(read('app/[lang]/contact/page.js')).toContain('const open = shownNewsletterOpen();');
+    expect(read('scripts/page-settings.mjs')).toContain("import { newsletterOpen } from '../app/api/_lib/newsletter.js';");
   });
 
   it.each([

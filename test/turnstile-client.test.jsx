@@ -268,9 +268,9 @@ describe('the contact page wiring', () => {
   const contact = read('app/components/ContactForm.jsx');
   const news = read('app/components/NewsletterForm.jsx');
 
-  it('takes the site key from the server render and asks no route for it', () => {
+  it('takes the site key from the build and asks no route for it', () => {
     for (const form of [contact, news]) expect(form).not.toContain('/api/turnstile');
-    expect(page).toContain('const siteKey = publicSiteKey();');
+    expect(page).toContain('const siteKey = shownSiteKey();');
     expect(page).toContain('<ContactForm d={d} lang={lang} siteKey={siteKey}');
     expect(page).toContain('<NewsletterForm d={d} lang={lang} open={open} siteKey={siteKey}');
     expect(contact.match(/<TurnstileWidget/g)).toHaveLength(1);
@@ -323,11 +323,11 @@ describe('widgetTheme: the widget follows the site theme, not only the device', 
 });
 
 describe('the first paint of the contact page', () => {
-  it('renders the contact page per request by itself, so the key is never frozen at build time', () => {
+  it('prerenders the contact page with the key the deploy worked out with the route\'s own function', () => {
     const page = read('app/[lang]/contact/page.js');
-    expect(page).toContain("import { connection } from 'next/server';");
-    expect(page.indexOf('await connection()')).toBeGreaterThan(-1);
-    expect(page.indexOf('await connection()')).toBeLessThan(page.indexOf('publicSiteKey()'));
+    expect(page).not.toMatch(/connection\(\)|next\/server|process\.env/);
+    expect(page).toContain("import { shownNewsletterOpen, shownSiteKey } from '../../lib/page-settings.mjs';");
+    expect(read('scripts/page-settings.mjs')).toContain("import { publicSiteKey } from '../app/api/_lib/turnstile.js';");
   });
 
   it('takes the key as a prop from the server render, so the check slot is in the first HTML', () => {

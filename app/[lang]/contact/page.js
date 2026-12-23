@@ -1,28 +1,25 @@
-import { connection } from 'next/server';
-import { LOCALES } from '../../dictionaries/site.mjs';
 import { pageMetadata } from '../../lib/page-meta.js';
-import { publicSiteKey } from '../../api/_lib/turnstile.js';
-import { newsletterOpen } from '../../api/_lib/newsletter.js';
+import { shownNewsletterOpen, shownSiteKey } from '../../lib/page-settings.mjs';
 import ContactForm from '../../components/ContactForm.jsx';
 import NewsletterForm from '../../components/NewsletterForm.jsx';
 import SitePage from '../../components/SitePage.jsx';
 import { ArtFrame, Icon, PageHero, Soon } from '../../components/SiteParts.jsx';
+import { siteCopy } from '../../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const d = LOCALES[lang].contact;
+  const d = siteCopy(lang).contact;
   return pageMetadata(lang, '/contact', d.title, d.desc);
 }
 
 export default async function ContactPage({ params }) {
   const { lang } = await params;
-  const t = LOCALES[lang];
+  const t = siteCopy(lang);
   const d = t.contact;
-  // Rendered per request (connection), so the Turnstile key is read at request time, never frozen at build time:
-  // null while the check is off. The newsletter form is live only while its route can work.
-  await connection();
-  const siteKey = publicSiteKey();
-  const open = newsletterOpen();
+  // Prerendered: the Turnstile key (null while the check is off) and whether the newsletter route can work are the
+  // build's answers, worked out by the deploy from the functions the routes read (app/lib/page-settings.mjs).
+  const siteKey = shownSiteKey();
+  const open = shownNewsletterOpen();
   const icons = {
     send: <Icon name="send" size={18} />,
     sending: <Icon name="loader-circle" size={16} />,

@@ -9,7 +9,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
    button of the pictures, in the same corner, in room kept under the diagram; under reduced motion the loops rest. */
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/en' }));
-vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
 vi.mock('../app/components/SitePage.jsx', () => ({ default: ({ children }) => children }));
 
 const { LOCALES } = await import('../app/dictionaries/site.mjs');

@@ -13,8 +13,6 @@ vi.hoisted(() => {
 });
 const route = vi.hoisted(() => ({ pathname: '/en' }));
 vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }));
-vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
-vi.mock('next/server', () => ({ connection: async () => undefined }));
 vi.mock('../app/components/SitePage.jsx', async () => {
   const { default: SiteHeader } = await import('../app/components/SiteHeader.jsx');
   const { default: SiteFooter } = await import('../app/components/SiteFooter.jsx');

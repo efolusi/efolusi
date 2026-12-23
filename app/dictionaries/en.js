@@ -32,7 +32,7 @@ const en = {
     meta: {
       title: 'Careers · Efolusi',
       description:
-        'Work with a small, self-funded software company in Indonesia. Small teams, real ownership, and products people actually use.'
+        'Work with a software company in Indonesia that builds and runs its own products. Real ownership of the whole stack, from code to servers.'
     },
     heroA: 'Care about how software gets built?',
     heroEm: "Let's talk.",
@@ -44,7 +44,7 @@ const en = {
       [
         'key',
         'Real ownership',
-        "Every product is built by a small team running the whole stack. You'll ship things people use the same month."
+        "Every product is built by one team that runs the whole stack. You'll ship things people use the same month."
       ],
       [
         'globe',
@@ -181,7 +181,7 @@ const en = {
     heroA: 'The owl, the wordmark,',
     heroEm: 'and the rules',
     heroB: '.',
-    lede: "The owl and the wordmark are ours, and we're a little protective of them. Everything here is free to use for press, partners, or anyone writing about us, as long as you stick to the few rules below. The site's code is MIT licensed; the Efolusi name, the owl, and our names aren't.",
+    lede: "The owl and the wordmark are ours, and we're a little protective of them. Everything here is free to use for press, partners, or anyone writing about us, as long as you stick to the few rules below. The site's code is under the Efolusi Reference License, which does not cover the Efolusi name, the owl or our names.",
     owlTitleA: 'One owl,',
     owlTitleEm: 'treated well',
     owlTitleB: '.',

@@ -1,10 +1,10 @@
-import { LOCALES } from '../../dictionaries/site.mjs';
 import { getDictionary } from '../../dictionaries/config.js';
 import { pageMetadata } from '../../lib/page-meta.js';
 import SitePage from '../../components/SitePage.jsx';
 // After SitePage, so rest.css comes after site.css and wins where both set a value.
 import '../../rest.css';
 import { Close, Icon, Mark, byId, plainHead } from '../../components/SiteParts.jsx';
+import { siteCopy } from '../../lib/site-copy.js';
 
 /* The eight family marks of brand/logos/ (served as public/<id>.svg), in the order this page has always shown them. */
 const FAMILY = ['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', 'glamor', 'design-tokens'];
@@ -22,7 +22,7 @@ function Download({ href, file, of, label }) {
 
 export default async function BrandPage({ params }) {
   const { lang } = await params;
-  const t = LOCALES[lang];
+  const t = siteCopy(lang);
   const d = getDictionary(lang).brand;
 
   return (

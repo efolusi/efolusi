@@ -159,10 +159,10 @@ describe('the page and the route agree', () => {
     expect(posted[0].body).toEqual({ email: 'ada@example.com', lang });
   });
 
-  it('wires the page to the same function the route reads', () => {
-    expect(read('app/[lang]/contact/page.js')).toContain('const open = newsletterOpen();');
+  it('wires the page to the build answer the deploy works out with the function the route reads', () => {
+    expect(read('app/[lang]/contact/page.js')).toContain('const open = shownNewsletterOpen();');
     expect(read('app/[lang]/contact/page.js')).toContain('<NewsletterForm d={d} lang={lang} open={open}');
-    expect(read('app/[lang]/contact/page.js')).toContain("from '../../api/_lib/newsletter.js'");
+    expect(read('scripts/page-settings.mjs')).toContain("from '../app/api/_lib/newsletter.js'");
     expect(read('app/api/newsletter/route.js')).toContain("from '../_lib/newsletter.js'");
     expect(read('app/api/newsletter/route.js')).toContain('readNewsletterConfig()');
   });

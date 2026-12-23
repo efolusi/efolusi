@@ -1,45 +1,32 @@
 // This page has no layout above it, so it loads Meridian's tokens and base styles itself, as app/[lang]/layout.js does.
 import '@efolusi/meridian/base.css';
 import './chrome.css';
-import { cookies, headers } from 'next/headers';
-import { defaultLocale, getDictionary, isLocale } from './dictionaries/config.js';
+import { defaultLocale, getDictionary } from './dictionaries/config.js';
 import NotFoundView from './components/NotFoundView.jsx';
-import { LOCALE_HEADER } from './_lib/locale-header.js';
 import { themeInitScript } from '@efolusi/meridian/theme';
 import { RELEASE_SHA } from './lib/release.js';
 
 /*
- * Every URL no page claims ends here, with a real 404 status.
+ * The 404 of the URLs middleware never sees (middleware.ts, config.matcher): an unknown path under /api/ or under
+ * /_next/static/ and /_next/image. Every other unknown URL gets the prerendered 404 of the reader's language
+ * (app/[lang]/not-found/page.js), rewritten to by middleware.
  *
- * The root layout lives under the dynamic [lang] segment, so there is no
- * app/layout.js above it. Without this file Next answered unknown URLs with an
- * empty <html id="__next_error__"> shell that only filled in after JavaScript
- * ran. It needs experimental.globalNotFound in next.config.mjs.
- *
- * The locale comes from the header middleware sets (the /en or /id prefix, or
- * the language it would redirect an unprefixed path to). Paths middleware
- * skips, such as /nope.php, fall back to the lang cookie, then English.
+ * The root layout lives under the dynamic [lang] segment, so there is no app/layout.js above this file. Without it
+ * Next answered those URLs with an empty <html id="__next_error__"> shell that only filled in after JavaScript ran. It
+ * needs experimental.globalNotFound in next.config.mjs. It reads nothing from the request, so Next prerenders it.
  */
-async function resolveLang() {
-  const fromHeader = (await headers()).get(LOCALE_HEADER);
-  if (isLocale(fromHeader)) return fromHeader;
-  const fromCookie = (await cookies()).get('lang')?.value;
-  return isLocale(fromCookie) ? fromCookie : defaultLocale;
-}
+export const metadata = {
+  title: getDictionary(defaultLocale).notFound.meta,
+  robots: { index: false },
+  other: { release: RELEASE_SHA }
+};
 
-export async function generateMetadata() {
-  const lang = await resolveLang();
-  return { title: getDictionary(lang).notFound.meta, robots: { index: false }, other: { release: RELEASE_SHA } };
-}
-
-export default async function GlobalNotFound() {
-  const lang = await resolveLang();
-  const nonce = (await headers()).get('x-nonce') ?? undefined;
+export default function GlobalNotFound() {
   return (
-    <html lang={getDictionary(lang).htmlLang} data-shape="pill" suppressHydrationWarning>
+    <html lang={getDictionary(defaultLocale).htmlLang} data-shape="pill" suppressHydrationWarning>
       <body>
-        <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
-        <NotFoundView lang={lang} />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeInitScript() }} />
+        <NotFoundView lang={defaultLocale} />
       </body>
     </html>
   );

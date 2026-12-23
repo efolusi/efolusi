@@ -3,7 +3,7 @@
 // The pages under /en and /id are prerendered (no per-request nonce can reach their HTML), so the page CSP names each
 // inline script by its sha256 (middleware.ts, app/_lib/script-hashes.js). This reads every prerendered page the Worker
 // will serve, hashes its inline scripts and writes the list into the built middleware in place of the placeholder.
-// It stops the deploy when a page that should be prerendered is not (a page that reads a request header or cookie is
+// It stops the deploy when a page is not prerendered (a page that reads a request header, a cookie or connection() is
 // rendered per request, the cost that Error 1102 came from), when a page still carries a nonce, or when the built
 // middleware has no placeholder to fill.
 // Usage: node scripts/csp-hashes.mjs [.open-next folder]
@@ -11,6 +11,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { pagePaths } from '../app/lib/page-paths.mjs';
 
 export const PLACEHOLDER = '__EFOLUSI_PAGE_SCRIPT_HASHES__';
 const LOCALES = ['en', 'id'];
@@ -46,20 +48,10 @@ export function pageSources(html, path = 'page') {
   return sources;
 }
 
-/** The URL paths that must be prerendered: every page under app/[lang] that does not ask for a request (connection()),
-    in both languages. */
+/** The URL paths that must be prerendered: every page under app/[lang], the 404 of each language among them, in both
+    languages. */
 export function expectedPages(appDir) {
-  const pages = [];
-  const walk = (dir, url) => {
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (entry.isDirectory()) walk(join(dir, entry.name), `${url}/${entry.name}`);
-      else if (/^page\.[jt]sx?$/.test(entry.name) && !/\bconnection\(\)/.test(readFileSync(join(dir, entry.name), 'utf8'))) {
-        for (const lang of LOCALES) pages.push(`/${lang}${url}`);
-      }
-    }
-  };
-  walk(join(appDir, '[lang]'), '');
-  return pages.sort();
+  return pagePaths(appDir).flatMap((path) => LOCALES.map((lang) => `/${lang}${path}`)).sort();
 }
 
 /** Path to HTML of every prerendered page in the OpenNext build (.open-next/cache/<build>/route-cache/APP_PAGE). */
