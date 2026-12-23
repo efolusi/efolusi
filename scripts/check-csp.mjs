@@ -1,0 +1,64 @@
+// Reads every page of a running site and checks that its CSP lets each inline script run: by its sha256 (the
+// prerendered pages) or by the nonce of that response (the pages rendered per request). A script the policy does not
+// name would be blocked in the browser, and the page would stop working (theme, entrance, Next's hydration). It also
+// fails on a hash the page has no script for: the policy allows nothing the page does not run.
+// Usage: node scripts/check-csp.mjs <origin>   (a local preview: http://localhost:8787; the live site after a deploy)
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { expectedPages, hashSource, inlineScripts } from './csp-hashes.mjs';
+
+/** The problems of one page: each inline script the policy would block, each hash with no script on the page, and a
+    policy that allows any inline script or eval. */
+export function scriptProblems(html, policy) {
+  const scriptSrc = /(?:^|;)\s*script-src ([^;]*)/.exec(policy ?? '')?.[1]?.trim().split(/\s+/) ?? [];
+  if (!scriptSrc.length) return ['no script-src in the CSP'];
+  const problems = [];
+  for (const loose of ["'unsafe-inline'", "'unsafe-eval'"]) if (scriptSrc.includes(loose)) problems.push(`script-src allows ${loose}`);
+  const scripts = inlineScripts(html);
+  const used = new Set();
+  for (const { attrs, body } of scripts) {
+    const nonce = /\snonce\s*=\s*"([^"]*)"/i.exec(attrs)?.[1];
+    const hash = hashSource(body);
+    used.add(hash);
+    if (nonce && scriptSrc.includes(`'nonce-${nonce}'`)) continue;
+    if (scriptSrc.includes(hash)) continue;
+    problems.push(`inline script not allowed: ${body.slice(0, 60).replace(/\s+/g, ' ')}`);
+  }
+  for (const source of scriptSrc) if (source.startsWith("'sha256-") && !used.has(source)) problems.push(`hash with no script on the page: ${source}`);
+  return problems;
+}
+
+/** Every page under /en and /id (prerendered or not) and one unknown path, which gets the 404. */
+export function pagesToCheck(appDir) {
+  const pages = new Set(expectedPages(appDir));
+  for (const lang of ['en', 'id']) for (const path of ['/contact', '/privacy', '/csp-check-unknown']) pages.add(`/${lang}${path}`);
+  return [...pages].sort();
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const origin = process.argv[2] ?? '';
+  if (!/^https?:\/\/[a-z0-9.-]+(:\d+)?$/.test(origin)) {
+    console.error('usage: node scripts/check-csp.mjs <origin>, such as http://localhost:8787');
+    process.exit(2);
+  }
+  const appDir = join(fileURLToPath(new URL('..', import.meta.url)), 'app');
+  const problems = [];
+  let scripts = 0;
+  let largest = { path: '', bytes: 0 };
+  for (const path of pagesToCheck(appDir)) {
+    const res = await fetch(`${origin}${path}`, { redirect: 'manual', signal: AbortSignal.timeout(15_000) });
+    const html = await res.text();
+    const want = path.endsWith('/csp-check-unknown') ? 404 : 200;
+    if (res.status !== want) problems.push(`${path}: status ${res.status}, expected ${want}`);
+    scripts += inlineScripts(html).length;
+    const bytes = (res.headers.get('content-security-policy') ?? '').length;
+    if (bytes > largest.bytes) largest = { path, bytes };
+    for (const problem of scriptProblems(html, res.headers.get('content-security-policy'))) problems.push(`${path}: ${problem}`);
+  }
+  if (problems.length) {
+    console.error(problems.join('\n'));
+    process.exit(1);
+  }
+  console.log(`CSP covers all ${scripts} inline scripts on ${pagesToCheck(appDir).length} pages of ${origin}, with no extra hash; largest CSP ${largest.bytes} bytes (${largest.path}).`);
+}

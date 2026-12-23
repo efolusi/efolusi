@@ -1,0 +1,48 @@
+import { describe, expect, it, vi } from 'vitest';
+import { NextRequest } from 'next/server';
+
+/* The CSP of a prerendered page, as the built middleware has it once scripts/csp-hashes.mjs has filled the map: the
+   page's own inline scripts by hash, no nonce, every other directive as on a page rendered per request. */
+const ABOUT = ["'sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='", "'sha256-BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB='"];
+vi.mock('../app/_lib/script-hashes.js', async (original) => ({
+  ...(await original()),
+  PAGE_SCRIPT_HASHES: { '/en/about': ABOUT, '/en/products': ["'sha256-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC='"] }
+}));
+const { middleware } = await import('../middleware');
+
+const csp = (res) => res.headers.get('content-security-policy') ?? '';
+const scriptSrc = (policy) => /script-src ([^;]*)/.exec(policy)?.[1] ?? '';
+const others = (policy) => policy.replace(/script-src [^;]*/, 'script-src');
+const get = (path, headers = {}) => middleware(new NextRequest(new URL(`https://efolusi.com${path}`), { headers }));
+
+describe('the CSP of a prerendered page', () => {
+  it('names the page\'s inline scripts by hash and carries no nonce', () => {
+    const res = get('/en/about', { cookie: 'lang=en' });
+    expect(scriptSrc(csp(res))).toBe(`'self' ${ABOUT.join(' ')} https://static.cloudflareinsights.com https://challenges.cloudflare.com`);
+    expect(csp(res)).not.toContain("'nonce-");
+  });
+
+  it('hands the render no nonce, also when the client sent one', () => {
+    const res = get('/en/about', { 'x-nonce': 'from-the-client' });
+    expect(res.headers.get('x-middleware-request-x-nonce')).toBeNull();
+    expect(res.headers.get('x-middleware-request-content-security-policy')).toBe(csp(res));
+  });
+
+  it('keeps every other directive as on a page rendered per request', () => {
+    expect(others(csp(get('/en/about')))).toBe(others(csp(get('/en/contact'))));
+  });
+
+  it('gives a page rendered per request (contact, the 404) a fresh nonce', () => {
+    for (const path of ['/en/contact', '/id/privacy', '/en/nope']) expect(scriptSrc(csp(get(path))), path).toMatch(/'nonce-[A-Za-z0-9+/=]{24}'/);
+  });
+
+  it('takes the hashes of the page that renders, not of the path typed: /products renders /en/products', () => {
+    const res = get('/products', { cookie: 'lang=en' });
+    expect(res.headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/en/products');
+    expect(scriptSrc(csp(res))).toContain("'sha256-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC='");
+  });
+
+  it('gives a path that only looks like a page key (__proto__) the nonce policy', () => {
+    expect(scriptSrc(csp(get('/__proto__')))).toMatch(/'nonce-/);
+  });
+});

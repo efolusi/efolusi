@@ -86,8 +86,8 @@ describe('the hero enters once on load', () => {
     expect(reduced(site)).toContain('html.m-enter [data-enter] .enter{opacity:1;transform:none;filter:none}');
   });
 
-  it('the inline script carries the request nonce', () => {
-    expect(read('app/components/SitePage.jsx')).toContain('<script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ENTRANCE }} />');
+  it('the inline script carries no nonce: the page is prerendered and the CSP names the script by hash', () => {
+    expect(read('app/components/SitePage.jsx')).toContain('<script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ENTRANCE }} />');
   });
 });
 

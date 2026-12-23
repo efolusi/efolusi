@@ -155,10 +155,14 @@ describe('content security policy', () => {
   const csp = (res) => res.headers.get('content-security-policy') ?? '';
   const scriptSrc = (policy) => /script-src ([^;]*)/.exec(policy)?.[1] ?? '';
 
-  it('puts a per-request nonce in script-src of a page response', () => {
+  // Before scripts/csp-hashes.mjs fills the built middleware (as in these tests and `next dev`), no page is known to
+  // be prerendered, so every page gets the nonce policy. test/page-csp.test.js covers the prerendered pages.
+  it('puts a per-request nonce and the two site scripts in script-src of a page response', () => {
     const res = middleware(new NextRequest(new URL('https://efolusi.com/en'), { headers: { cookie: 'lang=en' } }));
-    expect(scriptSrc(csp(res))).toMatch(
-      /^'self' 'nonce-[A-Za-z0-9+/=]{24}' https:\/\/static\.cloudflareinsights\.com https:\/\/challenges\.cloudflare\.com$/
+    const [, nonce, rest] = /^'self' 'nonce-([A-Za-z0-9+/=]{24})' (.*)$/.exec(scriptSrc(csp(res))) ?? [];
+    expect(nonce).toBeTruthy();
+    expect(rest).toBe(
+      "'sha256-uH/Matre5py61NwrMuUv1KqqE2Hu37mKHVcjBggk2E4=' 'sha256-iFobMsA0hqtpYFj4CWPARj1q8TFGcJDMjN1d3LVI4bU=' https://static.cloudflareinsights.com https://challenges.cloudflare.com"
     );
   });
 

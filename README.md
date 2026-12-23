@@ -215,8 +215,20 @@ Efolusi monorepo. If a surface here disagrees with that file, this surface is wr
 ## Deployment
 
 The site runs as the Cloudflare Worker `efolusi`, built with OpenNext, on the custom
-domains `efolusi.com` and `www.efolusi.com`. Every page is prerendered at build time and
-served from the Worker's static assets.
+domains `efolusi.com` and `www.efolusi.com`. Every page under `/en` and `/id` is prerendered
+at build time and served from the Worker's static assets, except contact and privacy, which
+read the Turnstile and newsletter settings per request; the 404 is rendered per request too.
+A page that reads a request header or cookie in its render stops being prerendered, and a
+render costs more CPU than the 10 ms per request of the Workers Free plan (Error 1102), so
+`test/prerender-guard.test.js` keeps `next/headers` out of the page render path.
+
+The page CSP (`middleware.ts`) names each inline script a page may run. A prerendered page
+lists the sha256 of each of its inline scripts: `scripts/csp-hashes.mjs` reads the built
+pages after `opennextjs-cloudflare build` and writes the hashes into the built middleware,
+and stops the deploy when a page was not prerendered. A page rendered per request gets a
+fresh nonce. After a deploy, `scripts/check-csp.mjs` reads every live page and fails when
+its CSP does not allow one of its inline scripts; run it against a local preview with
+`node scripts/check-csp.mjs http://localhost:8787`.
 
 Production deploys only from a `v*` tag on `main`. `.github/workflows/deploy.yml` runs on
 the tag push, or by hand on a tag, on a GitHub-hosted runner. It

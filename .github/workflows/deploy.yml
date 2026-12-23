@@ -41,6 +41,9 @@ jobs:
       - run: pnpm test
       # Build before any secret is on disk or in the environment.
       - run: pnpm exec opennextjs-cloudflare build
+      # The pages under /en and /id are prerendered; their CSP names each inline script by hash. This reads the built
+      # pages and writes the hashes into the built middleware, and stops the deploy when a page was not prerendered.
+      - run: node scripts/csp-hashes.mjs
       # The Worker's own secrets go up with the deploy. A missing required one stops
       # the deploy. TURNSTILE_SECRET_KEY is optional: it goes into the file only when
       # set, and a set secret turns the Turnstile check on (EF94). The upload is
@@ -83,5 +86,9 @@ jobs:
         env:
           RELEASE_SHA: ${{ github.sha }}
         run: node scripts/live-check.mjs
+      # Every page's CSP lets each of its inline scripts run (by hash, or by the nonce of a page rendered per request).
+      - name: Check that the CSP of every live page allows its inline scripts
+        timeout-minutes: 5
+        run: node scripts/check-csp.mjs https://efolusi.com
       - if: always()
         run: rm -f "$RUNNER_TEMP/worker-secrets.json"

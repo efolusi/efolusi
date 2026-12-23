@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { LOCALE_HEADER } from './app/_lib/locale-header.js';
+import { PAGE_SCRIPT_HASHES, STATIC_SCRIPT_HASHES } from './app/_lib/script-hashes.js';
 
 /**
  * The language gateway.
@@ -73,8 +74,15 @@ export function apexRedirectUrl(requestUrl: URL): URL | null {
 }
 
 /**
- * The page CSP, with a fresh nonce per request. Next reads the nonce from this
- * header on the request and puts it on its own scripts.
+ * The page CSP. script-src names the inline scripts a page may run in one of two ways:
+ *
+ * - A prerendered page (every page under /en and /id except the ones that read a setting per request) lists the
+ *   sha256 of each of its inline scripts, read from the built HTML after the build (app/_lib/script-hashes.js,
+ *   scripts/csp-hashes.mjs). The HTML is the same for every visitor, so nothing per request goes into it, and the
+ *   Worker serves it from the build without rendering.
+ * - Any other page (contact and privacy, which read the Turnstile and newsletter settings per request, the 404, and
+ *   every page under `next dev`) gets a fresh nonce per request. Next reads the nonce from this header on the
+ *   request and puts it on its own scripts; the site's two inline scripts are named by hash (STATIC_SCRIPT_HASHES).
  *
  * No 'strict-dynamic': with it, browsers ignore the host list, and Cloudflare
  * injects its beacon as a parser-inserted <script> without a nonce, so the
@@ -84,12 +92,13 @@ export function apexRedirectUrl(requestUrl: URL): URL | null {
  * challenges.cloudflare.com and runs the challenge in a frame from the same host,
  * so that host is in script-src and frame-src and nowhere else.
  */
-export function contentSecurityPolicy(nonce: string, dev = process.env.NODE_ENV === 'development'): string {
+export function contentSecurityPolicy(scripts: string[], dev = process.env.NODE_ENV === 'development'): string {
   const turnstile = 'https://challenges.cloudflare.com';
+  const inline = scripts.join(' ');
   // Next's dev tooling needs eval for source maps; production stays strict.
   const scriptSrc = dev
-    ? `'self' 'nonce-${nonce}' 'unsafe-eval' ${turnstile}`
-    : `'self' 'nonce-${nonce}' https://static.cloudflareinsights.com ${turnstile}`;
+    ? `'self' ${inline} 'unsafe-eval' ${turnstile}`
+    : `'self' ${inline} https://static.cloudflareinsights.com ${turnstile}`;
   return `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src ${turnstile}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`;
 }
 
@@ -106,10 +115,11 @@ function newNonce(): string {
   return btoa(String.fromCharCode(...bytes));
 }
 
-/** Request headers for the render: the nonce, the policy, and the locale when known. */
-function renderHeaders(source: Headers, nonce: string, policy: string, locale?: Locale): Headers {
+/** Request headers for the render: the nonce (none for a prerendered page), the policy, and the locale when known. */
+function renderHeaders(source: Headers, nonce: string | null, policy: string, locale?: Locale): Headers {
   const headers = locale ? withLocaleHeader(source, locale) : new Headers(source);
-  headers.set('x-nonce', nonce);
+  if (nonce) headers.set('x-nonce', nonce);
+  else headers.delete('x-nonce');
   headers.set('Content-Security-Policy', policy);
   return headers;
 }
@@ -118,31 +128,41 @@ function isLocale(value: string | undefined): value is Locale {
   return value === 'en' || value === 'id';
 }
 
+/** The policy of the page that renders at `path` (after any rewrite), and its nonce: none for a prerendered page. */
+export function pagePolicy(path: string): { nonce: string | null; policy: string } {
+  const hashes = Object.hasOwn(PAGE_SCRIPT_HASHES, path) ? PAGE_SCRIPT_HASHES[path] : null;
+  if (hashes) return { nonce: null, policy: contentSecurityPolicy(hashes) };
+  const nonce = newNonce();
+  return { nonce, policy: contentSecurityPolicy([`'nonce-${nonce}'`, ...STATIC_SCRIPT_HASHES]) };
+}
+
+/** The page at `path` (after any rewrite): its render gets the policy, nonce and locale on the request, the reader
+    gets the policy on the response. */
+function servePage(request: NextRequest, path: string, locale?: Locale, rewrite?: URL): NextResponse {
+  const { nonce, policy } = pagePolicy(path);
+  const init = { request: { headers: renderHeaders(request.headers, nonce, policy, locale) } };
+  const response = rewrite ? NextResponse.rewrite(rewrite, init) : NextResponse.next(init);
+  response.headers.set('Content-Security-Policy', policy);
+  return response;
+}
+
 export function middleware(request: NextRequest) {
   const apex = apexRedirectUrl(new URL(request.url));
   if (apex) return NextResponse.redirect(apex, 301);
-
-  const nonce = newNonce();
-  const policy = contentSecurityPolicy(nonce);
-  const withPolicy = (response: NextResponse) => {
-    response.headers.set('Content-Security-Policy', policy);
-    return response;
-  };
 
   const { pathname } = request.nextUrl;
 
   // The exact metadata routes (app/robots.js, app/sitemap.js, app/llms.txt) and every file in public/ take no locale.
   // Any other dotted path (/nope.php) has no file and falls through to the branded 404 below.
   if (/^\/(robots\.txt|sitemap\.xml|llms\.txt)$/.test(pathname) || publicFiles().has(pathname)) {
-    return withPolicy(NextResponse.next({ request: { headers: renderHeaders(request.headers, nonce, policy) } }));
+    return servePage(request, pathname);
   }
 
   // Remember the language the reader is actually in, including a manual switch.
   const onLocalePath = /^\/(en|id)(\/|$)/.exec(pathname);
   if (onLocalePath) {
     const current = onLocalePath[1] as Locale;
-    const next = { request: { headers: renderHeaders(request.headers, nonce, policy, current) } };
-    const response = withPolicy(NextResponse.next(next));
+    const response = servePage(request, pathname, current);
     if (request.cookies.get(COOKIE)?.value !== current) {
       response.cookies.set(COOKIE, current, {
         maxAge: COOKIE_MAX_AGE,
@@ -165,11 +185,7 @@ export function middleware(request: NextRequest) {
     // Same origin, path set on a copy: the Worker serves the rewrite itself.
     const target = request.nextUrl.clone();
     target.pathname = `/${locale}${pathname}`;
-    return withPolicy(
-      NextResponse.rewrite(target, {
-        request: { headers: renderHeaders(request.headers, nonce, policy, locale) },
-      }),
-    );
+    return servePage(request, target.pathname, locale, target);
   }
 
   const url = languageRedirectUrl(request.nextUrl, process.env.EFOLUSI_EXTERNAL_ORIGIN);

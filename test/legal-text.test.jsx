@@ -7,8 +7,7 @@ import { parseInline } from '../app/lib/legal-inline.js';
 import { withNewsletter } from '../app/lib/legal-newsletter.js';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/en/terms' }));
-// SitePage reads the request headers (the nonce); outside a request it is the header, <main id="main"> and footer.
-vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
+// SitePage is drawn as its header, <main id="main"> and footer; its stylesheet and entrance script are not under test.
 vi.mock('../app/components/SitePage.jsx', () => ({ default: ({ children }) => <main id="main">{children}</main> }));
 const { default: LegalDocument, LEGAL } = await import('../app/components/LegalDocument.jsx');
 
