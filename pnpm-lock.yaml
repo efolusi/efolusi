@@ -8,7 +8,6 @@ overrides:
   postcss: ^8.5.23
   nanoid: ^3.3.18
   source-map-js: ^1.2.2
-  es-toolkit: ^1.53.1
   ws: ^8.23.0
   terser: ^5.51.3
   semver: ^7.8.6
@@ -18,8 +17,8 @@ importers:
   .:
     dependencies:
       '@efolusi/meridian':
-        specifier: 2.16.0
-        version: 2.16.0(react-dom@18.3.1(react@18.3.1))(react-is@19.2.8)(react@18.3.1)(redux@5.0.1)
+        specifier: 2.18.0
+        version: 2.18.0(react-dom@18.3.1(react@18.3.1))(react-is@19.2.8)(react@18.3.1)(redux@5.0.1)
       '@opennextjs/cloudflare':
         specifier: 1.20.19
         version: 1.20.19(next@15.5.29(@types/node@18.19.130)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(wrangler@4.164.0(@types/node@18.19.130))
@@ -380,8 +379,8 @@ packages:
   '@dotenvx/tooling@1.0.6':
     resolution: {integrity: sha512-d1AhKqlprzjR7+/7YTYbf9lTjeIUxr2WN+gYL5jf9O25wymlVWzuwOujq9IWJOt33sGWcLjr1eswSOmqm4SRMg==}
 
-  '@efolusi/meridian@2.16.0':
-    resolution: {integrity: sha512-Zy7FgF63TFkr0KETkJYwjx4MkV0ixA8z+NXra4Qi40oqqBuqp+0h7RdnfzNFM0aZnTzpOqXM/kTIeMQF+yxeVA==}
+  '@efolusi/meridian@2.18.0':
+    resolution: {integrity: sha512-jS3ouZK5oMxAtTw7h/jBONYWL2DzLBvXnM6eynOTJ5lIZOzg4bJ06+ela4iBdUUpgXEQOLqddm+qccPfgxv+YA==}
     peerDependencies:
       react: '>=18'
       react-dom: '>=18'
@@ -3156,8 +3155,9 @@ snapshots:
 
   '@dotenvx/tooling@1.0.6': {}
 
-  '@efolusi/meridian@2.16.0(react-dom@18.3.1(react@18.3.1))(react-is@19.2.8)(react@18.3.1)(redux@5.0.1)':
+  '@efolusi/meridian@2.18.0(react-dom@18.3.1(react@18.3.1))(react-is@19.2.8)(react@18.3.1)(redux@5.0.1)':
     dependencies:
+      es-toolkit: 1.54.0
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
       recharts: 3.10.1(react-dom@18.3.1(react@18.3.1))(react-is@19.2.8)(react@18.3.1)(redux@5.0.1)

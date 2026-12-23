@@ -5,8 +5,6 @@ overrides:
   # GHSA-2v37-7h3g-55p8 clears at nanoid 3.3.18 (via postcss); GHSA-68fv-2mgg-jv7q at source-map-js 1.2.2.
   nanoid: ^3.3.18
   source-map-js: ^1.2.2
-  # GHSA-mc5p-3gj7-h877 (es-toolkit compat template, via @efolusi/meridian > recharts) clears at 1.53.1.
-  es-toolkit: ^1.53.1
   # GHSA-37g9-w4hg-h9qr (via wrangler > miniflare) clears at ws 8.23.0; GHSA-6jpm-p5cq-9q44 (via @opennextjs/aws > @node-minify/terser) at terser 5.51.3.
   ws: ^8.23.0
   terser: ^5.51.3
@@ -17,4 +15,4 @@ allowBuilds:
   sharp: true
   workerd: true
 minimumReleaseAgeExclude:
-  - '@efolusi/meridian@2.16.0'
+  - '@efolusi/meridian@2.18.0'
