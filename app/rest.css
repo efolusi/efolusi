@@ -38,7 +38,6 @@
 .toc-m summary svg{width:18px;height:18px;color:var(--accent-edge)}
 .toc-m summary svg:last-child{margin-left:auto;width:20px;height:20px;color:var(--text-muted);transition:transform var(--dur-base) var(--ease-enter)}
 .toc-m[open] summary svg:last-child{transform:rotate(180deg)}
-.toc-m summary:focus-visible{outline:2px solid var(--focus-ring-color);outline-offset:2px}
 .toc-m nav{padding:8px;border-top:1px solid var(--border-default);max-height:60vh;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
 .toc-m .toc-list a{min-height:44px}
 .toc-m .toc-sub a{min-height:40px}
@@ -55,7 +54,6 @@
 .legal-h3{font:600 var(--text-2xl)/1.3 var(--font-display);letter-spacing:-.01em;margin:40px 0 12px}
 .legal-body p + .legal-h3,.legal-body ul + .legal-h3{margin-top:40px}
 .legal-table{margin-top:24px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
-.legal-table:focus-visible{outline:2px solid var(--focus-ring-color);outline-offset:2px}
 .legal-table .table{min-width:520px}
 .legal-table .table th,.legal-table .table td{font-size:var(--text-md);line-height:1.5}
 .legal-table .table tbody th{font-weight:600}

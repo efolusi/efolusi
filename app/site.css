@@ -1,4 +1,4 @@
-/* efolusi.com, the five redesigned pages (home, products, about, security, contact), on Meridian 2.16.0 tokens.
+/* efolusi.com, the five redesigned pages (home, products, about, security, contact), on Meridian 2.18.0 tokens.
    The header, footer, buttons and links are in chrome.css, which every page loads.
    Grid: 1200px container, 12 columns of 78px, 24px gutters (120px margins at 1440). Phone: 16px margins, one column.
    Rhythm: multiples of 8px (4px only inside small controls). Type: the Meridian scale (--text-*), unitless line heights.
@@ -59,7 +59,6 @@ img{display:block;max-width:100%}
 .t-label{font-size:var(--text-sm);line-height:1.4;font-weight:600;color:var(--text-muted)}
 .t-code{font:var(--text-md)/1.6 var(--font-mono)}
 
-.btn:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--focus-ring-color);outline-offset:2px}
 .actions{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 
 /* badges and chips */
