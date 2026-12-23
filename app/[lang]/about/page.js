@@ -1,18 +1,18 @@
-import { LOCALES } from '../../dictionaries/site.mjs';
 import { pageMetadata } from '../../lib/page-meta.js';
 import AnimFrame from '../../components/AnimFrame.jsx';
 import SitePage from '../../components/SitePage.jsx';
 import { ArtFrame, Close, Icon, PageHero, PauseIcons, Ready, Soon, ext, to } from '../../components/SiteParts.jsx';
+import { siteCopy } from '../../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const d = LOCALES[lang].about;
+  const d = siteCopy(lang).about;
   return pageMetadata(lang, '/about', d.title, d.desc);
 }
 
 export default async function AboutPage({ params }) {
   const { lang } = await params;
-  const t = LOCALES[lang];
+  const t = siteCopy(lang);
   const d = t.about;
 
   return (

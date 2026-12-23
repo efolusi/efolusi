@@ -136,16 +136,20 @@ describe('the deploy workflow runs it after the deploy', () => {
   const steps = deploy.split(/\n(?= {6}- )/);
   const at = (pattern) => steps.findIndex((step) => pattern.test(step));
 
-  it('has a live-check step right after the deploy step, then the CSP check, before the cleanup that always runs', () => {
+  it('has a live-check step right after the deploy step, then the CSP and forms checks, the rollback, and the cleanup that always runs', () => {
     const deployStep = at(/opennextjs-cloudflare deploy/);
     const check = at(/node scripts\/live-check\.mjs/);
     const csp = at(/node scripts\/check-csp\.mjs https:\/\/efolusi\.com/);
+    const forms = at(/node scripts\/check-forms\.mjs https:\/\/efolusi\.com/);
+    const rollback = at(/wrangler rollback/);
     const cleanup = at(/rm -f "\$RUNNER_TEMP\/worker-secrets\.json"/);
     expect(deployStep).toBeGreaterThan(-1);
     expect(check).toBe(deployStep + 1);
     expect(csp).toBe(check + 1);
-    expect(steps[csp]).not.toMatch(/secrets\./);
-    expect(cleanup).toBe(csp + 1);
+    expect(forms).toBe(csp + 1);
+    for (const step of [csp, forms]) expect(steps[step]).not.toMatch(/secrets\./);
+    expect(rollback).toBe(forms + 1);
+    expect(cleanup).toBe(rollback + 1);
     expect(steps[cleanup]).toMatch(/if: always\(\)/);
   });
 

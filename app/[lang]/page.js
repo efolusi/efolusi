@@ -1,19 +1,20 @@
-import { LOCALES, PRODUCTS, TOKEN } from '../dictionaries/site.mjs';
+import { PRODUCTS, TOKEN } from '../dictionaries/site.mjs';
 import { pageMetadata } from '../lib/page-meta.js';
 import CopyButton from '../components/CopyButton.jsx';
 import SitePage from '../components/SitePage.jsx';
 import WordHighlight from '../components/WordHighlight.jsx';
 import { ArtFrame, Blocks, Chain, Close, Icon, ProductCard, ProductRow, SecurityTxt, Soon, TierRow, to } from '../components/SiteParts.jsx';
+import { siteCopy } from '../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const h = LOCALES[lang].home;
+  const h = siteCopy(lang).home;
   return pageMetadata(lang, '', h.title, h.desc);
 }
 
 export default async function HomePage({ params }) {
   const { lang } = await params;
-  const t = LOCALES[lang];
+  const t = siteCopy(lang);
   const h = t.home;
   const more = PRODUCTS.filter((p) => !['security', 'content'].includes(p.group));
 

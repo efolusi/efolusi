@@ -39,11 +39,48 @@ jobs:
       - run: npm install -g pnpm@11.24.0
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+      # Contact and privacy are prerendered, so the two public answers they show (the Turnstile site key or none, the
+      # newsletter open or closed) are fixed at build time. This works them out with the functions the routes read, over
+      # the vars of wrangler.jsonc and the secrets the Worker gets, and hands only the two answers to the build step.
+      # The secrets are in this step's environment only; it runs repository code and no package.
+      - name: Work out the public page settings
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}
+          BREVO_NEWSLETTER_LIST_ID: ${{ secrets.BREVO_NEWSLETTER_LIST_ID }}
+          BREVO_NEWSLETTER_TEMPLATE_ID_ID: ${{ secrets.BREVO_NEWSLETTER_TEMPLATE_ID_ID }}
+          BREVO_NEWSLETTER_TEMPLATE_ID_EN: ${{ secrets.BREVO_NEWSLETTER_TEMPLATE_ID_EN }}
+          BREVO_NEWSLETTER_REDIRECT_URL: ${{ secrets.BREVO_NEWSLETTER_REDIRECT_URL }}
+        run: node scripts/page-settings.mjs >> "$GITHUB_ENV"
       # Build before any secret is on disk or in the environment.
       - run: pnpm exec opennextjs-cloudflare build
-      # The pages under /en and /id are prerendered; their CSP names each inline script by hash. This reads the built
-      # pages and writes the hashes into the built middleware, and stops the deploy when a page was not prerendered.
+      # Every page under /en and /id, the 404s among them, is prerendered; its CSP names each inline script by hash. This
+      # reads the built pages and writes the hashes into the built middleware, and stops the deploy when a page was not
+      # prerendered.
       - run: node scripts/csp-hashes.mjs
+      # Before any traffic moves: serve the build on this runner (wrangler dev, no secret, nothing sent to Cloudflare) and
+      # check that every page's CSP allows each of its inline scripts and that every page and 404 answers its status.
+      - name: Check the CSP of the build before it goes live
+        timeout-minutes: 5
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          setsid pnpm exec opennextjs-cloudflare preview --port 8787 --ip 127.0.0.1 > "$RUNNER_TEMP/preview.log" 2>&1 &
+          preview=$!
+          for _ in $(seq 90); do curl -fsS -o /dev/null http://127.0.0.1:8787/robots.txt && break; sleep 2; done
+          status=0
+          node scripts/check-csp.mjs http://127.0.0.1:8787 || status=$?
+          kill -- "-$preview" || true
+          [ "$status" -eq 0 ] || { tail -n 40 "$RUNNER_TEMP/preview.log"; exit "$status"; }
+      # The version that serves now: if a check after the deploy fails, the job moves all traffic back to it.
+      - name: Note the version that serves now
+        id: before
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          pnpm exec wrangler deployments status --json > "$RUNNER_TEMP/deployment.json"
+          node scripts/rollback-target.mjs "$RUNNER_TEMP/deployment.json" >> "$GITHUB_OUTPUT"
       # The Worker's own secrets go up with the deploy. A missing required one stops
       # the deploy. TURNSTILE_SECRET_KEY is optional: it goes into the file only when
       # set, and a set secret turns the Turnstile check on (EF94). The upload is
@@ -74,7 +111,8 @@ jobs:
             const out = Object.fromEntries([...names, ...present].map((n) => [n, process.env[n]]));
             require("fs").writeFileSync(process.argv[1], JSON.stringify(out), { mode: 0o600 });
           ' "$RUNNER_TEMP/worker-secrets.json"
-      - run: pnpm exec opennextjs-cloudflare deploy --secrets-file "$RUNNER_TEMP/worker-secrets.json"
+      - id: deploy
+        run: pnpm exec opennextjs-cloudflare deploy --secrets-file "$RUNNER_TEMP/worker-secrets.json"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
@@ -90,5 +128,18 @@ jobs:
       - name: Check that the CSP of every live page allows its inline scripts
         timeout-minutes: 5
         run: node scripts/check-csp.mjs https://efolusi.com
+      # The prerendered contact page and the form routes agree (a Worker secret the deploy did not have would part them).
+      - name: Check that the live contact page and its form routes agree
+        timeout-minutes: 5
+        run: node scripts/check-forms.mjs https://efolusi.com
+      # A check after the deploy failed: move all traffic back to the version that served before, so no page stays live
+      # with blocked scripts or a broken form. The job still fails, and the release is fixed and tagged again.
+      - name: Roll back to the version that served before
+        if: failure() && steps.deploy.outcome == 'success'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIOUS_VERSION: ${{ steps.before.outputs.version }}
+        run: pnpm exec wrangler rollback "$PREVIOUS_VERSION" --message "A check after the deploy of $GITHUB_REF_NAME failed"
       - if: always()
         run: rm -f "$RUNNER_TEMP/worker-secrets.json"

@@ -1,12 +1,13 @@
-import { LOCALES, PRODUCTS } from '../../dictionaries/site.mjs';
+import { PRODUCTS } from '../../dictionaries/site.mjs';
 import { pageMetadata } from '../../lib/page-meta.js';
 import AnimFrame from '../../components/AnimFrame.jsx';
 import SitePage from '../../components/SitePage.jsx';
 import { Close, Icon, Mark, PauseIcons, ProductCard, TierRow, ext, to } from '../../components/SiteParts.jsx';
+import { siteCopy } from '../../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const d = LOCALES[lang].products;
+  const d = siteCopy(lang).products;
   return pageMetadata(lang, '/products', d.title, d.desc);
 }
 
@@ -40,7 +41,7 @@ function Group({ t, lang, g, sunken }) {
 
 export default async function ProductsPage({ params }) {
   const { lang } = await params;
-  const t = LOCALES[lang];
+  const t = siteCopy(lang);
   const d = t.products;
   const plat = [d.platAccount, d.platPay];
 

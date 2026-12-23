@@ -8,11 +8,11 @@ import nextConfig from './next.config.mjs';
 
 import { NextRequest } from 'next/server';
 
-import { apexRedirectUrl, languageRedirectUrl, middleware, withLocaleHeader } from './middleware';
-import { LOCALE_HEADER } from './app/_lib/locale-header.js';
+import { apexRedirectUrl, languageRedirectUrl, middleware } from './middleware';
 
-// next.config.mjs lists public/ at build time and hands the list to middleware through env.
+// next.config.mjs lists public/ and the pages at build time and hands both lists to middleware through env.
 process.env.EFOLUSI_PUBLIC_FILES = nextConfig.env.EFOLUSI_PUBLIC_FILES;
+process.env.EFOLUSI_PAGE_PATHS = nextConfig.env.EFOLUSI_PAGE_PATHS;
 
 describe('www to apex redirect', () => {
   it('moves a www page to the apex, keeping path and query', () => {
@@ -105,9 +105,52 @@ describe('language redirect external origin', () => {
 describe('unknown-path rewrite', () => {
   const run = (path) => middleware(new NextRequest(`https://efolusi.com${path}`, { headers: { 'cf-ipcountry': 'ID' } }));
 
-  it('renders the 404 page of the reader\'s language on the same origin, keeping the query', () => {
-    const target = run('/nope?q=1&b=2').headers.get('x-middleware-rewrite');
-    expect(target).toBe('https://efolusi.com/id/nope?q=1&b=2');
+  it('renders the 404 page of the reader\'s language on the same origin, with status 404, keeping the query', () => {
+    const res = run('/nope?q=1&b=2');
+    expect(res.headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/id/not-found?q=1&b=2');
+    expect(res.status).toBe(404);
+  });
+
+  it('takes the language from the path, then the cookie, then the country', () => {
+    const at = (path, headers = {}) => middleware(new NextRequest(`https://efolusi.com${path}`, { headers }));
+    expect(at('/en/nope', { 'cf-ipcountry': 'ID', cookie: 'lang=id' }).headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/en/not-found');
+    expect(at('/id/nope/deeper').headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/id/not-found');
+    expect(at('/nope', { 'cf-ipcountry': 'ID', cookie: 'lang=en' }).headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/en/not-found');
+    expect(at('/nope', { 'cf-ipcountry': 'US' }).headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/en/not-found');
+    for (const path of ['/en/nope', '/id/nope/deeper', '/nope']) expect(at(path).status, path).toBe(404);
+  });
+
+  it('remembers the language of a 404 under /en or /id, as on any page there', () => {
+    const res = run('/id/nope');
+    expect(res.status).toBe(404);
+    expect(res.headers.get('set-cookie')).toMatch(/^lang=id/);
+  });
+
+  it('gives the 404 page itself the 404 status', () => {
+    for (const lang of ['en', 'id']) {
+      const res = run(`/${lang}/not-found`);
+      expect(res.status).toBe(404);
+      expect(res.headers.get('x-middleware-rewrite')).toBe(`https://efolusi.com/${lang}/not-found`);
+    }
+  });
+
+  it('serves every page of both languages as itself, and a page path without a language in the reader\'s language', () => {
+    for (const path of JSON.parse(nextConfig.env.EFOLUSI_PAGE_PATHS).filter((p) => p !== '/not-found')) {
+      for (const lang of ['en', 'id']) {
+        const res = run(`/${lang}${path}`);
+        expect(res.status, `/${lang}${path}`).toBe(200);
+        expect(res.headers.get('x-middleware-rewrite'), `/${lang}${path}`).toBeNull();
+      }
+      if (path) expect(run(path).headers.get('x-middleware-rewrite'), path).toBe(`https://efolusi.com/id${path}`);
+    }
+  });
+
+  it('sends a path that only starts like a language (/en.rsc, /enx) to the 404', () => {
+    for (const path of ['/en.rsc', '/id.rsc', '/en.html', '/enx', '/en%2Fabout']) {
+      const res = run(path);
+      expect(res.status, path).toBe(404);
+      expect(res.headers.get('x-middleware-rewrite'), path).toBe('https://efolusi.com/id/not-found');
+    }
   });
 
   it('never rewrites to another host', () => {
@@ -130,21 +173,8 @@ describe('the lang cookie and shared caches', () => {
   });
 });
 
-describe('locale header for the global 404', () => {
-  it('tells the render which locale it is in and keeps the other headers', () => {
-    const headers = withLocaleHeader(new Headers({ accept: 'text/html' }), 'id');
-    expect(headers.get(LOCALE_HEADER)).toBe('id');
-    expect(headers.get('accept')).toBe('text/html');
-  });
-
-  it('overwrites a value the client sent', () => {
-    const headers = withLocaleHeader(new Headers({ [LOCALE_HEADER]: 'xx' }), 'en');
-    expect(headers.get(LOCALE_HEADER)).toBe('en');
-  });
-});
-
 describe('no shared cache for pages', () => {
-  it('next.config.mjs gives no page a shared-cache header (each page carries its own nonce)', async () => {
+  it('next.config.mjs gives no page a shared-cache header (middleware sets it per page)', async () => {
     const { default: config } = await import('./next.config.mjs');
     const rules = (await config.headers()).filter((rule) => rule.headers.some((h) => h.key === 'Cache-Control'));
     expect(rules).toEqual([]);
@@ -186,9 +216,9 @@ describe('content security policy', () => {
   it('sends an unknown dotted path to the branded 404 in the reader language', () => {
     const res = middleware(new NextRequest(new URL('https://efolusi.com/nope.php')));
     expect(csp(res)).toContain("'nonce-");
-    expect(res.headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/en/nope.php');
+    expect(res.headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/en/not-found');
     const id = middleware(new NextRequest(new URL('https://efolusi.com/nope.php'), { headers: { cookie: 'lang=id' } }));
-    expect(id.headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/id/nope.php');
+    expect(id.headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/id/not-found');
   });
 
   it('leaves the metadata routes without a locale rewrite', () => {
@@ -202,7 +232,7 @@ describe('content security policy', () => {
   it('gives look-alikes of the metadata routes the branded 404', () => {
     for (const path of ['/sitemap.php', '/robots-x', '/favicon.evil', '/llms.txt.bak']) {
       const res = middleware(new NextRequest(new URL(`https://efolusi.com${path}`)));
-      expect(res.headers.get('x-middleware-rewrite'), path).toBe(`https://efolusi.com/en${path}`);
+      expect(res.headers.get('x-middleware-rewrite'), path).toBe('https://efolusi.com/en/not-found');
     }
   });
 
@@ -258,10 +288,10 @@ describe('content security policy', () => {
     }
     for (const path of files.filter((p) => !served.includes(p))) {
       const res = middleware(new NextRequest(new URL(`https://efolusi.com${path}`)));
-      expect(res.headers.get('x-middleware-rewrite'), path).toBe(`https://efolusi.com/en${path}`);
+      expect(res.headers.get('x-middleware-rewrite'), path).toBe('https://efolusi.com/en/not-found');
     }
     const missing = middleware(new NextRequest(new URL('https://efolusi.com/efolusi/missing.php')));
-    expect(missing.headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/en/efolusi/missing.php');
+    expect(missing.headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/en/not-found');
   });
 
   it('lets the Turnstile script and frame load from challenges.cloudflare.com, and nothing else widens', () => {

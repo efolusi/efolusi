@@ -1,10 +1,10 @@
-import { LOCALES } from '../../../dictionaries/site.mjs';
 import { getDictionary } from '../../../dictionaries/config.js';
 import { pageMetadata } from '../../../lib/page-meta.js';
 import SitePage from '../../../components/SitePage.jsx';
 // After SitePage, so rest.css comes after site.css and wins where both set a value.
 import '../../../rest.css';
 import { ArtFrame, Icon, plainHead } from '../../../components/SiteParts.jsx';
+import { siteCopy } from '../../../lib/site-copy.js';
 
 /* Where the link in the newsletter confirmation mail ends. The address the mail service redirects to is the
    BREVO_NEWSLETTER_REDIRECT_URL setting; it is not listed in the sitemap and crawlers are told to stay out. */
@@ -16,7 +16,7 @@ export async function generateMetadata({ params }) {
 
 export default async function NewsletterConfirmedPage({ params }) {
   const { lang } = await params;
-  const t = LOCALES[lang];
+  const t = siteCopy(lang);
   const d = getDictionary(lang).newsletterConfirmed;
 
   return (

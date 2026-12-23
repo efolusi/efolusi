@@ -23,6 +23,26 @@ export const PRODUCTS = [
   { id: 'studio', name: 'Studio', mark: null, group: 'blocks', href: null, icon: 'layout-dashboard' },
 ];
 
+/* What the newest GitHub release of each command line carries to check it by, read from its release assets and the
+   repository's attestations on 2026-12-23. Every one has a checksum file and a build attestation (SLSA provenance,
+   made by its release workflow). `signed`: a signature over the checksums (checksums.txt.sig). The release lines on
+   home and security name the signed ones from this list; test/release-checks.test.js names the releases read. */
+export const RELEASE_CHECKS = {
+  komando: { signed: true },
+  cops: { signed: false },
+  zoyya: { signed: false },
+  trady: { signed: false },
+  kongkow: { signed: true },
+  toolips: { signed: true },
+  cuwan: { signed: true },
+};
+
+/** The names of the products that sign their checksums, as a list in `lang` ("A, B and C" / "A, B, dan C"). */
+export function signedProducts(lang) {
+  const names = PRODUCTS.filter((p) => RELEASE_CHECKS[p.id]?.signed).map((p) => p.name);
+  return new Intl.ListFormat(lang === 'id' ? 'id' : 'en-GB', { type: 'conjunction' }).format(names);
+}
+
 const en = {
   lang: 'en', other: 'id', otherLabel: 'ID', otherName: 'Bahasa Indonesia',
   soon: 'Coming soon', free: 'Free', skip: 'Skip to main content', menu: 'Menu', theme: 'Switch between light and dark',
@@ -66,7 +86,7 @@ const en = {
     title: 'Efolusi · Software that runs on your own machine',
     desc: 'Efolusi makes two lines of products, security and operations, and content, plus the design systems behind them. The command lines are open source and free.',
     h1: 'Tools for servers, security and content, on your own machine.',
-    lead: 'Efolusi builds two product lines and the design systems behind them. Every command line is open source and free; the paid apps and cloud run on one Efolusi account.',
+    lead: 'Every tool we build makes heavy work light. Efolusi builds two product lines and the design systems behind them, and every command line is open source and free.',
     facts: [['package', '13 products'], ['code', 'Open-source command lines'], ['globe', 'Made in Indonesia']],
     cta: 'See all products', cta2: 'How we keep it safe',
     art: { sec: 'Security and operations', machine: 'Your machine: you and your AI agent', account: 'Efolusi account and Efolusi Pay', content: 'Content', alt: 'Isometric drawing: on one slab, the security and operations products, your laptop with an AI agent beside it, the Efolusi account with Efolusi Pay, and the content products, each joined to the next by a path.' },
@@ -100,7 +120,7 @@ const en = {
     trustLead: 'How we handle flaws, releases and your data. The security page has the details.',
     trust: [
       ['mail', 'Reports to security@efolusi.com', 'Write to security@efolusi.com. We aim to answer within 72 hours and never discuss a flaw in public before it is fixed.'],
-      ['package', 'Release files on GitHub', 'Releases are published on GitHub with checksums; cops, Toolips and Cuwan also sign theirs.'],
+      ['package', 'Release files on GitHub', `Releases are published on GitHub with checksums and a build attestation; ${signedProducts('en')} also sign their checksums.`],
       ['hard-drive', 'Your data on your own computer', 'The command lines keep your files and keys on your own computer. Usage data stays off unless you turn it on.'],
     ],
     trustLink: 'Read how we work on security', txtTitle: 'security.txt on efolusi.com',
@@ -121,9 +141,9 @@ const en = {
     priceLead: 'Every command line is free and open source. Paid apps and cloud add a window and a server around the same core.',
   },
   about: {
-    title: 'About · Efolusi', desc: 'PT Efolusi Dunia Teknologi is a small, self-funded software company in Indonesia that runs the products it builds.',
+    title: 'About · Efolusi', desc: 'PT Efolusi Dunia Teknologi is a software company in Indonesia that builds and runs its own products.',
     crumb: 'About', h1: 'A software company from Indonesia that runs what it builds',
-    lead: 'PT Efolusi Dunia Teknologi is small and self-funded. We build products we need ourselves, publish the command lines as open source, and keep every product running.',
+    lead: 'PT Efolusi Dunia Teknologi builds and runs its own products. Every tool we build makes heavy work light. We publish the command lines as open source and keep every product running.',
     art: { team: 'Our team in Indonesia', open: 'Open source on GitHub', run: 'Products we run ourselves', alt: 'Isometric drawing: two laptops send their work along paths to one shared repository on GitHub, and a path leads from it to a shelf with the marks of Komando, Kongkow and cops.' },
     goalH: 'The goal: premium features that run on your own machine',
     goalLead: 'Many of the best tools on the internet run on someone else\u2019s server. We build them to run on yours, for people and for the AI agents that work with them.',
@@ -148,7 +168,7 @@ const en = {
     reportH: 'Report a flaw in private',
     steps: [['mail', 'Write to security@efolusi.com', 'Describe the flaw and how to see it. Please do not open a public issue.'], ['clock', 'We answer within 72 hours', 'We aim to confirm within 72 hours that we have your report.'], ['shield-check', 'We fix it, then say so', 'The release notes say a security fix shipped, without the way in. Findings stay in private repositories.']],
     buildH: 'How we build',
-    build: [['lock', 'Secrets stay encrypted', 'Komando keeps passwords and keys in an encrypted vault that an AI agent never sees.'], ['key-round', 'Ready for quantum computers', 'Our rule: key exchange and signatures use hybrid post-quantum methods (ML-KEM with X25519, ML-DSA) wherever the platform supports them.'], ['eye-off', 'Usage data is opt-in', 'Off by default, asked once in a terminal, never sent from agents or CI, and never with your IP address.'], ['globe', 'No trackers on our sites', 'Our websites use Cloudflare Web Analytics only: no cookies and no tracking of you from one site to another.'], ['package', 'Release files you can verify', 'Releases come from GitHub with checksums. cops adds attestations; Toolips and Cuwan sign their releases.'], ['users', 'A second reader on every change', 'Every pull request is read by a reviewer who did not write it before it merges.']],
+    build: [['lock', 'Secrets stay encrypted', 'Komando keeps passwords and keys in an encrypted vault that an AI agent never sees.'], ['key-round', 'Ready for quantum computers', 'Our rule: key exchange and signatures use hybrid post-quantum methods (ML-KEM with X25519, ML-DSA) wherever the platform supports them.'], ['eye-off', 'Usage data is opt-in', 'Off by default, asked once in a terminal, never sent from agents or CI, and never with your IP address.'], ['globe', 'No trackers on our sites', 'Our websites use Cloudflare Web Analytics only: no cookies and no tracking of you from one site to another.'], ['package', 'Release files you can verify', `Releases come from GitHub with checksums and a build attestation. ${signedProducts('en')} also sign their checksums.`], ['users', 'A second reader on every change', 'Every pull request is read by a reviewer who did not write it before it merges.']],
     payH: 'Efolusi Pay security', payLead: 'Efolusi Pay has its own controls, sub-processor list, agreements and policies.',
     pay: [['shield', 'Security and trust', 'Controls and sub-processors', `${LIVE}/en/trust`], ['file-text', 'Data processing agreement', 'For business customers', `${LIVE}/en/dpa`], ['activity', 'Service level agreement', 'What we commit to', `${LIVE}/en/sla`], ['circle-alert', 'Acceptable use policy', 'What Efolusi Pay may not be used for', `${LIVE}/en/aup`], ['file', 'Cookie policy', 'Which cookies Efolusi Pay uses', `${LIVE}/en/cookie`]],
     statusH: 'Status of our services', statusLead: 'Every public service of Efolusi and its address. The status page checks them around the clock.', statusCta: 'Open the status page',
@@ -238,7 +258,7 @@ const id = {
     title: 'Efolusi · Software yang berjalan di komputer Anda sendiri',
     desc: 'Efolusi membuat dua lini produk, keamanan dan operasi serta konten, beserta design system di baliknya. Command line-nya open source dan gratis.',
     h1: 'Alat untuk server, keamanan, dan konten, di komputer Anda sendiri.',
-    lead: 'Efolusi membangun dua lini produk dan design system di baliknya. Setiap command line open source dan gratis; aplikasi dan cloud berbayar memakai satu akun Efolusi.',
+    lead: 'Setiap alat buatan kami membuat pekerjaan berat menjadi ringan. Efolusi membangun dua lini produk dan design system di baliknya, dan setiap command line open source dan gratis.',
     facts: [['package', '13 produk'], ['code', 'Command line open source'], ['globe', 'Dibuat di Indonesia']],
     cta: 'Lihat semua produk', cta2: 'Cara kami menjaga keamanan',
     art: { sec: 'Keamanan dan operasi', machine: 'Komputer Anda: Anda dan agen AI', account: 'Akun Efolusi dan Efolusi Pay', content: 'Konten', alt: 'Gambar isometrik: di satu alas, produk keamanan dan operasi, laptop Anda dengan agen AI di sebelahnya, akun Efolusi dengan Efolusi Pay, dan produk konten, masing-masing tersambung ke yang berikutnya oleh satu jalur.' },
@@ -272,7 +292,7 @@ const id = {
     trustLead: 'Cara kami menangani celah, rilis, dan data Anda. Rinciannya ada di halaman keamanan.',
     trust: [
       ['mail', 'Laporan ke security@efolusi.com', 'Tulis ke security@efolusi.com. Kami berusaha menjawab dalam 72 jam dan tidak membahas celah di depan umum sebelum diperbaiki.'],
-      ['package', 'File rilis di GitHub', 'Rilis terbit di GitHub dengan checksum; cops, Toolips, dan Cuwan juga menandatangani rilisnya.'],
+      ['package', 'File rilis di GitHub', `Rilis terbit di GitHub dengan checksum dan atestasi build; ${signedProducts('id')} juga menandatangani checksum-nya.`],
       ['hard-drive', 'Data Anda di komputer sendiri', 'Command line menyimpan file dan kunci Anda di komputer sendiri. Data pemakaian mati kecuali Anda menyalakannya.'],
     ],
     trustLink: 'Baca cara kami bekerja soal keamanan', txtTitle: 'security.txt di efolusi.com',
@@ -293,9 +313,9 @@ const id = {
     priceLead: 'Setiap command line gratis dan open source. Aplikasi dan cloud berbayar menambahkan jendela dan server di sekitar inti yang sama.',
   },
   about: {
-    title: 'Tentang · Efolusi', desc: 'PT Efolusi Dunia Teknologi adalah perusahaan software kecil yang didanai sendiri di Indonesia dan menjalankan produk yang dibangunnya.',
+    title: 'Tentang · Efolusi', desc: 'PT Efolusi Dunia Teknologi adalah perusahaan software di Indonesia yang membangun dan menjalankan produknya sendiri.',
     crumb: 'Tentang', h1: 'Perusahaan software dari Indonesia yang menjalankan buatannya sendiri',
-    lead: 'PT Efolusi Dunia Teknologi kecil dan didanai sendiri. Kami membangun produk yang kami butuhkan, menerbitkan command line-nya sebagai open source, dan menjaga setiap produk tetap berjalan.',
+    lead: 'PT Efolusi Dunia Teknologi membangun dan menjalankan produknya sendiri. Setiap alat buatan kami membuat pekerjaan berat menjadi ringan. Command line-nya kami terbitkan sebagai open source, dan kami menjaga setiap produk tetap berjalan.',
     art: { team: 'Tim kami di Indonesia', open: 'Open source di GitHub', run: 'Produk yang kami jalankan sendiri', alt: 'Gambar isometrik: dua laptop mengirim pekerjaannya lewat jalur ke satu repositori bersama di GitHub, lalu satu jalur dari sana menuju rak berisi logo Komando, Kongkow, dan cops.' },
     goalH: 'Tujuannya: fitur premium yang berjalan di komputer Anda sendiri',
     goalLead: 'Banyak alat terbaik di internet berjalan di server orang lain. Kami membangunnya agar berjalan di server Anda, untuk orang dan untuk agen AI yang bekerja bersama mereka.',
@@ -320,7 +340,7 @@ const id = {
     reportH: 'Laporkan celah secara tertutup',
     steps: [['mail', 'Tulis ke security@efolusi.com', 'Jelaskan celahnya dan cara melihatnya. Mohon jangan membuka issue publik.'], ['clock', 'Kami menjawab dalam 72 jam', 'Kami berusaha memastikan dalam 72 jam bahwa laporan Anda sudah kami terima.'], ['shield-check', 'Kami perbaiki, lalu kami umumkan', 'Catatan rilis menyebut ada perbaikan keamanan, tanpa cara masuknya. Temuan tetap di repositori privat.']],
     buildH: 'Cara kami membangun',
-    build: [['lock', 'Rahasia tetap terenkripsi', 'Komando menyimpan kata sandi dan kunci di brankas terenkripsi yang tidak pernah dilihat agen AI.'], ['key-round', 'Siap untuk komputer kuantum', 'Aturan kami: pertukaran kunci dan tanda tangan memakai metode pascakuantum hibrida (ML-KEM dengan X25519, ML-DSA) di mana pun platformnya mendukung.'], ['eye-off', 'Data pemakaian atas izin Anda', 'Mati secara bawaan, ditanyakan sekali di terminal, tidak pernah dikirim dari agen atau CI, dan tidak pernah dengan alamat IP Anda.'], ['globe', 'Tanpa pelacak di situs kami', 'Situs kami hanya memakai Cloudflare Web Analytics: tanpa cookie dan tanpa pelacakan Anda dari satu situs ke situs lain.'], ['package', 'File rilis yang bisa diverifikasi', 'Rilis datang dari GitHub dengan checksum. cops menambahkan atestasi; Toolips dan Cuwan menandatangani rilisnya.'], ['users', 'Pembaca kedua di setiap perubahan', 'Setiap pull request dibaca peninjau yang tidak menulisnya sebelum digabung.']],
+    build: [['lock', 'Rahasia tetap terenkripsi', 'Komando menyimpan kata sandi dan kunci di brankas terenkripsi yang tidak pernah dilihat agen AI.'], ['key-round', 'Siap untuk komputer kuantum', 'Aturan kami: pertukaran kunci dan tanda tangan memakai metode pascakuantum hibrida (ML-KEM dengan X25519, ML-DSA) di mana pun platformnya mendukung.'], ['eye-off', 'Data pemakaian atas izin Anda', 'Mati secara bawaan, ditanyakan sekali di terminal, tidak pernah dikirim dari agen atau CI, dan tidak pernah dengan alamat IP Anda.'], ['globe', 'Tanpa pelacak di situs kami', 'Situs kami hanya memakai Cloudflare Web Analytics: tanpa cookie dan tanpa pelacakan Anda dari satu situs ke situs lain.'], ['package', 'File rilis yang bisa diverifikasi', `Rilis datang dari GitHub dengan checksum dan atestasi build. ${signedProducts('id')} juga menandatangani checksum-nya.`], ['users', 'Pembaca kedua di setiap perubahan', 'Setiap pull request dibaca peninjau yang tidak menulisnya sebelum digabung.']],
     payH: 'Keamanan Efolusi Pay', payLead: 'Efolusi Pay punya kontrol, daftar subprosesor, perjanjian, dan kebijakannya sendiri.',
     pay: [['shield', 'Keamanan dan kepercayaan', 'Kontrol dan subprosesor', `${LIVE}/id/trust`], ['file-text', 'Perjanjian pemrosesan data', 'Untuk pelanggan bisnis', `${LIVE}/id/dpa`], ['activity', 'Perjanjian tingkat layanan', 'Komitmen kami', `${LIVE}/id/sla`], ['circle-alert', 'Kebijakan penggunaan yang dapat diterima', 'Untuk apa Efolusi Pay tidak boleh dipakai', `${LIVE}/id/aup`], ['file', 'Kebijakan cookie', 'Cookie yang dipakai Efolusi Pay', `${LIVE}/id/cookie`]],
     statusH: 'Status layanan kami', statusLead: 'Setiap layanan publik Efolusi beserta alamatnya. Halaman status memeriksanya sepanjang waktu.', statusCta: 'Buka halaman status',

@@ -1,17 +1,18 @@
-import { LOCALES, PRODUCTS, STATUS } from '../../dictionaries/site.mjs';
+import { PRODUCTS, STATUS } from '../../dictionaries/site.mjs';
 import { pageMetadata } from '../../lib/page-meta.js';
 import SitePage from '../../components/SitePage.jsx';
 import { ArtFrame, Icon, Mark, PageHero, ext, to } from '../../components/SiteParts.jsx';
+import { siteCopy } from '../../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const d = LOCALES[lang].security;
+  const d = siteCopy(lang).security;
   return pageMetadata(lang, '/security', d.title, d.desc);
 }
 
 export default async function SecurityPage({ params }) {
   const { lang } = await params;
-  const t = LOCALES[lang];
+  const t = siteCopy(lang);
   const d = t.security;
   const actions = (
     <div className="actions enter">

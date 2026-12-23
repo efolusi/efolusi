@@ -29,11 +29,14 @@ export function scriptProblems(html, policy) {
   return problems;
 }
 
-/** Every page under /en and /id (prerendered or not) and one unknown path, which gets the 404. */
+/** URLs no page claims: each gets the prerendered 404 of its language, with status 404. The last four are URLs of
+    Next's data routes, which worker.js sends on as unknown paths (app/_lib/data-paths.js). */
+export const UNKNOWN = ['/en/csp-check-unknown', '/id/csp-check-unknown', '/csp-check-unknown', '/en.rsc', '/id.rsc', '/en/about.rsc', '/_next/data/csp-check/en.json'];
+
+/** Every page under /en and /id, and the unknown URLs, each with the status it must answer. */
 export function pagesToCheck(appDir) {
-  const pages = new Set(expectedPages(appDir));
-  for (const lang of ['en', 'id']) for (const path of ['/contact', '/privacy', '/csp-check-unknown']) pages.add(`/${lang}${path}`);
-  return [...pages].sort();
+  const pages = expectedPages(appDir).map((path) => [path, path.endsWith('/not-found') ? 404 : 200]);
+  return [...pages, ...UNKNOWN.map((path) => [path, 404])];
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -46,10 +49,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const problems = [];
   let scripts = 0;
   let largest = { path: '', bytes: 0 };
-  for (const path of pagesToCheck(appDir)) {
+  const pages = pagesToCheck(appDir);
+  for (const [path, want] of pages) {
     const res = await fetch(`${origin}${path}`, { redirect: 'manual', signal: AbortSignal.timeout(15_000) });
     const html = await res.text();
-    const want = path.endsWith('/csp-check-unknown') ? 404 : 200;
     if (res.status !== want) problems.push(`${path}: status ${res.status}, expected ${want}`);
     scripts += inlineScripts(html).length;
     const bytes = (res.headers.get('content-security-policy') ?? '').length;
@@ -60,5 +63,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error(problems.join('\n'));
     process.exit(1);
   }
-  console.log(`CSP covers all ${scripts} inline scripts on ${pagesToCheck(appDir).length} pages of ${origin}, with no extra hash; largest CSP ${largest.bytes} bytes (${largest.path}).`);
+  console.log(`CSP covers all ${scripts} inline scripts on ${pages.length} pages of ${origin}, with no extra hash; largest CSP ${largest.bytes} bytes (${largest.path}).`);
 }

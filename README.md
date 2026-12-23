@@ -114,11 +114,11 @@ Both forms are gated with Cloudflare Turnstile, checked on the server in `app/ap
 - `TURNSTILE_SECRET_KEY`, a Worker secret. It is the roll-out switch: the check is on when it is set and off when it is not.
 - `TURNSTILE_SITE_KEY`, public, in `vars` in `wrangler.jsonc`.
 
-The contact page reads the site key on the server (`publicSiteKey()` in `app/[lang]/contact/page.js`) and shows the widget only when it gets one, which is only while the check is on; the widget's box is then in the first HTML, so the forms do not grow. The widget's token travels in the `X-Turnstile-Token` header and is checked once with Cloudflare for the action (`contact` or `newsletter`) and the hostname of `EFOLUSI_EXTERNAL_ORIGIN`. Answers: 403 `turnstile_failed` (no, wrong or spent token), 503 `turnstile_unavailable` (Cloudflare did not answer, or the setup is wrong). A secret without a site key, or without `EFOLUSI_EXTERNAL_ORIGIN`, refuses every request.
+The contact page is prerendered, so it shows the site key the build got (`app/lib/page-settings.mjs`) and shows the widget only when it got one, which is only while the check is on; the widget's box is then in the first HTML, so the forms do not grow. The deploy works the key out before the build with the route's own function (`publicSiteKey()`, in `scripts/page-settings.mjs`) over the vars and secrets the Worker gets, and hands the build only the key, never the secret. The widget's token travels in the `X-Turnstile-Token` header and is checked once with Cloudflare for the action (`contact` or `newsletter`) and the hostname of `EFOLUSI_EXTERNAL_ORIGIN`. Answers: 403 `turnstile_failed` (no, wrong or spent token), 503 `turnstile_unavailable` (Cloudflare did not answer, or the setup is wrong). A secret without a site key, or without `EFOLUSI_EXTERNAL_ORIGIN`, refuses every request.
 
-Turning it on: set the GitHub secret `TURNSTILE_SECRET_KEY` in the `production` environment and deploy; the deploy uploads it only when it is set. Turning it off: the upload is additive (`wrangler`'s `--secrets-file` never deletes a secret the file leaves out), so removing the GitHub secret does not turn the check off. Run `wrangler secret delete TURNSTILE_SECRET_KEY` on the Worker `efolusi`.
+Turning it on: set the GitHub secret `TURNSTILE_SECRET_KEY` in the `production` environment and deploy; the deploy uploads it only when it is set. Turning it off: the upload is additive (`wrangler`'s `--secrets-file` never deletes a secret the file leaves out), so removing the GitHub secret does not turn the check off. Run `wrangler secret delete TURNSTILE_SECRET_KEY` on the Worker `efolusi`, then deploy. A deploy that leaves the secret on the Worker but not in GitHub builds a page without the widget in front of a route that asks for it; `scripts/check-forms.mjs` finds that after the deploy and the job rolls back.
 
-Local development: leave `TURNSTILE_SECRET_KEY` unset, so the check is off and the forms work without a widget. Cloudflare's documented test secrets do not fit this server: they answer hostname `example.com` and no action, so the action and hostname checks refuse every request (403). Never put a real secret in a local file or a test; the tests use a fake siteverify.
+Local development: leave `TURNSTILE_SECRET_KEY` unset, so the check is off and the forms work without a widget. A local build shows what `EFOLUSI_TURNSTILE_SITE_KEY` and `EFOLUSI_NEWSLETTER_OPEN` say (both off when unset); give them the values that fit the local secrets, as `node scripts/page-settings.mjs` prints them. Cloudflare's documented test secrets do not fit this server: they answer hostname `example.com` and no action, so the action and hostname checks refuse every request (403). Never put a real secret in a local file or a test; the tests use a fake siteverify.
 
 The page CSP allows `https://challenges.cloudflare.com` in `script-src` and `frame-src` (`middleware.ts`).
 
@@ -126,7 +126,7 @@ The page CSP allows `https://challenges.cloudflare.com` in `script-src` and `fra
 
 The newsletter form posts to `app/api/newsletter/route.js`, which asks Brevo's double opt-in endpoint (`POST /v3/contacts/doubleOptinConfirmation`, [documentation](https://developers.brevo.com/reference/createdoicontact)) to mail the person a confirmation link. The person is on the list only after opening it, and then lands on `/en/newsletter/confirmed` or `/id/newsletter/confirmed`. The route answers the same for a new address and one that is already a contact.
 
-Four Worker secrets open the newsletter, all optional in the deploy. Until all four are set and valid the route answers 503 `newsletter_closed` without reading the body, and the contact page draws the field and the button disabled under "Coming soon" (both read `readNewsletterConfig` in `app/api/_lib/newsletter.js`, so the form is never live for a route that cannot work).
+Four Worker secrets open the newsletter, all optional in the deploy. Until all four are set and valid the route answers 503 `newsletter_closed` without reading the body, and the contact page draws the field and the button disabled under "Coming soon". The route reads `readNewsletterConfig` in `app/api/_lib/newsletter.js` per request; the prerendered contact and privacy pages show the answer the deploy worked out with the same function before the build (`scripts/page-settings.mjs`), and `scripts/check-forms.mjs` checks after the deploy that the live route agrees, so the form is never live for a route that cannot work.
 
 - `BREVO_NEWSLETTER_LIST_ID`, the id of the Brevo list the confirmed contacts join
 - `BREVO_NEWSLETTER_TEMPLATE_ID_ID`, the id of the Indonesian double opt-in template; its body holds the tag `{{ params.DOIurl }}`
@@ -162,6 +162,11 @@ app/
   [lang]/layout.js        Metadata, JSON-LD, Meridian tokens, theme init
 scripts/
   art/, build-art.mjs     The isometric pictures and the script that writes them
+  page-settings.mjs       Before the build: the public Turnstile and newsletter answers
+  csp-hashes.mjs          After the build: the CSP hashes of every prerendered page
+  check-csp.mjs           Every page's CSP against its inline scripts, and every status
+  rollback-target.mjs     Before the deploy: the version to roll back to
+  check-forms.mjs         After the deploy: the contact page and its form routes agree
 docs/
   legal-base.md           How a product site takes the base Terms and Privacy notice
 public/
@@ -170,6 +175,7 @@ public/
 open-next.config.ts       OpenNext adapter config (prerendered pages served from assets)
 wrangler.jsonc            Worker name, assets, vars and rate limit bindings
 middleware.ts             Security headers and CSP
+worker.js                 The Worker entry: OpenNext's worker, data-route URLs sent to the 404
 ```
 
 ## Endpoint protections
@@ -218,23 +224,33 @@ Efolusi monorepo. If a surface here disagrees with that file, this surface is wr
 
 The site runs as the Cloudflare Worker `efolusi`, built with OpenNext, on the custom
 domains `efolusi.com` and `www.efolusi.com`. Every page under `/en` and `/id` is prerendered
-at build time and served from the Worker's static assets, except contact and privacy, which
-read the Turnstile and newsletter settings per request; the 404 is rendered per request too.
-A page that reads a request header or cookie in its render stops being prerendered, and a
-render costs more CPU than the 10 ms per request of the Workers Free plan (Error 1102), so
-`test/prerender-guard.test.js` keeps `next/headers` out of the page render path.
+at build time and served from the Worker's static assets, the 404 of each language among them
+(`app/[lang]/not-found/page.js`): middleware rewrites a URL no page claims to the 404 of the
+reader's language (the path, then the `lang` cookie, then the country) with status 404. Only
+an unknown path under `/api/`, `/_next/static/` or `/_next/image` reaches
+`app/global-not-found.js`, which is prerendered too. The Worker's entry, `worker.js`, runs
+OpenNext's worker behind one step: a URL of one of Next's data routes (`/en.rsc`,
+`/_next/data/...`), which Next would otherwise show to middleware as `/en`, is served as an
+unknown path and gets the 404 (`app/_lib/data-paths.js`). A page that reads a request header,
+a cookie or `connection()` in its render stops being prerendered, and a render costs more CPU
+than the 10 ms per request of the Workers Free plan (Error 1102), so
+`test/prerender-guard.test.js` keeps them out of the render path.
 
 The page CSP (`middleware.ts`) names each inline script a page may run. A prerendered page
 lists the sha256 of each of its inline scripts: `scripts/csp-hashes.mjs` reads the built
 pages after `opennextjs-cloudflare build` and writes the hashes into the built middleware,
-and stops the deploy when a page was not prerendered. A page rendered per request gets a
-fresh nonce. After a deploy, `scripts/check-csp.mjs` reads every live page and fails when
-its CSP does not allow one of its inline scripts; run it against a local preview with
+and stops the deploy when a page was not prerendered. Anything else that passes middleware
+(the metadata routes, `next dev`) gets a fresh nonce. `scripts/check-csp.mjs` reads every
+page and 404 of a running site and fails when its CSP does not allow one of its inline
+scripts or a status is wrong; run it against a local preview with
 `node scripts/check-csp.mjs http://localhost:8787`.
 
 Production deploys only from a `v*` tag on `main`. `.github/workflows/deploy.yml` runs on
 the tag push, or by hand on a tag, on a GitHub-hosted runner. It
-refuses a commit that is not on `main`, runs the tests, builds, and deploys with
+refuses a commit that is not on `main`, runs the tests, works out the two public page
+settings (`scripts/page-settings.mjs`), builds, writes the CSP hashes, serves the build on
+the runner and runs `scripts/check-csp.mjs` on it before any traffic moves, notes the
+version that serves now (`scripts/rollback-target.mjs`), and deploys with
 the `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable of the
 `production` environment, which only `v*` tags may deploy to. The same environment holds
 the Worker secrets `BREVO_API_KEY`, `EMAIL_FROM` and `EMAIL_TO`; the deploy
@@ -256,10 +272,14 @@ Every change lands through a pull request into the protected `main` branch.
    would not start the deploy.
 3. The tag push starts `deploy.yml`. After the deploy, `scripts/live-check.mjs` reads `/en`,
    `/id` and `/en/token` until each answers 200 with the tagged commit in
-   `<meta name="release">`, for up to two minutes; the job fails when they never do.
+   `<meta name="release">`, for up to two minutes; `scripts/check-csp.mjs` reads every live
+   page; `scripts/check-forms.mjs` checks that the contact page and its form routes agree.
+   When one of them fails, the job runs `wrangler rollback` to the version that served before
+   the deploy, then fails.
 4. Publish the GitHub release: title `v0.0.N` alone, body the `CHANGELOG.md` entry.
 
-To roll back, run the deploy workflow by hand on the previous tag.
+A failed check after the deploy rolls back by itself. To roll back a release that passed its
+checks, run the deploy workflow by hand on the previous tag.
 
 ## Notes
 
