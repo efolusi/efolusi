@@ -868,7 +868,8 @@ def icon_svg(name, spec, tokens):
     paths = re.findall(r'<path fill="[^"]+"[^>]*/>', light)
     names = ["box", "mark"] if len(paths) == 2 else ["box"]
     style = "".join(f".{n}{{fill:{c}}}" for n, c in zip(names, dark))
-    body = "".join(f'  {p.replace("<path ", f"<path class=\"{n}\" ", 1)}\n' for n, p in zip(names, paths))
+    classed = [p.replace("<path ", '<path class="' + n + '" ', 1) for n, p in zip(names, paths)]
+    body = "".join("  " + p + "\n" for p in classed)
     head = light[:light.index("<path")]
     return f'{head}<style>@media (prefers-color-scheme:dark){{{style}}}</style>\n{body}</svg>\n'
 
