@@ -22,7 +22,7 @@ const { default: LegalDocument, LEGAL } = await import('../app/components/LegalD
 const LOCKED = {
   'en/terms': '9282ba1f0bac99c4', 'en/privacy': '5028d77be44bd402', 'en/dpa': '429895d4d87d50f4', 'en/sla': '92cff6dcad1d20fb',
   'en/aup': '0918a1478fa8207c', 'en/cookie': '598808030d6dc53f', 'en/trust': '9b92b97d557c184f',
-  'id/terms': 'b47d7ead8e532193', 'id/privacy': '954b9112c1aa0fd8', 'id/dpa': '92a1af8989b7f363', 'id/sla': '52ff61263b5524bc',
+  'id/terms': 'c8fff3c60aaa934d', 'id/privacy': 'a8ab5dcf1d34ebb4', 'id/dpa': '92a1af8989b7f363', 'id/sla': '52ff61263b5524bc',
   'id/aup': '84fe0a32a3e016e7', 'id/cookie': 'cfaa21c9167a4061', 'id/trust': '910728a30b568489'
 };
 const fingerprint = (doc) => createHash('sha256').update(JSON.stringify(doc)).digest('hex').slice(0, 16);

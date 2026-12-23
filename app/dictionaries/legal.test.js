@@ -111,7 +111,7 @@ describe('the base text every product uses', () => {
     }
   });
 
-  it('keeps the Indonesian corrections of 2026-12-23: "akun pada kami", and no comma before "dan" that joins two clauses', () => {
+  it('keeps the Indonesian corrections of 2026-12-23: "akun pada kami", and no comma before "dan" that joins two clauses or two items', () => {
     const text = allText([baseId.terms, baseId.privacy]).join('\n');
     expect(text).not.toMatch(/akun di kami/);
     expect(text.match(/akun pada kami/g)).toHaveLength(3);
@@ -120,11 +120,11 @@ describe('the base text every product uses', () => {
       'yang kami jalankan dan kami bisa melaporkan',
       'Sugeng Agung Suganda dan kami memakainya',
       'memakai produk kapan saja dan Anda bisa menghapus',
-      'di bagian atas halaman dan berlaku sejak',
+      'di bagian atas halaman. Tiap versi berlaku sejak',
       'untuk permintaan Anda dan menanganinya',
       'tentang Anda dan memberikan salinannya',
       'memang Anda dan kami membalas',
-      'tanggal baru dan versi itu berlaku',
+      'tanggal baru. Versi itu berlaku',
       'ketentuan ini dan keluhan',
       'ke sebuah produk dan apa yang dibuat produk untuk Anda tetap milik Anda'
     ]) {

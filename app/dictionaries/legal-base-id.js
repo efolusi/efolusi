@@ -151,7 +151,7 @@ export const terms = {
       id: 'changes',
       head: 'Perubahan ketentuan ini',
       blocks: [
-        'Kami memperbarui ketentuan ini seiring perubahan produk. Tiap versi memuat nomor versi dan tanggal yang tertera di bagian atas halaman dan berlaku sejak hari versi itu diterbitkan di halaman ini.',
+        'Kami memperbarui ketentuan ini seiring perubahan produk. Tiap versi memuat nomor versi dan tanggal yang tertera di bagian atas halaman. Tiap versi berlaku sejak hari versi itu diterbitkan di halaman ini.',
         'Bila Anda punya akun pada kami dan versi baru mengubah hak atau kewajiban Anda, kami meminta Anda membaca dan menyetujuinya di halaman akun Anda. Sampai Anda menyetujuinya, versi yang sudah Anda setujui sebelumnya tetap berlaku untuk akun Anda.',
         language
       ]
@@ -277,7 +277,7 @@ export const privacy = {
       id: 'changes',
       head: 'Perubahan pemberitahuan ini',
       blocks: [
-        'Saat kami mengubah pemberitahuan ini, versi barunya kami terbitkan di halaman ini dengan nomor versi dan tanggal baru dan versi itu berlaku sejak hari tersebut. Bila Anda punya akun pada kami dan sebuah perubahan penting bagi Anda, kami meminta Anda membaca dan menyetujuinya di halaman akun Anda.',
+        'Saat kami mengubah pemberitahuan ini, versi barunya kami terbitkan di halaman ini dengan nomor versi dan tanggal baru. Versi itu berlaku sejak hari tersebut. Bila Anda punya akun pada kami dan sebuah perubahan penting bagi Anda, kami meminta Anda membaca dan menyetujuinya di halaman akun Anda.',
         language
       ]
     },
