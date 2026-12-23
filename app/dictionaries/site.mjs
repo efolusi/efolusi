@@ -23,6 +23,26 @@ export const PRODUCTS = [
   { id: 'studio', name: 'Studio', mark: null, group: 'blocks', href: null, icon: 'layout-dashboard' },
 ];
 
+/* What the newest GitHub release of each command line carries to check it by, read from its release assets and the
+   repository's attestations on 2026-12-23. Every one has a checksum file and a build attestation (SLSA provenance,
+   made by its release workflow). `signed`: a signature over the checksums (checksums.txt.sig). The release lines on
+   home and security name the signed ones from this list; test/release-checks.test.js names the releases read. */
+export const RELEASE_CHECKS = {
+  komando: { signed: true },
+  cops: { signed: false },
+  zoyya: { signed: false },
+  trady: { signed: false },
+  kongkow: { signed: true },
+  toolips: { signed: true },
+  cuwan: { signed: true },
+};
+
+/** The names of the products that sign their checksums, as a list in `lang` ("A, B and C" / "A, B, dan C"). */
+export function signedProducts(lang) {
+  const names = PRODUCTS.filter((p) => RELEASE_CHECKS[p.id]?.signed).map((p) => p.name);
+  return new Intl.ListFormat(lang === 'id' ? 'id' : 'en-GB', { type: 'conjunction' }).format(names);
+}
+
 const en = {
   lang: 'en', other: 'id', otherLabel: 'ID', otherName: 'Bahasa Indonesia',
   soon: 'Coming soon', free: 'Free', skip: 'Skip to main content', menu: 'Menu', theme: 'Switch between light and dark',
@@ -100,7 +120,7 @@ const en = {
     trustLead: 'How we handle flaws, releases and your data. The security page has the details.',
     trust: [
       ['mail', 'Reports to security@efolusi.com', 'Write to security@efolusi.com. We aim to answer within 72 hours and never discuss a flaw in public before it is fixed.'],
-      ['package', 'Release files on GitHub', 'Releases are published on GitHub with checksums; cops, Toolips and Cuwan also sign theirs.'],
+      ['package', 'Release files on GitHub', `Releases are published on GitHub with checksums and a build attestation; ${signedProducts('en')} also sign their checksums.`],
       ['hard-drive', 'Your data on your own computer', 'The command lines keep your files and keys on your own computer. Usage data stays off unless you turn it on.'],
     ],
     trustLink: 'Read how we work on security', txtTitle: 'security.txt on efolusi.com',
@@ -148,7 +168,7 @@ const en = {
     reportH: 'Report a flaw in private',
     steps: [['mail', 'Write to security@efolusi.com', 'Describe the flaw and how to see it. Please do not open a public issue.'], ['clock', 'We answer within 72 hours', 'We aim to confirm within 72 hours that we have your report.'], ['shield-check', 'We fix it, then say so', 'The release notes say a security fix shipped, without the way in. Findings stay in private repositories.']],
     buildH: 'How we build',
-    build: [['lock', 'Secrets stay encrypted', 'Komando keeps passwords and keys in an encrypted vault that an AI agent never sees.'], ['key-round', 'Ready for quantum computers', 'Our rule: key exchange and signatures use hybrid post-quantum methods (ML-KEM with X25519, ML-DSA) wherever the platform supports them.'], ['eye-off', 'Usage data is opt-in', 'Off by default, asked once in a terminal, never sent from agents or CI, and never with your IP address.'], ['globe', 'No trackers on our sites', 'Our websites use Cloudflare Web Analytics only: no cookies and no tracking of you from one site to another.'], ['package', 'Release files you can verify', 'Releases come from GitHub with checksums. cops adds attestations; Toolips and Cuwan sign their releases.'], ['users', 'A second reader on every change', 'Every pull request is read by a reviewer who did not write it before it merges.']],
+    build: [['lock', 'Secrets stay encrypted', 'Komando keeps passwords and keys in an encrypted vault that an AI agent never sees.'], ['key-round', 'Ready for quantum computers', 'Our rule: key exchange and signatures use hybrid post-quantum methods (ML-KEM with X25519, ML-DSA) wherever the platform supports them.'], ['eye-off', 'Usage data is opt-in', 'Off by default, asked once in a terminal, never sent from agents or CI, and never with your IP address.'], ['globe', 'No trackers on our sites', 'Our websites use Cloudflare Web Analytics only: no cookies and no tracking of you from one site to another.'], ['package', 'Release files you can verify', `Releases come from GitHub with checksums and a build attestation. ${signedProducts('en')} also sign their checksums.`], ['users', 'A second reader on every change', 'Every pull request is read by a reviewer who did not write it before it merges.']],
     payH: 'Efolusi Pay security', payLead: 'Efolusi Pay has its own controls, sub-processor list, agreements and policies.',
     pay: [['shield', 'Security and trust', 'Controls and sub-processors', `${LIVE}/en/trust`], ['file-text', 'Data processing agreement', 'For business customers', `${LIVE}/en/dpa`], ['activity', 'Service level agreement', 'What we commit to', `${LIVE}/en/sla`], ['circle-alert', 'Acceptable use policy', 'What Efolusi Pay may not be used for', `${LIVE}/en/aup`], ['file', 'Cookie policy', 'Which cookies Efolusi Pay uses', `${LIVE}/en/cookie`]],
     statusH: 'Status of our services', statusLead: 'Every public service of Efolusi and its address. The status page checks them around the clock.', statusCta: 'Open the status page',
@@ -272,7 +292,7 @@ const id = {
     trustLead: 'Cara kami menangani celah, rilis, dan data Anda. Rinciannya ada di halaman keamanan.',
     trust: [
       ['mail', 'Laporan ke security@efolusi.com', 'Tulis ke security@efolusi.com. Kami berusaha menjawab dalam 72 jam dan tidak membahas celah di depan umum sebelum diperbaiki.'],
-      ['package', 'File rilis di GitHub', 'Rilis terbit di GitHub dengan checksum; cops, Toolips, dan Cuwan juga menandatangani rilisnya.'],
+      ['package', 'File rilis di GitHub', `Rilis terbit di GitHub dengan checksum dan atestasi build; ${signedProducts('id')} juga menandatangani checksum-nya.`],
       ['hard-drive', 'Data Anda di komputer sendiri', 'Command line menyimpan file dan kunci Anda di komputer sendiri. Data pemakaian mati kecuali Anda menyalakannya.'],
     ],
     trustLink: 'Baca cara kami bekerja soal keamanan', txtTitle: 'security.txt di efolusi.com',
@@ -320,7 +340,7 @@ const id = {
     reportH: 'Laporkan celah secara tertutup',
     steps: [['mail', 'Tulis ke security@efolusi.com', 'Jelaskan celahnya dan cara melihatnya. Mohon jangan membuka issue publik.'], ['clock', 'Kami menjawab dalam 72 jam', 'Kami berusaha memastikan dalam 72 jam bahwa laporan Anda sudah kami terima.'], ['shield-check', 'Kami perbaiki, lalu kami umumkan', 'Catatan rilis menyebut ada perbaikan keamanan, tanpa cara masuknya. Temuan tetap di repositori privat.']],
     buildH: 'Cara kami membangun',
-    build: [['lock', 'Rahasia tetap terenkripsi', 'Komando menyimpan kata sandi dan kunci di brankas terenkripsi yang tidak pernah dilihat agen AI.'], ['key-round', 'Siap untuk komputer kuantum', 'Aturan kami: pertukaran kunci dan tanda tangan memakai metode pascakuantum hibrida (ML-KEM dengan X25519, ML-DSA) di mana pun platformnya mendukung.'], ['eye-off', 'Data pemakaian atas izin Anda', 'Mati secara bawaan, ditanyakan sekali di terminal, tidak pernah dikirim dari agen atau CI, dan tidak pernah dengan alamat IP Anda.'], ['globe', 'Tanpa pelacak di situs kami', 'Situs kami hanya memakai Cloudflare Web Analytics: tanpa cookie dan tanpa pelacakan Anda dari satu situs ke situs lain.'], ['package', 'File rilis yang bisa diverifikasi', 'Rilis datang dari GitHub dengan checksum. cops menambahkan atestasi; Toolips dan Cuwan menandatangani rilisnya.'], ['users', 'Pembaca kedua di setiap perubahan', 'Setiap pull request dibaca peninjau yang tidak menulisnya sebelum digabung.']],
+    build: [['lock', 'Rahasia tetap terenkripsi', 'Komando menyimpan kata sandi dan kunci di brankas terenkripsi yang tidak pernah dilihat agen AI.'], ['key-round', 'Siap untuk komputer kuantum', 'Aturan kami: pertukaran kunci dan tanda tangan memakai metode pascakuantum hibrida (ML-KEM dengan X25519, ML-DSA) di mana pun platformnya mendukung.'], ['eye-off', 'Data pemakaian atas izin Anda', 'Mati secara bawaan, ditanyakan sekali di terminal, tidak pernah dikirim dari agen atau CI, dan tidak pernah dengan alamat IP Anda.'], ['globe', 'Tanpa pelacak di situs kami', 'Situs kami hanya memakai Cloudflare Web Analytics: tanpa cookie dan tanpa pelacakan Anda dari satu situs ke situs lain.'], ['package', 'File rilis yang bisa diverifikasi', `Rilis datang dari GitHub dengan checksum dan atestasi build. ${signedProducts('id')} juga menandatangani checksum-nya.`], ['users', 'Pembaca kedua di setiap perubahan', 'Setiap pull request dibaca peninjau yang tidak menulisnya sebelum digabung.']],
     payH: 'Keamanan Efolusi Pay', payLead: 'Efolusi Pay punya kontrol, daftar subprosesor, perjanjian, dan kebijakannya sendiri.',
     pay: [['shield', 'Keamanan dan kepercayaan', 'Kontrol dan subprosesor', `${LIVE}/id/trust`], ['file-text', 'Perjanjian pemrosesan data', 'Untuk pelanggan bisnis', `${LIVE}/id/dpa`], ['activity', 'Perjanjian tingkat layanan', 'Komitmen kami', `${LIVE}/id/sla`], ['circle-alert', 'Kebijakan penggunaan yang dapat diterima', 'Untuk apa Efolusi Pay tidak boleh dipakai', `${LIVE}/id/aup`], ['file', 'Kebijakan cookie', 'Cookie yang dipakai Efolusi Pay', `${LIVE}/id/cookie`]],
     statusH: 'Status layanan kami', statusLead: 'Setiap layanan publik Efolusi beserta alamatnya. Halaman status memeriksanya sepanjang waktu.', statusCta: 'Buka halaman status',

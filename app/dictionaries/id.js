@@ -181,7 +181,7 @@ const id = {
     heroA: 'Owl, wordmark,',
     heroEm: 'dan aturannya',
     heroB: '.',
-    lede: 'Owl dan wordmark ini milik kami, dan kami sedikit protektif soal keduanya. Semua di sini bebas dipakai untuk pers, mitra, atau siapa pun yang menulis tentang kami, selama mengikuti beberapa aturan di bawah. Kode sumber situs ini berlisensi MIT; nama Efolusi, maskot owl, dan nama kami tidak.',
+    lede: 'Owl dan wordmark ini milik kami, dan kami sedikit protektif soal keduanya. Semua di sini bebas dipakai untuk pers, mitra, atau siapa pun yang menulis tentang kami, selama mengikuti beberapa aturan di bawah. Kode sumber situs ini memakai Efolusi Reference License, yang tidak mencakup nama Efolusi, maskot owl, atau nama kami.',
     owlTitleA: 'Satu owl,',
     owlTitleEm: 'diperlakukan baik',
     owlTitleB: '.',
