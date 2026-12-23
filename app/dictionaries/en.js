@@ -36,7 +36,7 @@ const en = {
     },
     heroA: 'Care about how software gets built?',
     heroEm: "Let's talk.",
-    lede: "We like people who build things that help. Look through the open roles, or just say hello. The best people we've worked with almost never matched a job post exactly.",
+    lede: "We like people who build things that help. No role is open right now, but you can still say hello. The best people we've worked with almost never matched a job post exactly.",
     whatTitleA: "What it's",
     whatTitleEm: 'actually like',
     whatTitleB: '.',
@@ -58,19 +58,19 @@ const en = {
       ],
       ['trending-up', 'A growing portfolio', 'New products mean new problems worth digging into, not ignoring without a fix.']
     ],
-    hiringTitleA: "Where we're",
-    hiringTitleEm: 'hiring now',
-    hiringBody: "Tell us what you've built and what you want to build next. A portfolio or a repo beats a long CV every time.",
-    reachOut: 'Ask about a role',
-    roles: [
-      ['Senior JavaScript Engineer', 'Remote · Full-time'],
-      ['AI Research Engineer', 'Remote · Full-time'],
-      ['Product Designer (UI/UX)', 'Remote · Full-time']
+    rolesTitle: 'No open roles right now',
+    rolesBody: 'If you like how we work, write and say hello anyway.',
+    reachOut: 'Say hello',
+    askTitle: 'What to tell us',
+    askItems: [
+      ['code', "What you've built"],
+      ['rocket', 'What you want to build next'],
+      ['github', 'Where we can see it: a portfolio or a repo, not a long CV']
     ],
-    closerA: "Don't see",
-    closerEm: 'your role',
+    closerA: 'Made something',
+    closerEm: 'worth showing',
     closerB: '?',
-    closerBody: 'Write anyway. If you care about software that helps and can show us something you made, we want to hear from you.',
+    closerBody: 'Write to us. If you care about software that helps and can show us something you made, we want to hear from you.',
     closerCta: 'Say hello'
   },
 

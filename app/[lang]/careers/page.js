@@ -1,7 +1,6 @@
 import { LOCALES } from '../../dictionaries/site.mjs';
 import { getDictionary } from '../../dictionaries/config.js';
 import { pageMetadata } from '../../lib/page-meta.js';
-import Roving from '../../components/Roving.jsx';
 import SitePage from '../../components/SitePage.jsx';
 // After SitePage, so rest.css comes after site.css and wins where both set a value.
 import '../../rest.css';
@@ -9,8 +8,6 @@ import { ArtFrame, Close, Icon, plainHead, to } from '../../components/SiteParts
 
 // The copy names a perk icon; `sparkles` is a generic-AI glyph, so the real-review perk shows a checked badge.
 const PERK_ICONS = { key: 'key-round', sparkles: 'badge-check' };
-// One icon per open role, in the order of the copy: engineering, AI research, design.
-const ROLE_ICONS = ['code', 'bot', 'pencil'];
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
@@ -23,7 +20,7 @@ export default async function CareersPage({ params }) {
   const t = LOCALES[lang];
   const d = getDictionary(lang).careers;
   const contact = to(lang, 'contact.html');
-  const [a, b, c] = d.roles.map(([role]) => role);
+  const [a, b, c] = t.rest.careersDesks;
 
   return (
     <SitePage lang={lang}>
@@ -57,18 +54,17 @@ export default async function CareersPage({ params }) {
       <section className="sec sunken" id="roles" aria-labelledby="roles-h">
         <div className="wrap split ai-start">
           <div className="s-copy">
-            <h2 className="t-h2" id="roles-h">{plainHead(d.hiringTitleA, d.hiringTitleEm)}</h2>
-            <p className="t-lead mt-16">{d.hiringBody}</p>
+            <h2 className="t-h2" id="roles-h">{d.rolesTitle}</h2>
+            <p className="t-lead mt-16">{d.rolesBody}</p>
+            <div className="actions mt-24"><a className="btn btn-primary" href={contact}><Icon name="mail" size={18} />{d.reachOut}</a></div>
           </div>
           <div className="card col-7-6">
-            <Roving className="roles roles-list">
-              {d.roles.map(([role, terms], i) => (
-                <a href={contact} key={role}>
-                  <span className="row-12"><span className="disc disc-s"><Icon name={ROLE_ICONS[i]} size={18} /></span>{role}</span>
-                  <span className="row-8">{terms}<Icon name="arrow-right" size={16} /></span>
-                </a>
+            <h3 className="t-h4">{d.askTitle}</h3>
+            <ul className="ask-list">
+              {d.askItems.map(([icon, item]) => (
+                <li key={item}><span className="disc disc-s"><Icon name={icon} size={18} /></span>{item}</li>
               ))}
-            </Roving>
+            </ul>
           </div>
         </div>
       </section>

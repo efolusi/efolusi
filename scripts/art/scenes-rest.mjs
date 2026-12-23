@@ -48,11 +48,11 @@ export function tokenArt(L) {
   return a.svg('', L.alt, 'art-token');
 }
 
-// Careers: the three open roles, each at its own remote desk, shipping into one release of the products.
+// Careers: three desks (code, AI, design), shipping into one release of the products.
 export function careersArt(L) {
   const a = scene({ ox: 330, oy: 90, s: 18 });
   a.box(0, 0, 0, 20, 14, 1, 'sand');
-  // the release every role ships into
+  // the release every desk ships into
   a.box(7.5, 1.2, 1, 5, 4.2, 2.8, 'copper');
   a.glyph('package', 'left', 8.3, 5.4, 3.5, 2.0, 'var(--iso-ink-warm)');
   a.box(8.6, 2.1, 3.8, 2.8, 2.4, 0.4, 'cream');
@@ -77,10 +77,10 @@ export function careersArt(L) {
       a.box(x + 3.0, 12.4, 1.6, 0.4, 0.4, 1.9, 'copper', 'float');
     }
   });
-  // Each role hangs from the front face of its desk on a vertical leader.
-  a.label(L.roles[0], [2.0, 13, 1.3], 0, 84, { align: 'middle', axis: 'z' });
-  a.label(L.roles[1], [10, 13, 1.3], 0, 76, { align: 'middle', axis: 'z' });
-  a.label(L.roles[2], [17, 13, 1.3], 0, 50, { align: 'middle', axis: 'z' });
+  // Each desk's label hangs from its front face on a vertical leader.
+  a.label(L.desks[0], [2.0, 13, 1.3], 0, 84, { align: 'middle', axis: 'z' });
+  a.label(L.desks[1], [10, 13, 1.3], 0, 76, { align: 'middle', axis: 'z' });
+  a.label(L.desks[2], [17, 13, 1.3], 0, 50, { align: 'middle', axis: 'z' });
   return a.svg('', L.alt, 'art-careers');
 }
 

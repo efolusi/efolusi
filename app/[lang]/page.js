@@ -132,7 +132,7 @@ export default async function HomePage({ params }) {
               <span className="disc"><Icon name="users" size={22} /></span>
               <h3 className="t-h3">{h.jobsH}</h3>
               <p className="t-small">{h.jobsBody}</p>
-              <div className="roles">{h.roles.map(([r, s]) => <a key={r} href={`/${lang}/careers`}>{r}<span>{s}</span></a>)}</div>
+              <p><a className="link" href={`/${lang}/careers`}>{h.jobsLink}</a></p>
             </div>
           </div>
         </div>
