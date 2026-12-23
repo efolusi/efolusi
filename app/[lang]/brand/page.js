@@ -36,7 +36,7 @@ export default async function BrandPage({ params }) {
           </div>
           <div className="ph-art enter enter-art brand-art">
             <figure className="stage brand-stage">
-              <img src="/efolusi/logo-owl-480.webp" width="240" height="240" alt={t.rest.owlAlt} fetchPriority="high" />
+              <img src="/efolusi/logo-owl-480.webp" width="240" height="240" alt={t.rest.owlAlt} fetchpriority="high" />
               <span className="brand-wordmark" aria-hidden="true">Efolusi</span>
             </figure>
           </div>

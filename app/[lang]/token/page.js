@@ -137,7 +137,7 @@ export default async function TokenPage({ params }) {
           <ol className="steps sec-body">
             {d.flywheel.map(([b, s], i) => (
               <li className="card step step-item" key={b}>
-                <div className="step-top"><span className="disc"><Icon name={STEP_ICONS[i]} size={22} /></span><span className="t-label">{i + 1} / 3</span></div>
+                <div className="step-top"><span className="disc"><Icon name={STEP_ICONS[i]} size={22} /></span><span className="t-label">{i + 1} / {d.flywheel.length}</span></div>
                 <h3 className="t-h4">{b}</h3>
                 <p className="t-small">{s}</p>
               </li>

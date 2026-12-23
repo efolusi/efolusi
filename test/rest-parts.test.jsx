@@ -136,6 +136,17 @@ describe('the live buyback card', () => {
     expect(host.querySelector('.bb-note.ok').textContent).toBe(getDictionary('id').token.bbUpdated);
   });
 
+  it('announces only what changes: the numbers and the status line, not the wallet addresses', async () => {
+    vi.stubGlobal('fetch', () => new Promise(() => {}));
+    await render(createElement(BuybackBurn, { t, lang: 'en', icons }));
+    const live = host.querySelectorAll('[aria-live]');
+    expect(live).toHaveLength(1);
+    expect(live[0].getAttribute('aria-live')).toBe('polite');
+    expect(live[0].querySelectorAll('.meter-val')).toHaveLength(3);
+    expect(live[0].querySelector('.bb-note')).not.toBeNull();
+    expect(live[0].querySelector('.wallets')).toBeNull();
+  });
+
   it('says so when the balances cannot be read', async () => {
     vi.stubGlobal('fetch', async () => ({ ok: false, status: 502 }));
     await render(createElement(BuybackBurn, { t, lang: 'en', icons }));

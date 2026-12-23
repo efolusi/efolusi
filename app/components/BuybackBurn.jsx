@@ -47,24 +47,27 @@ export default function BuybackBurn({ t, lang, icons }) {
   const scale = ready ? Math.max(1, ...rows.map((r) => r.value)) : 1;
 
   return (
-    <div className="card bb col-7-6" aria-live="polite">
-      <ul className="meters">
-        {rows.map((r) => (
-          <li className="meter" key={r.key}>
-            <div className="meter-head">
-              <span className="row-8 meter-label">{icons[r.key]}{r.label}</span>
-              <span className="meter-val">
-                {ready ? r.show(r.value) : '\u2026'}
-                {ready && r.share ? <> <span className="meter-sub">{`· ${pct(r.value)} ${t.bbOfSupply}`}</span></> : null}
-              </span>
-            </div>
-            <div className="meter-track" aria-hidden="true"><i style={{ '--w': ready ? `${Math.max(1.5, (r.value / scale) * 100).toFixed(2)}%` : '0%' }} /></div>
-          </li>
-        ))}
-      </ul>
-      {state.status === 'loading' ? <p className="bb-note">{icons.loading}{t.bbLoading}</p> : null}
-      {state.status === 'error' ? <p className="bb-note err">{icons.failed}{t.bbError}</p> : null}
-      {ready ? <p className="bb-note ok">{icons.live}{t.bbUpdated}</p> : null}
+    <div className="card bb col-7-6">
+      {/* Only the numbers and the status line change, so only they are announced; the wallets stay still. */}
+      <div aria-live="polite">
+        <ul className="meters">
+          {rows.map((r) => (
+            <li className="meter" key={r.key}>
+              <div className="meter-head">
+                <span className="row-8 meter-label">{icons[r.key]}{r.label}</span>
+                <span className="meter-val">
+                  {ready ? r.show(r.value) : '\u2026'}
+                  {ready && r.share ? <> <span className="meter-sub">{`· ${pct(r.value)} ${t.bbOfSupply}`}</span></> : null}
+                </span>
+              </div>
+              <div className="meter-track" aria-hidden="true"><i style={{ '--w': ready ? `${Math.max(1.5, (r.value / scale) * 100).toFixed(2)}%` : '0%' }} /></div>
+            </li>
+          ))}
+        </ul>
+        {state.status === 'loading' ? <p className="bb-note">{icons.loading}{t.bbLoading}</p> : null}
+        {state.status === 'error' ? <p className="bb-note err">{icons.failed}{t.bbError}</p> : null}
+        {ready ? <p className="bb-note ok">{icons.live}{t.bbUpdated}</p> : null}
+      </div>
       <dl className="wallets">
         {t.bbWallets.map(([label, addr]) => (
           <Fragment key={addr}>

@@ -157,6 +157,30 @@ describe.each(['en', 'id'])('the brand page (%s)', (lang) => {
   });
 });
 
+describe.each(['en', 'id'])('the numbered steps (%s)', (lang) => {
+  // The label of each step counts to the number of steps there are, so a fourth step reads "4 / 4", never "4 / 3".
+  it.each(['/token', '/security'])('on %s count to the real number of steps', (path) => {
+    const page = html[`/${lang}${path}`];
+    const items = [...page.matchAll(/<li class="card step step-item">[\s\S]*?<span class="t-label">([^<]+)<\/span>/g)].map((m) => m[1]);
+    expect(items.length).toBeGreaterThan(0);
+    expect(items).toEqual(items.map((_, i) => `${i + 1} / ${items.length}`));
+  });
+});
+
+describe('the brand page hero owl', () => {
+  // React 18 knows the attribute only in lower case; the camel-case spelling printed a warning on every render.
+  it('asks for the owl first, without a React warning', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const page = renderToStaticMarkup(await PAGES['/brand']({ params: Promise.resolve({ lang: 'en' }) }));
+      expect(page).toMatch(/<img src="\/efolusi\/logo-owl-480\.webp"[^>]*fetchpriority="high"/);
+      expect(errors.mock.calls.flat().join(' ')).not.toMatch(/fetchPriority/);
+    } finally {
+      errors.mockRestore();
+    }
+  });
+});
+
 describe('the routes that moved', () => {
   it('send the portfolio pages, with and without a language, to the products page for good', async () => {
     const redirects = await nextConfig.redirects();
