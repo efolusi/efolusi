@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { LOCALES } from '../app/dictionaries/site.mjs';
@@ -50,5 +51,23 @@ describe('the site never describes the company as small or self-funded', () => {
     for (const text of ABOUT_THE_CUSTOMER) expect(SIZE_WORDS.test(text)).toBe(true);
     expect(SIZE_WORDS.test('Every product is built by a small team running the whole stack.')).toBe(true);
     expect(SIZE_WORDS.test('Gabungkan, ubah, dan kecilkan PDF dan gambar.')).toBe(false);
+  });
+});
+
+describe('the repository documents speak as the company and point at the one product list', () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+
+  it('VISION.md calls Efolusi a company, not a studio (Studio is one of its products)', () => {
+    expect(read('VISION.md')).not.toMatch(/\bstudio\b/);
+  });
+
+  it('README names PRODUCTS in app/dictionaries/site.mjs as the product list, not a file that does not exist', () => {
+    const readme = read('README.md');
+    expect(readme).toContain('The one product list is `PRODUCTS` in `app/dictionaries/site.mjs`');
+    expect(readme).not.toMatch(/FACTS\.md|v0\.0\.N/);
+  });
+
+  it('CONTRIBUTING uses pnpm, as the README and CI do', () => {
+    expect(read('CONTRIBUTING.md')).not.toMatch(/\bnpm (install|run)\b/);
   });
 });

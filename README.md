@@ -58,7 +58,8 @@ Builds the Worker with OpenNext and serves it locally with wrangler, the way Clo
 pnpm test
 ```
 
-Runs the Vitest suite (middleware and security-config checks).
+Runs the Vitest suite: every page in both languages, the legal text, the pictures, llms.txt, the
+API routes, the middleware, the security settings, the deploy guard and the changelog.
 
 Every version in `package.json` has its entry at the top of `CHANGELOG.md` (`## vX.Y.Z - YYYY-MM-DD`, newest first); `pnpm test` fails when the newest entry is not the package version.
 
@@ -217,8 +218,9 @@ its end dot off a glyph). `test/art-lines.test.js` and `test/art.test.js` hold e
 each changed picture at 2x in both themes as well. The AI-answer-engine catalog is in
 `app/llms.txt/route.js`; site metadata and JSON-LD in `app/[lang]/layout.js`.
 
-The canonical product lineup, domains and taglines come from `company/FACTS.md` in the
-Efolusi monorepo. If a surface here disagrees with that file, this surface is wrong.
+The one product list is `PRODUCTS` in `app/dictionaries/site.mjs`, with each product's copy, its
+platforms and how it installs (`INSTALLS`) in the same file. The pages, llms.txt and the JSON-LD
+are built from it; if a surface here disagrees with that list, this surface is wrong.
 
 ## Deployment
 
@@ -265,9 +267,9 @@ Every change lands through a pull request into the protected `main` branch.
    sets `version` in `package.json`. An entry is also the body of the GitHub release: a bold
    headline, one paragraph, the semver line, New and/or Fixes, Checks, and Rollback naming
    the previous tag. `test/changelog.test.js` holds the shape and the version.
-2. After it is merged, a repository admin creates the annotated tag `v0.0.N` on that `main`
+2. After it is merged, a repository admin creates the annotated tag `vX.Y.Z` on that `main`
    commit and pushes it. The ruleset "Protect release tags" lets only admins create, move or
-   delete a `v*` tag, so the push prints `Bypassed rule violations for refs/tags/v0.0.N`:
+   delete a `v*` tag, so the push prints `Bypassed rule violations for refs/tags/vX.Y.Z`:
    that is the admin bypass the rule allows, not an error. A tag pushed with a workflow token
    would not start the deploy.
 3. The tag push starts `deploy.yml`. After the deploy, `scripts/live-check.mjs` reads `/en`,
@@ -276,7 +278,7 @@ Every change lands through a pull request into the protected `main` branch.
    page; `scripts/check-forms.mjs` checks that the contact page and its form routes agree.
    When one of them fails, the job runs `wrangler rollback` to the version that served before
    the deploy, then fails.
-4. Publish the GitHub release: title `v0.0.N` alone, body the `CHANGELOG.md` entry.
+4. Publish the GitHub release: title `vX.Y.Z` alone, body the `CHANGELOG.md` entry.
 
 A failed check after the deploy rolls back by itself. To roll back a release that passed its
 checks, run the deploy workflow by hand on the previous tag.
