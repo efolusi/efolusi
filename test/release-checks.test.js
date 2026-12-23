@@ -17,10 +17,10 @@ describe('the release lines on home and security say what the releases carry', (
   });
 
   it('names exactly the signing products, in both languages, on home and security', () => {
-    expect(LOCALES.en.home.trust[1][2]).toBe('Releases are published on GitHub with checksums and a build attestation; Komando, Kongkow, Toolips and Cuwan also sign their checksums.');
-    expect(LOCALES.id.home.trust[1][2]).toBe('Rilis terbit di GitHub dengan checksum dan atestasi build; Komando, Kongkow, Toolips, dan Cuwan juga menandatangani checksum-nya.');
-    expect(LOCALES.en.security.build[4][2]).toBe('Releases come from GitHub with checksums and a build attestation. Komando, Kongkow, Toolips and Cuwan also sign their checksums.');
-    expect(LOCALES.id.security.build[4][2]).toBe('Rilis datang dari GitHub dengan checksum dan atestasi build. Komando, Kongkow, Toolips, dan Cuwan juga menandatangani checksum-nya.');
+    expect(LOCALES.en.home.trust[1][2]).toBe('Command-line releases are published on GitHub with checksums and a build attestation; Komando, Kongkow, Toolips and Cuwan also sign their checksums.');
+    expect(LOCALES.id.home.trust[1][2]).toBe('Rilis command line terbit di GitHub dengan checksum dan atestasi build; Komando, Kongkow, Toolips, dan Cuwan juga menandatangani checksum-nya.');
+    expect(LOCALES.en.security.build[4][2]).toBe('Command-line releases come from GitHub with checksums and a build attestation. Komando, Kongkow, Toolips and Cuwan also sign their checksums.');
+    expect(LOCALES.id.security.build[4][2]).toBe('Rilis command line datang dari GitHub dengan checksum dan atestasi build. Komando, Kongkow, Toolips, dan Cuwan juga menandatangani checksum-nya.');
   });
 
   it('says nowhere else that a product signs its releases', () => {

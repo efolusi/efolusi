@@ -125,17 +125,25 @@ jobs:
           RELEASE_SHA: ${{ github.sha }}
         run: node scripts/live-check.mjs
       # Every page's CSP lets each of its inline scripts run (by hash, or by the nonce of a page rendered per request).
+      # Each URL counts only when this release answers it; for a short time after a deploy some requests still reach the
+      # version before it, so such a URL is asked again (scripts/check-csp.mjs).
       - name: Check that the CSP of every live page allows its inline scripts
-        timeout-minutes: 5
+        timeout-minutes: 10
+        env:
+          RELEASE_SHA: ${{ github.sha }}
         run: node scripts/check-csp.mjs https://efolusi.com
       # The prerendered contact page and the form routes agree (a Worker secret the deploy did not have would part them).
       - name: Check that the live contact page and its form routes agree
-        timeout-minutes: 5
+        timeout-minutes: 10
+        env:
+          RELEASE_SHA: ${{ github.sha }}
         run: node scripts/check-forms.mjs https://efolusi.com
-      # A check after the deploy failed: move all traffic back to the version that served before, so no page stays live
-      # with blocked scripts or a broken form. The job still fails, and the release is fixed and tagged again.
+      # The deploy step or a check after it failed: move all traffic back to the version that served before, so no page
+      # stays live with blocked scripts or a broken form. A deploy step that failed may already have moved traffic, so
+      # it rolls back too. wrangler answers its prompts with their defaults in CI, the one about changed secrets too,
+      # so the rollback goes through. The job still fails, and the release is fixed and tagged again.
       - name: Roll back to the version that served before
-        if: failure() && steps.deploy.outcome == 'success'
+        if: failure() && steps.before.outcome == 'success' && steps.deploy.outcome != 'skipped'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}

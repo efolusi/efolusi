@@ -1,7 +1,7 @@
 import { pageMetadata } from '../../lib/page-meta.js';
 import AnimFrame from '../../components/AnimFrame.jsx';
 import SitePage from '../../components/SitePage.jsx';
-import { ArtFrame, Close, Icon, PageHero, PauseIcons, Ready, Soon, ext, to } from '../../components/SiteParts.jsx';
+import { ArtFrame, Close, Icon, PageHero, Ready, Soon, ext, to } from '../../components/SiteParts.jsx';
 import { siteCopy } from '../../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
@@ -24,7 +24,7 @@ export default async function AboutPage({ params }) {
           <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="goal-h">{d.goalH}</h2><p className="t-lead">{d.goalLead}</p></div>
           <div className="sec-body">
             <p className="t-label label-row"><Icon name="trending-up" size={16} />{d.lanesTitle}</p>
-            <AnimFrame className="lanes" pauseLabel={t.pause} pauseIcons={<PauseIcons />}>
+            <AnimFrame className="lanes">
               {d.lanes.map(([icon, b, s, state]) => (
                 <div className="lane" key={b}>
                   <div className="row"><span className="disc"><Icon name={icon} size={22} /></span>{state === 'free' ? <Ready t={t} /> : <Soon t={t} />}</div>
