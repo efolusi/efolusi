@@ -188,7 +188,8 @@ describe('deploy.yml: settings before the build, a check before traffic moves, a
       expect(at(check)).toBeGreaterThan(deployStep);
       expect(at(check)).toBeLessThan(rollback);
     }
-    expect(steps[rollback]).toContain("if: failure() && steps.deploy.outcome == 'success'");
+    // Also when the deploy step itself failed: it may have moved traffic before it failed.
+    expect(steps[rollback]).toContain("if: failure() && steps.before.outcome == 'success' && steps.deploy.outcome != 'skipped'");
     expect(steps[rollback]).toContain('PREVIOUS_VERSION: ${{ steps.before.outputs.version }}');
     expect(steps[rollback]).toContain('wrangler rollback "$PREVIOUS_VERSION"');
   });

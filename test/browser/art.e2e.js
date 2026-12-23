@@ -3,7 +3,7 @@ import { Chrome } from './chrome.js';
 
 // What the browser drew of the labelled pictures on the built site (SITE_URL, a `next start` of the production
 // build). Copied from the cops site's label and margin tests (test/browser/site.e2e.ts) and fitted to this site's
-// chips: every label of a picture is a chip on a leader, drawn after the parts. Seen: a chip under the pause button,
+// chips: every label of a picture is a chip on a leader, drawn after the parts. Seen: a chip under the old pause button,
 // an end dot on a product logo, words running to the rounded end of their chip, an end dot that did not show on the copper account cube in dark.
 
 const SITE = process.env.SITE_URL;
