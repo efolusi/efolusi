@@ -150,7 +150,7 @@ const en = {
     closeLead: 'Partnerships, press, a question about a product, or just hello. A person reads every message.',
   },
   products: {
-    title: 'Products · Efolusi', desc: 'Every Efolusi product in five groups, each linked to its own site.',
+    title: 'Products · Efolusi', desc: 'Every Efolusi product in five groups (security and operations, content, experiments, an app, the design systems), what each does and where to find it.',
     crumb: 'Products', h1: 'Every Efolusi product, in five groups',
     lead: 'Thirteen products and the platform under them. Each one links to its own site or its source on GitHub, or says when its site is coming.',
     jump: 'Jump to a group',
@@ -160,7 +160,7 @@ const en = {
     priceLead: 'Every command line is free and open source. Paid apps and cloud add a window and a server around the same core.',
   },
   about: {
-    title: 'About · Efolusi', desc: 'PT Efolusi Dunia Teknologi is a software company in Indonesia that builds and runs its own products.',
+    title: 'About · Efolusi', desc: 'PT Efolusi Dunia Teknologi is a software company in Serang, Indonesia. It builds and runs its own products, and their command lines are open source.',
     crumb: 'About', h1: 'A software company from Indonesia that runs what it builds',
     lead: 'PT Efolusi Dunia Teknologi builds and runs its own products. Every tool we build makes heavy work light. We publish the command lines as open source and keep every product running.',
     art: { team: 'Our team in Indonesia', open: 'Open source on GitHub', run: 'Products we run ourselves', alt: 'Isometric drawing: two laptops send their work along paths to one shared repository on GitHub, and a path leads from it to a shelf with the marks of Komando, Kongkow and cops.' },
@@ -179,7 +179,7 @@ const en = {
     closeH: 'Work with us', closeLead: 'No role is open right now, but we read every message from people who build things that help.', closeCta: 'About working at Efolusi',
   },
   security: {
-    title: 'Security · Efolusi', desc: 'How Efolusi handles flaws, releases and data, and where to report a security problem.',
+    title: 'Security · Efolusi', desc: 'How Efolusi handles security flaws, release files and your data, how to report a flaw in private to security@efolusi.com, and the status of each service.',
     crumb: 'Security', h1: 'How Efolusi keeps your systems and data safe',
     lead: 'Our products touch servers, secrets and money. Here is how we handle flaws, releases and your data, and where to report a problem.',
     cta: 'Report a flaw', cta2: 'Read security.txt',
@@ -197,7 +197,7 @@ const en = {
     legal: [['Privacy notice', 'All products', `${LIVE}/en/privacy`], ['Privacy notice, Efolusi Pay part', 'Section on Efolusi Pay', `${LIVE}/en/privacy#pay`], ['Terms of service', 'All products', `${LIVE}/en/terms`], ['Terms of service, Efolusi Pay part', 'Section on Efolusi Pay', `${LIVE}/en/terms#pay`]],
   },
   contact: {
-    title: 'Contact · Efolusi', desc: 'Write to Efolusi: questions, partnerships, press and security reports.',
+    title: 'Contact · Efolusi', desc: 'Write to Efolusi at hi@efolusi.com about a question, a partnership or press, and report a security flaw in private to security@efolusi.com.',
     crumb: 'Contact', h1: 'Contact Efolusi',
     lead: 'Questions, partnerships, press, or just hello. A person reads every message.',
     art: { hi: 'hi@efolusi.com', sec: 'security@efolusi.com', alt: 'Isometric drawing: a laptop between two trays, one marked hi@efolusi.com for everything and one marked security@efolusi.com for security reports, with a path to each.' },
@@ -322,7 +322,7 @@ const id = {
     closeLead: 'Kemitraan, pers, pertanyaan soal produk, atau sekadar menyapa. Setiap pesan dibaca oleh orang.',
   },
   products: {
-    title: 'Produk · Efolusi', desc: 'Semua produk Efolusi dalam lima kelompok, masing-masing tertaut ke situsnya sendiri.',
+    title: 'Produk · Efolusi', desc: 'Semua produk Efolusi dalam lima kelompok (keamanan dan operasi, konten, eksperimen, aplikasi, design system), fungsi tiap produk, dan tempat menemukannya.',
     crumb: 'Produk', h1: 'Semua produk Efolusi, dalam lima kelompok',
     lead: 'Tiga belas produk dan platform di bawahnya. Setiap produk tertaut ke situsnya sendiri atau ke kodenya di GitHub, atau memberi tahu kapan situsnya hadir.',
     jump: 'Lompat ke kelompok',
@@ -351,7 +351,7 @@ const id = {
     closeH: 'Bekerja bersama kami', closeLead: 'Saat ini tidak ada posisi terbuka, tetapi kami membaca setiap pesan dari orang yang membangun hal yang bermanfaat.', closeCta: 'Tentang bekerja di Efolusi',
   },
   security: {
-    title: 'Keamanan · Efolusi', desc: 'Cara Efolusi menangani celah, rilis, dan data, serta ke mana melaporkan masalah keamanan.',
+    title: 'Keamanan · Efolusi', desc: 'Cara Efolusi menangani celah keamanan, file rilis, dan data Anda, cara melaporkan celah secara tertutup ke security@efolusi.com, serta status tiap layanan.',
     crumb: 'Keamanan', h1: 'Cara Efolusi menjaga sistem dan data Anda',
     lead: 'Produk kami menyentuh server, rahasia, dan uang. Berikut cara kami menangani celah, rilis, dan data Anda, serta ke mana melaporkan masalah.',
     cta: 'Laporkan celah', cta2: 'Baca security.txt',
@@ -369,7 +369,7 @@ const id = {
     legal: [['Pemberitahuan privasi', 'Semua produk', `${LIVE}/id/privacy`], ['Pemberitahuan privasi, bagian Efolusi Pay', 'Bagian tentang Efolusi Pay', `${LIVE}/id/privacy#pay`], ['Ketentuan layanan', 'Semua produk', `${LIVE}/id/terms`], ['Ketentuan layanan, bagian Efolusi Pay', 'Bagian tentang Efolusi Pay', `${LIVE}/id/terms#pay`]],
   },
   contact: {
-    title: 'Kontak · Efolusi', desc: 'Tulis ke Efolusi: pertanyaan, kemitraan, pers, dan laporan keamanan.',
+    title: 'Kontak · Efolusi', desc: 'Tulis ke Efolusi di hi@efolusi.com untuk pertanyaan, kemitraan, atau pers, dan laporkan celah keamanan secara tertutup ke security@efolusi.com.',
     crumb: 'Kontak', h1: 'Hubungi Efolusi',
     lead: 'Pertanyaan, kemitraan, pers, atau sekadar menyapa. Setiap pesan dibaca oleh orang.',
     art: { hi: 'hi@efolusi.com', sec: 'security@efolusi.com', alt: 'Gambar isometrik: laptop di antara dua baki, satu bertanda hi@efolusi.com untuk semua hal dan satu bertanda security@efolusi.com untuk laporan keamanan, dengan jalur ke masing-masing.' },

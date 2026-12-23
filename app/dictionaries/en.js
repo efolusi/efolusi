@@ -78,7 +78,7 @@ const en = {
     meta: {
       title: '$EFO token · Efolusi',
       description:
-        "$EFO is Efolusi's own token on BNB Smart Chain, tradable on Uniswap. The official contract address, on-chain facts, trading links, and safety notes are all on this page."
+        "$EFO is Efolusi's own token on BNB Smart Chain, traded on Uniswap. The official contract address, on-chain facts, trading links and safety notes."
     },
     heroA: "Efolusi's own",
     heroEm: 'token',
@@ -176,7 +176,7 @@ const en = {
     meta: {
       title: 'Brand · Efolusi',
       description:
-        'Official Efolusi brand assets and usage rules: the owl mark, the wordmark, and what not to do with them.'
+        'Official Efolusi brand assets and usage rules: the owl mark, the wordmark, the product marks, and what not to do with them.'
     },
     heroA: 'The owl, the wordmark,',
     heroEm: 'and the rules',

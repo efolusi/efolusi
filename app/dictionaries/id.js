@@ -32,7 +32,7 @@ const id = {
     meta: {
       title: 'Karier · Efolusi',
       description:
-        'Bekerja bersama perusahaan software dari Indonesia yang membangun dan menjalankan produknya sendiri. Kepemilikan nyata atas seluruh stack, dari kode sampai server.'
+        'Bekerja bersama perusahaan software dari Indonesia yang membangun dan menjalankan produknya sendiri, dengan kepemilikan nyata dari kode sampai server.'
     },
     heroA: 'Peduli pada cara software dibangun?',
     heroEm: 'Mari bicara.',
@@ -78,7 +78,7 @@ const id = {
     meta: {
       title: 'Token $EFO · Efolusi',
       description:
-        '$EFO adalah token milik Efolusi sendiri di BNB Smart Chain, bisa ditradingkan di Uniswap. Alamat kontrak resmi, fakta on-chain, tautan trading, dan catatan keamanan ada di halaman ini.'
+        '$EFO adalah token Efolusi di BNB Smart Chain yang diperdagangkan di Uniswap. Alamat kontrak resmi, fakta on-chain, tautan trading, dan catatan keamanan.'
     },
     heroA: 'token milik',
     heroEm: 'Efolusi',
@@ -176,7 +176,7 @@ const id = {
     meta: {
       title: 'Brand · Efolusi',
       description:
-        'Aset brand resmi Efolusi dan aturan penggunaannya: maskot owl, wordmark, dan hal yang tidak boleh dilakukan padanya.'
+        'Aset brand resmi Efolusi dan aturan penggunaannya: maskot owl, wordmark, logo produk, dan hal yang tidak boleh dilakukan padanya.'
     },
     heroA: 'Owl, wordmark,',
     heroEm: 'dan aturannya',

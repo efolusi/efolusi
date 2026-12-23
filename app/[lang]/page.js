@@ -5,6 +5,7 @@ import SitePage from '../components/SitePage.jsx';
 import WordHighlight from '../components/WordHighlight.jsx';
 import { ArtFrame, Blocks, Chain, Close, Icon, ProductCard, ProductRow, SecurityTxt, Soon, TierRow, to } from '../components/SiteParts.jsx';
 import { siteCopy } from '../lib/site-copy.js';
+import { ldJson, websiteLd } from '../lib/structured-data.js';
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
@@ -20,6 +21,8 @@ export default async function HomePage({ params }) {
 
   return (
     <SitePage lang={lang}>
+      {/* The site record, on the home page only; the company record is on every page (layout.js). */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(websiteLd) }} />
       <section className="hero" data-enter="">
         <div className="wrap">
           <div className="hero-copy hero-text" data-align="hero-copy">
