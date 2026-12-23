@@ -156,7 +156,7 @@ describe('the live buyback card', () => {
 });
 
 describe('stylesheet order', () => {
-  /* rest.css sets values site.css also sets (the legal hero's column, the role rows). It must come after site.css,
+  /* rest.css sets values site.css also sets (the legal hero's column). It must come after site.css,
      which SitePage brings; imported before it, the legal title wrapped into two lines (seen in the first build). */
   it.each([
     'app/components/LegalDocument.jsx',

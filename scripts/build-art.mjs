@@ -15,14 +15,14 @@ const parts = (svg) => {
   if (!m) throw new Error('unexpected svg head');
   return { className: m[1], viewBox: m[2], label: m[3].replace(/&quot;/g, '"'), body: m[4] };
 };
-// The token and careers pictures take their labels from the pages' own copy; the 404 and newsletter pictures have
+// The token picture takes its labels from the page's own copy and the careers picture from site.mjs; the 404 and newsletter pictures have
 // none and are hidden from screen readers.
 function restArt(lang, words) {
   const d = getDictionary(lang);
   const wallets = d.token.bbWallets;
   return {
     token: parts(tokenArt({ revenue: d.token.bbRevenue, pool: d.token.facts[6][1], dev: wallets[0][0], burn: wallets[2][0], alt: words.tokenAlt })),
-    careers: parts(careersArt({ roles: d.careers.roles.map(([role]) => role), alt: words.careersAlt })),
+    careers: parts(careersArt({ desks: words.careersDesks, alt: words.careersAlt })),
     lost: parts(lostArt()),
     confirmed: parts(confirmedArt())
   };

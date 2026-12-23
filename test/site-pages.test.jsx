@@ -22,6 +22,7 @@ vi.mock('../app/components/SitePage.jsx', async () => {
 });
 
 const { LOCALES, PRODUCTS } = await import('../app/dictionaries/site.mjs');
+const { getDictionary } = await import('../app/dictionaries/config.js');
 const PAGES = {
   '': (await import('../app/[lang]/page.js')).default,
   '/products': (await import('../app/[lang]/products/page.js')).default,
@@ -229,5 +230,63 @@ describe('the copy of the redesigned pages', () => {
     const { lang: _en, other: _eo, otherLabel: _el, otherName: _en2, ...en } = LOCALES.en;
     const { lang: _id, other: _io, otherLabel: _il, otherName: _in2, ...id } = LOCALES.id;
     expect(shape(id)).toEqual(shape(en));
+  });
+});
+
+describe('no open role is offered', () => {
+  /* The careers page listed three roles that were not open, and the home, about and contact pages repeated them:
+     people could apply for a job that did not exist. No page, picture, llms.txt line or structured data names a role
+     or says one is open while none is. */
+  const ROLE_NAMES = /Senior JavaScript Engineer|AI Research Engineer|Product Designer/;
+  const OPEN_CLAIMS = /(?<!No )open roles\b|three roles|hiring now|we.re hiring|(?<!tidak ada )posisi (yang )?terbuka|tiga posisi|kami buka sekarang|\b(Yes|Ya): /gi;
+  const careersDict = (lang) => getDictionary(lang).careers;
+
+  it('no rendered page names a role or carries a JobPosting', () => {
+    for (const [url, page] of Object.entries(html)) {
+      expect(page, url).not.toMatch(ROLE_NAMES);
+      expect(page, url).not.toContain('JobPosting');
+    }
+  });
+
+  it.each(['en', 'id'])('no string of the %s copy names a role or says roles are open', (lang) => {
+    const all = JSON.stringify(LOCALES[lang]) + JSON.stringify(getDictionary(lang));
+    expect(all).not.toMatch(ROLE_NAMES);
+    expect(all.match(OPEN_CLAIMS) ?? []).toEqual([]);
+  });
+
+  it('the careers picture labels its desks Code, AI and Design, not role titles', async () => {
+    const { ART } = await import('../app/lib/site-art.generated.js');
+    for (const [lang, words] of [['en', ['Code', 'AI', 'Design']], ['id', ['Kode', 'AI', 'Desain']]]) {
+      expect(ART[lang].careers.body, lang).not.toMatch(ROLE_NAMES);
+      expect(ART[lang].careers.label, lang).not.toMatch(/open role|posisi terbuka/i);
+      for (const word of words) expect(ART[lang].careers.body, `${lang} ${word}`).toContain(`>${word}</text>`);
+    }
+  });
+
+  it('llms.txt says no role is open, and the sitemap keeps the careers page in both languages', async () => {
+    const { GET } = await import('../app/llms.txt/route.js');
+    const body = await GET().text();
+    expect(body).not.toMatch(ROLE_NAMES);
+    expect(body).toContain('- https://efolusi.com/en/careers: what working here is like; no role is open right now\n');
+    expect(sitemap().map((entry) => entry.url).filter((url) => url.includes('careers'))).toEqual(['https://efolusi.com/en/careers', 'https://efolusi.com/id/careers']);
+  });
+
+  it.each([
+    ['en', 'No open roles right now', 'Say hello'],
+    ['id', 'Saat ini tidak ada posisi terbuka', 'Sapa kami']
+  ])('the careers page (%s) says no role is open and offers a way to say hello', (lang, heading, button) => {
+    const page = html[`/${lang}/careers`];
+    const at = page.indexOf('id="roles"');
+    const block = page.slice(at, page.indexOf('</section>', at));
+    expect(block).toContain(`<h2 class="t-h2" id="roles-h">${heading}</h2>`);
+    expect(block).toContain(`<a class="btn btn-primary" href="/${lang}/contact">`);
+    // what to write about: plain items, not links that look like job posts
+    expect(block).not.toMatch(/class="roles/);
+    expect([...block.matchAll(/<li\b/g)]).toHaveLength(careersDict(lang).askItems.length);
+    expect(block.match(/<a\b/g)).toHaveLength(1);
+    // in the page body, the hero, the block and the closing band each offer the same contact button
+    const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
+    const buttons = [...main.matchAll(/<a class="btn btn-primary" href="([^"]+)"[^>]*>[\s\S]*?<\/svg>([^<]+)<\/a>/g)].map(([, href, label]) => [href, label]);
+    expect(buttons).toEqual([[`/${lang}/contact`, button], [`/${lang}/contact`, button], [`/${lang}/contact`, button]]);
   });
 });

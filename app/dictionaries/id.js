@@ -36,7 +36,7 @@ const id = {
     },
     heroA: 'Peduli pada cara software dibangun?',
     heroEm: 'Mari bicara.',
-    lede: 'Kami suka orang yang membangun hal berguna. Lihat posisi yang terbuka, atau sekadar menyapa. Orang-orang terbaik yang pernah bekerja dengan kami hampir tidak pernah pas persis dengan sebuah lowongan.',
+    lede: 'Kami suka orang yang membangun hal berguna. Saat ini tidak ada posisi terbuka, tetapi Anda tetap bisa menyapa. Orang-orang terbaik yang pernah bekerja dengan kami hampir tidak pernah pas persis dengan sebuah lowongan.',
     whatTitleA: 'Rasanya',
     whatTitleEm: 'kerja di sini',
     whatTitleB: '.',
@@ -58,19 +58,19 @@ const id = {
       ],
       ['trending-up', 'Portofolio yang tumbuh', 'Produk baru berarti masalah baru yang perlu digali, bukan diabaikan tanpa solusi.']
     ],
-    hiringTitleA: 'Posisi yang',
-    hiringTitleEm: 'kami buka sekarang',
-    hiringBody: 'Ceritakan apa yang sudah Anda bangun dan apa yang ingin Anda bangun berikutnya. Portofolio atau repo selalu lebih berarti daripada CV panjang.',
-    reachOut: 'Tanya soal posisi',
-    roles: [
-      ['Senior JavaScript Engineer', 'Remote · Penuh waktu'],
-      ['AI Research Engineer', 'Remote · Penuh waktu'],
-      ['Product Designer (UI/UX)', 'Remote · Penuh waktu']
+    rolesTitle: 'Saat ini tidak ada posisi terbuka',
+    rolesBody: 'Kalau Anda suka cara kami bekerja, tetap tulis dan sapa kami.',
+    reachOut: 'Sapa kami',
+    askTitle: 'Yang bisa Anda ceritakan',
+    askItems: [
+      ['code', 'Apa yang sudah Anda bangun'],
+      ['rocket', 'Apa yang ingin Anda bangun berikutnya'],
+      ['github', 'Tempat kami bisa melihatnya: portofolio atau repo, bukan CV panjang']
     ],
-    closerA: 'Tidak menemukan',
-    closerEm: 'posisi Anda',
+    closerA: 'Punya karya yang',
+    closerEm: 'layak ditunjukkan',
     closerB: '?',
-    closerBody: 'Tetap tulis ke kami. Kalau Anda peduli pada software yang berguna dan bisa menunjukkan sesuatu yang Anda buat, kami ingin mendengarnya.',
+    closerBody: 'Tulis ke kami. Kalau Anda peduli pada software yang berguna dan bisa menunjukkan sesuatu yang Anda buat, kami ingin mendengarnya.',
     closerCta: 'Sapa kami'
   },
 

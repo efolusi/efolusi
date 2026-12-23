@@ -111,21 +111,17 @@ html.m-enter [data-enter] .brand-art{opacity:1}
 
 /* ---------- careers */
 .disc-s{width:36px;height:36px;border-radius:10px}.disc-s svg{width:18px;height:18px}
-.roles-list{border-top:0}
-.roles-list a{min-height:72px;gap:16px;padding-inline:8px;margin-inline:-8px;border-radius:12px;transition:color var(--dur-fast),background-color var(--dur-fast)}
-.roles-list a:last-child{border-bottom:0}
-.roles-list a > .row-12{font:600 var(--text-lg)/1.3 var(--font-sans);color:inherit}
-.roles-list a > .row-8{font-weight:400;font-size:var(--text-sm);color:var(--text-muted);white-space:nowrap}
-.roles-list a svg{width:16px;height:16px}
-.roles-list a > .row-8 svg{transition:transform var(--dur-base) var(--ease-enter)}
-@media (hover:hover){.roles-list a:hover{background:var(--surface-sunken);color:var(--text-link)}.roles-list a:hover > .row-8 svg{transform:translateX(2px);color:var(--text-primary)}}
-.roles-list a:focus-visible{outline-offset:-2px}
+/* what to tell us: plain rows split by straight lines, as the other lists of the site */
+.ask-list{list-style:none;margin-top:8px}
+.ask-list li{display:flex;align-items:center;gap:12px;min-height:64px;padding-block:12px;border-bottom:1px solid var(--border-default);font:600 var(--text-lg)/1.35 var(--font-sans);color:var(--text-primary)}
+.ask-list li:last-child{border-bottom:0}
+.ask-list .disc-s{flex-shrink:0}
 
 /* ---------- 404 and newsletter confirmation: the hero owns the screen */
 .short-hero .crumb{margin-bottom:24px}
 
 
-@media (prefers-reduced-motion:reduce){.spin{animation:none}.roles-list a,.toc-list a,.wallets dd a svg{transition:none}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.toc-list a,.wallets dd a svg{transition:none}}
 
 /* tablet: the list becomes a collapsible panel above the text */
 @media (max-width:1080px){
@@ -158,8 +154,6 @@ html.m-enter [data-enter] .brand-art{opacity:1}
   .mark-l{width:56px;height:56px}.mark-l svg{width:34px;height:34px}
   .asset .btn{align-self:stretch;height:44px}
   .mtile .btn{height:44px}
-  .roles-list a{flex-direction:column;align-items:flex-start;justify-content:center;padding-block:12px;gap:4px}
-  .roles-list a > .row-8{padding-left:48px}
   .split > .card,.split > .facts{margin-top:32px}
   .dd-addr{align-items:flex-start}
   .wallets dd a{min-height:44px}
