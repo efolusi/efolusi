@@ -37,6 +37,25 @@ export const RELEASE_CHECKS = {
   cuwan: { signed: true },
 };
 
+/* How each command line installs besides its install script, read from each repository's README, the formulas of
+   sgnd/homebrew-tap and the manifests of sgnd/scoop-bucket on 2026-12-24. The products page builds its install line
+   from this list (installLine), so the line and the facts cannot drift apart. */
+export const INSTALLS = {
+  trady: ['Homebrew', 'Scoop'],
+  kongkow: ['Homebrew', 'Scoop'],
+  toolips: ['Scoop'],
+  cuwan: ['Homebrew'],
+};
+
+/** "Installs with Homebrew, Scoop or the install script" / "Dipasang dengan Homebrew, Scoop, atau skrip instal", or
+    null for a product not in INSTALLS. */
+export function installLine(id, lang) {
+  if (!INSTALLS[id]) return null;
+  const script = lang === 'id' ? 'skrip instal' : 'the install script';
+  const list = new Intl.ListFormat(lang === 'id' ? 'id' : 'en-GB', { type: 'disjunction' }).format([...INSTALLS[id], script]);
+  return lang === 'id' ? `Dipasang dengan ${list}` : `Installs with ${list}`;
+}
+
 /** The names of the products that sign their checksums, as a list in `lang` ("A, B and C" / "A, B, dan C"). */
 export function signedProducts(lang) {
   const names = PRODUCTS.filter((p) => RELEASE_CHECKS[p.id]?.signed).map((p) => p.name);
@@ -60,11 +79,11 @@ const en = {
   p: {
     komando: { short: 'Servers, databases, clusters, VPNs and secrets behind one safe command line.', long: 'One command line in front of your servers, databases, caches, queues, storage, clusters and VPNs. You and your AI agent use the same commands; passwords stay in an encrypted vault the agent never sees.', plat: 'macOS, Linux and Windows' },
     cops: { short: 'Security checks of your code, secrets, dependencies and infrastructure.', long: 'One scanner that checks code, secrets, dependencies and infrastructure from the inside, and tests running apps from the outside. It reads the rule formats of the tools you already use.', plat: 'macOS, Linux and Windows' },
-    zoyya: { short: 'A firewall per program: see which program connects where, then allow or deny it.', long: 'A host firewall that shows which program opens which connection, proves which program it really is, and lets you allow or deny each one.', plat: 'macOS, Linux and Windows' },
-    trady: { short: 'Turns what you say into posts, on your own machine.', long: 'Speak or record once, and Trady turns it into posts and short clips. It runs on your own machine, so your recordings stay there.', plat: 'Command line' },
-    kongkow: { short: 'Draft, schedule and publish your social posts from one command.', long: 'Write a post once, schedule it, and publish it to every network you use. The schedule runs on your own machine.', plat: 'Command line' },
-    toolips: { short: 'PDFs, images and QR codes, handled on your own computer.', long: 'Merge, convert and compress PDFs and images, and make QR codes, without uploading a file to a website you do not know.', plat: 'Command line' },
-    cuwan: { short: 'Grid trading bots that run on your own machine, with your own exchange keys.', long: 'Run grid trading bots on crypto exchanges from your own machine. Your exchange keys never leave it. The only trading product we make.', plat: 'Command line' },
+    zoyya: { short: 'See which program connects where, on Linux. Blocking per program is coming soon.', long: 'A host firewall that shows which program opens which connection and proves which program it really is. Blocking, macOS and Windows are coming soon, and so are file system watch and device management for Windows, Android, iOS, Mac and Linux.', plat: 'Linux' },
+    trady: { short: 'Cuts long recordings into short captioned clips, on your own machine.', long: 'Give Trady a long recording and it finds the minutes worth sharing, cuts them and burns in captions on your own machine, without uploading anything. Clips from YouTube and TikTok, and sharing through Kongkow, are coming soon.', plat: 'macOS, Linux and Windows' },
+    kongkow: { short: 'Draft, schedule and publish your social posts from one command.', long: 'Write a post once, schedule it, and publish it to Telegram, Mastodon, Bluesky and a folder. The schedule runs on your own machine. Facebook, Instagram, X, Threads, LinkedIn, job boards, your feed and your DMs are coming soon.', plat: 'macOS, Linux and Windows' },
+    toolips: { short: 'PDFs, images, QR codes, checksums and web checks, on your own computer.', long: 'Merge, convert and compress PDFs and images, make QR codes, hash files and check TLS, HTTP, DNS and email records, without uploading a file. More everyday internet tools are coming soon.', plat: 'macOS, Linux and Windows' },
+    cuwan: { short: 'Grid trading bots that run on your own machine, with your own exchange keys.', long: 'Run grid trading bots on crypto exchanges from your own machine. Your exchange keys never leave it. The only trading product we make.', plat: 'macOS and Linux' },
     serv: { short: 'Apps, databases and queues on a chain of nodes instead of one server.', long: 'Run apps, databases, key-value stores and queues on a chain of nodes instead of one always-on server. Every app stops at the same step limit on every node.', plat: 'Open source' },
     kidstream: { short: 'Videos for children from a list their parents approve, in a player of its own.', long: 'Parents pick the videos; children watch them in a player that stays inside that list.', plat: 'iPhone, iPad and Android' },
     meridian: { short: 'The web design system: React components and tokens on npm.', long: 'React components, tokens and icons for every Efolusi website, published on npm as @efolusi/meridian.', plat: 'Web, React' },
@@ -94,7 +113,7 @@ const en = {
     linesLead: 'Each line is three products that cover one job from start to end. Each runs on your machine and keeps your keys there.',
     chains: {
       security: [['cops', 'Finds the flaw'], ['komando', 'Fixes it on the server'], ['zoyya', 'Watches each connection']],
-      content: [['trady', 'Makes the post'], ['toolips', 'Prepares the files'], ['kongkow', 'Schedules and publishes']],
+      content: [['trady', 'Cuts the clip'], ['toolips', 'Prepares the files'], ['kongkow', 'Schedules and publishes']],
     },
     together: 'The products working together',
     moreH: 'More products and the design systems behind them',
@@ -133,7 +152,7 @@ const en = {
   products: {
     title: 'Products · Efolusi', desc: 'Every Efolusi product in five groups, each linked to its own site.',
     crumb: 'Products', h1: 'Every Efolusi product, in five groups',
-    lead: 'Thirteen products and the platform under them. Each one links to its own site, with its docs, downloads and help.',
+    lead: 'Thirteen products and the platform under them. Each one links to its own site or its source on GitHub, or says when its site is coming.',
     jump: 'Jump to a group',
     platAccount: ['Efolusi account', 'One sign-in for every product: profile, security and subscriptions.', 'Sign in', 'https://my.efolusi.com'],
     platPay: ['Efolusi Pay', 'Billing for the paid apps and cloud. Its terms are part of the Efolusi terms.', 'Read the terms', `${LIVE}/en/terms#pay`],
@@ -232,11 +251,11 @@ const id = {
   p: {
     komando: { short: 'Server, database, cluster, VPN, dan rahasia di balik satu command line yang aman.', long: 'Satu command line di depan server, database, cache, antrean, penyimpanan, cluster, dan VPN Anda. Anda dan agen AI Anda memakai perintah yang sama; kata sandi tetap di brankas terenkripsi yang tidak pernah dilihat agen.', plat: 'macOS, Linux, dan Windows' },
     cops: { short: 'Pemeriksaan keamanan kode, rahasia, dependensi, dan infrastruktur Anda.', long: 'Satu pemindai yang memeriksa kode, rahasia, dependensi, dan infrastruktur dari dalam, serta menguji aplikasi yang berjalan dari luar. Pemindai ini membaca format aturan alat yang sudah Anda pakai.', plat: 'macOS, Linux, dan Windows' },
-    zoyya: { short: 'Firewall per program: lihat program mana tersambung ke mana, lalu izinkan atau tolak.', long: 'Firewall host yang menunjukkan program mana membuka sambungan mana, membuktikan program itu yang sebenarnya, dan membiarkan Anda mengizinkan atau menolak tiap sambungan.', plat: 'macOS, Linux, dan Windows' },
-    trady: { short: 'Mengubah ucapan Anda menjadi unggahan, di komputer sendiri.', long: 'Bicara atau rekam sekali, lalu Trady mengubahnya menjadi unggahan dan klip pendek. Semuanya berjalan di komputer Anda, jadi rekaman tetap di sana.', plat: 'Command line' },
-    kongkow: { short: 'Tulis, jadwalkan, dan terbitkan unggahan media sosial dari satu perintah.', long: 'Tulis unggahan sekali, jadwalkan, lalu terbitkan ke setiap jaringan yang Anda pakai. Jadwalnya berjalan di komputer Anda sendiri.', plat: 'Command line' },
-    toolips: { short: 'PDF, gambar, dan kode QR, diolah di komputer sendiri.', long: 'Gabungkan, ubah, dan kecilkan PDF dan gambar, serta buat kode QR, tanpa mengunggah file ke situs yang tidak Anda kenal.', plat: 'Command line' },
-    cuwan: { short: 'Bot grid trading yang berjalan di komputer Anda, dengan kunci bursa Anda sendiri.', long: 'Jalankan bot grid trading di bursa kripto dari komputer Anda sendiri. Kunci bursa tidak pernah keluar dari sana. Satu-satunya produk trading kami.', plat: 'Command line' },
+    zoyya: { short: 'Lihat program mana tersambung ke mana, di Linux. Pemblokiran per program segera hadir.', long: 'Firewall host yang menunjukkan program mana membuka sambungan mana dan membuktikan program itu yang sebenarnya. Pemblokiran, macOS, dan Windows segera hadir, begitu pula pemantauan file system dan manajemen perangkat untuk Windows, Android, iOS, Mac, dan Linux.', plat: 'Linux' },
+    trady: { short: 'Memotong rekaman panjang menjadi klip pendek bertakarir, di komputer sendiri.', long: 'Berikan rekaman panjang, lalu Trady menemukan menit yang layak dibagikan, memotongnya, dan menambahkan takarir di komputer Anda, tanpa mengunggah apa pun. Klip dari YouTube dan TikTok, serta berbagi lewat Kongkow, segera hadir.', plat: 'macOS, Linux, dan Windows' },
+    kongkow: { short: 'Tulis, jadwalkan, dan terbitkan unggahan media sosial dari satu perintah.', long: 'Tulis unggahan sekali, jadwalkan, lalu terbitkan ke Telegram, Mastodon, Bluesky, dan folder. Jadwalnya berjalan di komputer Anda sendiri. Facebook, Instagram, X, Threads, LinkedIn, portal lowongan kerja, feed, dan DM Anda segera hadir.', plat: 'macOS, Linux, dan Windows' },
+    toolips: { short: 'PDF, gambar, kode QR, checksum, dan pemeriksaan web, di komputer sendiri.', long: 'Gabungkan, ubah, dan kecilkan PDF dan gambar, buat kode QR, hitung hash file, serta periksa TLS, HTTP, DNS, dan data DNS untuk email, tanpa mengunggah file. Alat internet sehari-hari lainnya segera hadir.', plat: 'macOS, Linux, dan Windows' },
+    cuwan: { short: 'Bot grid trading yang berjalan di komputer Anda, dengan kunci bursa Anda sendiri.', long: 'Jalankan bot grid trading di bursa kripto dari komputer Anda sendiri. Kunci bursa tidak pernah keluar dari sana. Satu-satunya produk trading kami.', plat: 'macOS dan Linux' },
     serv: { short: 'Aplikasi, database, dan antrean di rantai node, bukan di satu server.', long: 'Jalankan aplikasi, database, key-value store, dan antrean di rantai node, bukan di satu server yang menyala terus. Setiap aplikasi berhenti di batas langkah yang sama di setiap node.', plat: 'Open source' },
     kidstream: { short: 'Video untuk anak dari daftar yang disetujui orang tua, dengan pemutar sendiri.', long: 'Orang tua memilih videonya; anak menontonnya di pemutar yang tidak keluar dari daftar itu.', plat: 'iPhone, iPad, dan Android' },
     meridian: { short: 'Design system web: komponen React dan token di npm.', long: 'Komponen React, token, dan ikon untuk setiap situs Efolusi, terbit di npm sebagai @efolusi/meridian.', plat: 'Web, React' },
@@ -266,7 +285,7 @@ const id = {
     linesLead: 'Setiap lini berisi tiga produk yang menangani satu pekerjaan dari awal sampai akhir. Semuanya berjalan di komputer Anda dan menyimpan kunci Anda di sana.',
     chains: {
       security: [['cops', 'Menemukan celah'], ['komando', 'Memperbaikinya di server'], ['zoyya', 'Mengawasi tiap sambungan']],
-      content: [['trady', 'Membuat unggahan'], ['toolips', 'Menyiapkan file'], ['kongkow', 'Menjadwalkan dan menerbitkan']],
+      content: [['trady', 'Memotong klip'], ['toolips', 'Menyiapkan file'], ['kongkow', 'Menjadwalkan dan menerbitkan']],
     },
     together: 'Produk saling terhubung',
     moreH: 'Produk lain dan design system di baliknya',
@@ -305,7 +324,7 @@ const id = {
   products: {
     title: 'Produk · Efolusi', desc: 'Semua produk Efolusi dalam lima kelompok, masing-masing tertaut ke situsnya sendiri.',
     crumb: 'Produk', h1: 'Semua produk Efolusi, dalam lima kelompok',
-    lead: 'Tiga belas produk dan platform di bawahnya. Setiap produk tertaut ke situsnya sendiri, lengkap dengan dokumentasi, unduhan, dan bantuan.',
+    lead: 'Tiga belas produk dan platform di bawahnya. Setiap produk tertaut ke situsnya sendiri atau ke kodenya di GitHub, atau memberi tahu kapan situsnya hadir.',
     jump: 'Lompat ke kelompok',
     platAccount: ['Akun Efolusi', 'Satu kali masuk untuk setiap produk: profil, keamanan, dan langganan.', 'Masuk', 'https://my.efolusi.com'],
     platPay: ['Efolusi Pay', 'Penagihan untuk aplikasi dan cloud berbayar. Ketentuannya bagian dari ketentuan Efolusi.', 'Baca ketentuannya', `${LIVE}/id/terms#pay`],

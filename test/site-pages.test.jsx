@@ -421,3 +421,53 @@ describe('the draft legal documents of Efolusi Pay', () => {
     expect(pay.match(/badge-soon/g)).toHaveLength(4);
   });
 });
+
+describe('the product facts on the products page', () => {
+  /* Read on 2026-12-24 from each repository's README and release assets, sgnd/homebrew-tap and sgnd/scoop-bucket:
+     Homebrew has trady, kongkow and cuwan; Scoop has trady, kongkow and toolips; Cuwan ships no Windows build. */
+  const card = (lang, id) => html[`/${lang}/products`].match(new RegExp(`<a class="card pcard" id="${id}"[\\s\\S]*?</a>`))[0];
+
+  it.each([
+    ['trady', 'Installs with Homebrew, Scoop or the install script', 'Dipasang dengan Homebrew, Scoop, atau skrip instal'],
+    ['kongkow', 'Installs with Homebrew, Scoop or the install script', 'Dipasang dengan Homebrew, Scoop, atau skrip instal'],
+    ['toolips', 'Installs with Scoop or the install script', 'Dipasang dengan Scoop atau skrip instal'],
+    ['cuwan', 'Installs with Homebrew or the install script', 'Dipasang dengan Homebrew atau skrip instal'],
+  ])('%s says how it installs, in both languages', (id, en, idText) => {
+    expect(text(card('en', id))).toContain(en);
+    expect(text(card('id', id))).toContain(idText);
+  });
+
+  it('zoyya names Linux alone as its platform, as its release ships only for Linux', () => {
+    for (const lang of ['en', 'id']) expect(card(lang, 'zoyya'), lang).toMatch(/<p class="t-label row-8"><svg[^>]*>[\s\S]*?<\/svg>Linux<\/p>/);
+  });
+
+  it('shows no install line for a product whose install methods were not read', () => {
+    for (const id of ['komando', 'cops', 'zoyya']) expect(text(card('en', id)), id).not.toContain('Installs with');
+  });
+
+  it.each([
+    ['trady', 'macOS, Linux and Windows', 'macOS, Linux, dan Windows'],
+    ['kongkow', 'macOS, Linux and Windows', 'macOS, Linux, dan Windows'],
+    ['toolips', 'macOS, Linux and Windows', 'macOS, Linux, dan Windows'],
+    ['cuwan', 'macOS and Linux', 'macOS dan Linux'],
+    ['zoyya', 'Linux', 'Linux'],
+  ])('%s names the systems its release ships for', (id, en, idText) => {
+    expect(text(card('en', id))).toContain(en);
+    expect(text(card('id', id))).toContain(idText);
+  });
+
+  it('describes what is built and calls the rest of the scope "coming soon"', () => {
+    const en = text(html['/en/products']);
+    expect(en).toContain('Give Trady a long recording and it finds the minutes worth sharing');
+    expect(text(html['/en'])).toContain('Cuts long recordings into short captioned clips');
+    expect(en).toContain('Clips from YouTube and TikTok, and sharing through Kongkow, are coming soon.');
+    expect(en).toContain('publish it to Telegram, Mastodon, Bluesky and a folder.');
+    expect(en).toContain('job boards, your feed and your DMs are coming soon.');
+    expect(en).toContain('hash files and check TLS, HTTP, DNS and email records');
+    expect(en).toContain('More everyday internet tools are coming soon.');
+    expect(en).toContain('Blocking, macOS and Windows are coming soon, and so are file system watch and device management for Windows, Android, iOS, Mac and Linux.');
+    expect(en).not.toMatch(/allow or deny each one/);
+    expect(en).not.toMatch(/turns what you say|every network you use/i);
+    expect(text(card('en', 'glamor').replace('<a class="card pcard" id="glamor"', ''))).toContain('Mac, iPhone and iPad');
+  });
+});

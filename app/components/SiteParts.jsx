@@ -5,7 +5,7 @@ import { SVGS as MERIDIAN } from '@efolusi/meridian/icons/_svg.js';
 
 import { EXTRA_SVGS } from '../lib/extra-icons.js';
 import { ART, MARKS } from '../lib/site-art.generated.js';
-import { PRODUCTS, LIVE } from '../dictionaries/site.mjs';
+import { PRODUCTS, LIVE, installLine } from '../dictionaries/site.mjs';
 import { releases } from '../lib/products.js';
 import AnimFrame from './AnimFrame.jsx';
 
@@ -94,6 +94,7 @@ export function ProductCard({ p, t, lang, long = false, id }) {
         <p className="t-small mt-8">{long ? c.long : c.short}</p>
       </div>
       {long ? <p className="t-label row-8"><Icon name="monitor" size={16} />{c.plat}</p> : null}
+      {long && installLine(p.id, t.lang) ? <p className="t-label row-8"><Icon name="download" size={16} />{installLine(p.id, t.lang)}</p> : null}
       {p.href
         ? <span className="foot">{p.source ? t.source : t.visit}<Icon name="arrow-up-right" size={16} /></span>
         : <span className="foot none">{t.noSite}<Icon name="clock" size={16} /></span>}
