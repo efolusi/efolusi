@@ -40,6 +40,13 @@ describe('the hero enters once on load', () => {
     expect(at).toBeGreaterThan(site.indexOf('html.m-enter [data-enter] .enter{opacity:0;'));
   });
 
+  /* On token and contact the lead is longer than the heading and was the largest paint: faded, it held LCP at 3.3 to
+     3.8 s after the heading was fixed. It keeps its rise and blur, never its fade. */
+  it('never makes the lead transparent', () => {
+    const at = site.indexOf('html.m-enter [data-enter] .t-lead.enter{opacity:1}');
+    expect(at).toBeGreaterThan(site.indexOf('html.m-enter [data-enter] .enter{opacity:0;'));
+  });
+
   /* The heading is the largest paint of most pages: it may stay hidden for the first painted frame only (it waited
      700 ms before, which held LCP back by as much). The script runs here against a stand-in page and frame clock. */
   it('reveals the hero on the second frame after the first paint, and by a timer when no frame comes', () => {

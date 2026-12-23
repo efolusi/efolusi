@@ -65,26 +65,39 @@ describe('"On this page"', () => {
     { id: 'pay', head: 'Efolusi Pay', subs: [{ id: 'pay-refunds', text: 'Refunds' }] }
   ];
 
+  // jsdom lays nothing out: each section gets the top it would have, and the next frame is the next microtask.
+  const place = (tops) => Object.entries(tops).map(([id, top]) => {
+    const el = document.createElement('section');
+    el.id = id;
+    el.getBoundingClientRect = () => ({ top: top() });
+    document.body.appendChild(el);
+    return el;
+  });
+
   it('the side list marks the first section before any scroll, with aria-current', async () => {
-    vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
+    vi.stubGlobal('requestAnimationFrame', (fn) => { queueMicrotask(fn); return 1; });
+    const els = place({ scope: () => 400, pay: () => 2000 });
     await render(createElement(TocSide, { sections, label: 'Contents', icon: null }));
     const current = host.querySelector('li.is-current > a');
     expect(current.getAttribute('href')).toBe('#scope');
     expect(current.getAttribute('aria-current')).toBe('location');
     expect(host.querySelectorAll('[aria-current]')).toHaveLength(1);
     expect(host.querySelector('nav').getAttribute('aria-label')).toBe('Contents');
+    els.forEach((e) => e.remove());
   });
 
-  it('the side list follows the section in view', async () => {
-    let report;
-    vi.stubGlobal('IntersectionObserver', class { constructor(fn) { report = fn; } observe() {} disconnect() {} });
-    const pay = document.createElement('section');
-    pay.id = 'pay';
-    document.body.appendChild(pay);
+  it('the side list marks the section whose top has passed a third of the screen, not a short one above it', async () => {
+    vi.stubGlobal('requestAnimationFrame', (fn) => { queueMicrotask(fn); return 1; });
+    let y = 0;
+    // A short section above, its end still on screen, and the long one under it starting at 185 px (a cold jump to #pay).
+    const els = place({ scope: () => -256 - y, pay: () => 185 - y });
     await render(createElement(TocSide, { sections, label: 'Contents', icon: null }));
-    await act(async () => report([{ isIntersecting: true, target: pay, boundingClientRect: { top: 120 } }]));
+    await act(async () => window.dispatchEvent(new Event('scroll')));
     expect(host.querySelector('li.is-current > a').getAttribute('href')).toBe('#pay');
-    pay.remove();
+    y = -1000;
+    await act(async () => window.dispatchEvent(new Event('scroll')));
+    expect(host.querySelector('li.is-current > a').getAttribute('href')).toBe('#scope');
+    els.forEach((e) => e.remove());
   });
 
   it('the phone panel opens closed, lists subsections, and closes once a link is chosen', async () => {

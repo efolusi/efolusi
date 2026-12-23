@@ -4,11 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { onRovingKey } from './Roving.jsx';
 
 /* The "On this page" list of a legal document, built from its own section headings. `side` is the sticky column of
-   a wide screen: it marks the section in view (the first one before any scroll), opens that section's subsections
+   a wide screen: it marks the section being read (the first one before any scroll), opens that section's subsections
    and keeps the marked row inside its own scroll panel. `phone` is the panel above the text up to 1080 px wide,
    closed at first and closed again once a link is chosen. The arrow keys walk both lists (Roving.jsx).
    `sections`: [{ id, head, subs: [{ id, text }] }]. The icons come from the server page, so this file ships none. */
-const IN_VIEW = '-96px 0px -66% 0px';
+// The section in view is the last one whose top has passed this line, a third of the way down the screen: a short
+// section above a long one (the token terms above the Efolusi Pay terms) is not marked while the long one is read.
+const READING_LINE = 1 / 3;
 
 function List({ sections, current, onPick }) {
   return (
@@ -39,12 +41,24 @@ export function TocSide({ sections, label, icon }) {
 
   useEffect(() => {
     const targets = sections.map((s) => document.getElementById(s.id)).filter(Boolean);
-    const observer = new IntersectionObserver((entries) => {
-      const top = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-      if (top) setCurrent(top.target.id);
-    }, { rootMargin: IN_VIEW });
-    targets.forEach((t) => observer.observe(t));
-    return () => observer.disconnect();
+    let frame = 0;
+    const mark = () => {
+      frame = 0;
+      const line = window.innerHeight * READING_LINE;
+      const passed = targets.filter((t) => t.getBoundingClientRect().top <= line);
+      setCurrent((passed.at(-1) ?? targets[0])?.id);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(mark);
+    };
+    mark();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, [sections]);
 
   // Long lists scroll inside the column: keep the marked row in sight without moving the page.
