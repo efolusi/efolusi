@@ -1,11 +1,5 @@
 // This page has no layout above it, so it loads Meridian's tokens and base styles itself, as app/[lang]/layout.js does.
-import '@efolusi/meridian/tokens/layers.css';
-import '@efolusi/meridian/tokens/fonts.css';
-import '@efolusi/meridian/tokens/colors.css';
-import '@efolusi/meridian/tokens/typography.css';
-import '@efolusi/meridian/tokens/spacing.css';
-import '@efolusi/meridian/tokens/effects.css';
-import '@efolusi/meridian/tokens/base.css';
+import '@efolusi/meridian/base.css';
 import './chrome.css';
 import { cookies, headers } from 'next/headers';
 import { defaultLocale, getDictionary, isLocale } from './dictionaries/config.js';
