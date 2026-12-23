@@ -1,12 +1,6 @@
-// Meridian's tokens and base styles for every page, as its styles.css has them but without components.css: the pages
-// use none of its components (app/site.css and app/rest.css draw every part).
-import '@efolusi/meridian/tokens/layers.css';
-import '@efolusi/meridian/tokens/fonts.css';
-import '@efolusi/meridian/tokens/colors.css';
-import '@efolusi/meridian/tokens/typography.css';
-import '@efolusi/meridian/tokens/spacing.css';
-import '@efolusi/meridian/tokens/effects.css';
-import '@efolusi/meridian/tokens/base.css';
+// Meridian's tokens and base styles for every page (base.css: styles.css without the component CSS): the pages use none
+// of its components (app/site.css and app/rest.css draw every part).
+import '@efolusi/meridian/base.css';
 import '../chrome.css';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';

@@ -32,17 +32,20 @@ describe('Meridian stylesheets', () => {
   const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
   const order = ['layers', 'fonts', 'colors', 'typography', 'spacing', 'effects', 'base'];
 
-  it('every page gets the tokens and base styles of styles.css, in its order, without components.css', () => {
-    const meridian = read('node_modules/@efolusi/meridian/styles.css');
-    expect([...meridian.matchAll(/@import "\.\/tokens\/([a-z]+)\.css";/g)].map((m) => m[1])).toEqual(order);
-    const layout = read('app/[lang]/layout.js');
-    expect([...layout.matchAll(/import '@efolusi\/meridian\/tokens\/([a-z]+)\.css';/g)].map((m) => m[1])).toEqual(order);
-    expect(layout).not.toContain("@efolusi/meridian/styles.css");
-    expect(layout).not.toContain("@efolusi/meridian/components.css");
+  const meridianImports = (source) => [...source.matchAll(/import '(@efolusi\/meridian\/[^']+\.css)';/g)].map((m) => m[1]);
+
+  it('base.css is the tokens and base styles of styles.css, in its order, without the component CSS', () => {
+    const tokens = (file) => [...read(`node_modules/@efolusi/meridian/${file}`).matchAll(/@import "\.\/tokens\/([a-z]+)\.css";/g)].map((m) => m[1]);
+    expect(tokens('styles.css')).toEqual(order);
+    expect(tokens('base.css')).toEqual(order);
+    expect([...read('node_modules/@efolusi/meridian/base.css').matchAll(/@import /g)]).toHaveLength(order.length);
   });
 
-  it('the 404, which has no layout above it, loads the same tokens in the same order', () => {
-    const page = read('app/global-not-found.js');
-    expect([...page.matchAll(/import '@efolusi\/meridian\/tokens\/([a-z]+)\.css';/g)].map((m) => m[1])).toEqual(order);
+  it('every page loads base.css and no other Meridian stylesheet', () => {
+    expect(meridianImports(read('app/[lang]/layout.js'))).toEqual(['@efolusi/meridian/base.css']);
+  });
+
+  it('the 404, which has no layout above it, loads the same stylesheet', () => {
+    expect(meridianImports(read('app/global-not-found.js'))).toEqual(['@efolusi/meridian/base.css']);
   });
 });
