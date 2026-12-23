@@ -165,7 +165,7 @@ const en = {
   about: {
     title: 'About · Efolusi', desc: 'PT Efolusi Dunia Teknologi is a software company in Serang, Indonesia. It builds and runs its own products, and their command lines are open source.',
     crumb: 'About', h1: 'A software company from Indonesia that runs what it builds',
-    lead: 'PT Efolusi Dunia Teknologi builds and runs its own products. Every tool we build makes heavy work light. We publish the command lines as open source and keep every product running.',
+    lead: 'PT Efolusi Dunia Teknologi builds and runs its own products. Every tool we build makes heavy work light. Their command lines are open source, published by their author in person, and we keep every product running.',
     art: { team: 'Our team in Indonesia', open: 'Open source on GitHub', run: 'Products we run ourselves', alt: 'Isometric drawing: two laptops send their work along paths to one shared repository on GitHub, and a path leads from it to a shelf with the marks of Komando, Kongkow and cops.' },
     goalH: 'The goal: premium features that run on your own machine',
     goalLead: 'Many of the best tools on the internet run on someone else\u2019s server. We build them to run on yours, for people and for the AI agents that work with them.',
@@ -212,7 +212,7 @@ const en = {
     company: [['PT Efolusi Dunia Teknologi', 'Serang, Indonesia']],
     faqH: 'Questions people ask first',
     faq: [
-      ['What is Efolusi?', 'A software company from Indonesia. We build our own products, publish the command lines as open source and run the services ourselves. The legal name is PT Efolusi Dunia Teknologi.'],
+      ['What is Efolusi?', 'A software company from Indonesia. We build our own products and run the services ourselves; their command lines are open source, published by their author in person. The legal name is PT Efolusi Dunia Teknologi.'],
       ['Where are you based?', "We're in Indonesia and work online."],
       ['Are you hiring?', 'Not right now: no role is open. If you like how we work, say hello through the form.'],
       ['I need help with a product. Where do I go?', 'Go to the product\u2019s own site: each one has its docs and its way to ask for help. This form is for everything else.'],
@@ -337,7 +337,7 @@ const id = {
   about: {
     title: 'Tentang · Efolusi', desc: 'PT Efolusi Dunia Teknologi adalah perusahaan software di Indonesia yang membangun dan menjalankan produknya sendiri.',
     crumb: 'Tentang', h1: 'Perusahaan software dari Indonesia yang menjalankan buatannya sendiri',
-    lead: 'PT Efolusi Dunia Teknologi membangun dan menjalankan produknya sendiri. Setiap alat buatan kami membuat pekerjaan berat menjadi ringan. Command line-nya kami terbitkan sebagai open source, dan kami menjaga setiap produk tetap berjalan.',
+    lead: 'PT Efolusi Dunia Teknologi membangun dan menjalankan produknya sendiri. Setiap alat buatan kami membuat pekerjaan berat menjadi ringan. Command line-nya open source dan diterbitkan oleh pembuatnya secara pribadi, dan kami menjaga setiap produk tetap berjalan.',
     art: { team: 'Tim kami di Indonesia', open: 'Open source di GitHub', run: 'Produk yang kami jalankan sendiri', alt: 'Gambar isometrik: dua laptop mengirim pekerjaannya lewat jalur ke satu repositori bersama di GitHub, lalu satu jalur dari sana menuju rak berisi logo Komando, Kongkow, dan cops.' },
     goalH: 'Tujuannya: fitur premium yang berjalan di komputer Anda sendiri',
     goalLead: 'Banyak alat terbaik di internet berjalan di server orang lain. Kami membangunnya agar berjalan di server Anda, untuk orang dan untuk agen AI yang bekerja bersama mereka.',
@@ -384,7 +384,7 @@ const id = {
     company: [['PT Efolusi Dunia Teknologi', 'Serang, Indonesia']],
     faqH: 'Pertanyaan yang paling sering muncul',
     faq: [
-      ['Apa itu Efolusi?', 'Perusahaan software dari Indonesia. Kami membangun produk sendiri, menerbitkan command line-nya sebagai open source, dan menjalankan layanannya sendiri. Nama resminya PT Efolusi Dunia Teknologi.'],
+      ['Apa itu Efolusi?', 'Perusahaan software dari Indonesia. Kami membangun produk sendiri dan menjalankan layanannya sendiri; command line-nya open source dan diterbitkan oleh pembuatnya secara pribadi. Nama resminya PT Efolusi Dunia Teknologi.'],
       ['Di mana kantor kalian?', 'Kami di Indonesia dan bekerja daring.'],
       ['Apakah sedang merekrut?', 'Tidak untuk saat ini: tidak ada posisi terbuka. Kalau Anda suka cara kami bekerja, sapa kami lewat formulir.'],
       ['Saya butuh bantuan soal produk. Ke mana?', 'Buka situs produk itu: masing-masing punya dokumentasi dan cara meminta bantuannya sendiri. Formulir ini untuk semua hal lain.'],
