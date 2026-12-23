@@ -100,6 +100,14 @@ describe('touch targets on a phone (760 px and down)', () => {
   });
 });
 
+describe('the header bar', () => {
+  it('puts the menu at the left, 32 px after the wordmark, and the tools at the right', () => {
+    expect(chrome).toContain('.site-header > .wrap{height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}');
+    expect(chrome).toContain('.nav-links{display:flex;gap:4px;margin-left:8px}');
+    expect(chrome).toContain('.head-actions{display:flex;gap:8px;align-items:center;margin-left:auto}');
+  });
+});
+
 describe('layout rules found by the overflow walk', () => {
   /* The text of the @media block that starts with `head`, braces matched. */
   const block = (css, head) => {
