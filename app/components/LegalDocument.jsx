@@ -7,6 +7,7 @@
 import { LOCALES } from '../dictionaries/site.mjs';
 import { getDictionary } from '../dictionaries/config.js';
 import { parseInline } from '../lib/legal-inline.js';
+import { LEGAL_DRAFTS } from '../lib/legal-drafts.js';
 import SitePage from './SitePage.jsx';
 // After SitePage, so rest.css comes after site.css and wins where both set a value.
 import '../rest.css';
@@ -75,7 +76,8 @@ export default function LegalDocument({ name, doc, lang }) {
     head: s.head,
     subs: s.blocks.filter((b) => b?.h3).map((b) => ({ id: b.id, text: plain(b.h3, lang) }))
   }));
-  const others = LEGAL.filter((n) => n !== name);
+  // The list names the documents in effect: a draft is linked from no page (app/lib/legal-drafts.js).
+  const others = LEGAL.filter((n) => n !== name && !LEGAL_DRAFTS.includes(n));
 
   return (
     <SitePage lang={lang}>

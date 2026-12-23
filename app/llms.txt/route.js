@@ -70,10 +70,6 @@ The site is available in English (/en) and Indonesian (/id); English URLs are li
 - https://efolusi.com/en/brand: the owl mark, the wordmark and the usage rules
 - https://efolusi.com/en/terms: Efolusi terms of service: the base text for every Efolusi product, with the parts for this site, the Efolusi account (my.efolusi.com), Komando, and Efolusi Pay (#pay)
 - https://efolusi.com/en/privacy: Efolusi privacy notice, with the same base text and parts; Trady, Cuwan, Toolips and Kongkow publish their own terms and privacy notice
-- https://efolusi.com/en/dpa: Efolusi Pay data processing agreement
-- https://efolusi.com/en/sla: Efolusi Pay service level agreement
-- https://efolusi.com/en/aup: Efolusi Pay acceptable use policy
-- https://efolusi.com/en/cookie: Efolusi Pay cookie policy
 - https://efolusi.com/en/trust: Efolusi Pay security controls and sub-processor list
 `;
 

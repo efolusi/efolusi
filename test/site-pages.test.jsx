@@ -368,3 +368,56 @@ describe('the legend of a picture on a phone', () => {
     expect(legends).toBeGreaterThanOrEqual(16);
   });
 });
+
+describe('the draft legal documents of Efolusi Pay', () => {
+  /* The four drafts say "not yet in effect" in their first line. Their pages stay reachable by address, but no search
+     engine or AI reader is pointed at them and no page links to one. */
+  const DRAFT_LINK = /href="(?:https:\/\/efolusi\.com)?\/(?:en|id)\/(?:dpa|sla|aup|cookie)(?:[#"?])/;
+
+  it('are the dpa, sla, aup and cookie pages', async () => {
+    const { LEGAL_DRAFTS } = await import('../app/lib/legal-drafts.js');
+    expect(LEGAL_DRAFTS).toEqual(['dpa', 'sla', 'aup', 'cookie']);
+  });
+
+  it('stand neither in the sitemap nor in llms.txt; terms, privacy and trust do', async () => {
+    const urls = sitemap().map((entry) => entry.url);
+    for (const lang of ['en', 'id']) {
+      for (const kind of ['dpa', 'sla', 'aup', 'cookie']) expect(urls).not.toContain(`https://efolusi.com/${lang}/${kind}`);
+      for (const kind of ['terms', 'privacy', 'trust']) expect(urls).toContain(`https://efolusi.com/${lang}/${kind}`);
+    }
+    const { GET } = await import('../app/llms.txt/route.js');
+    const body = await GET().text();
+    expect(body).not.toMatch(/efolusi\.com\/(en|id)\/(dpa|sla|aup|cookie)\b/);
+    expect(body).toContain('- https://efolusi.com/en/trust:');
+  });
+
+  it('carry noindex, and the documents in effect do not', async () => {
+    const { legalMetadata } = await import('../app/lib/page-meta.js');
+    for (const lang of ['en', 'id']) {
+      for (const kind of ['dpa', 'sla', 'aup', 'cookie']) {
+        expect((await legalMetadata(kind, Promise.resolve({ lang }))).robots, `${lang} ${kind}`).toEqual({ index: false, follow: true });
+      }
+      for (const kind of ['terms', 'privacy', 'trust']) {
+        expect((await legalMetadata(kind, Promise.resolve({ lang }))).robots, `${lang} ${kind}`).toBeUndefined();
+      }
+    }
+  });
+
+  it('are linked from no page, and their pages still render their text', () => {
+    for (const [url, page] of Object.entries(html)) {
+      const own = url.match(/\/(en|id)\/(dpa|sla|aup|cookie)$/);
+      // A draft page links its twin in the other language through the language switch; nothing else.
+      const links = [...page.matchAll(new RegExp(DRAFT_LINK.source, 'g'))].map((m) => m[0]).filter((m) => !own || !m.includes(`/${own[1] === 'en' ? 'id' : 'en'}/${own[2]}`));
+      expect(links, url).toEqual([]);
+    }
+    expect(text(html['/en/dpa'])).toContain('Draft: pending legal review and not yet in effect.');
+    expect(text(html['/id/cookie'])).toContain('Draf: belum ditinjau hukum dan belum berlaku.');
+  });
+
+  it.each(['en', 'id'])('keep their place on the security page (%s) as cards marked coming soon, without a link', (lang) => {
+    const pay = html[`/${lang}/security`].match(/<section[^>]*id="pay"[\s\S]*?<\/section>/)[0];
+    expect(pay.match(/<a class="tier lift"/g)).toHaveLength(1);
+    expect(pay.match(/<div class="tier">/g)).toHaveLength(4);
+    expect(pay.match(/badge-soon/g)).toHaveLength(4);
+  });
+});

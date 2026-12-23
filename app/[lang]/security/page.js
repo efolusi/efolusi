@@ -1,7 +1,7 @@
 import { PRODUCTS, STATUS } from '../../dictionaries/site.mjs';
 import { pageMetadata } from '../../lib/page-meta.js';
 import SitePage from '../../components/SitePage.jsx';
-import { ArtFrame, Icon, Mark, PageHero, ext, to } from '../../components/SiteParts.jsx';
+import { ArtFrame, Icon, Mark, PageHero, Soon, ext, to } from '../../components/SiteParts.jsx';
 import { siteCopy } from '../../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
@@ -55,13 +55,20 @@ export default async function SecurityPage({ params }) {
         <div className="wrap">
           <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="pay-h">{d.payH}</h2><p className="t-lead">{d.payLead}</p></div>
           <div className="tiers sec-body pay-grid">
-            {d.pay.map(([icon, b, s, href]) => (
+            {/* A document without an address is a draft (app/lib/legal-drafts.js): it keeps its place, unlinked. */}
+            {d.pay.map(([icon, b, s, href]) => (href ? (
               <a className="tier lift" href={to(lang, href)} key={b}>
                 <span className="disc"><Icon name={icon} size={20} /></span>
                 <span><b>{b}</b><p className="t-small">{s}</p></span>
                 <Icon name="arrow-up-right" size={18} />
               </a>
-            ))}
+            ) : (
+              <div className="tier" key={b}>
+                <span className="disc"><Icon name={icon} size={20} /></span>
+                <span><b>{b}</b><p className="t-small">{s}</p></span>
+                <Soon t={t} />
+              </div>
+            )))}
           </div>
         </div>
       </section>

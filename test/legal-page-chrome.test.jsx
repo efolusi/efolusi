@@ -53,26 +53,23 @@ describe.each(locales)('legal pages carry the site chrome (%s)', (lang) => {
       expect(html).toContain('<main id="main">');
     });
 
-    it('lists every section in both "On this page" lists, numbered, and the six other documents at the end', () => {
+    it('lists every section in both "On this page" lists, numbered, and the other documents in effect at the end', () => {
       const doc = getDictionary(lang)[kind];
       for (const s of doc.sections) expect(html.split(`href="#${s.id}" data-sec="${s.id}"`).length - 1, s.id).toBe(2);
       expect(html).toContain(`<nav aria-label="${doc.contentsHead}">`);
-      const others = ['privacy', 'terms', 'dpa', 'sla', 'aup', 'cookie', 'trust'].filter((k) => k !== kind);
+      const others = ['privacy', 'terms', 'trust'].filter((k) => k !== kind);
       const at = html.indexOf('class="legal-list sec-body"');
       const list = html.slice(at, html.indexOf('</section>', at));
-      for (const k of others) expect(list).toContain(`href="/${lang}/${k}"`);
-      expect(list).not.toContain(`href="/${lang}/${kind}"`);
+      expect([...list.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).sort()).toEqual(others.map((k) => `/${lang}/${k}`).sort());
     });
 
-    it('links the legal column of the footer to the terms and the privacy notice only; the security page links the Efolusi Pay drafts', () => {
+    it('links the legal column of the footer to the terms and the privacy notice only; the security page links the trust page, and names the Efolusi Pay drafts without a link', () => {
       const footer = html.slice(html.indexOf('<footer'));
       const at = footer.indexOf(`<b>${LOCALES[lang].footer.cols[3][0]}</b>`);
       const column = footer.slice(at, footer.indexOf('</div>', at));
       expect([...column.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual([`/${lang}/privacy`, `/${lang}/terms`]);
       for (const page of ['dpa', 'sla', 'aup', 'cookie', 'trust']) expect(footer).not.toContain(`href="/${lang}/${page}"`);
-      expect(LOCALES[lang].security.pay.map(([, , , href]) => href)).toEqual(
-        ['trust', 'dpa', 'sla', 'aup', 'cookie'].map((page) => `https://efolusi.com/${lang}/${page}`)
-      );
+      expect(LOCALES[lang].security.pay.map(([, , , href]) => href)).toEqual([`https://efolusi.com/${lang}/trust`, null, null, null, null]);
     });
   });
 });
@@ -81,10 +78,11 @@ describe('the security page names the Efolusi Pay documents and Web Analytics as
   it.each(locales)('%s: each Pay card and legal row carries the title of its document, one name per document', (lang) => {
     const d = getDictionary(lang);
     const titles = { trust: d.trust.title, dpa: d.dpa.title, sla: d.sla.title, aup: d.aup.title, cookie: d.cookie.title };
-    const named = [...LOCALES[lang].security.pay.map(([, label, , href]) => [label, href]), ...LOCALES[lang].security.legal.map(([label, , href]) => [label, href])];
-    for (const [label, href] of named) {
-      const page = href.split('/').pop();
-      if (page in titles && page !== 'trust') expect(titles[page].toLowerCase(), `${label} ${href}`).toContain(label.toLowerCase());
+    // The Pay cards stand in this order; the drafts among them carry no address (app/lib/legal-drafts.js).
+    const cards = ['trust', 'dpa', 'sla', 'aup', 'cookie'];
+    const named = [...LOCALES[lang].security.pay.map(([, label], i) => [label, cards[i]]), ...LOCALES[lang].security.legal.map(([label, , href]) => [label, href.split('/').pop()])];
+    for (const [label, page] of named) {
+      if (page in titles && page !== 'trust') expect(titles[page].toLowerCase(), `${label} ${page}`).toContain(label.toLowerCase());
     }
   });
 
