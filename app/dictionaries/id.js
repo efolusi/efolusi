@@ -32,7 +32,7 @@ const id = {
     meta: {
       title: 'Karier · Efolusi',
       description:
-        'Bekerja bersama perusahaan software dari Indonesia yang membangun dan menjalankan produknya sendiri. Kepemilikan nyata atas seluruh stack, dan produk yang benar-benar dipakai orang.'
+        'Bekerja bersama perusahaan software dari Indonesia yang membangun dan menjalankan produknya sendiri. Kepemilikan nyata atas seluruh stack, dari kode sampai server.'
     },
     heroA: 'Peduli pada cara software dibangun?',
     heroEm: 'Mari bicara.',
