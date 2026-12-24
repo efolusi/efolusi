@@ -1,0 +1,55 @@
+# The consent bar and Google Analytics
+
+efolusi.com counts every visit with Cloudflare Web Analytics, which sets no cookie (`docs/legal-base.md`). Google Analytics runs beside it only for a visitor who accepts it in the consent bar. Before that choice, the page asks Google for nothing: no script, no pixel, no DNS hint, no cookie.
+
+## Files
+
+| File | What it holds |
+|---|---|
+| `app/consent/consent.js` | The stored choice, the loader of the Google Tag Manager container, the removal of the Google Analytics cookies, and the "open again" signal. Plain browser code |
+| `app/consent/copy.js` | The words of the bar and of the footer entry, English and Indonesian |
+| `app/consent/ConsentBar.jsx` | The bar (a client component). It asks once, loads the tag on "Accept" |
+| `app/consent/ConsentSettings.jsx` | "Cookie settings" / "Pengaturan cookie": the footer entry that opens the bar again |
+| `app/consent/consent.css` | The look, on Meridian tokens only |
+
+The site mounts the bar once in `app/[lang]/layout.js` with its container id, and the footer entry in `app/components/SiteFooter.jsx`. The page CSP allows the Google hosts in `middleware.ts`.
+
+## How it behaves
+
+- First visit: the bar appears after the page has loaded in the browser. It is not in the prerendered HTML, so the CSP hashes of every page stay those of the page without it.
+- "Decline" / "Tolak" and "Accept" / "Setuju" are the same button: one size, one weight, one look, side by side.
+- "Accept": the choice is stored, then the container loads from `www.googletagmanager.com`. Consent mode is set before it: `analytics_storage` granted; `ad_storage`, `ad_user_data` and `ad_personalization` denied, with `ads_data_redaction` on.
+- On every later page a stored "Accept" loads the container after the page's `load` event, so it never competes with the page's first paint.
+- "Decline" after "Accept": the choice is stored, the `_ga`, `_ga_<id>`, `_gid` and `_gat` cookies are deleted on the host and its parent domains, and the page reloads, because a script that has run cannot be unloaded.
+- The footer entry opens the bar again, shows the current choice, and moves the focus to the first button. Escape closes it without a change and returns the focus.
+
+## What is stored
+
+| When | Where | What |
+|---|---|---|
+| Before a choice | Nothing | Nothing is written. Cloudflare Web Analytics keeps nothing in the browser either |
+| After a choice | `localStorage`, key `efolusi-consent` | `{"analytics":"granted" or "denied","at":"<ISO time>"}`. No cookie. After one year, or when the value is not one this code wrote, the bar asks again |
+| After "Accept" | Cookies set by Google Analytics on the site's domain | `_ga` (tells visitors apart) and `_ga_<container>` (session state), each for up to two years as Google states (https://support.google.com/analytics/answer/11397207) |
+
+## Why Google Tag Manager and not gtag.js
+
+The plan names the container of each site. Google Tag Manager needs `'unsafe-eval'` only for Custom JavaScript variables (https://developers.google.com/tag-platform/security/guides/csp). The efolusi.com container (`GTM-MQJQQB84`, version 1, read on 2026-12-24) holds only Google's built-in tags and variables (the Google tag for `G-K5SNXL354Z`, its automatic events, constants and URL parts) and no Custom HTML tag or Custom JavaScript variable, and its code calls neither `eval` nor `new Function`. The loader is a same-origin chunk that adds the container's `<script src>`, so no inline script and no new hash is needed, and the policy stays free of `'unsafe-eval'` and `'unsafe-inline'`. `test/browser/consent.e2e.js` proves it on the built Worker: after "Accept" the container runs and sends hits, and the page reports no CSP violation.
+
+A Custom HTML tag or a Custom JavaScript variable added to the container later would be blocked by this CSP. Keep the container to built-in tags; run the browser test again after each container version.
+
+## CSP
+
+| Directive | Added | Why |
+|---|---|---|
+| `script-src` | `https://www.googletagmanager.com` | The container, and the Google tag it loads from the same host |
+| `img-src`, `connect-src` | `https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com` | Where the tag sends its hits; `*.analytics.google.com` serves visitors in the EU, Switzerland and the UK (https://support.google.com/analytics/answer/12017362) |
+
+No advertising host (`doubleclick.net`, `google.com`, `googlesyndication.com`) is allowed: advertising signals are denied.
+
+## Take it into a product site
+
+1. Copy `app/consent/` from `main` of `efolusi/efolusi` at one commit, and put that commit in a comment at the top of each copy.
+2. Mount `<ConsentBar lang={lang} containerId="GTM-..." privacyHref={...} />` once in the root layout, with the site's own container id from the plan in the notes. Put `<ConsentSettings lang={lang} />` in the footer.
+3. Add the CSP lines above to the site's policy.
+4. Copy `test/consent.test.jsx` and `test/browser/consent.e2e.js`, and run the browser test against the site's built preview.
+5. Ship it together with the privacy text for Google Analytics, never before.
