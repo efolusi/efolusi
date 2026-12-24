@@ -270,7 +270,7 @@ const id = {
     studio: { short: 'Template siap pakai di atas Meridian dan Glamor. Anda tinggal menambah logika.', long: 'Template jadi di atas Meridian dan Glamor, sehingga tim cukup menambah logikanya sendiri.', plat: 'Meridian dan Glamor' },
   },
   footer: {
-    tagline: 'PT Efolusi Dunia Teknologi membuat software yang berjalan di komputer Anda sendiri, untuk Anda dan agen AI Anda. Dibuat di Indonesia.',
+    tagline: 'PT Efolusi Dunia Teknologi membuat perangkat lunak yang berjalan di komputer Anda sendiri, untuk Anda dan agen AI Anda. Dibuat di Indonesia.',
     cols: [
       ['Produk', [['Keamanan dan operasi', 'products.html#security'], ['Konten', 'products.html#content'], ['Eksperimen', 'products.html#experiments'], ['Aplikasi', 'products.html#app'], ['Fondasi', 'products.html#blocks']]],
       ['Perusahaan', [['Tentang', 'about.html'], ['Karier', `${LIVE}/id/careers`], ['Kit pers', 'about.html#press'], ['Brand', `${LIVE}/id/brand`], ['Kontak', 'contact.html']]],
@@ -280,7 +280,7 @@ const id = {
     holders: '© {year} PT Efolusi Dunia Teknologi. Command line open source diterbitkan oleh Sugeng Agung Suganda. Aplikasi, layanan daring, situs web, nama Efolusi, dan logo burung hantu adalah milik PT Efolusi Dunia Teknologi.',
   },
   home: {
-    title: 'Efolusi · Software yang berjalan di komputer Anda sendiri',
+    title: 'Efolusi · Perangkat lunak di komputer Anda sendiri',
     desc: 'Efolusi membuat dua lini produk, keamanan dan operasi serta konten, beserta design system di baliknya. Command line-nya open source dan gratis.',
     h1: 'Alat untuk server, keamanan, dan konten, di komputer Anda sendiri',
     lead: 'Setiap alat buatan kami membuat pekerjaan berat menjadi ringan. Efolusi membangun dua lini produk dan design system di baliknya, dan setiap command line open source dan gratis.',
@@ -338,8 +338,8 @@ const id = {
     priceLead: 'Setiap command line gratis dan open source. Aplikasi dan cloud berbayar menambahkan jendela dan server di sekitar inti yang sama.',
   },
   about: {
-    title: 'Tentang Efolusi, perusahaan software dari Indonesia', desc: 'PT Efolusi Dunia Teknologi adalah perusahaan software di Indonesia yang membangun dan menjalankan produknya sendiri.',
-    crumb: 'Tentang', h1: 'Perusahaan software dari Indonesia yang menjalankan buatannya sendiri',
+    title: 'Tentang Efolusi, perusahaan perangkat lunak dari Indonesia', desc: 'PT Efolusi Dunia Teknologi adalah perusahaan perangkat lunak di Indonesia yang membangun dan menjalankan produknya sendiri.',
+    crumb: 'Tentang', h1: 'Perusahaan perangkat lunak dari Indonesia yang menjalankan buatannya sendiri',
     lead: 'PT Efolusi Dunia Teknologi membangun dan menjalankan produknya sendiri. Setiap alat buatan kami membuat pekerjaan berat menjadi ringan. Command line-nya open source dan diterbitkan oleh pembuatnya secara pribadi, dan kami menjaga setiap produk tetap berjalan.',
     art: { team: 'Tim kami di Indonesia', open: 'Open source di GitHub', run: 'Produk yang kami jalankan sendiri', alt: 'Gambar isometrik: dua laptop mengirim pekerjaannya lewat jalur ke satu repositori bersama di GitHub, lalu satu jalur dari sana menuju rak berisi logo Komando, Kongkow, dan cops.' },
     goalH: 'Tujuannya: fitur premium yang berjalan di komputer Anda sendiri',
@@ -387,7 +387,7 @@ const id = {
     company: [['PT Efolusi Dunia Teknologi', 'Serang, Indonesia']],
     faqH: 'Pertanyaan yang paling sering muncul',
     faq: [
-      ['Apa itu Efolusi?', 'Perusahaan software dari Indonesia. Kami membangun produk sendiri dan menjalankan layanannya sendiri; command line-nya open source dan diterbitkan oleh pembuatnya secara pribadi. Nama resminya PT Efolusi Dunia Teknologi.'],
+      ['Apa itu Efolusi?', 'Perusahaan perangkat lunak dari Indonesia. Kami membangun produk sendiri dan menjalankan layanannya sendiri; command line-nya open source dan diterbitkan oleh pembuatnya secara pribadi. Nama resminya PT Efolusi Dunia Teknologi.'],
       ['Di mana kantor kalian?', 'Kami di Indonesia dan bekerja daring.'],
       ['Apakah sedang merekrut?', 'Tidak untuk saat ini: tidak ada posisi terbuka. Kalau Anda suka cara kami bekerja, sapa kami lewat formulir.'],
       ['Saya butuh bantuan soal produk. Ke mana?', 'Buka situs produk itu: masing-masing punya dokumentasi dan cara meminta bantuannya sendiri. Formulir ini untuk semua hal lain.'],

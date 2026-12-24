@@ -32,9 +32,9 @@ const id = {
     meta: {
       title: 'Karier di Efolusi: cara kami bekerja dan cara menyapa',
       description:
-        'Bekerja bersama perusahaan software dari Indonesia yang membangun dan menjalankan produknya sendiri, dengan kepemilikan nyata dari kode sampai server.'
+        'Bekerja bersama perusahaan perangkat lunak dari Indonesia yang membangun dan menjalankan produknya sendiri, dengan kepemilikan nyata dari kode sampai server.'
     },
-    heroA: 'Peduli pada cara software dibangun?',
+    heroA: 'Peduli pada cara perangkat lunak dibangun?',
     heroEm: 'Mari bicara',
     lede: 'Kami suka orang yang membangun hal berguna. Saat ini tidak ada posisi terbuka, tetapi Anda tetap bisa menyapa. Orang-orang terbaik yang pernah bekerja dengan kami hampir tidak pernah pas persis dengan sebuah lowongan.',
     whatTitleA: 'Rasanya',
@@ -70,7 +70,7 @@ const id = {
     closerA: 'Punya karya yang',
     closerEm: 'layak ditunjukkan',
     closerB: '?',
-    closerBody: 'Tulis kepada kami. Kalau Anda peduli pada software yang berguna dan bisa menunjukkan sesuatu yang Anda buat, kami ingin mendengarnya.',
+    closerBody: 'Tulis kepada kami. Kalau Anda peduli pada perangkat lunak yang berguna dan bisa menunjukkan sesuatu yang Anda buat, kami ingin mendengarnya.',
     closerCta: 'Sapa kami'
   },
 
@@ -144,7 +144,7 @@ const id = {
     utilTitleB: '',
     utilLede: 'Kami menyambungkan EFO ke produk-produk kami sepotong demi sepotong. Tiap utilitas, tokenomik, dan dokumentasi muncul di sini saat sudah live. Kami lebih suka menunjukkan yang sudah jalan daripada menjanjikan yang belum.',
     flywheel: [
-      ['Produk mengenakan harga dalam uang biasa', 'Setiap subscription produk didenominasikan dalam uang biasa. Tidak ada yang diwajibkan membayar pakai EFO.'],
+      ['Produk mengenakan harga dalam uang biasa', 'Setiap langganan produk didenominasikan dalam uang biasa. Tidak ada yang diwajibkan membayar pakai EFO.'],
       ['Buyback tercatat on-chain', 'Saat dana perusahaan digunakan untuk buyback EFO, transaksinya harus berasal dari wallet yang diungkapkan dan dapat diverifikasi secara independen on-chain.'],
       ['Hasil buyback dibakar', 'EFO hasil buyback dikirim ke alamat burn, keluar dari peredaran secara permanen. Bar di atas mencatatnya secara live.']
     ],
