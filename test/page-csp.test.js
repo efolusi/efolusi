@@ -23,7 +23,7 @@ const get = (path, headers = {}) => middleware(new NextRequest(new URL(`https://
 describe('the CSP of a prerendered page', () => {
   it('names the page\'s inline scripts by hash and carries no nonce', () => {
     const res = get('/en/about', { cookie: 'lang=en' });
-    expect(scriptSrc(csp(res))).toBe(`'self' ${ABOUT.join(' ')} https://static.cloudflareinsights.com https://challenges.cloudflare.com`);
+    expect(scriptSrc(csp(res))).toBe(`'self' ${ABOUT.join(' ')} https://static.cloudflareinsights.com https://challenges.cloudflare.com https://www.googletagmanager.com`);
     expect(csp(res)).not.toContain("'nonce-");
   });
 

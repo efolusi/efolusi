@@ -1,0 +1,28 @@
+/* The consent bar and its footer entry. Meridian tokens only, so a product site on Meridian copies this file as it is.
+   The bar floats over the bottom of the page, 16 px from each edge, at most 960 px wide; on a phone the two buttons
+   share one row under the text. Decline and Accept are the same button: one size, one weight, one look. */
+.consent{position:fixed;z-index:30;left:16px;right:16px;bottom:16px;margin-inline:auto;max-width:960px;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px 20px;padding:20px 24px;border:1px solid var(--border-strong);border-radius:16px;background:var(--surface-card);color:var(--text-primary);box-shadow:var(--shadow-lg);font:400 var(--text-md)/1.5 var(--font-sans);animation:consent-in var(--dur-slow) var(--ease-enter)}
+.consent *{box-sizing:border-box;margin:0}
+.consent-mark{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--surface-sunken);color:var(--text-secondary);align-self:start}
+.consent-title{font:600 var(--text-lg)/1.4 var(--font-sans);color:var(--text-primary)}
+.consent-body{margin-top:4px;color:var(--text-secondary)}
+.consent-now{margin-top:8px;font-weight:600;color:var(--text-primary)}
+.consent-link{color:var(--text-link);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.consent-actions{display:flex;gap:12px}
+.consent-btn{min-width:112px;height:44px;padding:0 20px;border-radius:12px;border:1px solid var(--border-strong);background:var(--surface-page);color:var(--text-primary);font:600 var(--text-md)/1 var(--font-sans);cursor:pointer;transition:border-color var(--dur-fast),background-color var(--dur-fast),transform var(--dur-fast) var(--ease-enter)}
+.consent-btn:active{transform:scale(.96)}
+@media (hover:hover){.consent-btn:hover{border-color:var(--text-muted);background:var(--surface-sunken)}}
+.consent-btn:focus-visible,.consent-link:focus-visible,.consent-open:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:8px}
+.consent-btn:focus-visible{border-radius:12px}
+.consent-open{appearance:none;border:0;background:none;padding:0;cursor:pointer;color:var(--text-link);font:600 var(--text-md)/1.5 var(--font-sans);white-space:nowrap}
+@media (hover:hover){.consent-open:hover{text-decoration:underline;text-underline-offset:3px}}
+@keyframes consent-in{from{opacity:0;transform:translateY(12px)}}
+@media (max-width:760px){
+  .consent{left:12px;right:12px;bottom:12px;grid-template-columns:auto minmax(0,1fr);padding:16px}
+  .consent-mark{width:32px;height:32px;border-radius:10px}
+  .consent-actions{grid-column:1/-1}
+  .consent-btn{flex:1 1 0;min-width:0}
+  .consent-open{min-height:44px;display:inline-flex;align-items:center}
+}
+@media (prefers-reduced-motion:reduce){.consent{animation:consent-fade var(--dur-base) linear}.consent-btn{transition:none}@keyframes consent-fade{from{opacity:0}}}
+@media (forced-colors:active){.consent{border-color:CanvasText}.consent-btn{border-color:ButtonText}.consent-btn:focus-visible,.consent-link:focus-visible,.consent-open:focus-visible{outline:2px solid Highlight}}

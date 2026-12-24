@@ -61,6 +61,11 @@ export function apexRedirectUrl(requestUrl: URL): URL | null {
   return url;
 }
 
+/** The host of the Google Tag Manager container and of the Google tag it loads. */
+const GOOGLE_TAG = 'https://www.googletagmanager.com';
+/** Where Google Analytics receives its hits: Google's CSP guide (no Ads features) and its page on EU data. */
+const GOOGLE_ANALYTICS = 'https://*.google-analytics.com https://*.analytics.google.com';
+
 /**
  * The page CSP. script-src names the inline scripts a page may run in one of two ways:
  *
@@ -79,15 +84,22 @@ export function apexRedirectUrl(requestUrl: URL): URL | null {
  * Cloudflare Turnstile (the contact and newsletter forms) loads its script from
  * challenges.cloudflare.com and runs the challenge in a frame from the same host,
  * so that host is in script-src and frame-src and nowhere else.
+ *
+ * Google Analytics runs only after the visitor accepts in the consent bar (app/consent/): the bar's loader, a
+ * same-origin chunk, adds the Google Tag Manager container from www.googletagmanager.com, which loads the Google tag
+ * from the same host and sends its hits to Google Analytics' collection hosts (*.google-analytics.com, and
+ * *.analytics.google.com for visitors in the EU, Switzerland and the UK). Allowing the hosts requests nothing: before
+ * "Accept" the page names no Google address at all. The container holds only Google's built-in tags and variables,
+ * which need no 'unsafe-eval' (a Custom JavaScript variable would, and is not used: docs/consent.md).
  */
 export function contentSecurityPolicy(scripts: string[], dev = process.env.NODE_ENV === 'development'): string {
   const turnstile = 'https://challenges.cloudflare.com';
   const inline = scripts.join(' ');
   // Next's dev tooling needs eval for source maps; production stays strict.
   const scriptSrc = dev
-    ? `'self' ${inline} 'unsafe-eval' ${turnstile}`
-    : `'self' ${inline} https://static.cloudflareinsights.com ${turnstile}`;
-  return `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src ${turnstile}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`;
+    ? `'self' ${inline} 'unsafe-eval' ${turnstile} ${GOOGLE_TAG}`
+    : `'self' ${inline} https://static.cloudflareinsights.com ${turnstile} ${GOOGLE_TAG}`;
+  return `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data: ${GOOGLE_TAG} ${GOOGLE_ANALYTICS}; font-src 'self'; connect-src 'self' https://cloudflareinsights.com ${GOOGLE_TAG} ${GOOGLE_ANALYTICS}; frame-src ${turnstile}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`;
 }
 
 /** The URL paths of public/, listed by next.config.mjs at build time and parsed once. */

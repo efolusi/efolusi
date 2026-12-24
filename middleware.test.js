@@ -192,7 +192,7 @@ describe('content security policy', () => {
     const [, nonce, rest] = /^'self' 'nonce-([A-Za-z0-9+/=]{24})' (.*)$/.exec(scriptSrc(csp(res))) ?? [];
     expect(nonce).toBeTruthy();
     expect(rest).toBe(
-      "'sha256-uH/Matre5py61NwrMuUv1KqqE2Hu37mKHVcjBggk2E4=' 'sha256-iFobMsA0hqtpYFj4CWPARj1q8TFGcJDMjN1d3LVI4bU=' https://static.cloudflareinsights.com https://challenges.cloudflare.com"
+      "'sha256-uH/Matre5py61NwrMuUv1KqqE2Hu37mKHVcjBggk2E4=' 'sha256-iFobMsA0hqtpYFj4CWPARj1q8TFGcJDMjN1d3LVI4bU=' https://static.cloudflareinsights.com https://challenges.cloudflare.com https://www.googletagmanager.com"
     );
   });
 
@@ -300,15 +300,23 @@ describe('content security policy', () => {
     expect(policy).toContain('frame-src https://challenges.cloudflare.com;');
     // The two additions are the only places the host appears.
     expect(policy.match(/challenges\.cloudflare\.com/g)).toHaveLength(2);
-    expect(policy).toContain("connect-src 'self' https://cloudflareinsights.com;");
+    expect(policy).toContain("connect-src 'self' https://cloudflareinsights.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com;");
     expect(policy).toContain("default-src 'self'; ");
+  });
+
+  it('allows Google Tag Manager and Google Analytics by host only: no eval, no inline, no other Google host', () => {
+    const policy = csp(middleware(new NextRequest(new URL('https://efolusi.com/en'))));
+    expect(scriptSrc(policy)).toContain('https://www.googletagmanager.com');
+    expect(scriptSrc(policy)).not.toMatch(/unsafe-eval|unsafe-inline|google-analytics|analytics\.google|doubleclick|googleadservices|googlesyndication|www\.google\.com/);
+    expect(policy).not.toMatch(/doubleclick|googleadservices|googlesyndication|www\.google\.com|strict-dynamic/);
+    expect(policy).toMatch(/frame-src https:\/\/challenges\.cloudflare\.com;/);
   });
 
   it('keeps the other directives', () => {
     const policy = csp(middleware(new NextRequest(new URL('https://efolusi.com/en'))));
-    expect(policy).toContain("connect-src 'self' https://cloudflareinsights.com;");
+    expect(policy).toContain("connect-src 'self' https://cloudflareinsights.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com;");
     expect(policy).toContain("default-src 'self'; ");
-    expect(policy).toContain("style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self';");
+    expect(policy).toContain("style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; font-src 'self';");
     expect(policy).toMatch(/frame-ancestors 'none'; base-uri 'self'; form-action 'self'$/);
   });
 });
