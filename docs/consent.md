@@ -18,12 +18,12 @@ The site mounts the bar once in `app/[lang]/layout.js` with its container id, an
 
 - First visit: the bar appears after the page has loaded in the browser. It is not in the prerendered HTML, so the CSP hashes of every page stay those of the page without it.
 - The text has two lengths. Above 760 px wide the bar shows the full text (`body` in `copy.js`); at 760 px and below, the site's phone breakpoint, it shows a shorter text (`bodyPhone`) with the same three facts: what Google receives and that a cookie is set, that a decline sends nothing, and where to change the choice. Only the reason is left out; the privacy notice gives it. Both texts are in the page, and `consent.css` hides the other one with `display:none`, so a screen reader reads only the visible one. The title, the privacy link and the two buttons are the same at every width.
-- "Decline" / "Tolak" and "Accept" / "Setuju" are the same button: one size, one weight, one look, side by side.
+- "Decline" / "Tolak" and "Accept" / "Setuju" are the same button: one size, one weight, one look, side by side. The bar and both buttons take Meridian's control border (`--border-control`), as the site's form fields do: the bar's edge against the page is 3.30:1 in light and 3.72:1 in dark, a button's edge against the bar 3.42:1 and 3.39:1 (`test/consent.test.jsx` computes them from Meridian's tokens).
 - "Accept": the choice is stored, then the container loads from `www.googletagmanager.com`. Consent mode is set before it: `analytics_storage` granted; `ad_storage`, `ad_user_data` and `ad_personalization` denied, with `ads_data_redaction` on.
 - On every later page a stored "Accept" loads the container after the page's `load` event, so it never competes with the page's first paint. At that moment the stored choice is read again, and a "Decline" from the footer before the load event also cancels the wait: a decline always wins.
 - "Decline" after "Accept": the choice is stored, the running tag is told `analytics_storage: 'denied'` (a consent update), so it writes no cookie again, also not when the page is left; then the `_ga`, `_ga_<id>`, `_gid` and `_gat` cookies are deleted on the host and its parent domains, and the page reloads, because a script that has run cannot be unloaded.
 - Every page with a stored "Decline" deletes those cookies again, on the host and its parent domains.
-- While the bar is open, the root's `scroll-padding-bottom` is the height the bar covers at the bottom of the window, updated when the window or the bar is resized, so a focused element near the bottom is scrolled clear of the bar (WCAG 2.4.11). It is removed when the bar closes.
+- While the bar is open, a focused element is never hidden behind it (WCAG 2.4.11). The space the bar covers at the bottom of the window, plus 8 px for a focus ring, becomes the root's `scroll-padding-bottom` and the height of an empty block (`consent-space`, hidden from screen readers) at the end of the page, so the last footer links can scroll above the bar too. Both follow the window and the bar when they are resized, and both go when the bar closes. The block follows the footer only because the bar is mounted last in `<body>`.
 - The footer entry opens the bar again, shows the current choice, and moves the focus to the first button. Escape closes it without a change and returns the focus.
 
 ## What is stored
@@ -52,7 +52,7 @@ No advertising host (`doubleclick.net`, `google.com`, `googlesyndication.com`) i
 ## Take it into a product site
 
 1. Copy `app/consent/` from `main` of `efolusi/efolusi` at one commit, and put that commit in a comment at the top of each copy.
-2. Mount `<ConsentBar lang={lang} containerId="GTM-..." privacyHref={...} />` once in the root layout, with the site's own container id from the plan in the notes, and `privacyHref` pointing at the section of the privacy notice that lists `googleAnalytics` (on efolusi.com `/{lang}/privacy#website`). Put `<ConsentSettings lang={lang} />` in the footer.
+2. Mount `<ConsentBar lang={lang} containerId="GTM-..." privacyHref={...} />` once in the root layout, as the last child of `<body>`, with the site's own container id from the plan in the notes, and `privacyHref` pointing at the section of the privacy notice that lists `googleAnalytics` (on efolusi.com `/{lang}/privacy#website`). Put `<ConsentSettings lang={lang} />` in the footer.
 3. Add the CSP lines above to the site's policy.
 4. Copy `test/consent.test.jsx` and `test/browser/consent.e2e.js`, and run the browser test against the site's built preview.
 5. Ship it together with the privacy text for Google Analytics, never before.

@@ -25,6 +25,7 @@ export default function ConsentBar({ lang, containerId, privacyHref }) {
   const [open, setOpen] = useState(false);
   const [choice, setChoice] = useState(null);
   const [asked, setAsked] = useState(false);
+  const [space, setSpace] = useState(0);
   const returnTo = useRef(null);
   const first = useRef(null);
   const bar = useRef(null);
@@ -48,8 +49,8 @@ export default function ConsentBar({ lang, containerId, privacyHref }) {
     };
   }, [containerId]);
 
-  // While the bar is open, the page keeps focused elements clear of it.
-  useEffect(() => (open && bar.current ? keepClearOf(window, bar.current) : undefined), [open]);
+  // While the bar is open, the page keeps focused elements clear of it, and ends with room for the bar.
+  useEffect(() => (open && bar.current ? keepClearOf(window, bar.current, setSpace) : undefined), [open]);
 
   // Opened from the footer: the focus moves into the bar, and Escape closes it without a change.
   useEffect(() => {
@@ -91,27 +92,31 @@ export default function ConsentBar({ lang, containerId, privacyHref }) {
 
   if (!open) return null;
   return (
-    <section ref={bar} className="consent" aria-labelledby="consent-title" lang={lang}>
-      <span className="consent-mark" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M3 3v16a2 2 0 0 0 2 2h16" />
-          <path d="M18 17V9" />
-          <path d="M13 17V5" />
-          <path d="M8 17v-3" />
-        </svg>
-      </span>
-      <div className="consent-text">
-        <h2 id="consent-title" className="consent-title">{t.title}</h2>
-        <p className="consent-body">
-          <span className="consent-body-wide">{t.body}</span>
-          <span className="consent-body-phone">{t.bodyPhone}</span> <a className="consent-link" href={privacyHref}>{t.privacy}</a>
-        </p>
-        {asked && choice ? <p className="consent-now">{t.current[choice.analytics]}</p> : null}
-      </div>
-      <div className="consent-actions">
-        <button ref={first} className="consent-btn" type="button" onClick={decline}>{t.decline}</button>
-        <button className="consent-btn" type="button" onClick={accept}>{t.accept}</button>
-      </div>
-    </section>
+    <>
+      {/* The room at the end of the page: the bar is mounted last in <body>, so this block follows the footer. */}
+      <div className="consent-space" aria-hidden="true" style={{ height: space }} />
+      <section ref={bar} className="consent" aria-labelledby="consent-title" lang={lang}>
+        <span className="consent-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 3v16a2 2 0 0 0 2 2h16" />
+            <path d="M18 17V9" />
+            <path d="M13 17V5" />
+            <path d="M8 17v-3" />
+          </svg>
+        </span>
+        <div className="consent-text">
+          <h2 id="consent-title" className="consent-title">{t.title}</h2>
+          <p className="consent-body">
+            <span className="consent-body-wide">{t.body}</span>
+            <span className="consent-body-phone">{t.bodyPhone}</span> <a className="consent-link" href={privacyHref}>{t.privacy}</a>
+          </p>
+          {asked && choice ? <p className="consent-now">{t.current[choice.analytics]}</p> : null}
+        </div>
+        <div className="consent-actions">
+          <button ref={first} className="consent-btn" type="button" onClick={decline}>{t.decline}</button>
+          <button className="consent-btn" type="button" onClick={accept}>{t.accept}</button>
+        </div>
+      </section>
+    </>
   );
 }

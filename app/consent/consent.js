@@ -117,15 +117,21 @@ export function withdrawConsent(win) {
   return clearGoogleCookies(win.document, win.location.hostname);
 }
 
-/** While the fixed bar `el` is open, keeps a focused or scrolled-to element clear of it (WCAG 2.4.11): the root's
-    scroll-padding-bottom is the height the bar covers at the bottom of the window, updated when the window or the
-    bar is resized. Returns the undo, which puts the earlier value back. */
-export function keepClearOf(win, el) {
+/** Room kept between the bar and a focused element, for its focus ring. */
+export const FOCUS_ROOM = 8;
+
+/** While the fixed bar `el` is open, keeps a focused or scrolled-to element clear of it (WCAG 2.4.11). The space is
+    the height the bar covers at the bottom of the window plus FOCUS_ROOM, updated when the window or the bar is
+    resized. It becomes the root's scroll-padding-bottom, and goes to `onSpace`, which adds that much room at the end
+    of the page, so the last links can scroll above the bar too. Returns the undo, which puts the earlier
+    scroll-padding back and gives `onSpace` 0. */
+export function keepClearOf(win, el, onSpace = () => {}) {
   const root = win.document.documentElement;
   const before = root.style.scrollPaddingBottom;
   const update = () => {
-    const covered = el.offsetHeight + (parseFloat(win.getComputedStyle(el).bottom) || 0);
-    root.style.scrollPaddingBottom = `${Math.ceil(covered)}px`;
+    const space = Math.ceil(el.offsetHeight + (parseFloat(win.getComputedStyle(el).bottom) || 0) + FOCUS_ROOM);
+    root.style.scrollPaddingBottom = `${space}px`;
+    onSpace(space);
   };
   update();
   win.addEventListener('resize', update);
@@ -135,6 +141,7 @@ export function keepClearOf(win, el) {
     win.removeEventListener('resize', update);
     observer?.disconnect();
     root.style.scrollPaddingBottom = before;
+    onSpace(0);
   };
 }
 

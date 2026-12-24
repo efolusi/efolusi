@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -7,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import ConsentBar from '../app/consent/ConsentBar.jsx';
 import ConsentSettings from '../app/consent/ConsentSettings.jsx';
-import { MAX_AGE_MS, STORAGE_KEY, clearGoogleCookies, keepClearOf, loadAfterPageLoad, loadGoogleTag, readChoice, withdrawConsent, writeChoice } from '../app/consent/consent.js';
+import { FOCUS_ROOM, MAX_AGE_MS, STORAGE_KEY, clearGoogleCookies, keepClearOf, loadAfterPageLoad, loadGoogleTag, readChoice, withdrawConsent, writeChoice } from '../app/consent/consent.js';
 import { CONSENT_COPY } from '../app/consent/copy.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -30,6 +31,57 @@ const memory = (init = {}) => {
 // one that behaves like the browser's.
 Object.defineProperty(window, 'localStorage', { configurable: true, value: memory() });
 const googleScripts = () => [...document.querySelectorAll('script[src]')].filter((s) => /google/.test(s.src));
+const CONSENT_CSS = readFileSync(join(import.meta.dirname, '../app/consent/consent.css'), 'utf8');
+
+/* Meridian's colour tokens, as the site loads them: light on :root, dark under [data-theme="dark"]. A var() is
+   followed to its value. */
+const MERIDIAN = readFileSync(join(createRequire(import.meta.url).resolve('@efolusi/meridian/package.json'), '../tokens/colors.css'), 'utf8');
+const block = (selector) => {
+  const start = MERIDIAN.indexOf(`${selector} {`);
+  return MERIDIAN.slice(start, MERIDIAN.indexOf('}', start));
+};
+const tokenMap = (text) => Object.fromEntries([...text.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+const LIGHT = tokenMap(block(':root, [data-theme="light"]'));
+const THEMES = { light: LIGHT, dark: { ...LIGHT, ...tokenMap(block('[data-theme="dark"]')) } };
+const hex = (theme, name) => {
+  let value = THEMES[theme][name];
+  for (let i = 0; i < 5 && value?.startsWith('var('); i += 1) value = THEMES[theme][value.slice(6, -1)];
+  return value;
+};
+const lum = (h) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+};
+const rule = (selector) => new RegExp(`(^|\\n)${selector.replace('.', '\\.')}\\{([^}]*)\\}`).exec(CONSENT_CSS)[2];
+const tokenOf = (declarations, property) => new RegExp(`${property}:[^;]*var\\(--([\\w-]+)\\)`).exec(declarations)[1];
+
+describe('the edges of the bar and its buttons', () => {
+  it('are at least 3:1 against what is behind them, in light and dark: the bar against the page, a button against the bar', () => {
+    const bar = rule('.consent');
+    const button = rule('.consent-btn');
+    const ratios = {};
+    for (const theme of ['light', 'dark']) {
+      const barEdge = contrast(hex(theme, tokenOf(bar, 'border')), hex(theme, 'surface-page'));
+      const buttonEdge = contrast(hex(theme, tokenOf(button, 'border')), hex(theme, tokenOf(bar, 'background')));
+      ratios[theme] = [barEdge, buttonEdge].map((r) => Math.round(r * 100) / 100);
+    }
+    // The figures the pull request states: bar edge on the page, button edge on the bar.
+    expect(ratios).toEqual({ light: [3.3, 3.42], dark: [3.72, 3.39] });
+    for (const [barEdge, buttonEdge] of Object.values(ratios)) {
+      expect(barEdge).toBeGreaterThanOrEqual(3);
+      expect(buttonEdge).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('reads the dark tokens the browser uses when the system is dark and no theme is set', () => {
+    const system = tokenMap(MERIDIAN.slice(MERIDIAN.indexOf('@media (prefers-color-scheme:dark)')));
+    for (const name of ['border-control', 'surface-page', 'surface-card']) expect(system[name], name).toBe(THEMES.dark[name]);
+  });
+});
 
 describe('the stored choice', () => {
   it('is null when nothing is stored, when the value is not one this file wrote, or when storage throws', () => {
@@ -110,6 +162,29 @@ describe('the loader', () => {
     expect(writes).toContain('_ga=; Max-Age=0; path=/');
   });
 
+  it.each([
+    // width, the bar's bottom offset from consent.css, a bar height of the wide and of the phone layout
+    [1440, '16px', 108],
+    [390, '12px', 236]
+  ])('at %i px lets the last link of the page, flush with its end, scroll clear of the open bar with room for its focus ring', (width, bottom, barHeight) => {
+    expect(CONSENT_CSS).toContain(width > 760 ? `bottom:${bottom};` : `bottom:${bottom};grid-template-columns:auto minmax(0,1fr)`);
+    const el = document.createElement('section');
+    Object.defineProperty(el, 'offsetHeight', { configurable: true, get: () => barHeight });
+    let space = 0;
+    const win = { document, getComputedStyle: () => ({ bottom }), addEventListener() {}, removeEventListener() {} };
+    const undo = keepClearOf(win, el, (px) => { space = px; });
+    // A page 3000 px long in a window 844 or 900 px high; the focused link is 24 px high and ends where the page ends.
+    const viewport = width < 600 ? 844 : 900;
+    const pageHeight = 3000 + space;
+    const linkBottom = 3000 - (pageHeight - viewport);
+    const barTop = viewport - parseFloat(bottom) - barHeight;
+    expect(barTop - linkBottom, `${width}: room between the link and the bar`).toBeGreaterThanOrEqual(FOCUS_ROOM);
+    // Without the room at the end the same link sits behind the bar, as the walk saw.
+    expect(barTop - (3000 - (3000 - viewport))).toBeLessThan(0);
+    undo();
+    document.documentElement.style.scrollPaddingBottom = '';
+  });
+
   it('loads a stored Accept after the load event only if the choice is still "granted" then, and can be cancelled', () => {
     const fakeWin = () => {
       const handlers = new Set();
@@ -135,23 +210,29 @@ describe('the loader', () => {
     expect(cancelled.__efolusiConsentTag).toBeUndefined();
   });
 
-  it('keeps focused elements clear of the open bar with the root\'s scroll-padding-bottom, updated on resize, and puts the old value back', () => {
+  it('keeps focused elements clear of the open bar: the space it covers plus room for a focus ring, as scroll-padding-bottom and as room at the end of the page, updated on resize, undone on close', () => {
     const el = document.createElement('section');
     let height = 120;
     Object.defineProperty(el, 'offsetHeight', { configurable: true, get: () => height });
     const win = { document, getComputedStyle: () => ({ bottom: '16px' }), addEventListener: window.addEventListener.bind(window), removeEventListener: window.removeEventListener.bind(window) };
     const root = document.documentElement;
     root.style.scrollPaddingBottom = '4px';
-    const undo = keepClearOf(win, el);
-    expect(root.style.scrollPaddingBottom).toBe('136px');
+    const spaces = [];
+    const undo = keepClearOf(win, el, (px) => spaces.push(px));
+    // 120 px of bar, 16 px from the bottom of the window, 8 px for the focus ring
+    expect(root.style.scrollPaddingBottom).toBe('144px');
+    expect(spaces).toEqual([144]);
     height = 200;
     window.dispatchEvent(new Event('resize'));
-    expect(root.style.scrollPaddingBottom).toBe('216px');
+    expect(root.style.scrollPaddingBottom).toBe('224px');
+    expect(spaces).toEqual([144, 224]);
     undo();
     expect(root.style.scrollPaddingBottom).toBe('4px');
+    expect(spaces).toEqual([144, 224, 0]);
     height = 50;
     window.dispatchEvent(new Event('resize'));
     expect(root.style.scrollPaddingBottom).toBe('4px');
+    expect(spaces).toEqual([144, 224, 0]);
     root.style.scrollPaddingBottom = '';
   });
 });
@@ -286,12 +367,24 @@ describe('the bar and the footer entry', () => {
     document.cookie = 'lang=; Max-Age=0; path=/';
   });
 
-  it('sets the root\'s scroll-padding-bottom while the bar is open, and removes it when the bar closes', async () => {
-    await mount();
-    expect(bar()).not.toBeNull();
-    expect(document.documentElement.style.scrollPaddingBottom).toMatch(/^\d+px$/);
-    await click(named('Decline'));
-    expect(document.documentElement.style.scrollPaddingBottom).toBe('');
+  it('while the bar is open, ends the page with room as tall as the bar\'s cover and sets the same scroll-padding-bottom; both go when it closes', async () => {
+    const height = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight');
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get() { return this.classList.contains('consent') ? 150 : 0; } });
+    try {
+      await mount();
+      expect(bar()).not.toBeNull();
+      const room = host.querySelector('.consent-space');
+      expect(room.getAttribute('aria-hidden')).toBe('true');
+      // jsdom loads no stylesheet, so the bar's bottom offset reads as 0: 150 px of bar and 8 px for the focus ring
+      expect(room.style.height).toBe('158px');
+      expect(document.documentElement.style.scrollPaddingBottom).toBe('158px');
+      await click(named('Decline'));
+      expect(host.querySelector('.consent-space')).toBeNull();
+      expect(document.documentElement.style.scrollPaddingBottom).toBe('');
+    } finally {
+      if (height) Object.defineProperty(HTMLElement.prototype, 'offsetHeight', height);
+      else delete HTMLElement.prototype.offsetHeight;
+    }
   });
 
   it('changes the choice from the footer: Accept then loads the tag', async () => {
