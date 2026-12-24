@@ -6,7 +6,7 @@ const id = {
 
   notFound: {
     meta: 'Halaman tidak ditemukan · Efolusi',
-    code: 'Galat 404',
+    code: 'Error 404',
     titleA: 'Halaman ini',
     titleEm: 'tidak',
     titleB: 'ditemukan',

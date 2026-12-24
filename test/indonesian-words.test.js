@@ -7,11 +7,11 @@ import { getDictionary } from '../app/dictionaries/config.js';
    2026-12-24): file, folder, browser, backup, restore, offline, database, plugin, invoice, server, podcast,
    perangkat lunak, langganan, daring. The ruled-out forms below fail wherever they stand in the Indonesian site copy.
    "Pemberitahuan" stays where it means a notice (a privacy notice, a prior notice, a risk notice); a notification is
-   "notifikasi". The word for an error message ("Galat" on the 404 page, "Kesalahan" decided on 2026-11-21) is open
-   with the owner and not checked here.
+   "notifikasi". The visible word for an error is "Error" (decided 2026-12-24, so the 404 page reads "Error 404"), never
+   "galat".
    The legal dictionaries (terms, privacy, dpa, sla, aup, cookie, trust, from legal-id.js and the shared
    legal-base-id.js) are covered too, since the legal version of 2026-12-25 took the word swaps in. */
-const FAULTS = /\b(berkas\w*|map|peramban|cadangan\w*|(di|me)?pulihkan|luring|basis data\w*|pengaya|faktur|peladen|siniar|software|subscription|online)\b/i;
+const FAULTS = /\b(berkas\w*|map|peramban|cadangan\w*|(di|me)?pulihkan|luring|basis data\w*|pengaya|faktur|peladen|siniar|software|subscription|online|galat)\b/i;
 const NOTICE = /\bpemberitahuan(?!( privasi| ini| wajar| sebelumnya| risikonya)|nya\b)/i;
 const NOTICE_OK = /\bpemberitahuan( privasi| ini| wajar| sebelumnya| risikonya)/i;
 
@@ -43,10 +43,10 @@ describe('the Indonesian copy uses the settled word for each thing', () => {
   });
 
   it('the checks catch the faults and let the right words through', () => {
-    for (const bad of ['hapus berkasnya', 'penyimpanan peramban', 'kode cadangan', 'Basis data', 'perusahaan software', 'menerima pemberitahuan itu', 'peladen', 'siniar']) {
+    for (const bad of ['hapus berkasnya', 'penyimpanan peramban', 'kode cadangan', 'Basis data', 'perusahaan software', 'menerima pemberitahuan itu', 'peladen', 'siniar', 'Galat 404']) {
       expect(FAULTS.test(bad) || NOTICE.test(bad), bad).toBe(true);
     }
-    for (const good of ['hapus file-nya', 'penyimpanan browser', 'kode backup', 'Database', 'perangkat lunak', 'Dicadangkan untuk holder', 'pemberitahuan privasi', 'dengan pemberitahuan wajar', 'Pemberitahuan ini', 'sitemap', 'server', 'podcast', 'kesalahan']) {
+    for (const good of ['hapus file-nya', 'penyimpanan browser', 'kode backup', 'Database', 'perangkat lunak', 'Dicadangkan untuk holder', 'pemberitahuan privasi', 'dengan pemberitahuan wajar', 'Pemberitahuan ini', 'sitemap', 'server', 'podcast', 'kesalahan', 'Error 404']) {
       expect(FAULTS.test(good) || NOTICE.test(good), good).toBe(false);
     }
     expect(NOTICE_OK.test('pemberitahuan sebelumnya')).toBe(true);
