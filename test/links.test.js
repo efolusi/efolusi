@@ -103,27 +103,43 @@ describe('the tree in two rows (a tablet: three columns)', () => {
 });
 
 describe('the tree in one column (a phone)', () => {
-  const leaves = [box(24, 136, 300, 41), box(24, 330, 300, 41), box(24, 520, 300, 41)];
-  const root = box(174 - 68, 16, 136, 56);
-  const { period, paths } = treeLinks(root, leaves, { gutter: 24 });
+  // leaf middles at uneven distances, as real groups of 1 to 4 products give them
+  const leaves = [box(40, 136.3, 300, 40.8), box(40, 329.7, 300, 40.8), box(40, 521.15, 300, 40.8), box(40, 818.9, 300, 40.8), box(40, 1013.4, 300, 40.8)];
+  const root = box(190 - 68, 16, 136, 56);
+  const { period, paths } = treeLinks(root, leaves, { gutter: 40 });
 
-  it('runs down a spine left of the column and into the middle of each leaf\'s left edge', () => {
+  it('runs down a spine left of the column and into each leaf\'s left edge, within half a period of its middle', () => {
     paths.forEach((p, i) => {
       const pts = points(p.d);
-      near(pts[0][0], 174);
+      const b = leaves[i];
+      near(pts[0][0], 190);
       near(pts[0][1], root.bottom);
-      near(pts.at(-1)[0], leaves[i].left);
-      near(pts.at(-1)[1], (leaves[i].top + leaves[i].bottom) / 2);
-      near(pts.at(-2)[0], 12);
+      near(pts.at(-1)[0], b.left);
+      expect(Math.abs(pts.at(-1)[1] - (b.top + b.bottom) / 2)).toBeLessThanOrEqual(period / 2 + 0.01);
+      // the middle third of the edge, clear of the rounded corners
+      expect(pts.at(-1)[1]).toBeGreaterThanOrEqual(b.top + (b.bottom - b.top) / 3);
+      expect(pts.at(-1)[1]).toBeLessThanOrEqual(b.bottom - (b.bottom - b.top) / 3);
+      near(pts.at(-2)[0], 20);
     });
   });
 
-  it('shares the trunk and the spine, with the junction and the spine corner on a dot', () => {
+  it('shares the trunk and the spine, and puts a dot on every bend of every path', () => {
     const heads = paths.map((p) => points(p.d).slice(0, 3));
     for (const h of heads) expect(h).toEqual(heads[0]);
-    const s = bends(heads[0]);
-    for (const v of s) near(v / period, Math.round(v / period));
+    for (const p of paths) for (const v of bends(points(p.d))) near(v / period, Math.round(v / period));
     for (const p of paths) for (const b of leaves) expect(crosses(points(p.d), b)).toBe(false);
+  });
+});
+
+describe('a root centred a fraction of a pixel off the grid', () => {
+  // a centred pill and a grid of fractional columns round differently: seen as a smeared dot at the junction
+  const shifted = { ...root5, left: root5.left + 0.4, right: root5.right + 0.4 };
+  const { period, paths } = treeLinks(shifted, five);
+
+  it('stands the trunk on the middle of the row, so the middle leaf is one straight line and every bend is on a dot', () => {
+    expect(points(paths[2].d)).toHaveLength(2);
+    near(points(paths[2].d)[0][0], (five[2].left + five[2].right) / 2);
+    for (const p of paths) for (const v of bends(points(p.d))) near(v / period, Math.round(v / period));
   });
 });
 
@@ -151,6 +167,11 @@ describe('a link between two boxes (chains, lanes, building blocks)', () => {
   it('bends once half way when the centre lines do not meet', () => {
     const p = pairLink(box(0, 0, 100, 40), box(300, 80, 100, 40));
     expect(points(p.d)).toEqual([[50, 40], [50, 60], [350, 60], [350, 80]]);
+  });
+
+  it('shows four whole dots across a 40 px gap', () => {
+    const p = pairLink(box(0, 0, 100, 50), box(140, 0, 100, 50));
+    expect(p.length / DASH - 1).toBe(4);
   });
 
   it('picks a period near 8 px that fits the span a whole number of times', () => {

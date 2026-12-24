@@ -52,14 +52,18 @@ function rows(boxes) {
 /** The family tree: one path from the bottom centre of `root` to each leaf, in the order of `leaves`.
     Leaves in rows: down to a bus above the first row, along it, down to the top centre of each leaf; a later row is
     reached by a riser down the column gap nearest its middle to a bus above that row. Leaves in one column (a phone):
-    down, along to a spine left of the column, down the spine and in to the middle of each leaf's left edge.
-    `gutter` is the room left of the column for the spine, in px. */
+    down, along to a spine left of the column, down the spine and in to each leaf's left edge, within half a period of
+    its middle, so that every bend of the spine falls on a dot. `gutter` is the room left of the column for the spine,
+    in px. */
 export function treeLinks(root, leaves, { gutter = 16 } = {}) {
   if (!leaves.length) return { period: DASH, paths: [] };
-  const x0 = cx(root);
-  const y0 = root.bottom;
   const grid = rows(leaves);
   const first = grid[0];
+  // the trunk stands on the middle of the first row when the root's centre is less than a pixel off it (a centred
+  // root and a grid round differently), so that each column centre lies whole pitches from the junction
+  const mid = (cx(first[0]) + cx(first[first.length - 1])) / 2;
+  const x0 = first.length > 1 && Math.abs(mid - cx(root)) < 1 ? mid : cx(root);
+  const y0 = root.bottom;
 
   if (grid.every((r) => r.length === 1) && grid.length > 1) {
     // one column: the spine stands half the gutter left of the column, a whole number of periods from the root
@@ -68,14 +72,22 @@ export function treeLinks(root, leaves, { gutter = 16 } = {}) {
     const period = periodFor(run);
     const xs = x0 - whole(run, period);
     const yj = y0 + whole((first[0].top - y0) / 2, period);
+    // each branch leaves the spine a whole number of periods below its top corner: the one nearest the leaf's middle
+    // that stays in the middle third of the leaf's edge, clear of its rounded corners
+    const branch = (b) => {
+      const n = (cy(b) - yj) / period;
+      const fits = (k) => yj + k * period >= b.top + (b.bottom - b.top) / 3 && yj + k * period <= b.bottom - (b.bottom - b.top) / 3;
+      const k = [Math.round(n), Math.floor(n), Math.ceil(n)].find(fits);
+      return k === undefined ? cy(b) : yj + k * period;
+    };
     return {
       period,
-      paths: leaves.map((b) => path([[x0, y0], [x0, yj], [xs, yj], [xs, cy(b)], [b.left, cy(b)]], period))
+      paths: leaves.map((b) => path([[x0, y0], [x0, yj], [xs, yj], [xs, branch(b)], [b.left, branch(b)]], period))
     };
   }
 
   // rows: the joints sit on whole periods when the period divides half the distance between two column centres
-  const pitch = first.length > 1 ? cx(first[1]) - cx(first[0]) : 2 * DASH * 4;
+  const pitch = first.length > 1 ? (cx(first[first.length - 1]) - cx(first[0])) / (first.length - 1) : 2 * DASH * 4;
   const period = periodFor(pitch / 2);
   const busY = [y0 + whole(((first[0].top - y0) * 4) / 7, period)];
   const riserX = [x0];
