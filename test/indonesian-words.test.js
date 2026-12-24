@@ -9,10 +9,8 @@ import { getDictionary } from '../app/dictionaries/config.js';
    "Pemberitahuan" stays where it means a notice (a privacy notice, a prior notice, a risk notice); a notification is
    "notifikasi". The word for an error message ("Galat" on the 404 page, "Kesalahan" decided on 2026-11-21) is open
    with the owner and not checked here.
-   The legal text is exempt until the owner approves word swaps in it (chief, 2026-12-24: a word swap in legal text
-   needs the owner's yes, even when the meaning stays): the legal dictionaries (terms, privacy, dpa, sla, aup, cookie,
-   trust, from legal-id.js and the shared legal-base-id.js) are left out here. The pending swaps are listed in the
-   notes for the next legal version; when they ship, this test covers the legal files too. */
+   The legal dictionaries (terms, privacy, dpa, sla, aup, cookie, trust, from legal-id.js and the shared
+   legal-base-id.js) are covered too, since the legal version of 2026-12-25 took the word swaps in. */
 const FAULTS = /\b(berkas\w*|map|peramban|cadangan\w*|(di|me)?pulihkan|luring|basis data\w*|pengaya|faktur|peladen|siniar|software|subscription|online)\b/i;
 const NOTICE = /\bpemberitahuan(?!( privasi| ini| wajar| sebelumnya| risikonya)|nya\b)/i;
 const NOTICE_OK = /\bpemberitahuan( privasi| ini| wajar| sebelumnya| risikonya)/i;
@@ -26,16 +24,14 @@ function strings(value, path, out = []) {
   return out;
 }
 
-const LEGAL = new Set(['terms', 'privacy', 'dpa', 'sla', 'aup', 'cookie', 'trust']);
-const rest = Object.fromEntries(Object.entries(getDictionary('id')).filter(([key]) => !LEGAL.has(key)));
-const texts = [...strings(LOCALES.id, 'site.id'), ...strings(rest, 'dictionary.id')];
+const LEGAL = ['terms', 'privacy', 'dpa', 'sla', 'aup', 'cookie', 'trust'];
+const texts = [...strings(LOCALES.id, 'site.id'), ...strings(getDictionary('id'), 'dictionary.id')];
 
 describe('the Indonesian copy uses the settled word for each thing', () => {
-  it('reads the site copy it guards, and leaves the legal text out', () => {
+  it('reads the site copy and the legal text it guards', () => {
     expect(texts.length).toBeGreaterThan(400);
     expect(texts.some(([, t]) => t.includes('Pemberitahuan privasi'))).toBe(true);
-    expect(texts.some(([path]) => /^dictionary\.id\.(terms|privacy|dpa|sla|aup|cookie|trust)\b/.test(path))).toBe(false);
-    expect(Object.keys(getDictionary('id')).filter((key) => LEGAL.has(key)).sort()).toEqual([...LEGAL].sort());
+    for (const kind of LEGAL) expect(texts.some(([path]) => path.startsWith(`dictionary.id.${kind}.`)), kind).toBe(true);
   });
 
   it('has none of the forms the word list rules out', () => {

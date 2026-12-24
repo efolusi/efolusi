@@ -6,7 +6,7 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
 
 | File | What it holds |
 |---|---|
-| `app/dictionaries/legal-base-en.js`, `legal-base-id.js` | The base: `LEGAL_VERSION`, `LEGAL_UPDATED`, the company's name, address, contact email and security email, the `webAnalytics` paragraph, and `terms` and `privacy`. Each document has `intro`, `before` (sections placed before the product part), `after` (sections placed after it), `updated` and `metaLine`. The two files import nothing but each other |
+| `app/dictionaries/legal-base-en.js`, `legal-base-id.js` | The base: `LEGAL_VERSION`, `LEGAL_UPDATED`, the company's name, address, contact email and security email, the `webAnalytics` and `googleAnalytics` paragraphs, and `terms` and `privacy`. Each document has `intro`, `before` (sections placed before the product part), `after` (sections placed after it), `updated` and `metaLine`. The two files import nothing but each other |
 | `app/lib/legal-compose.js` | `composeLegal(base, part)`: builds one page from the base and a part |
 | `app/lib/legal-inline.js` | The markup inside the text: `[label](href)` and `**strong**`; `{lang}` in a link becomes the page language |
 | `app/dictionaries/legal-en.js`, `legal-id.js` | The part of efolusi.com (this site, the Efolusi account, Komando, Efolusi Pay) and the Efolusi Pay documents. Read them as a worked example |
@@ -55,6 +55,7 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
 - For each service it runs: what personal data, why, the legal basis (one of the four in the base section `bases`), how long it is kept, and which service providers process it.
 - A risk notice, or a link to the product's own risk page, where the product needs one.
 - Visit statistics, when the site runs Cloudflare Web Analytics: put the base's `webAnalytics` in the list of what the site processes, as it is, and write no paragraph of your own (see "Cloudflare Web Analytics" below). Name Cloudflare among the site's service providers. A site that does not run it leaves the paragraph out.
+- Google Analytics, when the site runs it behind the consent bar (`docs/consent.md`): put the base's `googleAnalytics` in the same list, right after `webAnalytics`, as it is (see "Google Analytics" below). Name Google among the site's service providers, and say how long the consent choice and the Google Analytics cookies and data are kept. A site without the consent bar leaves the paragraph out.
 - Nothing that is not built yet. A part grows when the product does: a paid plan or an Efolusi sign-in is added to the part on the day it exists.
 
 ## Ids the base uses
@@ -77,6 +78,24 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
 | Every page view for 7 days, then a sample of about 10 percent; six months shown | https://developers.cloudflare.com/web-analytics/faq/ |
 
 When Cloudflare changes what it records, the paragraph changes here first, with these links read again.
+
+## Google Analytics
+
+`googleAnalytics`, in both base files, is one list item that says what Google Analytics records and keeps once a visitor accepts it in the consent bar. It holds only what Google's own pages said on 2026-12-24, and what the hits of the efolusi.com container carried on a local preview that day:
+
+| Fact | Source |
+|---|---|
+| `_ga` and `_ga_<container-id>` are first-party cookies, default expiry 2 years; Chrome caps a cookie at 400 days, Safari at 7 days without a return visit | https://support.google.com/analytics/answer/11397207 |
+| Retention choices are 2 or 14 months for user-level data; aggregated reports are not affected | https://support.google.com/analytics/answer/7667196 |
+| Google Analytics does not log or store IP addresses; the IP is used for coarse location (city, region, country) and then discarded; EU, Swiss and UK traffic is collected on servers in those regions | https://support.google.com/analytics/answer/6004245, https://support.google.com/analytics/answer/12017362, https://support.google.com/analytics/answer/11598602 |
+| Google is a data processor for Google Analytics under the Ads Data Processing Terms; the opt-out browser add-on | https://support.google.com/analytics/answer/6004245, https://business.safety.google/adsprocessorterms/, https://tools.google.com/dlpage/gaoptout |
+| Google receives the page URL and the IP address, and may set or read cookies | https://policies.google.com/technologies/partner-sites |
+| The automatic events: page views (also on history changes), scroll to 90 percent, clicks on links to other domains, site search from a URL parameter, embedded YouTube video plays, file downloads, form start and submit | https://support.google.com/analytics/answer/9216061 |
+| Consent mode: `ad_storage` denied sets no advertising cookies; `ad_user_data` and `ad_personalization` denied; the default runs before the tag | https://developers.google.com/tag-platform/security/guides/consent |
+| Sent with every web event: language, page address, previous page, page title, screen resolution; `user_engagement` carries the time the page was in focus | https://support.google.com/analytics/answer/9234069 |
+| A hit of the efolusi.com container carries the screen size, language, page address and title, the browser, operating system and device model from the browser's client hints, the random id of `_ga`, and the consent state (analytics granted, advertising denied). The only Google requests are `www.googletagmanager.com/gtm.js` and `www.google-analytics.com/g/collect` | The hits on a local preview, 2026-12-24, answered locally and never sent to Google |
+
+The paragraph is true only while these settings hold, set and read back on 2026-12-24: in the account, every data-sharing option off and the data processing terms accepted; in the property, Google signals off, user-provided data collection off, event and user data kept 2 months, and no Google Ads link; in every Tag Manager container, the automatic detection of user-provided data off. A change to one of them, or to what Google records, changes the paragraph here first, with these links read again (see "Version" below).
 
 ## Version
 

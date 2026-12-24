@@ -87,7 +87,7 @@ export default async function LangLayout({ children, params }) {
         {/* JSON-LD is a data block the browser never runs, so the CSP hashes leave it out (scripts/csp-hashes.mjs). */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(siteGraphLd) }} />
         {children}
-        <ConsentBar lang={lang} containerId={GTM_CONTAINER} privacyHref={`/${lang}/privacy`} />
+        <ConsentBar lang={lang} containerId={GTM_CONTAINER} privacyHref={`/${lang}/privacy#website`} />
       </body>
     </html>
   );

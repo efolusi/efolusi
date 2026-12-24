@@ -50,7 +50,7 @@ No advertising host (`doubleclick.net`, `google.com`, `googlesyndication.com`) i
 ## Take it into a product site
 
 1. Copy `app/consent/` from `main` of `efolusi/efolusi` at one commit, and put that commit in a comment at the top of each copy.
-2. Mount `<ConsentBar lang={lang} containerId="GTM-..." privacyHref={...} />` once in the root layout, with the site's own container id from the plan in the notes. Put `<ConsentSettings lang={lang} />` in the footer.
+2. Mount `<ConsentBar lang={lang} containerId="GTM-..." privacyHref={...} />` once in the root layout, with the site's own container id from the plan in the notes, and `privacyHref` pointing at the section of the privacy notice that lists `googleAnalytics` (on efolusi.com `/{lang}/privacy#website`). Put `<ConsentSettings lang={lang} />` in the footer.
 3. Add the CSP lines above to the site's policy.
 4. Copy `test/consent.test.jsx` and `test/browser/consent.e2e.js`, and run the browser test against the site's built preview.
 5. Ship it together with the privacy text for Google Analytics, never before.
