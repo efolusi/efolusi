@@ -78,7 +78,7 @@ export default async function BrandPage({ params }) {
             {MARKED.map((p) => (
               <div className="card mtile" key={p.id}>
                 <Tile p={p} size={44} className="mark-l" />
-                <div><h3 className="t-h4" id={`m-${p.id}`}>{p.name}</h3><p className="t-small mono">{d.marksMeta}</p></div>
+                <div><h3 className="t-h4" id={`m-${p.id}`}>{p.name}</h3>{BOXES[p.id] ? <p className="t-small mono">{d.marksMeta}</p> : null}</div>
                 {BOXES[p.id] ? (
                   <div className="dl-forms">
                     {FORMS.map(([form, suffix]) => (

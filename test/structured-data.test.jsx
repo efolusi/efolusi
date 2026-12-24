@@ -196,6 +196,14 @@ describe('the answers on the contact page', () => {
     const answer = LOCALES.en.contact.faq.find(([q]) => q === 'Which systems do the products run on?')[1];
     expect(answer).toContain('Komando, cops, Trady, Kongkow and Toolips run on macOS, Linux and Windows; Cuwan on macOS and Linux; zoyya on Linux');
     expect(answer).toContain('Kidstream is an app for iPhone, iPad and Android');
+    const id = LOCALES.id.p;
+    for (const k of ['komando', 'cops', 'trady', 'kongkow', 'toolips']) expect(id[k].plat, k).toBe('macOS, Linux, dan Windows');
+    expect(id.cuwan.plat).toBe('macOS dan Linux');
+    expect(id.zoyya.plat).toBe('Linux');
+    expect(id.kidstream.plat).toBe('iPhone, iPad, dan Android');
+    const jawaban = LOCALES.id.contact.faq.find(([q]) => q === 'Produknya berjalan di sistem apa saja?')[1];
+    expect(jawaban).toContain('Komando, cops, Trady, Kongkow, dan Toolips berjalan di macOS, Linux, dan Windows; Cuwan di macOS dan Linux; zoyya di Linux');
+    expect(jawaban).toContain('Kidstream adalah aplikasi untuk iPhone, iPad, dan Android');
   });
 });
 

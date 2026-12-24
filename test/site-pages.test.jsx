@@ -539,6 +539,9 @@ describe('the coloured product logos', () => {
     const serv = page.slice(page.indexOf('id="m-serv"'), page.indexOf('class="card mtile"', page.indexOf('id="m-serv"')));
     expect(serv).toContain('badge badge-soon');
     expect(serv).not.toContain('download=');
+    // the line about the four files belongs to a logo that has them
+    expect(serv).not.toContain(getDictionary(lang).brand.marksMeta);
+    expect(page.split(getDictionary(lang).brand.marksMeta).length - 1).toBe(boxed.length);
     expect(page).not.toMatch(/all eight|kedelapannya/);
   });
 });
@@ -562,10 +565,10 @@ describe('the low items of the 2026-12-23 sweep', () => {
     expect(html[`/${lang}/careers`]).toContain('M13 6h3a2 2 0 0 1 2 2v7');
   });
 
-  it('the Indonesian pages call the owl one name, logo burung hantu, and say daring and langsung', () => {
+  it('the Indonesian pages call the owl one name, logo burung hantu, and say daring', () => {
     const id = JSON.stringify(getDictionary('id'));
     expect(id).not.toMatch(/\b[Oo]wl\b/);
-    expect(id).not.toMatch(/Dibaca live|Anda online/);
+    expect(id).not.toMatch(/Anda online/);
     for (const page of ['/id/brand', '/id/careers', '/id/token']) expect(text(html[page]), page).not.toMatch(/\bowl\b/i);
     expect(text(html['/id/brand'])).toContain('Logo burung hantu');
   });

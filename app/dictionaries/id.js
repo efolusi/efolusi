@@ -133,7 +133,7 @@ const id = {
     bbOfSupply: 'dari total pasokan',
     bbLoading: 'Membaca dari chain…',
     bbError: 'Chain sedang tidak bisa dihubungi. Tautan di bawah selalu berfungsi.',
-    bbUpdated: 'Dibaca langsung dari BNB Smart Chain',
+    bbUpdated: 'Dibaca live dari BNB Smart Chain',
     bbWallets: [
       ['Dev wallet (buyback & burn)', '0x23bb2435a859ec52736bab3180806b8c7ae85fc6'],
       ['Wallet pendapatan', '0x0297e732858a4d99f5e6aa5ec72fb9f715396f4e'],
