@@ -7,7 +7,7 @@ efolusi.com counts every visit with Cloudflare Web Analytics, which sets no cook
 | File | What it holds |
 |---|---|
 | `app/consent/consent.js` | The stored choice, the loader of the Google Tag Manager container, the removal of the Google Analytics cookies, and the "open again" signal. Plain browser code |
-| `app/consent/copy.js` | The words of the bar and of the footer entry, English and Indonesian |
+| `app/consent/copy.js` | The words of the bar and of the footer entry, English and Indonesian, with a wide and a phone text of the bar |
 | `app/consent/ConsentBar.jsx` | The bar (a client component). It asks once, loads the tag on "Accept" |
 | `app/consent/ConsentSettings.jsx` | "Cookie settings" / "Pengaturan cookie": the footer entry that opens the bar again |
 | `app/consent/consent.css` | The look, on Meridian tokens only |
@@ -17,6 +17,7 @@ The site mounts the bar once in `app/[lang]/layout.js` with its container id, an
 ## How it behaves
 
 - First visit: the bar appears after the page has loaded in the browser. It is not in the prerendered HTML, so the CSP hashes of every page stay those of the page without it.
+- The text has two lengths. Above 760 px wide the bar shows the full text (`body` in `copy.js`); at 760 px and below, the site's phone breakpoint, it shows a shorter text (`bodyPhone`) with the same three facts: what Google receives and that a cookie is set, that a decline sends nothing, and where to change the choice. Only the reason is left out; the privacy notice gives it. Both texts are in the page, and `consent.css` hides the other one with `display:none`, so a screen reader reads only the visible one. The title, the privacy link and the two buttons are the same at every width.
 - "Decline" / "Tolak" and "Accept" / "Setuju" are the same button: one size, one weight, one look, side by side.
 - "Accept": the choice is stored, then the container loads from `www.googletagmanager.com`. Consent mode is set before it: `analytics_storage` granted; `ad_storage`, `ad_user_data` and `ad_personalization` denied, with `ads_data_redaction` on.
 - On every later page a stored "Accept" loads the container after the page's `load` event, so it never competes with the page's first paint.

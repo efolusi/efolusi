@@ -194,6 +194,34 @@ describe('the bar and the footer entry', () => {
     expect(googleScripts()).toHaveLength(1);
   });
 
+  it('holds the wide and the phone text, each exactly once, before the privacy link', async () => {
+    const want = {
+      en: 'If you accept, Google sets a cookie and receives the pages you open and what you do there. If you decline, nothing is sent. Change it any time in Cookie settings.',
+      id: 'Jika setuju, Google memasang cookie dan menerima halaman yang Anda buka serta apa yang Anda lakukan di sana. Jika menolak, tidak ada yang dikirim. Ubah kapan saja di Pengaturan cookie.'
+    };
+    for (const lang of ['en', 'id']) {
+      await mount(lang);
+      const body = host.querySelector('.consent-body');
+      expect([...body.querySelectorAll('.consent-body-wide')].map((s) => s.textContent), lang).toEqual([CONSENT_COPY[lang].body]);
+      expect([...body.querySelectorAll('.consent-body-phone')].map((s) => s.textContent), lang).toEqual([want[lang]]);
+      expect(body.lastElementChild.className, lang).toBe('consent-link');
+      act(() => root.unmount());
+      root = createRoot(host);
+    }
+  });
+
+  it('shows only the wide text above the phone breakpoint and only the phone text at it, hiding the other with display:none', () => {
+    const css = readFileSync(join(import.meta.dirname, '../app/consent/consent.css'), 'utf8');
+    const block = css.match(/@media \(max-width:760px\)\{([\s\S]*?)\n\}/);
+    const phone = block[1];
+    const wide = css.replace(block[0], '');
+    const rule = (text, cls) => (text.match(new RegExp(`\\.${cls}\\{([^}]*)\\}`)) ?? [])[1];
+    expect(rule(wide, 'consent-body-phone')).toBe('display:none');
+    expect(rule(wide, 'consent-body-wide')).toBeUndefined();
+    expect(rule(phone, 'consent-body-wide')).toBe('display:none');
+    expect(rule(phone, 'consent-body-phone')).toBe('display:inline');
+  });
+
   it('has the same keys in both languages', () => {
     const keys = (o) => Object.keys(o).sort().join();
     expect(keys(CONSENT_COPY.id)).toBe(keys(CONSENT_COPY.en));

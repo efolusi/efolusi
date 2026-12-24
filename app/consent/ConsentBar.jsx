@@ -90,7 +90,8 @@ export default function ConsentBar({ lang, containerId, privacyHref }) {
       <div className="consent-text">
         <h2 id="consent-title" className="consent-title">{t.title}</h2>
         <p className="consent-body">
-          {t.body} <a className="consent-link" href={privacyHref}>{t.privacy}</a>
+          <span className="consent-body-wide">{t.body}</span>
+          <span className="consent-body-phone">{t.bodyPhone}</span> <a className="consent-link" href={privacyHref}>{t.privacy}</a>
         </p>
         {asked && choice ? <p className="consent-now">{t.current[choice.analytics]}</p> : null}
       </div>

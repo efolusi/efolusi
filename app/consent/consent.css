@@ -1,11 +1,13 @@
 /* The consent bar and its footer entry. Meridian tokens only, so a product site on Meridian copies this file as it is.
    The bar floats over the bottom of the page, 16 px from each edge, at most 960 px wide; on a phone the two buttons
-   share one row under the text. Decline and Accept are the same button: one size, one weight, one look. */
+   share one row under the text and the shorter text shows (the hidden one is display:none, so a screen reader reads
+   only the visible one). Decline and Accept are the same button: one size, one weight, one look. */
 .consent{position:fixed;z-index:30;left:16px;right:16px;bottom:16px;margin-inline:auto;max-width:960px;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px 20px;padding:20px 24px;border:1px solid var(--border-strong);border-radius:16px;background:var(--surface-card);color:var(--text-primary);box-shadow:var(--shadow-lg);font:400 var(--text-md)/1.5 var(--font-sans);animation:consent-in var(--dur-slow) var(--ease-enter)}
 .consent *{box-sizing:border-box;margin:0}
 .consent-mark{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--surface-sunken);color:var(--text-secondary);align-self:start}
 .consent-title{font:600 var(--text-lg)/1.4 var(--font-sans);color:var(--text-primary)}
 .consent-body{margin-top:4px;color:var(--text-secondary)}
+.consent-body-phone{display:none}
 .consent-now{margin-top:8px;font-weight:600;color:var(--text-primary)}
 .consent-link{color:var(--text-link);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .consent-actions{display:flex;gap:12px}
@@ -19,6 +21,8 @@
 @keyframes consent-in{from{opacity:0;transform:translateY(12px)}}
 @media (max-width:760px){
   .consent{left:12px;right:12px;bottom:12px;grid-template-columns:auto minmax(0,1fr);padding:16px}
+  .consent-body-wide{display:none}
+  .consent-body-phone{display:inline}
   .consent-mark{width:32px;height:32px;border-radius:10px}
   .consent-actions{grid-column:1/-1}
   .consent-btn{flex:1 1 0;min-width:0}
