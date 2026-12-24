@@ -76,7 +76,7 @@ describe.each(locales)('the privacy notice (%s)', (lang) => {
   it('shows the version and date of the base text in both states', () => {
     const meta = (open) => withNewsletter(privacy, open).metaLine;
     for (const open of [false, true]) {
-      expect(meta(open)).toContain(lang === 'en' ? 'Last updated 24 December 2026' : 'Terakhir diperbarui 24 Desember 2026');
+      expect(meta(open)).toContain(lang === 'en' ? 'Last updated 25 December 2026' : 'Terakhir diperbarui 25 Desember 2026');
       expect(meta(open)).toContain(LEGAL_VERSION);
     }
   });

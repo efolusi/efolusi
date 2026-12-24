@@ -4,17 +4,17 @@
  * See docs/legal-base.md. Keep legal-id.js in step: the same section ids, the same facts.
  */
 
-import { ADDRESS, EMAIL, ENTITY, privacy as basePrivacy, terms as baseTerms, webAnalytics } from './legal-base-en.js';
+import { ADDRESS, EMAIL, ENTITY, googleAnalytics, privacy as basePrivacy, terms as baseTerms, webAnalytics } from './legal-base-en.js';
 import { composeLegal } from '../lib/legal-compose.js';
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' };
 const PAGE_META_LINE = `${ENTITY} · Last updated 28 November 2026`;
-const TRUST_META_LINE = `${ENTITY} · Last updated 24 December 2026`;
+const TRUST_META_LINE = `${ENTITY} · Last updated 25 December 2026`;
 const DRAFT = '**Draft: pending legal review and not yet in effect.**';
 
 export const terms = composeLegal(baseTerms, {
   links: LINKS,
-  updated: '2026-12-24',
+  updated: '2026-12-25',
   meta: {
     title: 'Terms of service · Efolusi',
     description: 'The terms for the Efolusi products: the base text for every product, and the parts for efolusi.com, the Efolusi account, Komando and Efolusi Pay.'
@@ -126,7 +126,7 @@ export const terms = composeLegal(baseTerms, {
 
 export const privacy = composeLegal(basePrivacy, {
   links: LINKS,
-  updated: '2026-12-24',
+  updated: '2026-12-25',
   meta: {
     title: 'Privacy notice · Efolusi',
     description: 'How PT Efolusi Dunia Teknologi handles personal data: the base text for every product, and the parts for efolusi.com, the Efolusi account, Komando and Efolusi Pay.'
@@ -169,13 +169,14 @@ export const privacy = composeLegal(basePrivacy, {
             '**Bot check:** the contact and newsletter forms use Cloudflare Turnstile, which checks your browser to tell people from bots before a form is sent. Legal basis: legitimate interests, to keep the forms free of abuse.',
             '**Requests and security:** the site is served through Cloudflare, which processes request data such as your IP address and browser to deliver and protect the site. The site also uses your IP address to limit how often a form can be sent. Legal basis: legitimate interests, to run and protect the site.',
             webAnalytics,
+            googleAnalytics,
             '**Language:** a cookie named lang remembers whether you read the site in English or Indonesian. Legal basis: legitimate interests, to show the site in your language.',
             '**Theme:** when you choose light or dark, a cookie named efolusi_theme keeps your choice for efolusi.com and its subdomains for one year, and your browser storage keeps it too. Legal basis: legitimate interests, to show the site in the look you chose.'
           ]
         },
         'How long:',
-        { ul: ['Language and theme cookies: one year.', '{newsletter.retention}'] },
-        'Service providers for efolusi.com: Cloudflare (delivery, protection, the bot check and visit statistics) and Brevo ({newsletter.brevo}).'
+        { ul: ['Language and theme cookies: one year.', 'Your choice in the cookie bar: one year, in your browser storage under efolusi-consent; it is not a cookie.', 'Google Analytics cookies, if you accept: up to two years. Google Analytics data: 2 months.', '{newsletter.retention}'] },
+        'Service providers for efolusi.com: Cloudflare (delivery, protection, the bot check and visit statistics), Google (Google Analytics, only if you accept it) and Brevo ({newsletter.brevo}).'
       ]
     },
     {
@@ -218,10 +219,10 @@ export const privacy = composeLegal(basePrivacy, {
       id: 'cookies',
       head: 'Cookies and browser storage',
       blocks: [
-        'efolusi.com and my.efolusi.com use cookies and browser storage only to keep you signed in, to protect sign-in and to remember your choices. They use no advertising cookies.',
+        'efolusi.com and my.efolusi.com use cookies and browser storage only to keep you signed in, to protect sign-in and to remember your choices, and, on efolusi.com and only if you accept it, for Google Analytics. They use no advertising cookies.',
         {
           ul: [
-            'efolusi.com sets a cookie named lang that remembers your language for one year. When you choose light or dark, it sets a cookie named efolusi_theme for efolusi.com and its subdomains for one year, and keeps the same choice in your browser storage.',
+            'efolusi.com sets a cookie named lang that remembers your language for one year. When you choose light or dark, it sets a cookie named efolusi_theme for efolusi.com and its subdomains for one year, and keeps the same choice in your browser storage. Your answer in the cookie bar is kept in your browser storage under efolusi-consent for one year. If you accept Google Analytics, it sets the cookies _ga and _ga_<id> for up to two years; Cookie settings at the bottom of every page changes your answer and, on a no, deletes them.',
             'my.efolusi.com sets a session cookie for efolusi.com and its subdomains for 30 days, a cookie that holds the two-step verification step for 10 minutes, a cookie that remembers a trusted device for 30 days, a cookie named efolusi_lang that remembers your language for one year, the same efolusi_theme cookie when you choose light or dark, and a cookie named efolusi-sidenav-collapsed that remembers for one year whether the side menu is collapsed. Its browser storage keeps the theme and side menu choices, and, until you close the tab, a note that a sign-in has just started, so it is not started twice.',
             'Cloudflare, which serves both sites, and its Turnstile check can set cookies of their own to protect the sites against bots and abuse.'
           ]

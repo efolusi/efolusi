@@ -91,8 +91,8 @@ describe('the base text every product uses', () => {
 
   it('writes the date of the top line in the page language, beside the version, for any day', () => {
     // Literal expectations: the line a reader sees, not the formatter's own output.
-    expect(baseEn.terms.metaLine('2027-01-05')).toBe('PT Efolusi Dunia Teknologi · Version 2026-12-21 · Last updated 5 January 2027');
-    expect(baseId.privacy.metaLine('2027-01-05')).toBe('PT Efolusi Dunia Teknologi · Versi 2026-12-21 · Terakhir diperbarui 5 Januari 2027');
+    expect(baseEn.terms.metaLine('2027-01-05')).toBe('PT Efolusi Dunia Teknologi · Version 2026-12-25 · Last updated 5 January 2027');
+    expect(baseId.privacy.metaLine('2027-01-05')).toBe('PT Efolusi Dunia Teknologi · Versi 2026-12-25 · Terakhir diperbarui 5 Januari 2027');
     expect(baseEn.privacy.metaLine('2026-12-31')).toMatch(/Last updated 31 December 2026$/);
     for (const base of Object.values(BASES)) {
       for (const kind of ['terms', 'privacy']) expect(base[kind].updated, kind).toBe(baseEn.LEGAL_UPDATED);
@@ -102,12 +102,23 @@ describe('the base text every product uses', () => {
   it('gives one Web Analytics paragraph that a site switches on, with the same facts in both languages', () => {
     const facts = {
       en: [/^\*\*Visit statistics:\*\* Cloudflare Web Analytics runs on the site\./, /each page view/, /how long the page took to load/, /query string/, /the page that linked to it/, /country, browser, operating system and type of device/, /sets no cookie and keeps nothing in your browser storage/, /does not use it to follow you from one website to another/, /7 days[^.]*10 percent/, /last six months/, /Legal basis: legitimate interests/],
-      id: [/^\*\*Statistik kunjungan:\*\* Web Analytics milik Cloudflare berjalan di situs ini\./, /setiap kunjungan halaman/, /berapa lama halaman itu dimuat/, /query string/, /halaman yang menautkannya/, /negara, peramban, sistem operasi, dan jenis perangkat/, /tidak memasang cookie dan tidak menyimpan apa pun di penyimpanan peramban/, /tidak memakainya untuk mengikuti Anda dari satu situs web ke situs web lain/, /7 hari[^.]*10 persen/, /enam bulan terakhir/, /Dasar pemrosesan: kepentingan yang sah/]
+      id: [/^\*\*Statistik kunjungan:\*\* Web Analytics milik Cloudflare berjalan di situs ini\./, /setiap kunjungan halaman/, /berapa lama halaman itu dimuat/, /query string/, /halaman yang menautkannya/, /negara, browser, sistem operasi, dan jenis perangkat/, /tidak memasang cookie dan tidak menyimpan apa pun di penyimpanan browser/, /tidak memakainya untuk mengikuti Anda dari satu situs web ke situs web lain/, /7 hari[^.]*10 persen/, /enam bulan terakhir/, /Dasar pemrosesan: kepentingan yang sah/]
     };
     for (const [lang, base] of Object.entries(BASES)) {
       for (const fact of facts[lang]) expect(base.webAnalytics, `${lang} ${fact}`).toMatch(fact);
       // It is a block for any site, so it names no site.
       expect(base.webAnalytics, lang).not.toMatch(/efolusi\.com|Komando|Kongkow|Trady|Cuwan|Toolips/);
+    }
+  });
+
+  it('gives one Google Analytics paragraph that a site behind the consent bar switches on, with the same facts in both languages', () => {
+    const facts = {
+      en: [/^\*\*Google Analytics, only if you accept it:\*\* a bar on the site asks/, /Until you accept, the site loads nothing from Google\./, /which processes the data for us/, /scroll to the end of a page, follow a link to another website, download a file, start or send a form, or search the site/, /browser, operating system, device type, screen size and language/, /discards it; it does not store the IP address/, /_ga and _ga_<id>[^.]*for up to two years/, /Advertising features and Google signals are off/, /Google keeps the data for \*\*2 months\*\*/, /Legal basis: consent\./, /\*\*Cookie settings\*\* at the bottom of every page/, /\(https:\/\/tools\.google\.com\/dlpage\/gaoptout\)/],
+      id: [/^\*\*Google Analytics, hanya jika Anda setuju:\*\* sebuah bilah di situs menanyakan/, /Sebelum Anda setuju, situs ini tidak memuat apa pun dari Google\./, /yang memproses data itu untuk kami/, /menggulir sampai akhir halaman, membuka tautan ke situs web lain, mengunduh file, mulai mengisi atau mengirim formulir, atau mencari di situs/, /browser, sistem operasi, jenis perangkat, ukuran layar, dan bahasa Anda/, /lalu membuangnya; Google tidak menyimpan alamat IP itu/, /_ga dan _ga_<id>[^.]*paling lama dua tahun/, /Fitur iklan dan Google signals dimatikan/, /Google menyimpan data ini selama \*\*2 bulan\*\*/, /Dasar pemrosesan: persetujuan\./, /\*\*Pengaturan cookie\*\* di bagian bawah setiap halaman/, /\(https:\/\/tools\.google\.com\/dlpage\/gaoptout\)/]
+    };
+    for (const [lang, base] of Object.entries(BASES)) {
+      for (const fact of facts[lang]) expect(base.googleAnalytics, `${lang} ${fact}`).toMatch(fact);
+      expect(base.googleAnalytics, lang).not.toMatch(/efolusi\.com|Komando|Kongkow|Trady|Cuwan|Toolips|14 months|14 bulan/);
     }
   });
 
@@ -221,14 +232,15 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
     }
   });
 
-  it('carries the 2026-12-21 version that my.efolusi.com must be configured with, and the date of the last correction', () => {
-    expect(baseEn.LEGAL_VERSION).toBe('2026-12-21');
+  it('carries the 2026-12-25 version that my.efolusi.com must be configured with, and the date of the last change', () => {
+    expect(baseEn.LEGAL_VERSION).toBe('2026-12-25');
+    expect(baseEn.LEGAL_UPDATED).toBe('2026-12-25');
     for (const [lang, docs] of Object.entries(DOCS)) {
       for (const kind of ['terms', 'privacy']) {
         expect(docs[kind].metaLine, `${lang} ${kind}`).toBe(
           lang === 'en'
-            ? 'PT Efolusi Dunia Teknologi · Version 2026-12-21 · Last updated 24 December 2026'
-            : 'PT Efolusi Dunia Teknologi · Versi 2026-12-21 · Terakhir diperbarui 24 Desember 2026'
+            ? 'PT Efolusi Dunia Teknologi · Version 2026-12-25 · Last updated 25 December 2026'
+            : 'PT Efolusi Dunia Teknologi · Versi 2026-12-25 · Terakhir diperbarui 25 Desember 2026'
         );
       }
     }
@@ -268,6 +280,19 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
     }
   });
 
+  it('switches the base Google Analytics paragraph on right after Web Analytics, and names Google, the consent choice and the periods', () => {
+    const facts = {
+      en: ['Your choice in the cookie bar: one year, in your browser storage under efolusi-consent; it is not a cookie.', 'Google Analytics cookies, if you accept: up to two years. Google Analytics data: 2 months.', 'Google (Google Analytics, only if you accept it)', 'and, on efolusi.com and only if you accept it, for Google Analytics. They use no advertising cookies.', 'it sets the cookies _ga and _ga_<id> for up to two years; Cookie settings at the bottom of every page changes your answer and, on a no, deletes them.'],
+      id: ['Pilihan Anda di bilah cookie: satu tahun, di penyimpanan browser Anda dengan nama efolusi-consent; ini bukan cookie.', 'Cookie Google Analytics, jika Anda setuju: paling lama dua tahun. Data Google Analytics: 2 bulan.', 'Google (Google Analytics, hanya jika Anda setuju)', 'serta, di efolusi.com dan hanya jika Anda setuju, untuk Google Analytics. Keduanya tidak memakai cookie iklan.', 'Google Analytics memasang cookie _ga dan _ga_<id> paling lama dua tahun; Pengaturan cookie di bagian bawah setiap halaman mengubah jawaban Anda dan, bila Anda menolak, menghapus cookie itu.']
+    };
+    for (const [lang, docs] of Object.entries(DOCS)) {
+      const list = docs.privacy.sections.find((s) => s.id === 'website').blocks.find((b) => b && b.ul).ul;
+      expect(list.indexOf(BASES[lang].googleAnalytics), lang).toBe(list.indexOf(BASES[lang].webAnalytics) + 1);
+      const text = allText([docs.privacy]).join('\n');
+      for (const fact of facts[lang]) expect(text, `${lang} ${fact}`).toContain(fact);
+    }
+  });
+
   it('points to the product-specific pages that prevail', () => {
     for (const [lang, docs] of Object.entries(DOCS)) {
       expect(legalLinks(docs.terms, lang)).toEqual(
@@ -298,7 +323,7 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
   it('describes account deletion as my.efolusi.com does it: 7 days, a cancel link, who is told', () => {
     const facts = {
       en: [/my\.efolusi\.com\/account\/delete/, /7 days after you ask/, /link to cancel/, /two-step verification/, /sign-in from the last five minutes/, /In both cases, if you use two-step verification, you also enter a code/, /Security events stay/, /backups for up to 30 days/, /120 days/, /Efolusi Pay/, /never used are not told/, /Financial records are kept/],
-      id: [/my\.efolusi\.com\/account\/delete/, /7 hari setelah Anda memintanya/, /tautan untuk membatalkan/, /verifikasi dua langkah/, /masuk dalam lima menit terakhir/, /Peristiwa keamanan tetap disimpan/, /cadangan hingga 30 hari/, /120 hari/, /Efolusi Pay/, /tidak pernah Anda pakai tidak diberi tahu/, /Catatan keuangan tetap disimpan/]
+      id: [/my\.efolusi\.com\/account\/delete/, /7 hari setelah Anda memintanya/, /tautan untuk membatalkan/, /verifikasi dua langkah/, /masuk dalam lima menit terakhir/, /Peristiwa keamanan tetap disimpan/, /backup hingga 30 hari/, /120 hari/, /Efolusi Pay/, /tidak pernah Anda pakai tidak diberi tahu/, /Catatan keuangan tetap disimpan/]
     };
     for (const [lang, docs] of Object.entries(DOCS)) {
       const deletion = section(docs.privacy, 'account');
@@ -336,7 +361,7 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
         /direct messages|pesan langsung/,
         /\bMIT\b/,
         /whether you are signed in|apakah Anda sedang masuk/,
-        /choice is kept in your browser storage and never|penyimpanan peramban dan tidak pernah sampai/,
+        /choice is kept in your browser storage and never|penyimpanan (peramban|browser) dan tidak pernah sampai/,
         /NOWPayments|Mayar/,
         /\bplatform\b/i
       ];
@@ -437,7 +462,7 @@ describe('Efolusi Pay legal documents (moved from pay.efolusi.com)', () => {
     expect(section(en.privacy, 'pay')).toMatch(/within 3×24 hours/);
     expect(section(id.privacy, 'pay')).toMatch(/≤ 3×24 jam/);
     expect(section(en.terms, 'pay')).toMatch(/anti over-refund guard[\s\S]*lost dispute reverses funds/);
-    expect(section(id.terms, 'pay')).toMatch(/guard anti over-refund[\s\S]*Kehilangan dispute membalik dana/);
+    expect(section(id.terms, 'pay')).toMatch(/guard anti pengembalian berlebih[\s\S]*Kehilangan dispute membalik dana/);
   });
 
   it('names the processors that work for Efolusi Pay today, with their region, and no payment gateway while none is on', () => {
@@ -448,8 +473,8 @@ describe('Efolusi Pay legal documents (moved from pay.efolusi.com)', () => {
         ['Resend', 'Operational alerts to the Efolusi team', 'United States']
       ],
       id: [
-        ['Contabo', 'Server yang menjalankan API Pay dan basis datanya', 'Jerman'],
-        ['Cloudflare', 'Perlindungan dan pengiriman API Pay, serta salinan kedua cadangan', 'Jaringan seluruh dunia; cadangan di Eropa'],
+        ['Contabo', 'Server yang menjalankan API Pay dan database-nya', 'Jerman'],
+        ['Cloudflare', 'Perlindungan dan pengiriman API Pay, serta salinan kedua backup', 'Jaringan seluruh dunia; backup di Eropa'],
         ['Resend', 'Peringatan operasional ke tim Efolusi', 'Amerika Serikat']
       ]
     };
@@ -458,7 +483,7 @@ describe('Efolusi Pay legal documents (moved from pay.efolusi.com)', () => {
       expect(table.head, lang).toEqual(lang === 'en' ? ['Party', 'Purpose', 'Region'] : ['Pihak', 'Tujuan', 'Wilayah']);
       expect(table.rows, lang).toEqual(rows[lang]);
       expect(allText(docs.trust).join('\n'), lang).not.toMatch(/Mayar|NOWPayments|TBD|Cloud\/hosting/);
-      expect(docs.trust.metaLine, lang).toMatch(lang === 'en' ? /Last updated 24 December 2026$/ : /Terakhir diperbarui 24 Desember 2026$/);
+      expect(docs.trust.metaLine, lang).toMatch(lang === 'en' ? /Last updated 25 December 2026$/ : /Terakhir diperbarui 25 Desember 2026$/);
     }
   });
 });

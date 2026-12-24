@@ -1,7 +1,8 @@
 /* The footer of every page (approved design of 2026-12-22): the owl and the company line, four columns of
-   links, who holds which rights, and the status page. */
+   links, who holds which rights, the cookie settings (app/consent/) and the status page. */
 import { LOCALES, STATUS } from '../dictionaries/site.mjs';
 import { withYear } from '../lib/copyright.js';
+import ConsentSettings from '../consent/ConsentSettings.jsx';
 import NoEmailObfuscation from './NoEmailObfuscation.jsx';
 import { Icon, ext, to } from './SiteParts.jsx';
 
@@ -40,7 +41,10 @@ export default function SiteFooter({ lang }) {
           </div>
           <div className="foot-bottom">
             <p className="t-small">{withYear(t.footer.holders)}</p>
-            <a className="link t-small nowrap" href={STATUS} rel="noopener">{lang === 'id' ? 'Status layanan' : 'Service status'}</a>
+            <div className="foot-end">
+              <ConsentSettings lang={lang} />
+              <a className="link t-small nowrap" href={STATUS} rel="noopener">{lang === 'id' ? 'Status layanan' : 'Service status'}</a>
+            </div>
           </div>
         </div>
       </NoEmailObfuscation>

@@ -8,6 +8,11 @@ import { getDictionary, locales } from '../dictionaries/config.js';
 import { RELEASE_SHA } from '../lib/release.js';
 import { ldJson, siteGraphLd } from '../lib/structured-data.js';
 import { siteCopy } from '../lib/site-copy.js';
+import ConsentBar from '../consent/ConsentBar.jsx';
+
+/* The Google Tag Manager container of efolusi.com (holds Google Analytics G-K5SNXL354Z). It loads only after the visitor
+   accepts in the consent bar (app/consent/, docs/consent.md). */
+const GTM_CONTAINER = 'GTM-MQJQQB84';
 
 const siteUrl = 'https://efolusi.com';
 
@@ -82,6 +87,7 @@ export default async function LangLayout({ children, params }) {
         {/* JSON-LD is a data block the browser never runs, so the CSP hashes leave it out (scripts/csp-hashes.mjs). */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(siteGraphLd) }} />
         {children}
+        <ConsentBar lang={lang} containerId={GTM_CONTAINER} privacyHref={`/${lang}/privacy#website`} />
       </body>
     </html>
   );

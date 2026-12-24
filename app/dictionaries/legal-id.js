@@ -4,17 +4,17 @@
  */
 
 import { ADDRESS, EMAIL, ENTITY } from './legal-base-en.js';
-import { privacy as basePrivacy, terms as baseTerms, webAnalytics } from './legal-base-id.js';
+import { googleAnalytics, privacy as basePrivacy, terms as baseTerms, webAnalytics } from './legal-base-id.js';
 import { composeLegal } from '../lib/legal-compose.js';
 
 const LINKS = { terms: '/{lang}/terms', privacy: '/{lang}/privacy' };
 const PAGE_META_LINE = `${ENTITY} · Terakhir diperbarui 28 November 2026`;
-const TRUST_META_LINE = `${ENTITY} · Terakhir diperbarui 24 Desember 2026`;
+const TRUST_META_LINE = `${ENTITY} · Terakhir diperbarui 25 Desember 2026`;
 const DRAFT = '**Draf: belum ditinjau hukum dan belum berlaku.**';
 
 export const terms = composeLegal(baseTerms, {
   links: LINKS,
-  updated: '2026-12-24',
+  updated: '2026-12-25',
   meta: {
     title: 'Ketentuan layanan · Efolusi',
     description: 'Ketentuan untuk produk Efolusi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, akun Efolusi, Komando, dan Efolusi Pay.'
@@ -68,7 +68,7 @@ export const terms = composeLegal(baseTerms, {
       head: 'efolusi.com',
       blocks: [
         'Kami berupaya menjaga informasi di situs ini tetap akurat tetapi tidak menjaminnya.',
-        'Kode sumber situs ini diterbitkan di [github.com/efolusi/efolusi](https://github.com/efolusi/efolusi) di bawah Efolusi Reference License dalam berkas LICENSE-nya. Lisensi itu mengizinkan Anda membaca kode dan menjalankan situs di komputer Anda sendiri. Lisensi itu tidak mengizinkan Anda menyalin situs ke situs atau produk lain, dan tidak mencakup nama Efolusi, logo, maupun teksnya.'
+        'Kode sumber situs ini diterbitkan di [github.com/efolusi/efolusi](https://github.com/efolusi/efolusi) di bawah Efolusi Reference License dalam file LICENSE-nya. Lisensi itu mengizinkan Anda membaca kode dan menjalankan situs di komputer Anda sendiri. Lisensi itu tidak mengizinkan Anda menyalin situs ke situs atau produk lain, dan tidak mencakup nama Efolusi, logo, maupun teksnya.'
       ]
     },
     {
@@ -100,14 +100,14 @@ export const terms = composeLegal(baseTerms, {
         },
         { h3: 'Biaya', id: 'pay-fees' },
         'Biaya mengikuti halaman Harga dan/atau perjanjian tertulis. Fee gateway diteruskan sesuai tarif provider.',
-        { h3: 'Refund dan chargeback', id: 'pay-refunds' },
-        `${DRAFT} Kebijakan refund dan chargeback Efolusi Pay:`,
+        { h3: 'Pengembalian dana (refund) dan chargeback', id: 'pay-refunds' },
+        `${DRAFT} Kebijakan pengembalian dana dan chargeback Efolusi Pay:`,
         {
           ul: [
-            '**Refund:** Refund diproses melalui gateway asal. Refund tidak melebihi jumlah dibayar dikurangi yang sudah direfund (guard anti over-refund). Refund parsial dan penuh didukung dan bersifat idempoten.',
+            '**Pengembalian dana:** Pengembalian dana diproses melalui gateway asal. Pengembalian dana tidak melebihi jumlah dibayar dikurangi yang sudah dikembalikan (guard anti pengembalian berlebih). Pengembalian dana parsial dan penuh didukung dan bersifat idempoten.',
             '**Waktu pemrosesan:** Waktu dana kembali mengikuti gateway dan penerbit kartu, umumnya beberapa hari kerja.',
             '**Chargeback / dispute:** Dispute yang dibuka gateway diikuti jendela bukti; hasil (won/lost) diposting ke ledger. Kehilangan dispute membalik dana sesuai jumlah.',
-            '**Biaya:** Biaya refund/chargeback dari gateway dapat diteruskan sesuai perjanjian.',
+            '**Biaya:** Biaya pengembalian dana/chargeback dari gateway dapat diteruskan sesuai perjanjian.',
             '**Sengketa:** Sengketa terkait transaksi merchant-pelanggan diselesaikan antara para pihak; Pay menyediakan data pendukung.'
           ]
         },
@@ -126,7 +126,7 @@ export const terms = composeLegal(baseTerms, {
 
 export const privacy = composeLegal(basePrivacy, {
   links: LINKS,
-  updated: '2026-12-24',
+  updated: '2026-12-25',
   meta: {
     title: 'Pemberitahuan privasi · Efolusi',
     description: 'Cara PT Efolusi Dunia Teknologi menangani data pribadi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, akun Efolusi, Komando, dan Efolusi Pay.'
@@ -165,16 +165,17 @@ export const privacy = composeLegal(basePrivacy, {
           ul: [
             '**Formulir kontak:** nama, alamat email, dan pesan Anda, dikirim kepada kami lewat email melalui Brevo supaya kami bisa membaca dan membalasnya. Dasar pemrosesan: kepentingan yang sah, untuk menjawab Anda.',
             '{newsletter.website}',
-            '**Pemeriksaan bot:** formulir kontak dan formulir langganan memakai Cloudflare Turnstile, yang memeriksa peramban Anda untuk membedakan manusia dari bot sebelum formulir dikirim. Dasar pemrosesan: kepentingan yang sah, untuk menjaga formulir dari penyalahgunaan.',
-            '**Permintaan dan keamanan:** situs ini dilayani lewat Cloudflare, yang memproses data permintaan seperti alamat IP dan peramban Anda untuk mengirimkan dan melindungi situs. Situs ini juga memakai alamat IP Anda untuk membatasi seberapa sering formulir bisa dikirim. Dasar pemrosesan: kepentingan yang sah, untuk menjalankan dan melindungi situs.',
+            '**Pemeriksaan bot:** formulir kontak dan formulir langganan memakai Cloudflare Turnstile, yang memeriksa browser Anda untuk membedakan manusia dari bot sebelum formulir dikirim. Dasar pemrosesan: kepentingan yang sah, untuk menjaga formulir dari penyalahgunaan.',
+            '**Permintaan dan keamanan:** situs ini dilayani lewat Cloudflare, yang memproses data permintaan seperti alamat IP dan browser Anda untuk mengirimkan dan melindungi situs. Situs ini juga memakai alamat IP Anda untuk membatasi seberapa sering formulir bisa dikirim. Dasar pemrosesan: kepentingan yang sah, untuk menjalankan dan melindungi situs.',
             webAnalytics,
+            googleAnalytics,
             '**Bahasa:** cookie bernama lang mengingat apakah Anda membaca situs dalam Bahasa Indonesia atau Inggris. Dasar pemrosesan: kepentingan yang sah, untuk menampilkan situs dalam bahasa Anda.',
-            '**Tema:** saat Anda memilih terang atau gelap, cookie bernama efolusi_theme menyimpan pilihan Anda untuk efolusi.com dan subdomainnya selama satu tahun, dan penyimpanan peramban Anda juga menyimpannya. Dasar pemrosesan: kepentingan yang sah, untuk menampilkan situs dengan tampilan yang Anda pilih.'
+            '**Tema:** saat Anda memilih terang atau gelap, cookie bernama efolusi_theme menyimpan pilihan Anda untuk efolusi.com dan subdomainnya selama satu tahun, dan penyimpanan browser Anda juga menyimpannya. Dasar pemrosesan: kepentingan yang sah, untuk menampilkan situs dengan tampilan yang Anda pilih.'
           ]
         },
         'Lama penyimpanan:',
-        { ul: ['Cookie bahasa dan tema: satu tahun.', '{newsletter.retention}'] },
-        'Penyedia layanan untuk efolusi.com: Cloudflare (pengiriman, perlindungan, pemeriksaan bot, dan statistik kunjungan) dan Brevo ({newsletter.brevo}).'
+        { ul: ['Cookie bahasa dan tema: satu tahun.', 'Pilihan Anda di bilah cookie: satu tahun, di penyimpanan browser Anda dengan nama efolusi-consent; ini bukan cookie.', 'Cookie Google Analytics, jika Anda setuju: paling lama dua tahun. Data Google Analytics: 2 bulan.', '{newsletter.retention}'] },
+        'Penyedia layanan untuk efolusi.com: Cloudflare (pengiriman, perlindungan, pemeriksaan bot, dan statistik kunjungan), Google (Google Analytics, hanya jika Anda setuju), dan Brevo ({newsletter.brevo}).'
       ]
     },
     {
@@ -184,7 +185,7 @@ export const privacy = composeLegal(basePrivacy, {
         {
           ul: [
             '**Profil:** alamat email, nama, dan foto profil. Foto yang Anda unggah disimpan di server layanan akun. Dasar pemrosesan: kontrak. Disimpan sampai Anda menghapus akun.',
-            '**Masuk:** kata sandi dalam bentuk hash, rahasia verifikasi dua langkah dan kode cadangan, serta sesi beserta alamat IP dan peramban asalnya. Satu sesi berlaku 30 hari dan diperpanjang selama Anda memakainya. Dasar pemrosesan: kontrak.',
+            '**Masuk:** kata sandi dalam bentuk hash, rahasia verifikasi dua langkah dan kode backup, serta sesi beserta alamat IP dan browser asalnya. Satu sesi berlaku 30 hari dan diperpanjang selama Anda memakainya. Dasar pemrosesan: kontrak.',
             '**Masuk dengan Google atau GitHub, bila Anda memakainya:** id akun Anda di sana, serta nama, alamat email, dan foto yang dibagikan penyedia untuk proses masuk. Kami menyimpan token masuk dari penyedia dalam bentuk terenkripsi. Kami tidak pernah menerima kata sandi Google atau GitHub Anda. Dasar pemrosesan: kontrak.',
             '**Peristiwa keamanan:** proses masuk, perubahan kata sandi, email, dan verifikasi dua langkah, serta tindakan administratif. Catatan ini bisa memuat alamat email. Dasar pemrosesan: kepentingan yang sah, untuk melindungi akun. Disimpan selama dua tahun.',
             '**Layanan terhubung:** layanan yang pernah Anda masuki dan akses yang Anda berikan kepadanya. Dasar pemrosesan: kontrak.',
@@ -197,13 +198,13 @@ export const privacy = composeLegal(basePrivacy, {
         'Saat Anda masuk ke sebuah layanan dengan akun Anda, my.efolusi.com membagikan kepada layanan itu id akun Anda dan data yang dimintanya: alamat email Anda dan apakah alamat itu sudah diverifikasi, nama dan foto profil Anda, organisasi dan peran Anda di layanan itu bila ada, dan, bila layanan itu memintanya, kapan terakhir Anda memasukkan kode verifikasi dua langkah dalam proses masuk itu. Sebuah layanan juga bisa menanyakan tingkat keanggotaan EFO Anda selama Anda masuk.',
         'Saat Anda membuat atau mengganti kata sandi, kami mencocokkannya dengan daftar kata sandi bocor milik Have I Been Pwned. Hanya lima karakter pertama dari hash kata sandi yang keluar dari server kami, tidak pernah kata sandinya sendiri.',
         'Email akun, seperti verifikasi email, atur ulang kata sandi, dan perubahan email, dikirim lewat Resend.',
-        'Layanan akun berjalan di server Contabo di Jerman, di belakang Cloudflare. Basis data, foto profil, dan cadangannya disimpan di server itu, dan salinan kedua dari cadangan itu disimpan di Cloudflare di Eropa. Cadangan disimpan hingga 30 hari.',
-        'Penyedia layanan untuk layanan akun: Contabo (server), Cloudflare (pengiriman, perlindungan, pemeriksaan bot, dan salinan kedua dari cadangan), Resend (email akun), dan Have I Been Pwned (pemeriksaan kata sandi bocor). Untuk membaca saldo dompet yang tertaut, kami bertanya ke node publik BNB Smart Chain. Google dan GitHub hanya terlibat bila Anda masuk lewat salah satunya, berdasarkan kebijakan privasi mereka sendiri.',
+        'Layanan akun berjalan di server Contabo di Jerman, di belakang Cloudflare. Database, foto profil, dan backup-nya disimpan di server itu, dan salinan kedua dari backup itu disimpan di Cloudflare di Eropa. Backup disimpan hingga 30 hari.',
+        'Penyedia layanan untuk layanan akun: Contabo (server), Cloudflare (pengiriman, perlindungan, pemeriksaan bot, dan salinan kedua dari backup), Resend (email akun), dan Have I Been Pwned (pemeriksaan kata sandi bocor). Untuk membaca saldo dompet yang tertaut, kami bertanya ke node publik BNB Smart Chain. Google dan GitHub hanya terlibat bila Anda masuk lewat salah satunya, berdasarkan kebijakan privasi mereka sendiri.',
         { h3: 'Menghapus akun Anda', id: 'deletion' },
         'Anda bisa menghapus akun Efolusi di [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete). Masuk, lalu konfirmasi dengan kata sandi Anda. Bila akun Anda tidak punya kata sandi, permintaan itu wajib didahului proses masuk dalam lima menit terakhir. Dalam kedua cara itu, bila Anda memakai verifikasi dua langkah, Anda juga memasukkan kode dari aplikasi autentikator.',
-        'Akun dihapus 7 hari setelah Anda memintanya. Kami mengirim email berisi tanggalnya dan tautan untuk membatalkan. Sampai tanggal itu Anda bisa membatalkan di halaman yang sama atau lewat tautan tersebut. Sesi masuk Anda yang lain berakhir saat Anda meminta penghapusan, dan selama permintaan berjalan Anda tidak bisa mengubah alamat email, kata sandi, verifikasi dua langkah, atau penyedia masuk. Setelah 7 hari, profil, kata sandi, verifikasi dua langkah, sesi, layanan terhubung, keanggotaan produk, dompet tertaut, dan foto profil Anda ikut terhapus. Peristiwa keamanan tetap disimpan sampai masa dua tahunnya habis, catatan saldo dompet tetap ada sampai masa 120 harinya habis karena disimpan per alamat dompet, dan salinan tetap ada di cadangan hingga 30 hari.',
-        `Setelah 7 hari kami memberi tahu setiap layanan yang tertaut ke akun Anda untuk menghapus data yang disimpannya tentang Anda, dan Efolusi Pay, yang menyimpan catatan pembayaran, juga diberi tahu setelah disiapkan untuk menerima pemberitahuan itu. Kami mencoba lagi hingga 7 hari bila layanan tidak bisa dihubungi. Layanan yang tidak pernah Anda pakai tidak diberi tahu. Catatan keuangan tetap disimpan selama jangka waktu yang diwajibkan hukum. Bila sebuah layanan tidak bisa menerima pemberitahuan itu, tulis ke ${EMAIL} dari alamat email akun Anda dan sebutkan layanannya, dan kami akan mengabari Anda setelah selesai.`,
-        'Anda bisa mengunduh salinan data akun Anda sebagai berkas JSON lewat **Unduh data saya** di halaman akun.'
+        'Akun dihapus 7 hari setelah Anda memintanya. Kami mengirim email berisi tanggalnya dan tautan untuk membatalkan. Sampai tanggal itu Anda bisa membatalkan di halaman yang sama atau lewat tautan tersebut. Sesi masuk Anda yang lain berakhir saat Anda meminta penghapusan, dan selama permintaan berjalan Anda tidak bisa mengubah alamat email, kata sandi, verifikasi dua langkah, atau penyedia masuk. Setelah 7 hari, profil, kata sandi, verifikasi dua langkah, sesi, layanan terhubung, keanggotaan produk, dompet tertaut, dan foto profil Anda ikut terhapus. Peristiwa keamanan tetap disimpan sampai masa dua tahunnya habis, catatan saldo dompet tetap ada sampai masa 120 harinya habis karena disimpan per alamat dompet, dan salinan tetap ada di backup hingga 30 hari.',
+        `Setelah 7 hari kami memberi tahu setiap layanan yang tertaut ke akun Anda untuk menghapus data yang disimpannya tentang Anda, dan Efolusi Pay, yang menyimpan catatan pembayaran, juga diberi tahu setelah disiapkan untuk menerima notifikasi itu. Kami mencoba lagi hingga 7 hari bila layanan tidak bisa dihubungi. Layanan yang tidak pernah Anda pakai tidak diberi tahu. Catatan keuangan tetap disimpan selama jangka waktu yang diwajibkan hukum. Bila sebuah layanan tidak bisa menerima notifikasi itu, tulis ke ${EMAIL} dari alamat email akun Anda dan sebutkan layanannya, dan kami akan mengabari Anda setelah selesai.`,
+        'Anda bisa mengunduh salinan data akun Anda sebagai file JSON lewat **Unduh data saya** di halaman akun.'
       ]
     },
     {
@@ -215,13 +216,13 @@ export const privacy = composeLegal(basePrivacy, {
     },
     {
       id: 'cookies',
-      head: 'Cookie dan penyimpanan peramban',
+      head: 'Cookie dan penyimpanan browser',
       blocks: [
-        'efolusi.com dan my.efolusi.com memakai cookie dan penyimpanan peramban hanya untuk menjaga Anda tetap masuk, melindungi proses masuk, dan mengingat pilihan Anda. Keduanya tidak memakai cookie iklan.',
+        'efolusi.com dan my.efolusi.com memakai cookie dan penyimpanan browser hanya untuk menjaga Anda tetap masuk, melindungi proses masuk, dan mengingat pilihan Anda, serta, di efolusi.com dan hanya jika Anda setuju, untuk Google Analytics. Keduanya tidak memakai cookie iklan.',
         {
           ul: [
-            'efolusi.com memasang cookie bernama lang yang mengingat bahasa Anda selama satu tahun. Saat Anda memilih terang atau gelap, situs ini memasang cookie bernama efolusi_theme untuk efolusi.com dan subdomainnya selama satu tahun, dan menyimpan pilihan yang sama di penyimpanan peramban Anda.',
-            'my.efolusi.com memasang cookie sesi untuk efolusi.com dan subdomainnya selama 30 hari, cookie yang menyimpan langkah verifikasi dua langkah selama 10 menit, cookie yang mengingat perangkat tepercaya selama 30 hari, cookie bernama efolusi_lang yang mengingat bahasa Anda selama satu tahun, cookie efolusi_theme yang sama saat Anda memilih terang atau gelap, dan cookie bernama efolusi-sidenav-collapsed yang mengingat selama satu tahun apakah menu samping diciutkan. Penyimpanan perambannya menyimpan pilihan tema dan menu samping, dan, sampai Anda menutup tab itu, catatan bahwa proses masuk baru saja dimulai, supaya proses itu tidak dimulai dua kali.',
+            'efolusi.com memasang cookie bernama lang yang mengingat bahasa Anda selama satu tahun. Saat Anda memilih terang atau gelap, situs ini memasang cookie bernama efolusi_theme untuk efolusi.com dan subdomainnya selama satu tahun, dan menyimpan pilihan yang sama di penyimpanan browser Anda. Jawaban Anda di bilah cookie disimpan di penyimpanan browser Anda dengan nama efolusi-consent selama satu tahun. Jika Anda setuju dengan Google Analytics, Google Analytics memasang cookie _ga dan _ga_<id> paling lama dua tahun; Pengaturan cookie di bagian bawah setiap halaman mengubah jawaban Anda dan, bila Anda menolak, menghapus cookie itu.',
+            'my.efolusi.com memasang cookie sesi untuk efolusi.com dan subdomainnya selama 30 hari, cookie yang menyimpan langkah verifikasi dua langkah selama 10 menit, cookie yang mengingat perangkat tepercaya selama 30 hari, cookie bernama efolusi_lang yang mengingat bahasa Anda selama satu tahun, cookie efolusi_theme yang sama saat Anda memilih terang atau gelap, dan cookie bernama efolusi-sidenav-collapsed yang mengingat selama satu tahun apakah menu samping diciutkan. Penyimpanan browser-nya menyimpan pilihan tema dan menu samping, dan, sampai Anda menutup tab itu, catatan bahwa proses masuk baru saja dimulai, supaya proses itu tidak dimulai dua kali.',
             'Cloudflare, yang melayani kedua situs, dan pemeriksaan Turnstile-nya bisa memasang cookie sendiri untuk melindungi situs dari bot dan penyalahgunaan.'
           ]
         },
@@ -449,9 +450,9 @@ export const trust = {
             '**Enkripsi.** TLS in-transit; kredensial & PII terenkripsi at-rest; backup AES-256-GCM.',
             '**SSRF guard.** Callback URL divalidasi + resolusi DNS dicek; IP privat/loopback/metadata diblokir.',
             '**Isolasi tenant.** Setiap query ter-scope product_id; idempotency-key ter-scope per produk.',
-            '**Audit log immutable.** Aksi privileged (refund, ubah config, rotasi, disable-provider) tercatat append-only.',
+            '**Audit log immutable.** Aksi privileged (pengembalian dana atau refund, ubah config, rotasi, disable-provider) tercatat append-only.',
             '**Least privilege & rate limit.** Kuota per-produk & per-IP; token produk ter-scope.',
-            '**Integritas dana.** Ledger double-entry (Σdebit==Σkredit), guard anti double/over-refund & anti-overdraw payout.'
+            '**Integritas dana.** Ledger double-entry (Σdebit==Σkredit), guard anti pengembalian dana ganda atau berlebih & anti-overdraw payout.'
           ]
         }
       ]
@@ -464,8 +465,8 @@ export const trust = {
           table: {
             head: ['Pihak', 'Tujuan', 'Wilayah'],
             rows: [
-              ['Contabo', 'Server yang menjalankan API Pay dan basis datanya', 'Jerman'],
-              ['Cloudflare', 'Perlindungan dan pengiriman API Pay, serta salinan kedua cadangan', 'Jaringan seluruh dunia; cadangan di Eropa'],
+              ['Contabo', 'Server yang menjalankan API Pay dan database-nya', 'Jerman'],
+              ['Cloudflare', 'Perlindungan dan pengiriman API Pay, serta salinan kedua backup', 'Jaringan seluruh dunia; backup di Eropa'],
               ['Resend', 'Peringatan operasional ke tim Efolusi', 'Amerika Serikat']
             ]
           }
