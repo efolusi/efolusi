@@ -127,9 +127,11 @@ describe('the loops (pulses on the pictures and diagrams)', () => {
   it('move every link of a diagram with one loop: round dots, one dash, the pictures\' flow', () => {
     expect(site).toContain('.links path{fill:none;stroke:var(--iso-flow);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0 8;animation:flow 3.2s linear infinite}');
     // a gap of 40 px between two boxes: five periods, so four whole dots show between the half dots under the boxes
-    for (const gap of ['.chain{display:flex;align-items:stretch;gap:40px;', 'margin:0 20px;position:relative}', '.chain{flex-direction:column;gap:40px}', '.lanes{grid-template-columns:minmax(0,1fr);gap:40px}', '.blocks{position:relative;display:flex;flex-direction:column;gap:40px;']) expect(site).toContain(gap);
+    for (const gap of ['.chain{display:flex;align-items:stretch;gap:40px;', '.lanes{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;', '.chain{flex-direction:column;gap:40px}', '.lanes{grid-template-columns:minmax(0,1fr);gap:40px}', '.blocks{position:relative;display:flex;flex-direction:column;gap:40px;']) expect(site).toContain(gap);
     // the old stripes, each with its own length and phase, are gone
     expect(site).not.toMatch(/repeating-linear-gradient|tree-trunk|tree-bar|\.wire\b|b-wires|@keyframes (wire|trunk)/);
+    // the gap between the lanes is the grid's own, so the three lane cards are equally wide
+    expect(site).not.toMatch(/\.lane\{[^}]*margin|\.lane:(first|last)/);
   });
 
   it.each(loops)('%s stops under reduced motion', (selector) => {

@@ -1,16 +1,26 @@
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 
 // A headless Chrome driven over the DevTools protocol, with no package beyond Node's own WebSocket: the tests in this
 // folder read what the browser computed on a real page. --headless=new never shows a window. Copied from the cops
 // site (test/browser/chrome.ts), in plain JavaScript.
+// On macOS a scripted Chrome can show a "Keychain Not Found" window: so it runs with a mock keychain and plain
+// password storage, with the real home folder, and only its profile in a fresh temporary folder.
 
 const CHROME_PATHS = {
   darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   linux: '/usr/bin/google-chrome'
 };
+
+/** The arguments and environment of a headless Chrome whose profile is the folder `profile`. */
+export function chromeLaunch(profile, environment = process.env) {
+  return {
+    args: ['--headless=new', '--use-mock-keychain', '--password-store=basic', `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', 'about:blank'],
+    env: { ...environment, HOME: userInfo().homedir }
+  };
+}
 
 export class Tab {
   constructor(chrome, sessionId, targetId) {
@@ -53,7 +63,8 @@ export class Chrome {
     const path = process.env.CHROME_PATH ?? CHROME_PATHS[process.platform];
     if (!path) throw new Error(`no Chrome for ${process.platform}: set CHROME_PATH`);
     const profile = mkdtempSync(join(tmpdir(), 'efolusi-site-browser-'));
-    const child = spawn(path, ['--headless=new', `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
+    const { args, env } = chromeLaunch(profile);
+    const child = spawn(path, args, { stdio: 'ignore', env });
     let port = 0;
     for (let i = 0; i < 300 && !port; i++) {
       await new Promise((r) => setTimeout(r, 100));
