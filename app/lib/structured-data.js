@@ -51,3 +51,20 @@ export const websiteLd = {
 
 /** JSON for a <script type="application/ld+json">: every "<" escaped, so no text in it can close the tag. */
 export const ldJson = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
+
+/** The BreadcrumbList of an inner page, as its crumb shows it: the home page of its language, then the page. */
+export const breadcrumbLd = (lang, path, name) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Efolusi', item: `${SITE}/${lang}` },
+    { '@type': 'ListItem', position: 2, name, item: `${SITE}/${lang}${path}` }
+  ]
+});
+
+/** The FAQPage record of the questions and answers a page shows, word for word. */
+export const faqLd = (faq) => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))
+});

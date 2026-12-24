@@ -71,3 +71,26 @@ describe('the repository documents speak as the company and point at the one pro
     expect(read('CONTRIBUTING.md')).not.toMatch(/\bnpm (install|run)\b/);
   });
 });
+
+/* The legal text says who publishes the open-source command lines: their author, in person. The company builds and runs
+   the products, so no copy of the site says "we publish the command lines" (EN) or "kami terbitkan / menerbitkan command
+   line-nya" (ID). The about lead and the first contact answer say it the way the legal text does. */
+describe('the site says the command lines are published by their author, as the legal text does', () => {
+  const texts = [
+    ...locales.flatMap((lang) => strings(LOCALES[lang], `site.${lang}`)),
+    ...locales.flatMap((lang) => strings(getDictionary(lang), `dictionary.${lang}`))
+  ];
+  const WE_PUBLISH = /\bwe publish\b[^.]*\bcommand lines?\b|\bpublish(es)? the command lines\b|\bcommand line-nya kami terbitkan\b|\bmenerbitkan command line/i;
+
+  it('no copy says the company publishes them', () => {
+    expect(texts.filter(([, text]) => WE_PUBLISH.test(text)).map(([path, text]) => `${path}: ${text}`)).toEqual([]);
+  });
+
+  it.each([
+    ['en', 'published by their author in person'],
+    ['id', 'diterbitkan oleh pembuatnya secara pribadi']
+  ])('the about lead and the first contact answer (%s) name the author as the publisher', (lang, phrase) => {
+    expect(LOCALES[lang].about.lead).toContain(phrase);
+    expect(LOCALES[lang].contact.faq[0][1]).toContain(phrase);
+  });
+});

@@ -36,11 +36,14 @@ export function HeaderMenu({ children }) {
   return <MenuContext.Provider value={{ open, setOpen, button }}>{children}</MenuContext.Provider>;
 }
 
-export function MenuButton({ label, panelId, children }) {
+/* The button shows the menu icon while the panel is shut and a close icon while it is open; app/chrome.css swaps the
+   two by aria-expanded. Its name stays "Menu", and aria-expanded tells a screen reader the state. */
+export function MenuButton({ label, panelId, icon, openIcon }) {
   const { open, setOpen, button } = useContext(MenuContext);
   return (
     <button ref={button} className="icon-btn menu-btn" type="button" aria-label={label} aria-expanded={open ? 'true' : 'false'} aria-controls={panelId} onClick={() => setOpen(!open)}>
-      {children}
+      <span className="mi mi-menu">{icon}</span>
+      <span className="mi mi-x">{openIcon}</span>
     </button>
   );
 }

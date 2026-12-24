@@ -113,7 +113,8 @@ a.card,.lift{transition:transform var(--dur-base) var(--ease-enter),box-shadow v
 .art .is-missing polygon[fill="none"]{stroke:var(--iso-flow);stroke-width:2;stroke-dasharray:5 5}
 .art .flow{stroke:var(--iso-flow);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 10;animation:flow 3.2s linear infinite}
 .art .float{animation:bob 3.2s var(--ease-standard) infinite alternate}
-.art .float:nth-of-type(2n){animation-delay:-1.6s}
+/* a positive delay: a loop that plays again starts every part from its place */
+.art .float:nth-of-type(2n){animation-delay:1.6s}
 @keyframes flow{to{stroke-dashoffset:-48}}
 @keyframes bob{to{transform:translateY(-6px)}}
 [data-rest] .flow,[data-rest] .float{animation:none}
@@ -463,3 +464,12 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 @container (max-width:299.98px){.turnstile>div{min-height:140px}}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 
+
+/* A product's logo on its box (Tile in SiteParts.jsx): the box fills the tile in place of the plain disc, in the
+   product's own colours, the light pair or the dark pair as the theme is. Last in the file, so it wins over the
+   sizes each place gives a plain tile's mark. */
+.mark.box{background:none;border-radius:0}
+.mark.box>svg.mbox{width:100%;height:100%}
+.mbox .p0{fill:var(--b)}.mbox .p1{fill:var(--k)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mbox .p0{fill:var(--bd)}:root:not([data-theme="light"]) .mbox .p1{fill:var(--kd)}}
+:root[data-theme="dark"] .mbox .p0{fill:var(--bd)}:root[data-theme="dark"] .mbox .p1{fill:var(--kd)}

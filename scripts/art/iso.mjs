@@ -17,10 +17,24 @@ export const iconInner = (name) => {
   if (!s) throw new Error(`not a Meridian icon: ${name}`);
   return s.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
 };
-// The eight family marks live in brand/logos/; cops, zoyya and serv are copies of their own sites' marks.
+// Every product mark is read from brand/logos/; serv has no file there yet, and its own mark is the one file left in
+// scripts/art/marks/.
 export const markFile = (name) => {
-  const own = new URL(`./marks/${name}.svg`, import.meta.url);
-  try { return readFileSync(own, 'utf8'); } catch { return readFileSync(new URL(`../../brand/logos/${name}.svg`, import.meta.url), 'utf8'); }
+  const logo = new URL(`../../brand/logos/${name}.svg`, import.meta.url);
+  try { return readFileSync(logo, 'utf8'); } catch { return readFileSync(new URL(`./marks/${name}.svg`, import.meta.url), 'utf8'); }
+};
+// The box form of a mark (brand/logos/<name>-box-light.svg and -box-dark.svg): its paths, the same in both files, and
+// the fill of each path in the light and the dark file; null for a mark without a box form.
+export const boxForm = (name) => {
+  const read = (theme) => {
+    try { return readFileSync(new URL(`../../brand/logos/${name}-box-${theme}.svg`, import.meta.url), 'utf8'); } catch { return null; }
+  };
+  const [light, dark] = [read('light'), read('dark')];
+  if (!light || !dark) return null;
+  const parts = (svg) => [...svg.matchAll(/<path fill="([^"]+)"( fill-rule="evenodd")? d="([^"]+)"\/>/g)].map((m) => ({ fill: m[1], rule: m[2] ? 'evenodd' : 'nonzero', d: m[3] }));
+  const [l, k] = [parts(light), parts(dark)];
+  if (!l.length || l.length !== k.length || l.some((p, i) => p.d !== k[i].d)) throw new Error(`${name}: the light and dark box forms differ in shape`);
+  return { paths: l.map(({ d, rule }) => ({ d, rule })), light: l.map((p) => p.fill), dark: k.map((p) => p.fill) };
 };
 export const markPaths = (name) => [...markFile(name).matchAll(/<path[^>]*?d="([^"]+)"/g)].map((m) => m[1]);
 

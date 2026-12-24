@@ -3,7 +3,8 @@ import { shownNewsletterOpen, shownSiteKey } from '../../lib/page-settings.mjs';
 import ContactForm from '../../components/ContactForm.jsx';
 import NewsletterForm from '../../components/NewsletterForm.jsx';
 import SitePage from '../../components/SitePage.jsx';
-import { ArtFrame, Icon, PageHero, Soon } from '../../components/SiteParts.jsx';
+import { ArtFrame, Crumbs, Icon, Ld, PageHero, Soon } from '../../components/SiteParts.jsx';
+import { faqLd } from '../../lib/structured-data.js';
 import { siteCopy } from '../../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
@@ -29,6 +30,9 @@ export default async function ContactPage({ params }) {
 
   return (
     <SitePage lang={lang}>
+      <Crumbs lang={lang} path="/contact" name={d.crumb} />
+      {/* The questions below, word for word, for search and AI answers. */}
+      <Ld data={faqLd(d.faq)} />
       <PageHero d={d} art={<ArtFrame t={t} art="contact" labels={d.art} />} />
 
       <section className="sec" id="write" aria-labelledby="form-h">

@@ -153,10 +153,11 @@ it('has one h1 and never skips a heading level', () => {
 });
 
 describe.each(['en', 'id'])('the brand page (%s)', (lang) => {
-  it('offers the owl and the eight family marks as real downloads of files that exist', () => {
+  it('offers the owl and the four coloured files of every logo as real downloads of files that exist', () => {
     const page = html[`/${lang}/brand`];
     const downloads = [...page.matchAll(/<a\b[^>]*\shref="([^"]+\.(?:png|svg))"[^>]*>/g)];
-    expect(downloads.map(([, href]) => href)).toEqual(['/efolusi/logo-owl.png', ...['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', 'glamor', 'design-tokens'].map((id) => `/${id}.svg`)]);
+    const logos = ['komando', 'cops', 'zoyya', 'trady', 'kongkow', 'toolips', 'cuwan', 'meridian', 'glamor', 'design-tokens'];
+    expect(downloads.map(([, href]) => href)).toEqual(['/efolusi/logo-owl.png', ...logos.flatMap((id) => ['-box-light', '-box-dark', '-light', '-dark'].map((f) => `/${id}${f}.svg`))]);
     for (const [tag, href] of downloads) {
       expect(tag, href).toMatch(/\sdownload="[^"]+"/);
       expect(routeExists(href), href).toBe(true);
@@ -305,7 +306,7 @@ describe('where we are and how we work', () => {
 
   it.each([
     ['en', 'Online by default', "We&#x27;re in Indonesia and work online. We care what you ship, not when you&#x27;re online."],
-    ['id', 'Bekerja daring', 'Kami di Indonesia dan bekerja daring. Kami peduli apa yang Anda rilis, bukan jam berapa Anda online.']
+    ['id', 'Bekerja daring', 'Kami di Indonesia dan bekerja daring. Kami peduli apa yang Anda rilis, bukan jam berapa Anda daring.']
   ])('the careers page (%s) names the perk of working online', (lang, title, text) => {
     expect(html[`/${lang}/careers`]).toContain(`>${title}</`);
     expect(html[`/${lang}/careers`]).toContain(text);
@@ -475,7 +476,7 @@ describe('the product facts on the products page', () => {
 describe('the utility heading of the token page', () => {
   /* Seen 2026-12-23: the heading said utility is documented "before it ships" while its lead says it shows up "once
      it's live". The heading now agrees with the lead. */
-  it.each([['en', 'Utility, documented when it ships.'], ['id', 'Utilitas, didokumentasikan saat dirilis.']])('%s', (lang, heading) => {
+  it.each([['en', 'Utility, documented when it ships'], ['id', 'Utilitas, didokumentasikan saat dirilis']])('%s', (lang, heading) => {
     expect(html[`/${lang}/token`]).toContain(`id="utility-h">${heading}</h2>`);
     expect(html[`/${lang}/token`]).not.toMatch(/before it ships|sebelum dirilis/);
   });
@@ -488,5 +489,102 @@ describe('the home hero on a tall window', () => {
     const css = readFileSync(new URL('../app/site.css', import.meta.url), 'utf8');
     expect(css).toContain('.hero{padding-block:72px 96px;min-height:min(calc(100svh - 72px),780px);');
     expect(css).toContain('.hero{min-height:auto;padding-block:40px 64px}');
+  });
+});
+
+describe('the coloured product logos', () => {
+  /* The product cards, rows, chips, chains and the brand page show each product on its box form in its own colour
+     (brand/logos, the plan of 2026-12-23: the box where a tile shows); serv has no colour form yet and keeps its
+     one-colour mark on the plain tile; Kidstream and Studio have no mark and keep their icon. */
+  const boxed = ['komando', 'cops', 'zoyya', 'trady', 'kongkow', 'toolips', 'cuwan', 'meridian', 'glamor', 'design-tokens'];
+  const tile = (page, id) => {
+    const at = page.indexOf(`class="card pcard" id="${id}"`);
+    return page.slice(at, page.indexOf('</svg>', at));
+  };
+
+  it.each(['en', 'id'])('every product card with a logo shows its box form in the light and dark colours (%s)', async (lang) => {
+    const { BOXES } = await import('../app/lib/site-art.generated.js');
+    const page = html[`/${lang}/products`];
+    for (const id of boxed) {
+      const card = tile(page, id);
+      expect(card, id).toContain('<span class="mark box">');
+      const [b, k] = BOXES[id].light, [bd, kd] = BOXES[id].dark;
+      expect(card, id).toContain(`--b:${b}`);
+      expect(card, id).toContain(`--bd:${bd}`);
+      if (k) expect(card, id).toContain(`--k:${k};--kd:${kd}`);
+    }
+    expect(tile(page, 'serv')).toContain('<span class="mark"><svg viewBox="0 0 64 64"');
+    for (const id of ['kidstream', 'studio']) expect(tile(page, id)).toContain('<span class="mark"><svg class="i"');
+  });
+
+  it('the box form takes its colours from the theme, light and dark, in the stylesheet', () => {
+    const css = readFileSync(new URL('../app/site.css', import.meta.url), 'utf8');
+    expect(css).toContain('.mbox .p0{fill:var(--b)}.mbox .p1{fill:var(--k)}');
+    expect(css).toContain(':root[data-theme="dark"] .mbox .p0{fill:var(--bd)}');
+    expect(css).toMatch(/@media \(prefers-color-scheme:dark\)\{:root:not\(\[data-theme="light"\]\) \.mbox \.p0\{fill:var\(--bd\)\}/);
+  });
+
+  it.each(['en', 'id'])('the brand page offers every product logo that has a file, eleven in all (%s)', (lang) => {
+    const page = html[`/${lang}/brand`];
+    const tiles = [...page.matchAll(/<h3 class="t-h4" id="m-([a-z-]+)"/g)].map((m) => m[1]);
+    expect(tiles).toEqual(PRODUCTS.filter((p) => p.mark).map((p) => p.id));
+    expect(tiles).toHaveLength(11);
+    for (const id of boxed) {
+      for (const file of [`${id}-box-light.svg`, `${id}-box-dark.svg`, `${id}-light.svg`, `${id}-dark.svg`]) {
+        expect(page, file).toContain(`href="/${file}" download="${file}"`);
+        expect(existsSync(new URL(`../public/${file}`, import.meta.url)), file).toBe(true);
+      }
+    }
+    // serv: its mark, and "Coming soon" where the colour files will be
+    const serv = page.slice(page.indexOf('id="m-serv"'), page.indexOf('class="card mtile"', page.indexOf('id="m-serv"')));
+    expect(serv).toContain('badge badge-soon');
+    expect(serv).not.toContain('download=');
+    // the line about the four files belongs to a logo that has them
+    expect(serv).not.toContain(getDictionary(lang).brand.marksMeta);
+    expect(page.split(getDictionary(lang).brand.marksMeta).length - 1).toBe(boxed.length);
+    expect(page).not.toMatch(/all eight|kedelapannya/);
+  });
+});
+
+describe('the low items of the 2026-12-23 sweep', () => {
+  it('no heading on any page ends with a full stop, as on the five redesigned pages', () => {
+    const found = [];
+    for (const [url, markup] of Object.entries(html)) {
+      for (const [, , inner] of markup.matchAll(/<h([1-3])\b[^>]*>([\s\S]*?)<\/h\1>/g)) {
+        const words = text(inner).trim();
+        if (words.endsWith('.')) found.push(`${url}: ${words}`);
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
+  it.each(['en', 'id'])('the careers card on review shows a review icon, not the generic sparkles (%s)', (lang) => {
+    const perk = getDictionary(lang).careers.perks[2];
+    expect(perk[0]).toBe('git-pull-request');
+    expect(JSON.stringify(getDictionary(lang).careers)).not.toContain('sparkles');
+    expect(html[`/${lang}/careers`]).toContain('M13 6h3a2 2 0 0 1 2 2v7');
+  });
+
+  it('the Indonesian pages call the owl one name, logo burung hantu, and say daring', () => {
+    const id = JSON.stringify(getDictionary('id'));
+    expect(id).not.toMatch(/\b[Oo]wl\b/);
+    expect(id).not.toMatch(/Anda online/);
+    for (const page of ['/id/brand', '/id/careers', '/id/token']) expect(text(html[page]), page).not.toMatch(/\bowl\b/i);
+    expect(text(html['/id/brand'])).toContain('Logo burung hantu');
+  });
+
+  it.each([['en', 'App'], ['id', 'Aplikasi']])('the Products column of the footer lists all five groups, the app too (%s)', (lang, name) => {
+    const [, links] = LOCALES[lang].footer.cols[0];
+    expect(links.map(([, href]) => href)).toEqual(['security', 'content', 'experiments', 'app', 'blocks'].map((g) => `products.html#${g}`));
+    expect(links[3][0]).toBe(name);
+    expect(html[`/${lang}`]).toContain(`href="/${lang}/products#app"`);
+  });
+
+  it('Cuwan names the exchanges its README names: Binance spot and USD-M futures, the Hyperliquid testnet', () => {
+    expect(LOCALES.en.p.cuwan.long).toContain('Binance spot and USD-M futures, live or on the testnet, and on the Hyperliquid testnet');
+    expect(LOCALES.en.p.cuwan.long).toContain('Hyperliquid mainnet is coming soon.');
+    expect(LOCALES.id.p.cuwan.long).toContain('Binance spot dan USD-M futures');
+    expect(LOCALES.id.p.cuwan.long).toContain('Mainnet Hyperliquid segera hadir.');
+    expect(JSON.stringify(LOCALES)).not.toMatch(/on crypto exchanges|di bursa kripto/);
   });
 });

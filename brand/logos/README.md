@@ -1,6 +1,6 @@
 # Logo system
 
-The spec and the ten product marks (komando, trady, toolips, cuwan, kongkow, meridian, glamor, design-tokens, cops, zoyya), each in five files: the one-colour mark and four coloured forms (section "Forms and colours"). The SVG files in this folder are the source of truth. `public/<file>.svg` is a byte-for-byte copy of each one; `test/product-logos.test.js` checks that, that every file passes `check.mjs`, and that the forms carry the approved colours.
+The spec and the ten product marks (komando, trady, toolips, cuwan, kongkow, meridian, glamor, design-tokens, cops, zoyya), each in five files: the one-colour mark and four coloured forms (section "Forms and colours"). The SVG files in this folder are the source of truth. `public/<file>.svg` is a byte-for-byte copy of each one; `test/product-logos.test.js` checks that, that every file passes `check.mjs`, and that the forms carry the approved colours. The site draws the one-colour mark in its pictures, and the box form, in the colours of the light and the dark file, on the tiles of its cards, rows and brand page (`Tile` in `app/components/SiteParts.jsx`); `scripts/build-art.mjs` reads both into `app/lib/site-art.generated.js`.
 
 Run `node check.mjs` here to check the fifty files against this spec (it reads `forms.json` and the Meridian tokens of the installed package, so run `pnpm install` first). `build.py` and `curvefit.py` rebuild the files from the construction numbers below; the trady mark is fitted from its traced original, which is kept in the brainOS notes, not in this repo, so a full `python3 build.py` runs only where that original is. `python3 build.py cops zoyya` rebuilds only the marks named, and `python3 build.py forms` writes the coloured forms alone from the one-colour marks and `forms.json`. Colour is `#2C1709` in the one-colour files; the site reads the path data of each file into an inline SVG (`Mark` in `app/components/SiteParts.jsx`) filled with the text colour, so the colour never shows.
 
@@ -77,7 +77,7 @@ The light boxes of komando (2.63), trady (1.38) and cuwan (1.28) are pale on a l
 
 ## Favicons
 
-`build.py` also writes the favicon set of every product from its box form, so no site draws its own. `raster.py` draws the PNG and ICO files with the Python standard library only. The sites take their folder in a later release; nothing on efolusi.com uses these files yet.
+`build.py` also writes the favicon set of every product from its box form, so no site draws its own. `raster.py` draws the PNG and ICO files with the Python standard library only. Each product site takes its folder; efolusi.com uses none of them, its own icon is the owl.
 
 ```
 favicons/<product>/

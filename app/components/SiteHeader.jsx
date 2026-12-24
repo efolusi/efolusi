@@ -40,7 +40,7 @@ export default function SiteHeader({ lang, skipTo = '#main' }) {
             <ThemeButton className="icon-btn theme-btn hide-s" label={t.theme}><ThemeIcons /></ThemeButton>
             <a className="btn btn-m btn-secondary hide-s" href={signIn} rel="noopener"><Icon name="log-in" size={16} />{t.signIn}</a>
             <a className="btn btn-m btn-primary hide-s" href={contact}><Icon name="mail" size={16} />{t.contactCta}</a>
-            <MenuButton label={t.menu} panelId={MENU_ID}><Icon name="menu" size={20} /></MenuButton>
+            <MenuButton label={t.menu} panelId={MENU_ID} icon={<Icon name="menu" size={20} />} openIcon={<Icon name="x" size={20} />} />
           </div>
         </div>
         <MenuPanel id={MENU_ID}>

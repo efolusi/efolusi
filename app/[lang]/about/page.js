@@ -1,7 +1,7 @@
 import { pageMetadata } from '../../lib/page-meta.js';
 import AnimFrame from '../../components/AnimFrame.jsx';
 import SitePage from '../../components/SitePage.jsx';
-import { ArtFrame, Close, Icon, PageHero, Ready, Soon, ext, to } from '../../components/SiteParts.jsx';
+import { ArtFrame, Close, Crumbs, Icon, PageHero, Ready, Soon, ext, to } from '../../components/SiteParts.jsx';
 import { siteCopy } from '../../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
@@ -17,6 +17,7 @@ export default async function AboutPage({ params }) {
 
   return (
     <SitePage lang={lang}>
+      <Crumbs lang={lang} path="/about" name={d.crumb} />
       <PageHero d={d} art={<ArtFrame t={t} art="about" labels={d.art} />} />
 
       <section className="sec" id="goal" aria-labelledby="goal-h">

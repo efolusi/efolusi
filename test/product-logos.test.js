@@ -7,11 +7,9 @@ import { describe, expect, it } from 'vitest';
 
 import { PRODUCTS } from '../app/dictionaries/site.mjs';
 
-/* The eight family marks the brand page shows. The site's pictures still read cops, zoyya and serv from
-   scripts/art/marks/ until the product cards take the coloured logos. */
-const FAMILY = ['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', 'glamor', 'design-tokens'];
-/* Every logo of brand/logos/, each in five files: the one-colour mark and four coloured forms. */
-const LOGOS = [...FAMILY, 'cops', 'zoyya'];
+/* Every logo of brand/logos/, each in five files: the one-colour mark and four coloured forms. serv has no colour form
+   yet: its one-colour mark stays in scripts/art/marks/, the only file left there. */
+const LOGOS = ['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', 'glamor', 'design-tokens', 'cops', 'zoyya'];
 const FORMS = ['', '-light', '-dark', '-box-light', '-box-dark'];
 const FILES = LOGOS.flatMap((id) => FORMS.map((f) => `${id}${f}.svg`));
 /* The favicon set of every logo, made from its box form (brand/logos/favicons/<id>/). */
@@ -47,8 +45,8 @@ const ratio = (a, b) => {
 };
 
 describe('product marks (EF21, EF24)', () => {
-  it('every family mark is at /<id>.svg', () => {
-    for (const id of FAMILY) expect(existsSync(path(`../public/${id}.svg`)), id).toBe(true);
+  it('every logo is at /<id>.svg', () => {
+    for (const id of LOGOS) expect(existsSync(path(`../public/${id}.svg`)), id).toBe(true);
     expect(existsSync(path('../public/meridian-mark.svg'))).toBe(false);
   });
 
@@ -64,10 +62,28 @@ describe('product marks (EF21, EF24)', () => {
     }
   });
 
-  it('every product that shows a mark has its source: brand/logos for the family, scripts/art/marks for the rest', () => {
+  it('every product that shows a mark has its source: brand/logos, or scripts/art/marks for serv alone', () => {
     for (const product of PRODUCTS.filter((p) => p.mark)) {
-      const file = FAMILY.includes(product.mark) ? `../brand/logos/${product.mark}.svg` : `../scripts/art/marks/${product.mark}.svg`;
+      const file = LOGOS.includes(product.mark) ? `../brand/logos/${product.mark}.svg` : `../scripts/art/marks/${product.mark}.svg`;
       expect(existsSync(path(file)), product.id).toBe(true);
+    }
+    expect(readdirSync(path('../scripts/art/marks/'))).toEqual(['serv.svg']);
+  });
+
+  it('the pictures and the one-colour marks of the site are drawn from the files of brand/logos', async () => {
+    const { MARKS } = await import('../app/lib/site-art.generated.js');
+    const paths = (file) => [...readFileSync(path(file), 'utf8').matchAll(/<path[^>]*?d="([^"]+)"/g)].map((m) => m[1]);
+    for (const id of LOGOS) expect(MARKS[id], id).toEqual(paths(`../brand/logos/${id}.svg`));
+  });
+
+  it('the box form the site draws is the box form of brand/logos, with the colours of its light and dark file', async () => {
+    const { BOXES } = await import('../app/lib/site-art.generated.js');
+    expect(Object.keys(BOXES).sort()).toEqual([...LOGOS].sort());
+    for (const id of LOGOS) {
+      const light = readFileSync(path(`../brand/logos/${id}-box-light.svg`), 'utf8');
+      expect(BOXES[id].paths.map((p) => p.d), id).toEqual([...light.matchAll(/ d="([^"]+)"/g)].map((m) => m[1]));
+      expect(BOXES[id].light, id).toEqual(APPROVED[id][2]);
+      expect(BOXES[id].dark, id).toEqual(APPROVED[id][3]);
     }
   });
 

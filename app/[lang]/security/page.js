@@ -1,7 +1,7 @@
 import { PRODUCTS, STATUS } from '../../dictionaries/site.mjs';
 import { pageMetadata } from '../../lib/page-meta.js';
 import SitePage from '../../components/SitePage.jsx';
-import { ArtFrame, Icon, Mark, PageHero, Soon, ext, to } from '../../components/SiteParts.jsx';
+import { ArtFrame, Crumbs, Icon, PageHero, Soon, Tile, ext, to } from '../../components/SiteParts.jsx';
 import { siteCopy } from '../../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
@@ -23,6 +23,7 @@ export default async function SecurityPage({ params }) {
 
   return (
     <SitePage lang={lang}>
+      <Crumbs lang={lang} path="/security" name={d.crumb} />
       <PageHero d={d} art={<ArtFrame t={t} art="security" labels={d.art} />} actions={actions} />
 
       <section className="sec" id="report" aria-labelledby="report-h">
@@ -86,7 +87,7 @@ export default async function SecurityPage({ params }) {
                     <tr key={address}>
                       <th scope="row">
                         <span className="tcell">
-                          <span className="mark">{p ? <Mark p={p} size={20} /> : <img src="/efolusi/logo-owl-64.png" width="20" height="20" alt="" />}</span>
+                          {p ? <Tile p={p} size={20} /> : <span className="mark"><img src="/efolusi/logo-owl-64.png" width="20" height="20" alt="" /></span>}
                           {name}
                         </span>
                       </th>

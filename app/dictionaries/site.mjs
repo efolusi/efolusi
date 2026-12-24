@@ -86,7 +86,7 @@ const en = {
     trady: { short: 'Cuts long recordings into short captioned clips, on your own machine.', long: 'Give Trady a long recording and it finds the minutes worth sharing, cuts them and burns in captions on your own machine, without uploading anything. Clips from YouTube and TikTok, and sharing through Kongkow, are coming soon.', plat: 'macOS, Linux and Windows' },
     kongkow: { short: 'Draft, schedule and publish your social posts from one command.', long: 'Write a post once, schedule it, and publish it to Telegram, Mastodon, Bluesky and a folder. The schedule runs on your own machine. Facebook, Instagram, X, Threads, LinkedIn, job boards, your feed and your DMs are coming soon.', plat: 'macOS, Linux and Windows' },
     toolips: { short: 'PDFs, images, QR codes, checksums and web checks, on your own computer.', long: 'Merge, convert and compress PDFs and images, make QR codes, hash files and check TLS, HTTP, DNS and email records, without uploading a file. More everyday internet tools are coming soon.', plat: 'macOS, Linux and Windows' },
-    cuwan: { short: 'Grid trading bots that run on your own machine, with your own exchange keys.', long: 'Run grid trading bots on crypto exchanges from your own machine. Your exchange keys never leave it. The only trading product we make.', plat: 'macOS and Linux' },
+    cuwan: { short: 'Grid trading bots that run on your own machine, with your own exchange keys.', long: 'Run grid trading bots from your own machine on Binance spot and USD-M futures, live or on the testnet, and on the Hyperliquid testnet. Your exchange keys stay on your machine. Hyperliquid mainnet is coming soon. The only trading product we make.', plat: 'macOS and Linux' },
     serv: { short: 'Apps, databases and queues on a chain of nodes instead of one server.', long: 'Run apps, databases, key-value stores and queues on a chain of nodes instead of one always-on server. Every app stops at the same step limit on every node.', plat: 'Open source' },
     kidstream: { short: 'Videos for children from a list their parents approve, in a player of its own.', long: 'Parents pick the videos; children watch them in a player that stays inside that list.', plat: 'iPhone, iPad and Android' },
     meridian: { short: 'The web design system: React components and tokens on npm.', long: 'React components, tokens and icons for every Efolusi website, published on npm as @efolusi/meridian.', plat: 'Web, React' },
@@ -97,7 +97,7 @@ const en = {
   footer: {
     tagline: 'PT Efolusi Dunia Teknologi makes software that runs on your own machine, for you and your AI agent. Made in Indonesia.',
     cols: [
-      ['Products', [['Security and operations', 'products.html#security'], ['Content', 'products.html#content'], ['Experiments', 'products.html#experiments'], ['Building blocks', 'products.html#blocks']]],
+      ['Products', [['Security and operations', 'products.html#security'], ['Content', 'products.html#content'], ['Experiments', 'products.html#experiments'], ['App', 'products.html#app'], ['Building blocks', 'products.html#blocks']]],
       ['Company', [['About', 'about.html'], ['Careers', `${LIVE}/en/careers`], ['Press kit', 'about.html#press'], ['Brand', `${LIVE}/en/brand`], ['Contact', 'contact.html']]],
       ['Trust', [['Security', 'security.html'], ['Report a flaw', 'security.html#report'], ['Status', 'security.html#status'], ['Token', `${LIVE}/en/token`]]],
       ['Legal', [['Privacy notice', `${LIVE}/en/privacy`], ['Terms of service', `${LIVE}/en/terms`]]],
@@ -107,7 +107,7 @@ const en = {
   home: {
     title: 'Efolusi · Software that runs on your own machine',
     desc: 'Efolusi makes two lines of products, security and operations, and content, plus the design systems behind them. The command lines are open source and free.',
-    h1: 'Tools for servers, security and content, on your own machine.',
+    h1: 'Tools for servers, security and content, on your own machine',
     lead: 'Every tool we build makes heavy work light. Efolusi builds two product lines and the design systems behind them, and every command line is open source and free.',
     facts: [['package', '13 products'], ['code', 'Open-source command lines'], ['globe', 'Made in Indonesia']],
     cta: 'See all products', cta2: 'How we keep it safe',
@@ -153,7 +153,7 @@ const en = {
     closeLead: 'Partnerships, press, a question about a product, or just hello. A person reads every message.',
   },
   products: {
-    title: 'Products · Efolusi', desc: 'Every Efolusi product in five groups (security and operations, content, experiments, an app, the design systems), what each does and where to find it.',
+    title: 'Efolusi products: servers, security and content tools', desc: 'Every Efolusi product in five groups (security and operations, content, experiments, an app, the design systems), what each does and where to find it.',
     crumb: 'Products', h1: 'Every Efolusi product, in five groups',
     lead: 'Thirteen products and the platform under them. Each one links to its own site or its source on GitHub, or says when its site is coming.',
     jump: 'Jump to a group',
@@ -163,9 +163,9 @@ const en = {
     priceLead: 'Every command line is free and open source. Paid apps and cloud add a window and a server around the same core.',
   },
   about: {
-    title: 'About · Efolusi', desc: 'PT Efolusi Dunia Teknologi is a software company in Serang, Indonesia. It builds and runs its own products, and their command lines are open source.',
+    title: 'About Efolusi, a software company from Indonesia', desc: 'PT Efolusi Dunia Teknologi is a software company in Serang, Indonesia. It builds and runs its own products, and their command lines are open source.',
     crumb: 'About', h1: 'A software company from Indonesia that runs what it builds',
-    lead: 'PT Efolusi Dunia Teknologi builds and runs its own products. Every tool we build makes heavy work light. We publish the command lines as open source and keep every product running.',
+    lead: 'PT Efolusi Dunia Teknologi builds and runs its own products. Every tool we build makes heavy work light. Their command lines are open source, published by their author in person, and we keep every product running.',
     art: { team: 'Our team in Indonesia', open: 'Open source on GitHub', run: 'Products we run ourselves', alt: 'Isometric drawing: two laptops send their work along paths to one shared repository on GitHub, and a path leads from it to a shelf with the marks of Komando, Kongkow and cops.' },
     goalH: 'The goal: premium features that run on your own machine',
     goalLead: 'Many of the best tools on the internet run on someone else\u2019s server. We build them to run on yours, for people and for the AI agents that work with them.',
@@ -182,7 +182,7 @@ const en = {
     closeH: 'Work with us', closeLead: 'No role is open right now, but we read every message from people who build things that help.', closeCta: 'About working at Efolusi',
   },
   security: {
-    title: 'Security · Efolusi', desc: 'How Efolusi handles security flaws, release files and your data, how to report a flaw in private to security@efolusi.com, and the status of each service.',
+    title: 'Security at Efolusi: report a flaw, releases, status', desc: 'How Efolusi handles security flaws, release files and your data, how to report a flaw in private to security@efolusi.com, and the status of each service.',
     crumb: 'Security', h1: 'How Efolusi keeps your systems and data safe',
     lead: 'Our products touch servers, secrets and money. Here is how we handle flaws, releases and your data, and where to report a problem.',
     cta: 'Report a flaw', cta2: 'Read security.txt',
@@ -200,7 +200,7 @@ const en = {
     legal: [['Privacy notice', 'All products', `${LIVE}/en/privacy`], ['Privacy notice, Efolusi Pay part', 'Section on Efolusi Pay', `${LIVE}/en/privacy#pay`], ['Terms of service', 'All products', `${LIVE}/en/terms`], ['Terms of service, Efolusi Pay part', 'Section on Efolusi Pay', `${LIVE}/en/terms#pay`]],
   },
   contact: {
-    title: 'Contact · Efolusi', desc: 'Write to Efolusi at hi@efolusi.com about a question, a partnership or press, and report a security flaw in private to security@efolusi.com.',
+    title: 'Contact Efolusi: questions, press and security reports', desc: 'Write to Efolusi at hi@efolusi.com about a question, a partnership or press, and report a security flaw in private to security@efolusi.com.',
     crumb: 'Contact', h1: 'Contact Efolusi',
     lead: 'Questions, partnerships, press, or just hello. A person reads every message.',
     art: { hi: 'hi@efolusi.com', sec: 'security@efolusi.com', alt: 'Isometric drawing: a laptop between two trays, one marked hi@efolusi.com for everything and one marked security@efolusi.com for security reports, with a path to each.' },
@@ -212,11 +212,14 @@ const en = {
     company: [['PT Efolusi Dunia Teknologi', 'Serang, Indonesia']],
     faqH: 'Questions people ask first',
     faq: [
-      ['What is Efolusi?', 'A software company from Indonesia. We build our own products, publish the command lines as open source and run the services ourselves. The legal name is PT Efolusi Dunia Teknologi.'],
+      ['What is Efolusi?', 'A software company from Indonesia. We build our own products and run the services ourselves; their command lines are open source, published by their author in person. The legal name is PT Efolusi Dunia Teknologi.'],
       ['Where are you based?', "We're in Indonesia and work online."],
       ['Are you hiring?', 'Not right now: no role is open. If you like how we work, say hello through the form.'],
       ['I need help with a product. Where do I go?', 'Go to the product\u2019s own site: each one has its docs and its way to ask for help. This form is for everything else.'],
       ['Can we work together?', 'Yes. Send the idea through the form; rough is fine.'],
+      ['Is it free?', 'Every command line is free and open source, on GitHub. The apps for desktop and phone and the cloud will be paid, and they are coming soon: they sign in with one Efolusi account and bill through Efolusi Pay. The products page shows what each product offers today.'],
+      ['Which systems do the products run on?', 'The command lines run on your own machine. Komando, cops, Trady, Kongkow and Toolips run on macOS, Linux and Windows; Cuwan on macOS and Linux; zoyya on Linux, with macOS and Windows coming soon. Kidstream is an app for iPhone, iPad and Android, and it is coming soon.'],
+      ['Does my data leave my computer?', 'With the command lines, no. They keep your files and keys on your own computer, and usage data stays off unless you turn it on. Data leaves only where you send it: Kongkow publishes the posts you schedule, and Komando connects to the servers you name.'],
     ],
     forms: {
       sending: 'Sending\u2026', sent: 'Thanks. We\u2019ll be in touch soon.', failed: 'We couldn\u2019t send your message. Please try again in a moment.',
@@ -258,7 +261,7 @@ const id = {
     trady: { short: 'Memotong rekaman panjang menjadi klip pendek bertakarir, di komputer sendiri.', long: 'Berikan rekaman panjang, lalu Trady menemukan menit yang layak dibagikan, memotongnya, dan menambahkan takarir di komputer Anda, tanpa mengunggah apa pun. Klip dari YouTube dan TikTok, serta berbagi lewat Kongkow, segera hadir.', plat: 'macOS, Linux, dan Windows' },
     kongkow: { short: 'Tulis, jadwalkan, dan terbitkan unggahan media sosial dari satu perintah.', long: 'Tulis unggahan sekali, jadwalkan, lalu terbitkan ke Telegram, Mastodon, Bluesky, dan folder. Jadwalnya berjalan di komputer Anda sendiri. Facebook, Instagram, X, Threads, LinkedIn, portal lowongan kerja, feed, dan DM Anda segera hadir.', plat: 'macOS, Linux, dan Windows' },
     toolips: { short: 'PDF, gambar, kode QR, checksum, dan pemeriksaan web, di komputer sendiri.', long: 'Gabungkan, ubah, dan kecilkan PDF dan gambar, buat kode QR, hitung hash file, serta periksa TLS, HTTP, DNS, dan data DNS untuk email, tanpa mengunggah file. Alat internet sehari-hari lainnya segera hadir.', plat: 'macOS, Linux, dan Windows' },
-    cuwan: { short: 'Bot grid trading yang berjalan di komputer Anda, dengan kunci bursa Anda sendiri.', long: 'Jalankan bot grid trading di bursa kripto dari komputer Anda sendiri. Kunci bursa tidak pernah keluar dari sana. Satu-satunya produk trading kami.', plat: 'macOS dan Linux' },
+    cuwan: { short: 'Bot grid trading yang berjalan di komputer Anda, dengan kunci bursa Anda sendiri.', long: 'Jalankan bot grid trading dari komputer Anda sendiri di Binance spot dan USD-M futures, di akun sungguhan atau testnet, serta di testnet Hyperliquid. Kunci bursa tidak pernah keluar dari komputer Anda. Mainnet Hyperliquid segera hadir. Satu-satunya produk trading kami.', plat: 'macOS dan Linux' },
     serv: { short: 'Aplikasi, database, dan antrean di rantai node, bukan di satu server.', long: 'Jalankan aplikasi, database, key-value store, dan antrean di rantai node, bukan di satu server yang menyala terus. Setiap aplikasi berhenti di batas langkah yang sama di setiap node.', plat: 'Open source' },
     kidstream: { short: 'Video untuk anak dari daftar yang disetujui orang tua, dengan pemutar sendiri.', long: 'Orang tua memilih videonya; anak menontonnya di pemutar yang tidak keluar dari daftar itu.', plat: 'iPhone, iPad, dan Android' },
     meridian: { short: 'Design system web: komponen React dan token di npm.', long: 'Komponen React, token, dan ikon untuk setiap situs Efolusi, terbit di npm sebagai @efolusi/meridian.', plat: 'Web, React' },
@@ -267,9 +270,9 @@ const id = {
     studio: { short: 'Template siap pakai di atas Meridian dan Glamor. Anda tinggal menambah logika.', long: 'Template jadi di atas Meridian dan Glamor, sehingga tim cukup menambah logikanya sendiri.', plat: 'Meridian dan Glamor' },
   },
   footer: {
-    tagline: 'PT Efolusi Dunia Teknologi membuat software yang berjalan di komputer Anda sendiri, untuk Anda dan agen AI Anda. Dibuat di Indonesia.',
+    tagline: 'PT Efolusi Dunia Teknologi membuat perangkat lunak yang berjalan di komputer Anda sendiri, untuk Anda dan agen AI Anda. Dibuat di Indonesia.',
     cols: [
-      ['Produk', [['Keamanan dan operasi', 'products.html#security'], ['Konten', 'products.html#content'], ['Eksperimen', 'products.html#experiments'], ['Fondasi', 'products.html#blocks']]],
+      ['Produk', [['Keamanan dan operasi', 'products.html#security'], ['Konten', 'products.html#content'], ['Eksperimen', 'products.html#experiments'], ['Aplikasi', 'products.html#app'], ['Fondasi', 'products.html#blocks']]],
       ['Perusahaan', [['Tentang', 'about.html'], ['Karier', `${LIVE}/id/careers`], ['Kit pers', 'about.html#press'], ['Brand', `${LIVE}/id/brand`], ['Kontak', 'contact.html']]],
       ['Kepercayaan', [['Keamanan', 'security.html'], ['Laporkan celah', 'security.html#report'], ['Status', 'security.html#status'], ['Token', `${LIVE}/id/token`]]],
       ['Legal', [['Pemberitahuan privasi', `${LIVE}/id/privacy`], ['Ketentuan layanan', `${LIVE}/id/terms`]]],
@@ -277,9 +280,9 @@ const id = {
     holders: '© {year} PT Efolusi Dunia Teknologi. Command line open source diterbitkan oleh Sugeng Agung Suganda. Aplikasi, layanan daring, situs web, nama Efolusi, dan logo burung hantu adalah milik PT Efolusi Dunia Teknologi.',
   },
   home: {
-    title: 'Efolusi · Software yang berjalan di komputer Anda sendiri',
+    title: 'Efolusi · Perangkat lunak di komputer Anda sendiri',
     desc: 'Efolusi membuat dua lini produk, keamanan dan operasi serta konten, beserta design system di baliknya. Command line-nya open source dan gratis.',
-    h1: 'Alat untuk server, keamanan, dan konten, di komputer Anda sendiri.',
+    h1: 'Alat untuk server, keamanan, dan konten, di komputer Anda sendiri',
     lead: 'Setiap alat buatan kami membuat pekerjaan berat menjadi ringan. Efolusi membangun dua lini produk dan design system di baliknya, dan setiap command line open source dan gratis.',
     facts: [['package', '13 produk'], ['code', 'Command line open source'], ['globe', 'Dibuat di Indonesia']],
     cta: 'Lihat semua produk', cta2: 'Cara kami menjaga keamanan',
@@ -325,7 +328,7 @@ const id = {
     closeLead: 'Kemitraan, pers, pertanyaan soal produk, atau sekadar menyapa. Setiap pesan dibaca oleh orang.',
   },
   products: {
-    title: 'Produk · Efolusi', desc: 'Semua produk Efolusi dalam lima kelompok (keamanan dan operasi, konten, eksperimen, aplikasi, design system), fungsi tiap produk, dan tempat menemukannya.',
+    title: 'Produk Efolusi: alat untuk server, keamanan, dan konten', desc: 'Semua produk Efolusi dalam lima kelompok (keamanan dan operasi, konten, eksperimen, aplikasi, design system), fungsi tiap produk, dan tempat menemukannya.',
     crumb: 'Produk', h1: 'Semua produk Efolusi, dalam lima kelompok',
     lead: 'Tiga belas produk dan platform di bawahnya. Setiap produk tertaut ke situsnya sendiri atau ke kodenya di GitHub, atau memberi tahu kapan situsnya hadir.',
     jump: 'Lompat ke kelompok',
@@ -335,9 +338,9 @@ const id = {
     priceLead: 'Setiap command line gratis dan open source. Aplikasi dan cloud berbayar menambahkan jendela dan server di sekitar inti yang sama.',
   },
   about: {
-    title: 'Tentang · Efolusi', desc: 'PT Efolusi Dunia Teknologi adalah perusahaan software di Indonesia yang membangun dan menjalankan produknya sendiri.',
-    crumb: 'Tentang', h1: 'Perusahaan software dari Indonesia yang menjalankan buatannya sendiri',
-    lead: 'PT Efolusi Dunia Teknologi membangun dan menjalankan produknya sendiri. Setiap alat buatan kami membuat pekerjaan berat menjadi ringan. Command line-nya kami terbitkan sebagai open source, dan kami menjaga setiap produk tetap berjalan.',
+    title: 'Tentang Efolusi, perusahaan perangkat lunak dari Indonesia', desc: 'PT Efolusi Dunia Teknologi adalah perusahaan perangkat lunak di Indonesia yang membangun dan menjalankan produknya sendiri.',
+    crumb: 'Tentang', h1: 'Perusahaan perangkat lunak dari Indonesia yang menjalankan buatannya sendiri',
+    lead: 'PT Efolusi Dunia Teknologi membangun dan menjalankan produknya sendiri. Setiap alat buatan kami membuat pekerjaan berat menjadi ringan. Command line-nya open source dan diterbitkan oleh pembuatnya secara pribadi, dan kami menjaga setiap produk tetap berjalan.',
     art: { team: 'Tim kami di Indonesia', open: 'Open source di GitHub', run: 'Produk yang kami jalankan sendiri', alt: 'Gambar isometrik: dua laptop mengirim pekerjaannya lewat jalur ke satu repositori bersama di GitHub, lalu satu jalur dari sana menuju rak berisi logo Komando, Kongkow, dan cops.' },
     goalH: 'Tujuannya: fitur premium yang berjalan di komputer Anda sendiri',
     goalLead: 'Banyak alat terbaik di internet berjalan di server orang lain. Kami membangunnya agar berjalan di server Anda, untuk orang dan untuk agen AI yang bekerja bersama mereka.',
@@ -354,7 +357,7 @@ const id = {
     closeH: 'Bekerja bersama kami', closeLead: 'Saat ini tidak ada posisi terbuka, tetapi kami membaca setiap pesan dari orang yang membangun hal yang bermanfaat.', closeCta: 'Tentang bekerja di Efolusi',
   },
   security: {
-    title: 'Keamanan · Efolusi', desc: 'Cara Efolusi menangani celah keamanan, file rilis, dan data Anda, cara melaporkan celah secara tertutup ke security@efolusi.com, serta status tiap layanan.',
+    title: 'Keamanan di Efolusi: lapor celah, rilis, dan status', desc: 'Cara Efolusi menangani celah keamanan, file rilis, dan data Anda, cara melaporkan celah secara tertutup ke security@efolusi.com, serta status tiap layanan.',
     crumb: 'Keamanan', h1: 'Cara Efolusi menjaga sistem dan data Anda',
     lead: 'Produk kami menyentuh server, rahasia, dan uang. Berikut cara kami menangani celah, rilis, dan data Anda, serta ke mana melaporkan masalah.',
     cta: 'Laporkan celah', cta2: 'Baca security.txt',
@@ -372,7 +375,7 @@ const id = {
     legal: [['Pemberitahuan privasi', 'Semua produk', `${LIVE}/id/privacy`], ['Pemberitahuan privasi, bagian Efolusi Pay', 'Bagian tentang Efolusi Pay', `${LIVE}/id/privacy#pay`], ['Ketentuan layanan', 'Semua produk', `${LIVE}/id/terms`], ['Ketentuan layanan, bagian Efolusi Pay', 'Bagian tentang Efolusi Pay', `${LIVE}/id/terms#pay`]],
   },
   contact: {
-    title: 'Kontak · Efolusi', desc: 'Tulis ke Efolusi di hi@efolusi.com untuk pertanyaan, kemitraan, atau pers, dan laporkan celah keamanan secara tertutup ke security@efolusi.com.',
+    title: 'Kontak Efolusi: pertanyaan, pers, dan laporan keamanan', desc: 'Tulis ke Efolusi di hi@efolusi.com untuk pertanyaan, kemitraan, atau pers, dan laporkan celah keamanan secara tertutup ke security@efolusi.com.',
     crumb: 'Kontak', h1: 'Hubungi Efolusi',
     lead: 'Pertanyaan, kemitraan, pers, atau sekadar menyapa. Setiap pesan dibaca oleh orang.',
     art: { hi: 'hi@efolusi.com', sec: 'security@efolusi.com', alt: 'Gambar isometrik: laptop di antara dua baki, satu bertanda hi@efolusi.com untuk semua hal dan satu bertanda security@efolusi.com untuk laporan keamanan, dengan jalur ke masing-masing.' },
@@ -384,11 +387,14 @@ const id = {
     company: [['PT Efolusi Dunia Teknologi', 'Serang, Indonesia']],
     faqH: 'Pertanyaan yang paling sering muncul',
     faq: [
-      ['Apa itu Efolusi?', 'Perusahaan software dari Indonesia. Kami membangun produk sendiri, menerbitkan command line-nya sebagai open source, dan menjalankan layanannya sendiri. Nama resminya PT Efolusi Dunia Teknologi.'],
+      ['Apa itu Efolusi?', 'Perusahaan perangkat lunak dari Indonesia. Kami membangun produk sendiri dan menjalankan layanannya sendiri; command line-nya open source dan diterbitkan oleh pembuatnya secara pribadi. Nama resminya PT Efolusi Dunia Teknologi.'],
       ['Di mana kantor kalian?', 'Kami di Indonesia dan bekerja daring.'],
       ['Apakah sedang merekrut?', 'Tidak untuk saat ini: tidak ada posisi terbuka. Kalau Anda suka cara kami bekerja, sapa kami lewat formulir.'],
       ['Saya butuh bantuan soal produk. Ke mana?', 'Buka situs produk itu: masing-masing punya dokumentasi dan cara meminta bantuannya sendiri. Formulir ini untuk semua hal lain.'],
       ['Bisakah kita bekerja sama?', 'Bisa. Kirim idenya lewat formulir; kasar pun tidak apa-apa.'],
+      ['Apakah gratis?', 'Setiap command line gratis dan open source, di GitHub. Aplikasi desktop dan ponsel serta cloud akan berbayar dan segera hadir: keduanya masuk dengan satu akun Efolusi dan ditagih melalui Efolusi Pay. Halaman produk menunjukkan apa yang ditawarkan setiap produk saat ini.'],
+      ['Produknya berjalan di sistem apa saja?', 'Command line-nya berjalan di komputer Anda sendiri. Komando, cops, Trady, Kongkow, dan Toolips berjalan di macOS, Linux, dan Windows; Cuwan di macOS dan Linux; zoyya di Linux, dengan macOS dan Windows segera hadir. Kidstream adalah aplikasi untuk iPhone, iPad, dan Android, dan segera hadir.'],
+      ['Apakah data saya keluar dari komputer saya?', 'Lewat command line, tidak. Command line menyimpan file dan kunci Anda di komputer Anda sendiri, dan data pemakaian mati kecuali Anda menyalakannya. Data hanya keluar ke tempat yang Anda tuju: Kongkow menerbitkan unggahan yang Anda jadwalkan, dan Komando tersambung ke server yang Anda sebutkan.'],
     ],
     forms: {
       sending: 'Mengirim\u2026', sent: 'Terima kasih. Kami segera menghubungi Anda.', failed: 'Pesannya belum bisa terkirim. Coba lagi sebentar lagi.',

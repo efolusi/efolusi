@@ -41,7 +41,7 @@ Content:
 - Toolips (${productById.toolips.href}): one local command line for PDFs, images, QR codes, checksums and web checks: it merges, converts and compresses PDFs and images, makes QR codes, hashes files and checks TLS, HTTP, DNS and email records on your own computer, without uploading a file. More everyday internet tools are coming soon.${facts('toolips')} Open source${withRelease(releases.toolips, 'release')}. Source: https://github.com/sgnd/toolips
 
 Experiments:
-- Cuwan (${productById.cuwan.href}): one local command line for grid trading bots on crypto exchanges, with your exchange keys staying on your own machine; the only trading product in the portfolio.${facts('cuwan')} Open source${withRelease(releases.cuwan, 'release')}. Source: https://github.com/sgnd/cuwan
+- Cuwan (${productById.cuwan.href}): one local command line for grid trading bots on Binance spot and USD-M futures (live and testnet) and the Hyperliquid testnet, with Hyperliquid mainnet coming soon, and your exchange keys staying on your own machine; the only trading product in the portfolio.${facts('cuwan')} Open source${withRelease(releases.cuwan, 'release')}. Source: https://github.com/sgnd/cuwan
 - serv (${productById.serv.href}): runs apps, databases, key-value stores and queues on a chain of nodes instead of one always-on server. Open source; its site is coming soon.
 
 App:

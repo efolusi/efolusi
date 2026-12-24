@@ -13,7 +13,7 @@ import SitePage from './SitePage.jsx';
 import '../rest.css';
 import { TocPhone, TocSide } from './LegalToc.jsx';
 import Roving from './Roving.jsx';
-import { Icon } from './SiteParts.jsx';
+import { Crumbs, Icon } from './SiteParts.jsx';
 
 export const LEGAL = ['terms', 'privacy', 'dpa', 'sla', 'aup', 'cookie', 'trust'];
 // terms and privacy cover every product; the others are the documents of Efolusi Pay.
@@ -88,6 +88,8 @@ export default function LegalDocument({ name, doc, lang }) {
 
   return (
     <SitePage lang={lang}>
+      {/* Legal / <document>: the document is the page, so the list names it by its title. */}
+      <Crumbs lang={lang} path={`/${name}`} name={doc.title} />
       <section className="page-hero legal-hero" data-enter="">
         <div className="wrap">
           <div className="ph-copy">

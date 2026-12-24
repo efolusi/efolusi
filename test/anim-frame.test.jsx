@@ -84,3 +84,51 @@ describe('the picture frame', () => {
     root = createRoot(host);
   });
 });
+
+describe('a floating part coming to rest', () => {
+  /* Seen in the v0.4.6 read: when the frame rested, a floating part dropped up to 6 px in one frame, because removing
+     its animation put it back in its place at once. It now eases from where it is to its place; and a part that plays
+     again starts from its place, never from halfway (no negative delay). */
+  it('eases from its last position to its place instead of jumping', async () => {
+    const animate = vi.fn();
+    const real = window.getComputedStyle;
+    Element.prototype.animate = animate;
+    window.getComputedStyle = (el) => (el.classList?.contains('float') ? { transform: 'matrix(1, 0, 0, 1, 0, -4.2)' } : real(el));
+    try {
+      await act(async () => root.render(createElement(AnimFrame, { className: 'stage' }, createElement('svg', null, createElement('g', { className: 'float' }), createElement('g', { className: 'still' })))));
+      await wait(PLAY_MS);
+      expect(host.firstElementChild.hasAttribute('data-rest')).toBe(true);
+      expect(animate).toHaveBeenCalledTimes(1);
+      const [frames, timing] = animate.mock.calls[0];
+      expect(frames).toEqual([{ transform: 'matrix(1, 0, 0, 1, 0, -4.2)' }, { transform: 'none' }]);
+      expect(timing.duration).toBeGreaterThanOrEqual(300);
+      expect(timing.easing).toBe('cubic-bezier(0.2, 0, 0, 1)');
+    } finally {
+      window.getComputedStyle = real;
+      delete Element.prototype.animate;
+    }
+  });
+
+  it('a part already in its place, as under reduced motion, is left alone', async () => {
+    const animate = vi.fn();
+    const real = window.getComputedStyle;
+    Element.prototype.animate = animate;
+    window.getComputedStyle = (el) => (el.classList?.contains('float') ? { transform: 'none' } : real(el));
+    try {
+      await act(async () => root.render(createElement(AnimFrame, { className: 'stage' }, createElement('svg', null, createElement('g', { className: 'float' })))));
+      await wait(PLAY_MS);
+      expect(animate).not.toHaveBeenCalled();
+    } finally {
+      window.getComputedStyle = real;
+      delete Element.prototype.animate;
+    }
+  });
+
+  it('the stylesheet starts the second floating parts later, not halfway through', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const css = readFileSync(join(process.cwd(), 'app/site.css'), 'utf8');
+    expect(css).toContain('.art .float:nth-of-type(2n){animation-delay:1.6s}');
+    expect(css).not.toMatch(/\.float[^{]*\{[^}]*animation-delay:-/);
+  });
+});

@@ -204,10 +204,11 @@ source. Adding a product takes three steps:
 1. One row in `PRODUCTS` and its copy under `p` in both languages of `app/dictionaries/site.mjs`.
 2. Its repository in `releaseRepos` in `app/lib/latest-releases.mjs`, once it publishes releases (until then the
    card says "Coming soon").
-3. Its 64 by 64 mark in `brand/logos/` (a family mark) or `scripts/art/marks/` (another site's mark), then
-   `node scripts/build-art.mjs`. A mark in `brand/logos/` also gets its colours in `brand/logos/forms.json` and its
-   four coloured forms from `python3 brand/logos/build.py forms` (`brand/logos/README.md`). A product with no mark
-   shows its Meridian icon and skips this step.
+3. Its 64 by 64 mark in `brand/logos/`, with its colours in `brand/logos/forms.json` and its four coloured forms
+   from `python3 brand/logos/build.py forms` (`brand/logos/README.md`), then `node scripts/build-art.mjs`. The cards,
+   rows and the brand page show its box form in its own colours. serv has no colour form yet: its one-colour mark is
+   the one file in `scripts/art/marks/`, shown on a plain tile. A product with no mark shows its Meridian icon and
+   skips this step.
 
 The pictures are isometric drawings made in code: `scripts/art/` holds the drawing kit and the scenes, and
 `node scripts/build-art.mjs` writes them, with the product marks, to `app/lib/site-art.generated.js`. Run it after
@@ -216,7 +217,11 @@ centre of one part to the centre of the other, along the ground axes with one be
 (`a.link`); a label rises on a short upright leader from a free spot of its part's top (`a.label`, with `at` to keep
 its end dot off a glyph). `test/art-lines.test.js` and `test/art.test.js` hold every picture to these rules; look at
 each changed picture at 2x in both themes as well. The AI-answer-engine catalog is in
-`app/llms.txt/route.js`; site metadata and JSON-LD in `app/[lang]/layout.js`.
+`app/llms.txt/route.js`; site metadata and JSON-LD in `app/[lang]/layout.js`, the records themselves in
+`app/lib/structured-data.js`: the company and the holder on every page, the WebSite on home, a BreadcrumbList on
+every inner page (`Crumbs` in `SiteParts.jsx`) and an FAQPage of the contact page's questions. Each sitemap URL
+carries the day its content last changed, read from git at build time (`app/lib/page-dates.mjs` names the files of
+each page); a page git cannot date gets no `lastmod`.
 
 The one product list is `PRODUCTS` in `app/dictionaries/site.mjs`, with each product's copy, its
 platforms and how it installs (`INSTALLS`) in the same file. The pages, llms.txt and the JSON-LD
@@ -276,8 +281,9 @@ Every change lands through a pull request into the protected `main` branch.
    `/id` and `/en/token` until each answers 200 with the tagged commit in
    `<meta name="release">`, for up to two minutes; `scripts/check-csp.mjs` reads every live
    page; `scripts/check-forms.mjs` checks that the contact page and its form routes agree.
-   When one of them fails, the job runs `wrangler rollback` to the version that served before
-   the deploy, then fails.
+   When one of them fails, or the run is cancelled once the deploy step has started, the job runs
+   `wrangler rollback` to the version that served before the deploy, then fails. Cancel once: a
+   second cancel stops the rollback too.
 4. Publish the GitHub release: title `vX.Y.Z` alone, body the `CHANGELOG.md` entry.
 
 A failed check after the deploy rolls back by itself. To roll back a release that passed its
