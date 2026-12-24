@@ -6,8 +6,11 @@
      page holds no Google host at all; the CSP only allows the hosts (middleware.ts).
    - The choice is kept in localStorage under STORAGE_KEY, never in a cookie, for one year (MAX_AGE_MS). After that,
      or when the stored value is not one this file wrote, the bar asks again.
-   - Decline after Accept deletes the Google Analytics cookies and reloads the page, so the loaded tag stops at once:
-     a script that has run cannot be unloaded. */
+   - Decline after Accept first tells the running tag that analytics storage is denied, so it writes no cookie again
+     (also not on pagehide), then deletes the Google Analytics cookies and reloads the page, so the tag stops at once:
+     a script that has run cannot be unloaded. Every page with a stored "denied" deletes them again.
+   - A stored Accept loads the tag only after the page's load event, and reads the choice again at that moment: a
+     Decline in between wins. */
 
 export const STORAGE_KEY = 'efolusi-consent';
 export const MAX_AGE_MS = 365 * 24 * 60 * 60 * 1000;
@@ -69,10 +72,23 @@ export function loadGoogleTag(win, containerId) {
   return true;
 }
 
-/** Runs `fn` once the page has loaded (the tag must never compete with the page's own first paint). */
+/** Runs `fn` once the page has loaded (the tag must never compete with the page's own first paint). Returns a
+    function that cancels a run still waiting for the load event. */
 export function afterLoad(win, fn) {
-  if (win.document.readyState === 'complete') fn();
-  else win.addEventListener('load', fn, { once: true });
+  if (win.document.readyState === 'complete') {
+    fn();
+    return () => {};
+  }
+  win.addEventListener('load', fn, { once: true });
+  return () => win.removeEventListener('load', fn);
+}
+
+/** Loads the tag after the page has loaded, if the choice stored at that moment is still "granted". Returns the
+    cancel of afterLoad. */
+export function loadAfterPageLoad(win, storage, containerId) {
+  return afterLoad(win, () => {
+    if (readChoice(storage)?.analytics === 'granted') loadGoogleTag(win, containerId);
+  });
 }
 
 /** Deletes the Google Analytics cookies (_ga, _ga_<id>, and the older _gid and _gat) on this host and on each parent
@@ -87,6 +103,39 @@ export function clearGoogleCookies(doc, hostname) {
   for (let i = 0; i < labels.length - 1; i += 1) domains.push(`; domain=.${labels.slice(i).join('.')}`);
   for (const name of names) for (const domain of domains) doc.cookie = `${name}=; Max-Age=0; path=/${domain}`;
   return names;
+}
+
+/** Withdraws consent on this page: when the tag runs, it is told first that analytics storage is denied, so it
+    writes no Google Analytics cookie again; then the cookies are deleted. Returns the names deleted. */
+export function withdrawConsent(win) {
+  if (win.__efolusiConsentTag) {
+    const layer = (win.dataLayer = win.dataLayer || []);
+    (function gtag() {
+      layer.push(arguments);
+    })('consent', 'update', { analytics_storage: 'denied' });
+  }
+  return clearGoogleCookies(win.document, win.location.hostname);
+}
+
+/** While the fixed bar `el` is open, keeps a focused or scrolled-to element clear of it (WCAG 2.4.11): the root's
+    scroll-padding-bottom is the height the bar covers at the bottom of the window, updated when the window or the
+    bar is resized. Returns the undo, which puts the earlier value back. */
+export function keepClearOf(win, el) {
+  const root = win.document.documentElement;
+  const before = root.style.scrollPaddingBottom;
+  const update = () => {
+    const covered = el.offsetHeight + (parseFloat(win.getComputedStyle(el).bottom) || 0);
+    root.style.scrollPaddingBottom = `${Math.ceil(covered)}px`;
+  };
+  update();
+  win.addEventListener('resize', update);
+  const observer = typeof win.ResizeObserver === 'function' ? new win.ResizeObserver(update) : null;
+  observer?.observe(el);
+  return () => {
+    win.removeEventListener('resize', update);
+    observer?.disconnect();
+    root.style.scrollPaddingBottom = before;
+  };
 }
 
 /* The footer entry opens the bar again. Both are client components of one page, so they meet in this module. */

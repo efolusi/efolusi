@@ -6,7 +6,7 @@ efolusi.com counts every visit with Cloudflare Web Analytics, which sets no cook
 
 | File | What it holds |
 |---|---|
-| `app/consent/consent.js` | The stored choice, the loader of the Google Tag Manager container, the removal of the Google Analytics cookies, and the "open again" signal. Plain browser code |
+| `app/consent/consent.js` | The stored choice, the loader of the Google Tag Manager container, the withdrawal (consent update and removal of the Google Analytics cookies), the scroll padding that keeps focus clear of the bar, and the "open again" signal. Plain browser code |
 | `app/consent/copy.js` | The words of the bar and of the footer entry, English and Indonesian, with a wide and a phone text of the bar |
 | `app/consent/ConsentBar.jsx` | The bar (a client component). It asks once, loads the tag on "Accept" |
 | `app/consent/ConsentSettings.jsx` | "Cookie settings" / "Pengaturan cookie": the footer entry that opens the bar again |
@@ -20,8 +20,10 @@ The site mounts the bar once in `app/[lang]/layout.js` with its container id, an
 - The text has two lengths. Above 760 px wide the bar shows the full text (`body` in `copy.js`); at 760 px and below, the site's phone breakpoint, it shows a shorter text (`bodyPhone`) with the same three facts: what Google receives and that a cookie is set, that a decline sends nothing, and where to change the choice. Only the reason is left out; the privacy notice gives it. Both texts are in the page, and `consent.css` hides the other one with `display:none`, so a screen reader reads only the visible one. The title, the privacy link and the two buttons are the same at every width.
 - "Decline" / "Tolak" and "Accept" / "Setuju" are the same button: one size, one weight, one look, side by side.
 - "Accept": the choice is stored, then the container loads from `www.googletagmanager.com`. Consent mode is set before it: `analytics_storage` granted; `ad_storage`, `ad_user_data` and `ad_personalization` denied, with `ads_data_redaction` on.
-- On every later page a stored "Accept" loads the container after the page's `load` event, so it never competes with the page's first paint.
-- "Decline" after "Accept": the choice is stored, the `_ga`, `_ga_<id>`, `_gid` and `_gat` cookies are deleted on the host and its parent domains, and the page reloads, because a script that has run cannot be unloaded.
+- On every later page a stored "Accept" loads the container after the page's `load` event, so it never competes with the page's first paint. At that moment the stored choice is read again, and a "Decline" from the footer before the load event also cancels the wait: a decline always wins.
+- "Decline" after "Accept": the choice is stored, the running tag is told `analytics_storage: 'denied'` (a consent update), so it writes no cookie again, also not when the page is left; then the `_ga`, `_ga_<id>`, `_gid` and `_gat` cookies are deleted on the host and its parent domains, and the page reloads, because a script that has run cannot be unloaded.
+- Every page with a stored "Decline" deletes those cookies again, on the host and its parent domains.
+- While the bar is open, the root's `scroll-padding-bottom` is the height the bar covers at the bottom of the window, updated when the window or the bar is resized, so a focused element near the bottom is scrolled clear of the bar (WCAG 2.4.11). It is removed when the bar closes.
 - The footer entry opens the bar again, shows the current choice, and moves the focus to the first button. Escape closes it without a change and returns the focus.
 
 ## What is stored

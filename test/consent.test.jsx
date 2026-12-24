@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import ConsentBar from '../app/consent/ConsentBar.jsx';
 import ConsentSettings from '../app/consent/ConsentSettings.jsx';
-import { MAX_AGE_MS, STORAGE_KEY, clearGoogleCookies, loadGoogleTag, readChoice, writeChoice } from '../app/consent/consent.js';
+import { MAX_AGE_MS, STORAGE_KEY, clearGoogleCookies, keepClearOf, loadAfterPageLoad, loadGoogleTag, readChoice, withdrawConsent, writeChoice } from '../app/consent/consent.js';
 import { CONSENT_COPY } from '../app/consent/copy.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -88,6 +88,71 @@ describe('the loader', () => {
     expect(writes).toContain('_ga=; Max-Age=0; path=/');
     expect(writes).toContain('_ga=; Max-Age=0; path=/; domain=.efolusi.com');
     expect(writes.some((w) => /^(lang|efolusi_theme|gaming)=/.test(w))).toBe(false);
+  });
+
+  it('on a withdrawal tells a running tag "analytics denied" before it deletes the cookies', () => {
+    const order = [];
+    const layer = [];
+    layer.push = (entry) => order.push(['layer', [...entry]]);
+    const doc = { get cookie() { return '_ga=GA1.1.1.1; _ga_K5SNXL354Z=GS1; lang=en'; }, set cookie(v) { order.push(['cookie', v]); } };
+    const win = { __efolusiConsentTag: true, dataLayer: layer, document: doc, location: { hostname: 'efolusi.com' } };
+    expect(withdrawConsent(win)).toEqual(['_ga', '_ga_K5SNXL354Z']);
+    expect(order[0]).toEqual(['layer', ['consent', 'update', { analytics_storage: 'denied' }]]);
+    expect(order.slice(1).every(([kind]) => kind === 'cookie')).toBe(true);
+    expect(order.slice(1).map(([, v]) => v)).toEqual(expect.arrayContaining(['_ga=; Max-Age=0; path=/; domain=.efolusi.com', '_ga_K5SNXL354Z=; Max-Age=0; path=/']));
+  });
+
+  it('on a withdrawal with no tag on the page sends nothing to a data layer, and still deletes the cookies', () => {
+    const writes = [];
+    const win = { document: { get cookie() { return '_ga=1'; }, set cookie(v) { writes.push(v); } }, location: { hostname: 'efolusi.com' } };
+    expect(withdrawConsent(win)).toEqual(['_ga']);
+    expect(win.dataLayer).toBeUndefined();
+    expect(writes).toContain('_ga=; Max-Age=0; path=/');
+  });
+
+  it('loads a stored Accept after the load event only if the choice is still "granted" then, and can be cancelled', () => {
+    const fakeWin = () => {
+      const handlers = new Set();
+      return {
+        document: { readyState: 'loading' },
+        addEventListener: (type, fn) => type === 'load' && handlers.add(fn),
+        removeEventListener: (type, fn) => type === 'load' && handlers.delete(fn),
+        fire: () => [...handlers].forEach((fn) => fn())
+      };
+    };
+    const store = memory();
+    writeChoice(store, true);
+    const changed = fakeWin();
+    loadAfterPageLoad(changed, store, 'GTM-MQJQQB84');
+    writeChoice(store, false);
+    changed.fire();
+    expect(changed.__efolusiConsentTag).toBeUndefined();
+
+    writeChoice(store, true);
+    const cancelled = fakeWin();
+    loadAfterPageLoad(cancelled, store, 'GTM-MQJQQB84')();
+    cancelled.fire();
+    expect(cancelled.__efolusiConsentTag).toBeUndefined();
+  });
+
+  it('keeps focused elements clear of the open bar with the root\'s scroll-padding-bottom, updated on resize, and puts the old value back', () => {
+    const el = document.createElement('section');
+    let height = 120;
+    Object.defineProperty(el, 'offsetHeight', { configurable: true, get: () => height });
+    const win = { document, getComputedStyle: () => ({ bottom: '16px' }), addEventListener: window.addEventListener.bind(window), removeEventListener: window.removeEventListener.bind(window) };
+    const root = document.documentElement;
+    root.style.scrollPaddingBottom = '4px';
+    const undo = keepClearOf(win, el);
+    expect(root.style.scrollPaddingBottom).toBe('136px');
+    height = 200;
+    window.dispatchEvent(new Event('resize'));
+    expect(root.style.scrollPaddingBottom).toBe('216px');
+    undo();
+    expect(root.style.scrollPaddingBottom).toBe('4px');
+    height = 50;
+    window.dispatchEvent(new Event('resize'));
+    expect(root.style.scrollPaddingBottom).toBe('4px');
+    root.style.scrollPaddingBottom = '';
   });
 });
 
@@ -183,6 +248,50 @@ describe('the bar and the footer entry', () => {
     expect(bar()).toBeNull();
     expect(document.activeElement).toBe(entry);
     expect(stored().analytics).toBe('denied');
+  });
+
+  it('a Decline from the footer before the page has loaded keeps a stored Accept from loading the tag at the load event', async () => {
+    Object.defineProperty(document, 'readyState', { configurable: true, get: () => 'loading' });
+    try {
+      // Without a Decline the tag waits for the load event, then loads.
+      writeChoice(window.localStorage, true);
+      await mount();
+      expect(googleScripts()).toEqual([]);
+      await act(async () => window.dispatchEvent(new Event('load')));
+      expect(googleScripts()).toHaveLength(1);
+      act(() => root.unmount());
+      for (const s of googleScripts()) s.remove();
+      delete window.__efolusiConsentTag;
+      delete window.dataLayer;
+
+      root = createRoot(host);
+      await mount();
+      await click(host.querySelector('.consent-open'));
+      await click(named('Decline'));
+      await act(async () => window.dispatchEvent(new Event('load')));
+      expect(googleScripts()).toEqual([]);
+      expect(stored().analytics).toBe('denied');
+    } finally {
+      delete document.readyState;
+    }
+  });
+
+  it('deletes the Google Analytics cookies on every page with a stored Decline', async () => {
+    document.cookie = '_ga=GA1.1.1.1; path=/';
+    document.cookie = '_ga_K5SNXL354Z=GS1; path=/';
+    document.cookie = 'lang=en; path=/';
+    writeChoice(window.localStorage, false);
+    await mount();
+    expect(document.cookie).toBe('lang=en');
+    document.cookie = 'lang=; Max-Age=0; path=/';
+  });
+
+  it('sets the root\'s scroll-padding-bottom while the bar is open, and removes it when the bar closes', async () => {
+    await mount();
+    expect(bar()).not.toBeNull();
+    expect(document.documentElement.style.scrollPaddingBottom).toMatch(/^\d+px$/);
+    await click(named('Decline'));
+    expect(document.documentElement.style.scrollPaddingBottom).toBe('');
   });
 
   it('changes the choice from the footer: Accept then loads the tag', async () => {

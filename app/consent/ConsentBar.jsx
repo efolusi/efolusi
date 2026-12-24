@@ -4,7 +4,7 @@ import './consent.css';
 
 import { useEffect, useRef, useState } from 'react';
 
-import { afterLoad, clearGoogleCookies, loadGoogleTag, onOpenRequest, readChoice, writeChoice } from './consent.js';
+import { clearGoogleCookies, keepClearOf, loadAfterPageLoad, loadGoogleTag, onOpenRequest, readChoice, withdrawConsent, writeChoice } from './consent.js';
 import { CONSENT_COPY } from './copy.js';
 
 /* The bar that asks once whether Google Analytics may run (form A). The prerendered page holds nothing of it: the bar
@@ -27,18 +27,29 @@ export default function ConsentBar({ lang, containerId, privacyHref }) {
   const [asked, setAsked] = useState(false);
   const returnTo = useRef(null);
   const first = useRef(null);
+  const bar = useRef(null);
+  // Cancels a stored Accept that still waits for the page's load event.
+  const pending = useRef(() => {});
 
   useEffect(() => {
     const stored = readChoice(storage());
     setChoice(stored);
     if (!stored) setOpen(true);
-    else if (stored.analytics === 'granted') afterLoad(window, () => loadGoogleTag(window, containerId));
-    return onOpenRequest((from) => {
+    else if (stored.analytics === 'granted') pending.current = loadAfterPageLoad(window, storage(), containerId);
+    else clearGoogleCookies(document, window.location.hostname);
+    const off = onOpenRequest((from) => {
       returnTo.current = from;
       setAsked(true);
       setOpen(true);
     });
+    return () => {
+      off();
+      pending.current();
+    };
   }, [containerId]);
+
+  // While the bar is open, the page keeps focused elements clear of it.
+  useEffect(() => (open && bar.current ? keepClearOf(window, bar.current) : undefined), [open]);
 
   // Opened from the footer: the focus moves into the bar, and Escape closes it without a change.
   useEffect(() => {
@@ -65,9 +76,11 @@ export default function ConsentBar({ lang, containerId, privacyHref }) {
   };
 
   const decline = () => {
+    pending.current();
+    pending.current = () => {};
     const ran = Boolean(window.__efolusiConsentTag);
     setChoice(writeChoice(storage(), false));
-    clearGoogleCookies(document, window.location.hostname);
+    withdrawConsent(window);
     if (ran) {
       // The tag already runs on this page and cannot be unloaded: a fresh page starts without it.
       window.location.reload();
@@ -78,7 +91,7 @@ export default function ConsentBar({ lang, containerId, privacyHref }) {
 
   if (!open) return null;
   return (
-    <section className="consent" aria-labelledby="consent-title" lang={lang}>
+    <section ref={bar} className="consent" aria-labelledby="consent-title" lang={lang}>
       <span className="consent-mark" aria-hidden="true">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M3 3v16a2 2 0 0 0 2 2h16" />
