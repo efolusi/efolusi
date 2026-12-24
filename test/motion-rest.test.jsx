@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
    `data-rest` takes each loop's animation away, so every part stands in its own place, and reduced motion shows that
    frame from the start. No pause button, no room kept for one. */
 const css = readFileSync(join(process.cwd(), 'app/site.css'), 'utf8');
-const LOOPS = ['.flow', '.float', '.wire', '.tree-trunk', '.tree-bar::before', '.lane + .lane::before', '.b-wires i'];
+const LOOPS = ['.flow', '.float', '.links path'];
 const rested = [...css.matchAll(/\[data-rest\][^{]*\{animation:none\}/g)].map((m) => m[0]).join(' ');
 
 describe('the loops at rest', () => {
@@ -23,7 +23,6 @@ describe('the loops at rest', () => {
 
   it('shows the finished frame at once under reduced motion', () => {
     const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion:reduce){\n'));
-    expect(reduced.slice(0, reduced.indexOf('\n}'))).toContain('.art .flow,.art .float,.wire,.tree-trunk,.tree-bar::before,.lane + .lane::before{animation:none}');
-    expect(css).toContain('@media (prefers-reduced-motion:reduce){.b-wires i{animation:none}}');
+    expect(reduced.slice(0, reduced.indexOf('\n}'))).toContain('.art .flow,.art .float,.links path{animation:none}');
   });
 });

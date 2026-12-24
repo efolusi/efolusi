@@ -144,22 +144,15 @@ export function ProductRow({ p, t }) {
   );
 }
 
-/* Three products of one line in a row, with pulses on the wires between them. */
+/* Three products of one line in a row, with pulses on the links between them. */
 export function Chain({ list, t }) {
   return (
-    <AnimFrame className="chain" diagram="chain">
-      {list.map(([id, verb], i) => (
-        <ChainNode key={id} first={i === 0} p={byId[id]} verb={verb} />
-      ))}
+    <AnimFrame className="chain" diagram="chain" links="layers">
+      {list.map(([id, verb], i) => {
+        const p = byId[id];
+        return <div className="node" data-link={i} key={id}><Tile p={p} size={22} /><b>{p.name}</b><span>{verb}</span></div>;
+      })}
     </AnimFrame>
-  );
-}
-function ChainNode({ first, p, verb }) {
-  return (
-    <>
-      {first ? null : <span className="wire" aria-hidden="true" />}
-      <div className="node"><Tile p={p} size={22} /><b>{p.name}</b><span>{verb}</span></div>
-    </>
   );
 }
 
@@ -177,19 +170,17 @@ export function TierRow({ row: [icon, b, s, state], t }) {
 export function Blocks({ labels, t }) {
   const family = PRODUCTS.filter((p) => p.mark && !['meridian', 'glamor', 'design-tokens'].includes(p.id));
   return (
-    <AnimFrame className="blocks" diagram="stack">
+    <AnimFrame className="blocks" diagram="stack" links="layers">
       <div className="b-row">
-        <span className="b-node b-top"><Icon name="package" size={18} />{labels[0]}
+        <span className="b-node b-top" data-link="0"><Icon name="package" size={18} />{labels[0]}
           <span className="b-marks">{family.map((p) => <Tile key={p.id} p={p} size={16} />)}</span>
         </span>
       </div>
-      <div className="b-wires" aria-hidden="true"><i /><i /></div>
       <div className="b-row two">
-        <span className="b-node"><Tile p={byId.meridian} size={20} />{labels[1]}</span>
-        <span className="b-node"><Tile p={byId.glamor} size={20} />{labels[2]}</span>
+        <span className="b-node" data-link="1"><Tile p={byId.meridian} size={20} />{labels[1]}</span>
+        <span className="b-node" data-link="1"><Tile p={byId.glamor} size={20} />{labels[2]}</span>
       </div>
-      <div className="b-wires" aria-hidden="true"><i /><i /></div>
-      <div className="b-row"><span className="b-node b-base"><Tile p={byId['design-tokens']} size={20} />{labels[3]}</span></div>
+      <div className="b-row"><span className="b-node b-base" data-link="2"><Tile p={byId['design-tokens']} size={20} />{labels[3]}</span></div>
     </AnimFrame>
   );
 }

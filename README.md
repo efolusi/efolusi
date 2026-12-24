@@ -69,8 +69,10 @@ SITE_URL=http://localhost:3000 pnpm test:browser
 ```
 
 Reads the labelled pictures in headless Chrome on the built site: every letter and end dot of a label shows, the
-words stay inside their chip and clear of the links, and on a phone the labels become the legend. It needs Google
-Chrome (or `CHROME_PATH`) and is not part of `pnpm test`.
+words stay inside their chip and clear of the links, and on a phone the labels become the legend. It also reads the
+dotted links of the diagrams at 1440, 900 and 390 px: each runs from an edge centre to another box, crosses no box,
+and every link of a frame moves with one loop, rests within 5 seconds and stands still under reduced motion. It needs
+Google Chrome (or `CHROME_PATH`) and is not part of `pnpm test`.
 
 ```bash
 pnpm run check:links
@@ -216,7 +218,10 @@ a label of a picture changes; never edit the generated file. A link between two 
 centre of one part to the centre of the other, along the ground axes with one bend at most, painted under every part
 (`a.link`); a label rises on a short upright leader from a free spot of its part's top (`a.label`, with `at` to keep
 its end dot off a glyph). `test/art-lines.test.js` and `test/art.test.js` hold every picture to these rules; look at
-each changed picture at 2x in both themes as well. The AI-answer-engine catalog is in
+each changed picture at 2x in both themes as well. The diagrams made of boxes (the products tree, the chains and the
+building blocks of the home page, the lanes of the about page) mark their boxes with `data-link` and name their
+`links` on `AnimFrame`; `components/Links.jsx` measures the boxes and draws one dotted path per link under them,
+worked out in `app/lib/links.js` (`test/links.test.js`), again on every resize. The AI-answer-engine catalog is in
 `app/llms.txt/route.js`; site metadata and JSON-LD in `app/[lang]/layout.js`, the records themselves in
 `app/lib/structured-data.js`: the company and the holder on every page, the WebSite on home, a BreadcrumbList on
 every inner page (`Crumbs` in `SiteParts.jsx`) and an FAQPage of the contact page's questions. Each sitemap URL
