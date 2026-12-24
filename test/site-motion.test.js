@@ -117,12 +117,17 @@ describe('nothing moves because the page scrolled, except the one moment in its 
 });
 
 describe('the loops (pulses on the pictures and diagrams)', () => {
-  const loops = ['.art .flow', '.art .float', '.wire', '.tree-trunk', '.tree-bar::before', '.lane + .lane::before', '.b-wires i'];
+  const loops = ['.art .flow', '.art .float', '.links path'];
 
   it('cycle in 3.2 s', () => {
     expect(site).toContain('animation:flow 3.2s linear infinite');
     expect(site).toContain('animation:bob 3.2s var(--ease-standard) infinite alternate');
-    expect(site).toContain('animation:wire 3.2s linear infinite');
+  });
+
+  it('move every link of a diagram with one loop: round dots, one dash, the pictures\' flow', () => {
+    expect(site).toContain('.links path{fill:none;stroke:var(--iso-flow);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0 8;animation:flow 3.2s linear infinite}');
+    // the old stripes, each with its own length and phase, are gone
+    expect(site).not.toMatch(/repeating-linear-gradient|tree-trunk|tree-bar|\.wire\b|b-wires|@keyframes (wire|trunk)/);
   });
 
   it.each(loops)('%s stops under reduced motion', (selector) => {

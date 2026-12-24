@@ -118,6 +118,12 @@ a.card,.lift{transition:transform var(--dur-base) var(--ease-enter),box-shadow v
 @keyframes flow{to{stroke-dashoffset:-48}}
 @keyframes bob{to{transform:translateY(-6px)}}
 [data-rest] .flow,[data-rest] .float{animation:none}
+/* the dotted links of the diagrams: one path per link from edge centre to edge centre, drawn under the boxes
+   (app/components/Links.jsx). Round dots, one every 8 units of the path's pathLength, all moving with one loop. */
+.links{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.links path{fill:none;stroke:var(--iso-flow);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:0 8;animation:flow 3.2s linear infinite}
+[data-rest] .links path{animation:none}
+[data-link]{position:relative}
 
 .t-hero{font-size:var(--text-6xl)}
 .legend{display:none}
@@ -157,14 +163,11 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .prow .name svg{width:16px;height:16px;color:var(--text-muted);transition:transform var(--dur-base) var(--ease-enter)}
 .prow .t-small{margin-top:2px}
 @media (hover:hover){a.prow:hover{background:var(--surface-sunken)}a.prow:hover .name svg{transform:translate(2px,-2px);color:var(--text-primary)}}
-.chain{display:flex;align-items:stretch;gap:0;border-radius:var(--radius-md);background:var(--surface-sunken);padding:16px;position:relative}
+.chain{display:flex;align-items:stretch;gap:32px;border-radius:var(--radius-md);background:var(--surface-sunken);padding:16px;position:relative}
 .node{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:12px;background:var(--surface-card);border:1px solid var(--border-default)}
 .node .mark{width:36px;height:36px;border-radius:10px}.node .mark svg{width:22px;height:22px}
 .node b{font:600 var(--text-md)/1.3 var(--font-sans)}
 .node span{font-size:var(--text-sm);line-height:1.4;color:var(--text-secondary)}
-.wire{width:32px;flex-shrink:0;position:relative;align-self:center;height:3px;background:repeating-linear-gradient(90deg,var(--iso-flow) 0 2px,transparent 2px 10px);background-size:48px 3px;animation:wire 3.2s linear infinite}
-@keyframes wire{to{background-position:48px 0}}
-[data-rest] .wire{animation:none}
 .chain-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 /* more products (home), product cards */
@@ -246,14 +249,8 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .tree{position:relative;padding:32px;border-radius:var(--radius-xl);background:var(--surface-card);border:1px solid var(--border-default);box-shadow:var(--shadow-md)}
 .tree-root{display:flex;align-items:center;gap:12px;justify-content:center;margin-inline:auto;width:max-content;padding:12px 20px;border-radius:999px;background:var(--surface-sunken);font:650 var(--text-xl)/1 var(--font-display)}
 .tree-root img{width:32px;height:32px}
-.tree-trunk{width:3px;height:32px;margin:0 auto;background:repeating-linear-gradient(180deg,var(--iso-flow) 0 2px,transparent 2px 10px);background-size:3px 48px;animation:trunk 3.2s linear infinite}
-@keyframes trunk{to{background-position:0 48px}}
-[data-rest] .tree-trunk,[data-rest] .tree-bar::before{animation:none}
-.tree-bar{position:relative;height:3px;margin-inline:10%;}
-.tree-bar::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--iso-flow) 0 2px,transparent 2px 10px);background-size:48px 3px;animation:wire 3.2s linear infinite}
-.tree-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:24px}
+.tree-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:56px}
 .tcol{display:flex;flex-direction:column;gap:8px;position:relative}
-.tcol::before{content:"";position:absolute;top:-24px;left:50%;width:3px;height:24px;background:repeating-linear-gradient(180deg,var(--iso-flow) 0 2px,transparent 2px 10px)}
 .tcol b{display:block;text-align:center;font:600 var(--text-md)/1.3 var(--font-sans);padding:10px 8px;border-radius:12px;background:var(--accent-subtle);color:var(--accent-subtle-fg)}
 .tchip{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;border:1px solid var(--border-default);font:600 var(--text-md)/1 var(--font-sans);transition:border-color var(--dur-fast),transform var(--dur-base) var(--ease-enter)}
 .tchip .mark{width:28px;height:28px;border-radius:8px}.tchip .mark svg{width:18px;height:18px}
@@ -269,11 +266,9 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .facts dt{color:var(--text-muted);font-weight:600;display:flex;align-items:center;gap:8px}
 .facts dt svg{width:16px;height:16px;color:var(--accent-edge)}
 .facts dd{color:var(--text-primary)}
-.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;align-items:stretch;padding:16px;border-radius:var(--radius-lg);background:var(--surface-sunken)}
+.lanes{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;align-items:stretch;padding:16px;border-radius:var(--radius-lg);background:var(--surface-sunken)}
 .lane{display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:var(--radius-md);background:var(--surface-card);border:1px solid var(--border-default);margin:0 12px;position:relative}
-.lane:first-child{margin-left:0}.lane:last-child{margin-right:0}
-.lane + .lane::before{content:"";position:absolute;left:-28px;top:44px;width:32px;height:3px;background:repeating-linear-gradient(90deg,var(--iso-flow) 0 2px,transparent 2px 10px);background-size:48px 3px;animation:wire 3.2s linear infinite}
-[data-rest] .lane + .lane::before{animation:none}
+.lane:first-of-type{margin-left:0}.lane:last-child{margin-right:0}
 .lane .row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 
 /* security: report steps, status table */
@@ -322,7 +317,7 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 
 
 @media (prefers-reduced-motion:reduce){
-  .art .flow,.art .float,.wire,.tree-trunk,.tree-bar::before,.lane + .lane::before{animation:none}
+  .art .flow,.art .float,.links path{animation:none}
   html.m-enter [data-enter] .enter{opacity:1;transform:none;filter:none}
   a.card,.lift,.tchip{transition:none}
 }
@@ -331,7 +326,7 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 @media (max-width:1080px){
   .pcard{grid-column:span 6}
   .principles{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .tree-cols{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tree-cols{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:48px}
 }
 /* phone */
 @media (max-width:760px){
@@ -357,19 +352,14 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
   .stage{padding:8px;border-radius:var(--radius-lg)}
   .page-hero{padding-block:48px 56px}
   .lines{grid-template-columns:minmax(0,1fr)}
-  .chain{flex-direction:column;gap:0}
-  .wire{width:3px;height:24px;align-self:center;background:repeating-linear-gradient(180deg,var(--iso-flow) 0 2px,transparent 2px 10px);background-size:3px 48px;animation-name:trunk}
+  .chain{flex-direction:column;gap:24px}
   .principles{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:40px}
   .statement{padding-block:96px}
   .statement{--t-h2:var(--text-3xl)}
   .tree{padding:16px}
-  .tree-bar{display:none}
-  .tree-cols{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:0}
-  .tcol::before{display:none}
-  .tcol{padding-top:0}
+  .tree-cols{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:40px;padding-left:40px}
   .lanes{grid-template-columns:minmax(0,1fr);gap:24px}
   .lane{margin:0!important}
-  .lane + .lane::before{left:50%;top:-24px;width:3px;height:24px;background:repeating-linear-gradient(180deg,var(--iso-flow) 0 2px,transparent 2px 10px);animation:none}
   .steps,.legal-list{grid-template-columns:minmax(0,1fr)}
   .person{flex-direction:column;align-items:flex-start}
   .close .mails a,p > a.link,.tier .link,.table td a,.mailbox a{min-height:44px;display:inline-flex;align-items:center}
@@ -406,7 +396,7 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .file-body{margin:0;padding:24px 20px;font:var(--text-md)/1.9 var(--font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
 .file-body b{color:var(--copper-400);font-weight:600}
 /* building blocks diagram */
-.blocks{position:relative;display:flex;flex-direction:column;gap:0;padding:24px;border-radius:var(--radius-xl);background:var(--surface-card);border:1px solid var(--border-default);box-shadow:var(--shadow-md)}
+.blocks{position:relative;display:flex;flex-direction:column;gap:28px;padding:24px;border-radius:var(--radius-xl);background:var(--surface-card);border:1px solid var(--border-default);box-shadow:var(--shadow-md)}
 .b-row{display:flex;justify-content:center;gap:16px}
 .b-row.two>.b-node{flex:1}
 .b-node{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:14px 16px;border-radius:var(--radius-md);background:var(--surface-sunken);border:1px solid var(--border-default);font:600 var(--text-md)/1.3 var(--font-sans);text-align:center}
@@ -416,10 +406,6 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .b-marks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}
 .b-marks .mark{width:28px;height:28px;border-radius:8px;background:var(--surface-card);color:var(--text-primary)}.b-marks .mark svg{width:16px;height:16px}
 .b-base{width:100%;background:var(--tone-cocoa-fill);color:var(--tone-cocoa-on-fill);border-color:transparent}
-.b-wires{display:flex;justify-content:space-around;height:28px}
-.b-wires i{width:3px;height:100%;background:repeating-linear-gradient(180deg,var(--iso-flow) 0 2px,transparent 2px 10px);background-size:3px 48px;animation:trunk 3.2s linear infinite}
-[data-rest] .b-wires i{animation:none}
-@media (prefers-reduced-motion:reduce){.b-wires i{animation:none}}
 .prow .name .badge{margin-left:auto}
 .prow{grid-template-columns:auto minmax(0,1fr)}
 @media (max-width:760px){.close .owl{max-width:120px}.owl-stage{justify-content:flex-start;order:-1}.trust-row .disc{width:40px;height:40px}}

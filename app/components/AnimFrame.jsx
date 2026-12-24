@@ -2,18 +2,21 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import Links from './Links.jsx';
+
 /* A picture or diagram whose pulses loop. The loops play for PLAY_MS, then come to rest on their finished frame
    (`data-rest`, read by app/site.css: the loops' animation is removed, so each part stands in its own place; a
    floating part eases there). They
    play again for PLAY_MS when the pointer comes onto the frame, when something inside it takes focus, or when the frame
    scrolls back into view. Under reduced motion the CSS shows the finished frame from the start. No button: motion that
-   starts by itself stops within 5 seconds (WCAG 2.2.2). */
+   starts by itself stops within 5 seconds (WCAG 2.2.2). A diagram names its `links` ("tree" or "layers"): its dotted
+   links are drawn under its boxes (app/components/Links.jsx) and move and rest with the frame. */
 export const PLAY_MS = 5000;
 /* A floating part eases to its place when the frame rests (better-motion: a state change eases out, a small move
    about 300 to 400 ms), from wherever its loop left it, instead of dropping there in one frame. */
 const SETTLE = { duration: 400, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
 
-export default function AnimFrame({ as: Tag = 'div', className, diagram, after = null, children }) {
+export default function AnimFrame({ as: Tag = 'div', className, diagram, links, after = null, children }) {
   const ref = useRef(null);
   const [resting, setResting] = useState(false);
 
@@ -47,6 +50,7 @@ export default function AnimFrame({ as: Tag = 'div', className, diagram, after =
 
   return (
     <Tag ref={ref} className={className} data-anim="" data-diagram={diagram} data-rest={resting ? '' : undefined}>
+      {links ? <Links kind={links} /> : null}
       {children}
       {after}
     </Tag>

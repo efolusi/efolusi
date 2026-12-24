@@ -56,14 +56,12 @@ export default async function ProductsPage({ params }) {
             <p className="t-lead enter">{d.lead}</p>
           </div>
           <div className="enter enter-art col-full mt-48">
-            <AnimFrame className="tree">
-              <div className="tree-root"><img src="/efolusi/logo-owl-64.png" width="32" height="32" alt="" />Efolusi</div>
-              <div className="tree-trunk" aria-hidden="true" />
-              <div className="tree-bar" aria-hidden="true" />
+            <AnimFrame className="tree" links="tree">
+              <div className="tree-root" data-link="root"><img src="/efolusi/logo-owl-64.png" width="32" height="32" alt="" />Efolusi</div>
               <div className="tree-cols">
                 {GROUPS.map((g) => (
                   <div className="tcol" key={g}>
-                    <b>{t.groups[g].name}</b>
+                    <b data-link="leaf">{t.groups[g].name}</b>
                     {PRODUCTS.filter((p) => p.group === g).map((p) => (
                       <a className="tchip" href={`#${p.id}`} key={p.id}><Tile p={p} size={18} />{p.name}</a>
                     ))}
