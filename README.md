@@ -281,8 +281,9 @@ Every change lands through a pull request into the protected `main` branch.
    `/id` and `/en/token` until each answers 200 with the tagged commit in
    `<meta name="release">`, for up to two minutes; `scripts/check-csp.mjs` reads every live
    page; `scripts/check-forms.mjs` checks that the contact page and its form routes agree.
-   When one of them fails, the job runs `wrangler rollback` to the version that served before
-   the deploy, then fails.
+   When one of them fails, or the run is cancelled once the deploy step has started, the job runs
+   `wrangler rollback` to the version that served before the deploy, then fails. Cancel once: a
+   second cancel stops the rollback too.
 4. Publish the GitHub release: title `vX.Y.Z` alone, body the `CHANGELOG.md` entry.
 
 A failed check after the deploy rolls back by itself. To roll back a release that passed its

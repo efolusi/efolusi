@@ -9,7 +9,7 @@ const en = {
     code: 'Error 404',
     titleA: 'This page',
     titleEm: 'wandered',
-    titleB: 'off.',
+    titleB: 'off',
     body: 'The link may be old, or the page has moved. Everything we build is still one click away.',
     home: 'Back to home',
     products: 'See all products'
@@ -22,7 +22,7 @@ const en = {
     },
     heroA: "You're",
     heroEm: 'subscribed',
-    heroB: '.',
+    heroB: '',
     lede: 'Thank you for confirming. We write a few times a year, and every mail has a link to leave.',
     home: 'Back to the home page'
   },
@@ -35,11 +35,11 @@ const en = {
         'Work with a software company in Indonesia that builds and runs its own products. Real ownership of the whole stack, from code to servers.'
     },
     heroA: 'Care about how software gets built?',
-    heroEm: "Let's talk.",
+    heroEm: "Let's talk",
     lede: "We like people who build things that help. No role is open right now, but you can still say hello. The best people we've worked with almost never matched a job post exactly.",
     whatTitleA: "What it's",
     whatTitleEm: 'actually like',
-    whatTitleB: '.',
+    whatTitleB: '',
     perks: [
       [
         'key',
@@ -52,7 +52,7 @@ const en = {
         "We're in Indonesia and work online. We care what you ship, not when you're online."
       ],
       [
-        'sparkles',
+        'git-pull-request',
         'Less process, more building',
         'Code review is real. Design review is real. "Good enough" actually has to be good, not a box you tick.'
       ],
@@ -82,13 +82,13 @@ const en = {
     },
     heroA: "Efolusi's own",
     heroEm: 'token',
-    heroB: '.',
+    heroB: '',
     lede: "EFO is Efolusi's own token, live on BNB Smart Chain. This page is its official home: the contract address, the on-chain facts, and every announcement we make about it.",
     tradable: 'Tradable on Uniswap v4',
     bep20: 'BEP-20',
     addrTitleA: 'One address.',
     addrTitleEm: "Don't get it wrong",
-    addrTitleB: '.',
+    addrTitleB: '',
     addrLede: "This is the only official $EFO contract address. Anything else that calls itself EFO isn't ours. Check it here first.",
     facts: [
       ['Contract address', '0xb61a09e93b4f14585e9afbac3adaea626f25fb07'],
@@ -103,7 +103,7 @@ const en = {
     viewBscscan: 'View on BscScan',
     poolTitleA: 'One pool,',
     poolTitleEm: 'linked from here',
-    poolTitleB: '.',
+    poolTitleB: '',
     poolLede: 'Prices and liquidity move all day, so we point you to real-time sources instead of a fake chart.',
     trade: {
       swapTitle: 'Swap on Uniswap',
@@ -115,7 +115,7 @@ const en = {
     },
     nomicsTitleA: 'Where the supply',
     nomicsTitleEm: 'lives',
-    nomicsTitleB: '.',
+    nomicsTitleB: '',
     nomicsLede: 'How the 100 billion EFO are allocated. Simple on purpose, and verifiable on-chain.',
     allocations: [
       ['Liquidity pool', 50, 'Paired with USDT in the Uniswap v4 pool'],
@@ -125,7 +125,7 @@ const en = {
     ],
     bbTitleA: 'Buyback and burn,',
     bbTitleEm: 'live',
-    bbTitleB: '.',
+    bbTitleB: '',
     bbLede: 'Revenue funds buybacks from the dev wallet, and bought-back EFO gets burned. These bars are read straight from the chain every time you load this page, not typed in by us.',
     bbBurned: 'Burned',
     bbBuyback: 'Buyback wallet',
@@ -141,7 +141,7 @@ const en = {
     ],
     utilTitleA: 'Utility, documented',
     utilTitleEm: 'when it ships',
-    utilTitleB: '.',
+    utilTitleB: '',
     utilLede: "We wire EFO into our products one piece at a time. Each bit of utility, tokenomics, and documentation shows up here once it's live. We'd rather show you something that works than talk about something that might.",
     flywheel: [
       ['Products charge ordinary money', 'Any product subscription is denominated in ordinary money. Nobody is ever required to pay in EFO.'],
@@ -150,7 +150,7 @@ const en = {
     ],
     faqTitleA: 'Straight',
     faqTitleEm: 'answers',
-    faqTitleB: '.',
+    faqTitleB: '',
     faq: [
       [
         'Is EFO tradable right now?',
@@ -180,11 +180,11 @@ const en = {
     },
     heroA: 'The owl, the wordmark,',
     heroEm: 'and the rules',
-    heroB: '.',
+    heroB: '',
     lede: "The owl and the wordmark are ours, and we're a little protective of them. Everything here is free to use for press, partners, or anyone writing about us, as long as you stick to the few rules below. The site's code is under the Efolusi Reference License, which does not cover the Efolusi name, the owl or our names.",
     owlTitleA: 'One owl,',
     owlTitleEm: 'treated well',
-    owlTitleB: '.',
+    owlTitleB: '',
     owlMark: 'Owl mark',
     owlMeta: 'PNG · transparent · 668×668',
     download: 'Download',
@@ -200,7 +200,7 @@ const en = {
     themes: { light: 'Light', dark: 'Dark' },
     rulesTitleA: 'The rules,',
     rulesTitleEm: 'briefly',
-    rulesTitleB: '.',
+    rulesTitleB: '',
     dos: [
       'Show the owl as it is, on a warm or white background',
       'Write "Efolusi" in Bricolage Grotesque, semibold and up',

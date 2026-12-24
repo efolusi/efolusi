@@ -86,7 +86,7 @@ const en = {
     trady: { short: 'Cuts long recordings into short captioned clips, on your own machine.', long: 'Give Trady a long recording and it finds the minutes worth sharing, cuts them and burns in captions on your own machine, without uploading anything. Clips from YouTube and TikTok, and sharing through Kongkow, are coming soon.', plat: 'macOS, Linux and Windows' },
     kongkow: { short: 'Draft, schedule and publish your social posts from one command.', long: 'Write a post once, schedule it, and publish it to Telegram, Mastodon, Bluesky and a folder. The schedule runs on your own machine. Facebook, Instagram, X, Threads, LinkedIn, job boards, your feed and your DMs are coming soon.', plat: 'macOS, Linux and Windows' },
     toolips: { short: 'PDFs, images, QR codes, checksums and web checks, on your own computer.', long: 'Merge, convert and compress PDFs and images, make QR codes, hash files and check TLS, HTTP, DNS and email records, without uploading a file. More everyday internet tools are coming soon.', plat: 'macOS, Linux and Windows' },
-    cuwan: { short: 'Grid trading bots that run on your own machine, with your own exchange keys.', long: 'Run grid trading bots on crypto exchanges from your own machine. Your exchange keys never leave it. The only trading product we make.', plat: 'macOS and Linux' },
+    cuwan: { short: 'Grid trading bots that run on your own machine, with your own exchange keys.', long: 'Run grid trading bots from your own machine on Binance spot and USD-M futures, live or on the testnet, and on the Hyperliquid testnet. Your exchange keys stay on your machine. Hyperliquid mainnet is coming soon. The only trading product we make.', plat: 'macOS and Linux' },
     serv: { short: 'Apps, databases and queues on a chain of nodes instead of one server.', long: 'Run apps, databases, key-value stores and queues on a chain of nodes instead of one always-on server. Every app stops at the same step limit on every node.', plat: 'Open source' },
     kidstream: { short: 'Videos for children from a list their parents approve, in a player of its own.', long: 'Parents pick the videos; children watch them in a player that stays inside that list.', plat: 'iPhone, iPad and Android' },
     meridian: { short: 'The web design system: React components and tokens on npm.', long: 'React components, tokens and icons for every Efolusi website, published on npm as @efolusi/meridian.', plat: 'Web, React' },
@@ -97,7 +97,7 @@ const en = {
   footer: {
     tagline: 'PT Efolusi Dunia Teknologi makes software that runs on your own machine, for you and your AI agent. Made in Indonesia.',
     cols: [
-      ['Products', [['Security and operations', 'products.html#security'], ['Content', 'products.html#content'], ['Experiments', 'products.html#experiments'], ['Building blocks', 'products.html#blocks']]],
+      ['Products', [['Security and operations', 'products.html#security'], ['Content', 'products.html#content'], ['Experiments', 'products.html#experiments'], ['App', 'products.html#app'], ['Building blocks', 'products.html#blocks']]],
       ['Company', [['About', 'about.html'], ['Careers', `${LIVE}/en/careers`], ['Press kit', 'about.html#press'], ['Brand', `${LIVE}/en/brand`], ['Contact', 'contact.html']]],
       ['Trust', [['Security', 'security.html'], ['Report a flaw', 'security.html#report'], ['Status', 'security.html#status'], ['Token', `${LIVE}/en/token`]]],
       ['Legal', [['Privacy notice', `${LIVE}/en/privacy`], ['Terms of service', `${LIVE}/en/terms`]]],
@@ -107,7 +107,7 @@ const en = {
   home: {
     title: 'Efolusi · Software that runs on your own machine',
     desc: 'Efolusi makes two lines of products, security and operations, and content, plus the design systems behind them. The command lines are open source and free.',
-    h1: 'Tools for servers, security and content, on your own machine.',
+    h1: 'Tools for servers, security and content, on your own machine',
     lead: 'Every tool we build makes heavy work light. Efolusi builds two product lines and the design systems behind them, and every command line is open source and free.',
     facts: [['package', '13 products'], ['code', 'Open-source command lines'], ['globe', 'Made in Indonesia']],
     cta: 'See all products', cta2: 'How we keep it safe',
@@ -261,7 +261,7 @@ const id = {
     trady: { short: 'Memotong rekaman panjang menjadi klip pendek bertakarir, di komputer sendiri.', long: 'Berikan rekaman panjang, lalu Trady menemukan menit yang layak dibagikan, memotongnya, dan menambahkan takarir di komputer Anda, tanpa mengunggah apa pun. Klip dari YouTube dan TikTok, serta berbagi lewat Kongkow, segera hadir.', plat: 'macOS, Linux, dan Windows' },
     kongkow: { short: 'Tulis, jadwalkan, dan terbitkan unggahan media sosial dari satu perintah.', long: 'Tulis unggahan sekali, jadwalkan, lalu terbitkan ke Telegram, Mastodon, Bluesky, dan folder. Jadwalnya berjalan di komputer Anda sendiri. Facebook, Instagram, X, Threads, LinkedIn, portal lowongan kerja, feed, dan DM Anda segera hadir.', plat: 'macOS, Linux, dan Windows' },
     toolips: { short: 'PDF, gambar, kode QR, checksum, dan pemeriksaan web, di komputer sendiri.', long: 'Gabungkan, ubah, dan kecilkan PDF dan gambar, buat kode QR, hitung hash file, serta periksa TLS, HTTP, DNS, dan data DNS untuk email, tanpa mengunggah file. Alat internet sehari-hari lainnya segera hadir.', plat: 'macOS, Linux, dan Windows' },
-    cuwan: { short: 'Bot grid trading yang berjalan di komputer Anda, dengan kunci bursa Anda sendiri.', long: 'Jalankan bot grid trading di bursa kripto dari komputer Anda sendiri. Kunci bursa tidak pernah keluar dari sana. Satu-satunya produk trading kami.', plat: 'macOS dan Linux' },
+    cuwan: { short: 'Bot grid trading yang berjalan di komputer Anda, dengan kunci bursa Anda sendiri.', long: 'Jalankan bot grid trading dari komputer Anda sendiri di Binance spot dan USD-M futures, di akun sungguhan atau testnet, serta di testnet Hyperliquid. Kunci bursa tidak pernah keluar dari komputer Anda. Mainnet Hyperliquid segera hadir. Satu-satunya produk trading kami.', plat: 'macOS dan Linux' },
     serv: { short: 'Aplikasi, database, dan antrean di rantai node, bukan di satu server.', long: 'Jalankan aplikasi, database, key-value store, dan antrean di rantai node, bukan di satu server yang menyala terus. Setiap aplikasi berhenti di batas langkah yang sama di setiap node.', plat: 'Open source' },
     kidstream: { short: 'Video untuk anak dari daftar yang disetujui orang tua, dengan pemutar sendiri.', long: 'Orang tua memilih videonya; anak menontonnya di pemutar yang tidak keluar dari daftar itu.', plat: 'iPhone, iPad, dan Android' },
     meridian: { short: 'Design system web: komponen React dan token di npm.', long: 'Komponen React, token, dan ikon untuk setiap situs Efolusi, terbit di npm sebagai @efolusi/meridian.', plat: 'Web, React' },
@@ -272,7 +272,7 @@ const id = {
   footer: {
     tagline: 'PT Efolusi Dunia Teknologi membuat software yang berjalan di komputer Anda sendiri, untuk Anda dan agen AI Anda. Dibuat di Indonesia.',
     cols: [
-      ['Produk', [['Keamanan dan operasi', 'products.html#security'], ['Konten', 'products.html#content'], ['Eksperimen', 'products.html#experiments'], ['Fondasi', 'products.html#blocks']]],
+      ['Produk', [['Keamanan dan operasi', 'products.html#security'], ['Konten', 'products.html#content'], ['Eksperimen', 'products.html#experiments'], ['Aplikasi', 'products.html#app'], ['Fondasi', 'products.html#blocks']]],
       ['Perusahaan', [['Tentang', 'about.html'], ['Karier', `${LIVE}/id/careers`], ['Kit pers', 'about.html#press'], ['Brand', `${LIVE}/id/brand`], ['Kontak', 'contact.html']]],
       ['Kepercayaan', [['Keamanan', 'security.html'], ['Laporkan celah', 'security.html#report'], ['Status', 'security.html#status'], ['Token', `${LIVE}/id/token`]]],
       ['Legal', [['Pemberitahuan privasi', `${LIVE}/id/privacy`], ['Ketentuan layanan', `${LIVE}/id/terms`]]],
@@ -282,7 +282,7 @@ const id = {
   home: {
     title: 'Efolusi · Software yang berjalan di komputer Anda sendiri',
     desc: 'Efolusi membuat dua lini produk, keamanan dan operasi serta konten, beserta design system di baliknya. Command line-nya open source dan gratis.',
-    h1: 'Alat untuk server, keamanan, dan konten, di komputer Anda sendiri.',
+    h1: 'Alat untuk server, keamanan, dan konten, di komputer Anda sendiri',
     lead: 'Setiap alat buatan kami membuat pekerjaan berat menjadi ringan. Efolusi membangun dua lini produk dan design system di baliknya, dan setiap command line open source dan gratis.',
     facts: [['package', '13 produk'], ['code', 'Command line open source'], ['globe', 'Dibuat di Indonesia']],
     cta: 'Lihat semua produk', cta2: 'Cara kami menjaga keamanan',

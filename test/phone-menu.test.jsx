@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -164,5 +166,33 @@ describe('the language links', () => {
     await mount('en');
     const current = [...host.querySelectorAll('[aria-current="page"]')].map((a) => a.getAttribute('href'));
     expect(current).toEqual(['/en/security', '/en/security']);
+  });
+});
+
+describe('the menu button and the skip link look', () => {
+  /* Seen in the sweep at 390 px: with the menu open the button still showed the menu icon, only aria-expanded changed.
+     It now shows a close icon while open. Seen in the v0.4.6 read: the hidden skip link's shadow showed as a smudge
+     above the wordmark in the light theme; the shadow now comes with focus only. */
+  const chrome = () => readFileSync(join(process.cwd(), 'app/chrome.css'), 'utf8');
+
+  it('holds both icons and swaps them by aria-expanded, keeping its name "Menu"', async () => {
+    await mount();
+    expect(button().querySelector('.mi-menu svg')).not.toBeNull();
+    expect(button().querySelector('.mi-x svg')).not.toBeNull();
+    await click(button());
+    expect(button().getAttribute('aria-expanded')).toBe('true');
+    expect(button().getAttribute('aria-label')).toBe(LOCALES.en.menu);
+    const css = chrome();
+    expect(css).toContain('.menu-btn .mi-x{position:absolute;opacity:0;');
+    expect(css).toContain('.menu-btn[aria-expanded="true"] .mi-menu{opacity:0;');
+    expect(css).toContain('.menu-btn[aria-expanded="true"] .mi-x{opacity:1;');
+    expect(css).toMatch(/@media \(prefers-reduced-motion:reduce\)\{\.menu-btn \.mi\{transition:opacity/);
+  });
+
+  it('gives the skip link its shadow only when it has focus', () => {
+    const css = chrome();
+    const rest = css.match(/\n\.skip\{[^}]*\}/)[0];
+    expect(rest).not.toContain('box-shadow');
+    expect(css).toContain('.skip:focus{top:12px;box-shadow:var(--shadow-md)}');
   });
 });

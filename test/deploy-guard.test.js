@@ -188,8 +188,11 @@ describe('deploy.yml: settings before the build, a check before traffic moves, a
       expect(at(check)).toBeGreaterThan(deployStep);
       expect(at(check)).toBeLessThan(rollback);
     }
-    // Also when the deploy step itself failed: it may have moved traffic before it failed.
-    expect(steps[rollback]).toContain("if: failure() && steps.before.outcome == 'success' && steps.deploy.outcome != 'skipped'");
+    // Also when the deploy step itself failed: it may have moved traffic before it failed. And when the run is cancelled
+    // once the deploy step has started: a release no check has passed goes back too. A deploy step that never ran
+    // (skipped, or no outcome at all) leaves the serving version alone.
+    expect(steps[rollback]).toContain("if: (failure() || cancelled()) && steps.before.outcome == 'success' && contains(fromJSON('[\"success\", \"failure\", \"cancelled\"]'), steps.deploy.outcome)");
+    expect(steps[rollback]).toContain('timeout-minutes: 5');
     expect(steps[rollback]).toContain('PREVIOUS_VERSION: ${{ steps.before.outputs.version }}');
     expect(steps[rollback]).toContain('wrangler rollback "$PREVIOUS_VERSION"');
   });

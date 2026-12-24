@@ -306,7 +306,7 @@ describe('where we are and how we work', () => {
 
   it.each([
     ['en', 'Online by default', "We&#x27;re in Indonesia and work online. We care what you ship, not when you&#x27;re online."],
-    ['id', 'Bekerja daring', 'Kami di Indonesia dan bekerja daring. Kami peduli apa yang Anda rilis, bukan jam berapa Anda online.']
+    ['id', 'Bekerja daring', 'Kami di Indonesia dan bekerja daring. Kami peduli apa yang Anda rilis, bukan jam berapa Anda daring.']
   ])('the careers page (%s) names the perk of working online', (lang, title, text) => {
     expect(html[`/${lang}/careers`]).toContain(`>${title}</`);
     expect(html[`/${lang}/careers`]).toContain(text);
@@ -476,7 +476,7 @@ describe('the product facts on the products page', () => {
 describe('the utility heading of the token page', () => {
   /* Seen 2026-12-23: the heading said utility is documented "before it ships" while its lead says it shows up "once
      it's live". The heading now agrees with the lead. */
-  it.each([['en', 'Utility, documented when it ships.'], ['id', 'Utilitas, didokumentasikan saat dirilis.']])('%s', (lang, heading) => {
+  it.each([['en', 'Utility, documented when it ships'], ['id', 'Utilitas, didokumentasikan saat dirilis']])('%s', (lang, heading) => {
     expect(html[`/${lang}/token`]).toContain(`id="utility-h">${heading}</h2>`);
     expect(html[`/${lang}/token`]).not.toMatch(/before it ships|sebelum dirilis/);
   });
@@ -540,5 +540,48 @@ describe('the coloured product logos', () => {
     expect(serv).toContain('badge badge-soon');
     expect(serv).not.toContain('download=');
     expect(page).not.toMatch(/all eight|kedelapannya/);
+  });
+});
+
+describe('the low items of the 2026-12-23 sweep', () => {
+  it('no heading on any page ends with a full stop, as on the five redesigned pages', () => {
+    const found = [];
+    for (const [url, markup] of Object.entries(html)) {
+      for (const [, , inner] of markup.matchAll(/<h([1-3])\b[^>]*>([\s\S]*?)<\/h\1>/g)) {
+        const words = text(inner).trim();
+        if (words.endsWith('.')) found.push(`${url}: ${words}`);
+      }
+    }
+    expect(found).toEqual([]);
+  });
+
+  it.each(['en', 'id'])('the careers card on review shows a review icon, not the generic sparkles (%s)', (lang) => {
+    const perk = getDictionary(lang).careers.perks[2];
+    expect(perk[0]).toBe('git-pull-request');
+    expect(JSON.stringify(getDictionary(lang).careers)).not.toContain('sparkles');
+    expect(html[`/${lang}/careers`]).toContain('M13 6h3a2 2 0 0 1 2 2v7');
+  });
+
+  it('the Indonesian pages call the owl one name, logo burung hantu, and say daring and langsung', () => {
+    const id = JSON.stringify(getDictionary('id'));
+    expect(id).not.toMatch(/\b[Oo]wl\b/);
+    expect(id).not.toMatch(/Dibaca live|Anda online/);
+    for (const page of ['/id/brand', '/id/careers', '/id/token']) expect(text(html[page]), page).not.toMatch(/\bowl\b/i);
+    expect(text(html['/id/brand'])).toContain('Logo burung hantu');
+  });
+
+  it.each([['en', 'App'], ['id', 'Aplikasi']])('the Products column of the footer lists all five groups, the app too (%s)', (lang, name) => {
+    const [, links] = LOCALES[lang].footer.cols[0];
+    expect(links.map(([, href]) => href)).toEqual(['security', 'content', 'experiments', 'app', 'blocks'].map((g) => `products.html#${g}`));
+    expect(links[3][0]).toBe(name);
+    expect(html[`/${lang}`]).toContain(`href="/${lang}/products#app"`);
+  });
+
+  it('Cuwan names the exchanges its README names: Binance spot and USD-M futures, the Hyperliquid testnet', () => {
+    expect(LOCALES.en.p.cuwan.long).toContain('Binance spot and USD-M futures, live or on the testnet, and on the Hyperliquid testnet');
+    expect(LOCALES.en.p.cuwan.long).toContain('Hyperliquid mainnet is coming soon.');
+    expect(LOCALES.id.p.cuwan.long).toContain('Binance spot dan USD-M futures');
+    expect(LOCALES.id.p.cuwan.long).toContain('Mainnet Hyperliquid segera hadir.');
+    expect(JSON.stringify(LOCALES)).not.toMatch(/on crypto exchanges|di bursa kripto/);
   });
 });
