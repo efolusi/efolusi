@@ -25,9 +25,9 @@ export default async function AboutPage({ params }) {
           <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="goal-h">{d.goalH}</h2><p className="t-lead">{d.goalLead}</p></div>
           <div className="sec-body">
             <p className="t-label label-row"><Icon name="trending-up" size={16} />{d.lanesTitle}</p>
-            <AnimFrame className="lanes">
-              {d.lanes.map(([icon, b, s, state]) => (
-                <div className="lane" key={b}>
+            <AnimFrame className="lanes" links="layers">
+              {d.lanes.map(([icon, b, s, state], i) => (
+                <div className="lane" data-link={i} key={b}>
                   <div className="row"><span className="disc"><Icon name={icon} size={22} /></span>{state === 'free' ? <Ready t={t} /> : <Soon t={t} />}</div>
                   <h3 className="t-h4">{b}</h3>
                   <p className="t-small">{s}</p>
