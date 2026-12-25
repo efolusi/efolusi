@@ -4,6 +4,7 @@ import CopyButton from '../components/CopyButton.jsx';
 import SitePage from '../components/SitePage.jsx';
 import WordHighlight from '../components/WordHighlight.jsx';
 import { ArtFrame, Blocks, Chain, Icon, ProductCard, ProductRow, SecurityTxt, Soon, TierRow, to } from '../components/SiteParts.jsx';
+import { BACKED_BY, backedBy } from '../lib/backed-by.js';
 import { siteCopy } from '../lib/site-copy.js';
 import { ldJson, websiteLd } from '../lib/structured-data.js';
 
@@ -34,6 +35,7 @@ export default async function HomePage({ params }) {
             </div>
             <div className="hero-fact enter">
               {h.facts.map(([icon, s]) => <span key={s}><Icon name={icon} size={16} />{s}</span>)}
+              {backedBy('hero') ? <span className="backed" lang="en">{BACKED_BY}</span> : null}
             </div>
           </div>
           <div className="hero-art enter enter-art" data-align="hero-art"><ArtFrame t={t} art="hero" labels={h.art} /></div>
