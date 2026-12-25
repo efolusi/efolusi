@@ -861,6 +861,17 @@ describe('a stacked split keeps the section spacing (seen 2026-12-26: the contac
     expect(phone).toContain('.split>*+[class*="col-"]{margin-top:calc(var(--head-gap) - 16px)}');
   });
 
+  it('rest.css sets no margin of its own on a split\'s card, so careers and token use the one rule', () => {
+    expect(readFileSync('app/rest.css', 'utf8')).not.toMatch(/\.split\s*>\s*\.card\s*\{[^}]*margin/);
+  });
+
+  it.each([['en', '/careers', 'roles'], ['id', '/careers', 'roles'], ['en', '/token', 'supply'], ['id', '/token', 'supply']])('%s%s #%s: its card is a col- block after the copy, so the stacked-split rule gives it the gap', (lang, path, id) => {
+    const page = html[`/${lang}${path}`];
+    const at = page.indexOf(`id="${id}"`);
+    const sec = page.slice(at, page.indexOf('</section>', at));
+    expect(sec).toMatch(/class="[^"]*split[^"]*"><div class="s-copy[^"]*">[\s\S]*?<\/div><div class="card[^"]*col-7-6">/);
+  });
+
   it.each(['en', 'id'])('the contact page (%s) puts the inbox list in the second column block of its split', (lang) => {
     const page = html[`/${lang}/contact`];
     const at = page.indexOf('id="write"');
