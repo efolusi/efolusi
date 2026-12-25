@@ -70,8 +70,8 @@ export const faqLd = (faq) => ({
   mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))
 });
 
-/** The JobPosting record of one opening, built only from its words and its `posting` facts (app/lib/careers.mjs). No
-    opening has those facts yet, so no page calls this today. No salary: the owner has given none. */
+/** The JobPosting record of one opening, from its words and the shared facts (POSTING, app/lib/careers.mjs). The
+    company is the Organization record by its @id. No salary: the owner has given none, so no baseSalary. */
 export const jobPostingLd = (lang, path, opening, posting) => ({
   '@context': 'https://schema.org',
   '@type': 'JobPosting',
@@ -79,8 +79,9 @@ export const jobPostingLd = (lang, path, opening, posting) => ({
   description: `<ul>${[...opening.does, ...opening.knows].map((x) => `<li>${x}</li>`).join('')}</ul>`,
   datePosted: posting.datePosted,
   employmentType: posting.employmentType,
-  hiringOrganization: { '@type': 'Organization', name: 'PT Efolusi Dunia Teknologi', sameAs: SITE, logo: `${SITE}/efolusi/logo-owl-480.webp` },
-  ...(posting.jobLocationType ? { jobLocationType: posting.jobLocationType } : {}),
-  ...(posting.applicantCountry ? { applicantLocationRequirements: { '@type': 'Country', name: posting.applicantCountry } } : {}),
+  hiringOrganization: { '@id': ORGANIZATION_ID },
+  jobLocationType: posting.jobLocationType,
+  applicantLocationRequirements: { '@type': 'Country', name: posting.applicantCountry },
+  directApply: false,
   url: `${SITE}/${lang}${path}`
 });

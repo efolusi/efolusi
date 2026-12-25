@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('../app/components/SitePage.jsx', () => ({ default: ({ children }) => <main id="main">{children}</main> }));
 
 const { getDictionary } = await import('../app/dictionaries/config.js');
-const { OPENINGS, applyHref } = await import('../app/lib/careers.mjs');
+const { EMIT_JOB_POSTING, OPENINGS, applyHref } = await import('../app/lib/careers.mjs');
 const List = (await import('../app/[lang]/careers/page.js')).default;
 const Opening = await import('../app/[lang]/careers/[slug]/page.js');
 const { default: sitemap } = await import('../app/sitemap.js');
@@ -44,6 +44,14 @@ describe('the careers list', () => {
     expect(hrefs).toEqual(ORDER.map((slug) => `/${lang}/careers/${slug}`));
     const titles = [...block.matchAll(/<h3 class="t-h4">([^<]+)<\/h3>/g)].map(([, t]) => t);
     expect(titles).toEqual(ORDER.map((slug) => getDictionary(lang).careers.openings[slug].title));
+  });
+
+  it.each([['en', 'Remote · Full time'], ['id', 'Jarak jauh · Penuh waktu']])('(%s) every opening says remote and full time, on the list and on its page', (lang, words) => {
+    const list = html[`/${lang}/careers`];
+    const at = list.indexOf('id="roles"');
+    const block = list.slice(at, list.indexOf('</section>', at));
+    expect(block.split(`</svg>${words}</span>`)).toHaveLength(ORDER.length + 1);
+    for (const slug of ORDER) expect(html[`/${lang}/careers/${slug}`]).toContain(`</svg>${words}</span>`);
   });
 
   it.each(['en', 'id'])('(%s) the hero button leads to the openings', (lang) => {
@@ -106,13 +114,34 @@ describe('one opening', () => {
   });
 });
 
-describe('no JobPosting yet', () => {
-  it('no opening carries posting facts', () => {
-    for (const o of OPENINGS) expect(o.posting, o.slug).toBeNull();
+describe('JobPosting behind one switch', () => {
+  it('the switch is off, and no careers page emits a JobPosting', () => {
+    expect(EMIT_JOB_POSTING).toBe(false);
+    for (const [url, page] of Object.entries(html)) expect(page, url).not.toContain('JobPosting');
   });
 
-  it('no careers page emits a JobPosting', () => {
-    for (const [url, page] of Object.entries(html)) expect(page, url).not.toContain('JobPosting');
+  it('switched on, each opening page emits one JobPosting with the owner\'s facts and no salary', async () => {
+    vi.resetModules();
+    vi.doMock('../app/lib/careers.mjs', async (orig) => ({ ...(await orig()), EMIT_JOB_POSTING: true }));
+    const On = (await import('../app/[lang]/careers/[slug]/page.js')).default;
+    const page = renderToStaticMarkup(await On(params({ lang: 'id', slug: 'go-engineer' })));
+    vi.doUnmock('../app/lib/careers.mjs');
+    const records = [...page.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map(([, j]) => JSON.parse(j));
+    const jobs = records.filter((r) => r['@type'] === 'JobPosting');
+    expect(jobs).toHaveLength(1);
+    const [job] = jobs;
+    const o = getDictionary('id').careers.openings['go-engineer'];
+    expect(job).toMatchObject({
+      title: o.title,
+      datePosted: '2026-12-25',
+      employmentType: 'FULL_TIME',
+      jobLocationType: 'TELECOMMUTE',
+      applicantLocationRequirements: { '@type': 'Country', name: 'Indonesia' },
+      hiringOrganization: { '@id': 'https://efolusi.com/#organization' },
+      url: 'https://efolusi.com/id/careers/go-engineer'
+    });
+    expect(job.description).toContain(`<li>${o.does[0]}</li>`);
+    expect(job).not.toHaveProperty('baseSalary');
   });
 
   it('middleware and the CSP check know each opening as a page, and no folder name leaks as one', async () => {

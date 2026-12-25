@@ -1,15 +1,19 @@
 /* The openings of the careers page, from the top of the stack to the bottom, each with the icon of its layer. The
    words of each one are in the dictionaries (careers.openings.<slug>).
-   `posting` holds the facts a JobPosting record needs that the page does not show: { datePosted, employmentType,
-   jobLocationType, applicantCountry }. It stays null until the owner names where the work is done and the kind of
-   employment; while it is null the opening page emits no JobPosting (test/careers.test.jsx). */
+   Every role is remote and full time (owner, 2026-12-25: "Jarak jauh saja", then "full time"), open to applicants in
+   Indonesia; the page shows both. POSTING holds the facts of the JobPosting record (structured-data.js), the same for
+   all six. EMIT_JOB_POSTING is the one switch: it stays false until the owner approves the design, and while it is
+   false no page emits a JobPosting (test/careers.test.jsx). */
+export const EMIT_JOB_POSTING = false;
+export const POSTING = { datePosted: '2026-12-25', employmentType: 'FULL_TIME', jobLocationType: 'TELECOMMUTE', applicantCountry: 'Indonesia' };
+
 export const OPENINGS = [
-  { slug: 'product-designer', icon: 'layers', posting: null },
-  { slug: 'front-end-engineer', icon: 'monitor', posting: null },
-  { slug: 'apple-platform-engineer', icon: 'smartphone', posting: null },
-  { slug: 'go-engineer', icon: 'terminal', posting: null },
-  { slug: 'cloud-engineer', icon: 'server', posting: null },
-  { slug: 'security-engineer', icon: 'shield', posting: null }
+  { slug: 'product-designer', icon: 'layers' },
+  { slug: 'front-end-engineer', icon: 'monitor' },
+  { slug: 'apple-platform-engineer', icon: 'smartphone' },
+  { slug: 'go-engineer', icon: 'terminal' },
+  { slug: 'cloud-engineer', icon: 'server' },
+  { slug: 'security-engineer', icon: 'shield' }
 ];
 
 export const openingPath = (slug) => `/careers/${slug}`;

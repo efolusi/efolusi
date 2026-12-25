@@ -32,7 +32,7 @@ const en = {
     meta: {
       title: 'Careers at Efolusi: six openings across the stack',
       description:
-        'Six open roles at a software company in Indonesia, from design systems to security. How we work, what each role does and how to apply.'
+        'Six remote, full-time roles at a software company in Indonesia, from design systems to security. How we work, what each role does and how to apply.'
     },
     heroA: 'Care about how software gets built?',
     heroEm: "Let's talk",
@@ -40,9 +40,9 @@ const en = {
     seeOpenings: 'See the openings',
     howTitle: 'How we work',
     howBody:
-      'We are a small founding team, and AI agents are part of how we do the work. Every product is built by one team that runs the whole stack. Each change is read by a second reader that did not write it before it lands, and a release goes out only through its gate: the tests and the checks must be green.',
+      'Our team founded Efolusi, and AI agents are part of how we do the work. Every product is built by one team that runs the whole stack. Each change is read by a second reader that did not write it before it lands, and a release goes out only through its gate: the tests and the checks must be green.',
     howItems: [
-      ['users', 'A small founding team that runs the whole stack'],
+      ['users', 'Our team runs the whole stack, from code to servers'],
       ['cpu', 'AI agents are part of how we do the work'],
       ['git-pull-request', 'Every change read by a second reader before it lands'],
       ['badge-check', 'Releases go out only through a gate of tests and checks'],
@@ -52,6 +52,8 @@ const en = {
     rolesTitle: 'Openings, from the top of the stack to the bottom',
     rolesBody: 'Each opening owns one layer, from what people see down to how we keep it safe.',
     readOpening: 'Read the opening',
+    remote: 'Remote',
+    fullTime: 'Full time',
     reachOut: 'Say hello',
     askTitle: 'What to tell us',
     askItems: [

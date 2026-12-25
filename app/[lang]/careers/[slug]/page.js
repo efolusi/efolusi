@@ -7,7 +7,7 @@ import SitePage from '../../../components/SitePage.jsx';
 import '../../../rest.css';
 import { ArtFrame, Crumbs, Icon, Ld } from '../../../components/SiteParts.jsx';
 import { siteCopy } from '../../../lib/site-copy.js';
-import { OPENINGS, applyHref, openingPath } from '../../../lib/careers.mjs';
+import { EMIT_JOB_POSTING, OPENINGS, POSTING, applyHref, openingPath } from '../../../lib/careers.mjs';
 import { jobPostingLd } from '../../../lib/structured-data.js';
 
 // Only the openings of app/lib/careers.mjs have a page; any other slug is a 404.
@@ -40,7 +40,7 @@ export default async function OpeningPage({ params }) {
   return (
     <SitePage lang={lang}>
       <Crumbs lang={lang} path={openingPath(slug)} name={o.title} parent={{ name: t.nav.careers, path: '/careers' }} />
-      {opening.posting && <Ld data={jobPostingLd(lang, openingPath(slug), o, opening.posting)} />}
+      {EMIT_JOB_POSTING && <Ld data={jobPostingLd(lang, openingPath(slug), o, POSTING)} />}
       <section className="page-hero op-hero" data-enter="">
         <div className="wrap">
           <div className="ph-copy">
@@ -48,6 +48,7 @@ export default async function OpeningPage({ params }) {
             <p className="op-meta enter">
               <span className="disc disc-s"><Icon name={opening.icon} size={18} /></span>
               <span className="t-small">{o.layer}</span>
+              <span className="badge badge-ver"><Icon name="globe" size={12} />{d.remote} · {d.fullTime}</span>
             </p>
             <h1 className="t-display enter">{o.title}</h1>
             <p className="t-lead enter">{o.line}</p>

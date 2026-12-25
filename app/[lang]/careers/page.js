@@ -67,7 +67,7 @@ export default async function CareersPage({ params }) {
                     <span className="op-step" aria-hidden="true">{i + 1}</span>
                     <span className="disc"><Icon name={icon} size={22} /></span>
                     <div className="op-text">
-                      <span className="t-small op-layer">{o.layer}</span>
+                      <span className="op-meta-row"><span className="t-small op-layer">{o.layer}</span><span className="badge badge-ver"><Icon name="globe" size={12} />{d.remote} · {d.fullTime}</span></span>
                       <h3 className="t-h4">{o.title}</h3>
                       <span className="t-small">{o.line}</span>
                     </div>

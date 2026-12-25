@@ -32,7 +32,7 @@ const id = {
     meta: {
       title: 'Karier di Efolusi: enam lowongan dari desain ke keamanan',
       description:
-        'Enam lowongan di perusahaan perangkat lunak dari Indonesia, dari sistem desain sampai keamanan. Cara kami bekerja, isi setiap lowongan, dan cara melamar.'
+        'Enam lowongan jarak jauh dan penuh waktu di perusahaan perangkat lunak dari Indonesia, dari sistem desain sampai keamanan. Cara kami bekerja dan cara melamar.'
     },
     heroA: 'Peduli pada cara perangkat lunak dibangun?',
     heroEm: 'Mari bicara',
@@ -40,9 +40,9 @@ const id = {
     seeOpenings: 'Lihat lowongan',
     howTitle: 'Cara kami bekerja',
     howBody:
-      'Kami tim pendiri yang kecil, dan agen AI menjadi bagian dari cara kami bekerja. Setiap produk dibangun oleh satu tim yang menjalankan semuanya, dari kode sampai server. Setiap perubahan dibaca oleh pembaca kedua yang tidak menulisnya sebelum masuk, dan rilis keluar hanya lewat gerbangnya: semua uji dan pemeriksaan wajib lulus.',
+      'Tim kami mendirikan Efolusi, dan agen AI menjadi bagian dari cara kami bekerja. Setiap produk dibangun oleh satu tim yang menjalankan semuanya, dari kode sampai server. Setiap perubahan dibaca oleh pembaca kedua yang tidak menulisnya sebelum masuk, dan rilis keluar hanya lewat gerbangnya: semua uji dan pemeriksaan wajib lulus.',
     howItems: [
-      ['users', 'Tim pendiri yang kecil, yang menjalankan semuanya dari kode sampai server'],
+      ['users', 'Tim kami menjalankan semuanya, dari kode sampai server'],
       ['cpu', 'Agen AI menjadi bagian dari cara kami bekerja'],
       ['git-pull-request', 'Setiap perubahan dibaca pembaca kedua sebelum masuk'],
       ['badge-check', 'Rilis keluar hanya lewat gerbang uji dan pemeriksaan'],
@@ -52,6 +52,8 @@ const id = {
     rolesTitle: 'Lowongan, dari lapisan teratas sampai terbawah',
     rolesBody: 'Setiap lowongan memegang satu lapisan, dari yang dilihat orang sampai cara kami menjaganya tetap aman.',
     readOpening: 'Baca lowongan',
+    remote: 'Jarak jauh',
+    fullTime: 'Penuh waktu',
     reachOut: 'Sapa kami',
     askTitle: 'Yang bisa Anda ceritakan',
     askItems: [
