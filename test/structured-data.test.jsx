@@ -256,7 +256,8 @@ describe('the sitemap dates', () => {
     const dates = pageDates(new URL('..', import.meta.url).pathname);
     // a commit's day is in its own time zone, up to a day ahead of UTC
     const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-    expect(Object.keys(dates)).toHaveLength(11);
+    // eleven pages and the six openings of the careers page
+    expect(Object.keys(dates)).toHaveLength(17);
     for (const [path, day] of Object.entries(dates)) expect(day <= tomorrow, `${path} ${day}`).toBe(true);
   });
 });

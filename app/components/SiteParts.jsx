@@ -75,8 +75,8 @@ export function Ld({ data }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(data) }} />;
 }
 /* The BreadcrumbList of an inner page: Efolusi, then the page under the name its crumb shows. */
-export function Crumbs({ lang, path, name }) {
-  return <Ld data={breadcrumbLd(lang, path, name)} />;
+export function Crumbs({ lang, path, name, parent }) {
+  return <Ld data={breadcrumbLd(lang, path, name, parent)} />;
 }
 
 export function Soon({ t }) {

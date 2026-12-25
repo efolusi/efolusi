@@ -1,5 +1,7 @@
 import { execFileSync } from 'node:child_process';
 
+import { OPENINGS, openingPath } from './careers.mjs';
+
 /* The files whose text makes up each page of the sitemap, without the language. A page's lastmod is the day of the
    newest commit that changed one of them, so it moves when the content does, never when the site is built. A file
    that feeds several pages (app/dictionaries/en.js holds the token, careers and brand copy) moves all of them. */
@@ -12,7 +14,8 @@ export const PAGE_SOURCES = {
   '/contact': ['app/[lang]/contact/page.js', 'app/dictionaries/site.mjs'],
   '/token': ['app/[lang]/token/page.js', ...REST],
   '/about': ['app/[lang]/about/page.js', 'app/dictionaries/site.mjs'],
-  '/careers': ['app/[lang]/careers/page.js', ...REST],
+  '/careers': ['app/[lang]/careers/page.js', 'app/lib/careers.mjs', ...REST],
+  ...Object.fromEntries(OPENINGS.map(({ slug }) => [openingPath(slug), ['app/[lang]/careers/[slug]/page.js', 'app/lib/careers.mjs', ...REST]])),
   '/brand': ['app/[lang]/brand/page.js', ...REST, 'brand/logos'],
   '/privacy': ['app/[lang]/privacy/page.js', ...LEGAL],
   '/terms': ['app/[lang]/terms/page.js', ...LEGAL],

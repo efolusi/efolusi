@@ -1,4 +1,5 @@
 import { LEGAL_DRAFTS } from './lib/legal-drafts.js';
+import { OPENINGS, openingPath } from './lib/careers.mjs';
 
 const base = 'https://efolusi.com';
 
@@ -14,6 +15,7 @@ const pages = [
   ['/token', 'weekly', 0.9],
   ['/about', 'monthly', 0.7],
   ['/careers', 'monthly', 0.7],
+  ...OPENINGS.map(({ slug }) => [openingPath(slug), 'monthly', 0.6]),
   ['/brand', 'yearly', 0.4],
   ['/privacy', 'yearly', 0.3],
   ['/terms', 'yearly', 0.3],

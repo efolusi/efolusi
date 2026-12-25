@@ -30,36 +30,28 @@ const en = {
 
   careers: {
     meta: {
-      title: 'Careers at Efolusi: how we work and how to say hello',
+      title: 'Careers at Efolusi: six openings across the stack',
       description:
-        'Work with a software company in Indonesia that builds and runs its own products. Real ownership of the whole stack, from code to servers.'
+        'Six open roles at a software company in Indonesia, from design systems to security. How we work, what each role does and how to apply.'
     },
     heroA: 'Care about how software gets built?',
     heroEm: "Let's talk",
-    lede: "We like people who build things that help. No role is open right now, but you can still say hello. The best people we've worked with almost never matched a job post exactly.",
-    whatTitleA: "What it's",
-    whatTitleEm: 'actually like',
-    whatTitleB: '',
-    perks: [
-      [
-        'key',
-        'Real ownership',
-        "Every product is built by one team that runs the whole stack. You'll ship things people use the same month."
-      ],
-      [
-        'globe',
-        'Online by default',
-        "We're in Indonesia and work online. We care what you ship, not when you're online."
-      ],
-      [
-        'git-pull-request',
-        'Less process, more building',
-        'Code review is real. Design review is real. "Good enough" actually has to be good, not a box you tick.'
-      ],
-      ['trending-up', 'A growing portfolio', 'New products mean new problems worth digging into, not ignoring without a fix.']
+    lede: 'We like people who build things that help. We are looking for six people, one for each layer of our stack. A good fit rarely matches a job post word for word, so tell us what you build.',
+    seeOpenings: 'See the openings',
+    howTitle: 'How we work',
+    howBody:
+      'We are a small founding team, and AI agents are part of how we do the work. Every product is built by one team that runs the whole stack. Each change is read by a second reader that did not write it before it lands, and a release goes out only through its gate: the tests and the checks must be green.',
+    howItems: [
+      ['users', 'A small founding team that runs the whole stack'],
+      ['cpu', 'AI agents are part of how we do the work'],
+      ['git-pull-request', 'Every change read by a second reader before it lands'],
+      ['badge-check', 'Releases go out only through a gate of tests and checks'],
+      ['file-text', 'Work in writing: plans, pull requests and notes, in English'],
+      ['globe', "We're in Indonesia and work online."]
     ],
-    rolesTitle: 'No open roles right now',
-    rolesBody: 'If you like how we work, write and say hello anyway.',
+    rolesTitle: 'Openings, from the top of the stack to the bottom',
+    rolesBody: 'Each opening owns one layer, from what people see down to how we keep it safe.',
+    readOpening: 'Read the opening',
     reachOut: 'Say hello',
     askTitle: 'What to tell us',
     askItems: [
@@ -67,6 +59,126 @@ const en = {
       ['rocket', 'What you want to build next'],
       ['github', 'Where we can see it: a portfolio or a repo, not a long CV']
     ],
+    doTitle: 'What you do here',
+    knowTitle: 'What you must know',
+    applyTitle: 'Where to apply',
+    applyBody: 'Email us with the role in the subject line. Tell us what you have built and where we can see it: a portfolio or a repo, not a long CV.',
+    applyCta: 'Apply by email',
+    applySubject: 'Application',
+    allOpenings: 'All openings',
+    openings: {
+      'product-designer': {
+        title: 'Product designer, design systems',
+        layer: 'Product and design',
+        line: 'Keep one set of design tokens for web and native, and design the components and pages built from it.',
+        does: [
+          'Keep Design Tokens as the one source of colour, type, space and motion for web and native.',
+          'Design components in Meridian (web) and Glamor (Mac, iPhone, iPad) from those tokens, every state, light and dark.',
+          'Design the product pages and app screens of Komando, Cops, Zoyya and the other products.',
+          'Check contrast and accessibility before a component ships.'
+        ],
+        knows: [
+          'Token-based design: one token set that feeds two platforms.',
+          'Web components in HTML and CSS, well enough to read Meridian.',
+          "Apple's Human Interface Guidelines for macOS 15 and iOS 18.",
+          'WCAG 2.2 AA contrast and keyboard rules.',
+          'Writing interface copy in English. Indonesian is a plus: every product ships in both.'
+        ]
+      },
+      'front-end-engineer': {
+        title: 'Front-end engineer, web',
+        layer: 'Web front end',
+        line: 'Build efolusi.com, the product sites and the web apps of Efolusi SSO and Efolusi Pay.',
+        does: [
+          'Build efolusi.com, the product sites and the web apps of Efolusi SSO and Efolusi Pay.',
+          'Run them on Cloudflare Workers through OpenNext.',
+          'Keep pages fast, accessible and in two languages.',
+          'Write the tests that run in CI before a deploy.'
+        ],
+        knows: [
+          'React 18.3 and Next.js 15.5 with the App Router.',
+          'Cloudflare Workers, Wrangler 4 and the OpenNext adapter for Cloudflare.',
+          'TypeScript 5 and modern JavaScript.',
+          'Vitest for unit and browser tests.',
+          'Node 26 and pnpm 11.',
+          'Meridian components and tokens instead of one-off CSS.'
+        ]
+      },
+      'apple-platform-engineer': {
+        title: 'Apple platform engineer (Swift, SwiftUI)',
+        layer: 'Native apps',
+        line: 'Build the Mac, iPhone and iPad apps, and Glamor, the native design system they share.',
+        does: [
+          'Build the Mac, iPhone and iPad apps of Komando and the other products.',
+          'Build and keep Glamor, the native design system those apps share.',
+          'Make each app work in English and Indonesian, with VoiceOver and Dynamic Type.',
+          'Ship signed and notarized builds.'
+        ],
+        knows: [
+          'Swift 6 and SwiftUI, with Swift Package Manager.',
+          'macOS 15 and iOS 18 as the lowest versions.',
+          'String catalogs for English and Indonesian.',
+          'Snapshot tests of views.',
+          'Apple code signing and notarization.'
+        ]
+      },
+      'go-engineer': {
+        title: 'Go engineer, command lines',
+        layer: 'Command lines and back ends',
+        line: 'Build Komando, Cops and Zoyya: open command-line tools written in Go.',
+        does: [
+          'Build Komando, Cops and Zoyya: open command-line tools written in Go.',
+          'Write the tests first, including end-to-end runs against real services.',
+          'Keep releases signed, notarized for macOS and with build provenance.',
+          'Read and answer issues and pull requests from people outside the company.'
+        ],
+        knows: [
+          'Go 1.27.',
+          'Testing in Go: table tests, timeouts and mutation testing.',
+          'Command-line design: flags, exit codes and error messages people can act on.',
+          'Cloud SDKs, SSH and the protocols the tools speak.',
+          'GitHub Actions, release signing and build attestations.'
+        ]
+      },
+      'cloud-engineer': {
+        title: 'Cloud and infrastructure engineer',
+        layer: 'Cloud and infrastructure',
+        line: 'Run the services behind Efolusi SSO and Efolusi Pay, and keep deploys and rollbacks safe.',
+        does: [
+          'Run the services behind Efolusi SSO and Efolusi Pay on our own servers, with PostgreSQL 17.',
+          'Keep deploys, database migrations and rollbacks safe and repeatable.',
+          'Look after Cloudflare: Workers, custom domains, Turnstile, rate limits and security headers.',
+          'Keep CI green on self-hosted runners.'
+        ],
+        knows: [
+          'PostgreSQL 17: migrations, roles and backups.',
+          'Node 26 services in TypeScript: Hono 4 and Fastify 5, with Drizzle ORM.',
+          'Linux on a VPS, cron, and Docker Compose for local stacks.',
+          'Cloudflare Workers and Wrangler configuration.',
+          'GitHub Actions with self-hosted runners.',
+          'Sign-in with Better Auth and OAuth.'
+        ]
+      },
+      'security-engineer': {
+        title: 'Security engineer (detection and scanning)',
+        layer: 'Security',
+        line: 'Build Cops and Zoyya, write detection rules, and review every product before a release.',
+        does: [
+          'Build Cops, a security scanner, and Zoyya, which watches a Linux host with an eBPF sensor.',
+          'Write detection rules and test them against real cases.',
+          'Review the security of every Efolusi product before a release.',
+          'Handle reports from outside researchers in private.'
+        ],
+        knows: [
+          'Go 1.27.',
+          'eBPF on Linux, and C for the kernel side.',
+          'Static analysis and rule formats for scanners.',
+          'Supply-chain security: pinned dependencies, signed releases and build provenance.',
+          'Web security on Cloudflare: CSP, HSTS and Turnstile.',
+          'Responsible disclosure: findings stay private until they are fixed.'
+        ]
+      }
+    },
     closerA: 'Made something',
     closerEm: 'worth showing',
     closerB: '?',

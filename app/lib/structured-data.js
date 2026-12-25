@@ -53,13 +53,14 @@ export const websiteLd = {
 export const ldJson = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
 
 /** The BreadcrumbList of an inner page, as its crumb shows it: the home page of its language, then the page. */
-export const breadcrumbLd = (lang, path, name) => ({
+export const breadcrumbLd = (lang, path, name, parent) => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Efolusi', item: `${SITE}/${lang}` },
-    { '@type': 'ListItem', position: 2, name, item: `${SITE}/${lang}${path}` }
-  ]
+    { name: 'Efolusi', item: `${SITE}/${lang}` },
+    ...(parent ? [{ name: parent.name, item: `${SITE}/${lang}${parent.path}` }] : []),
+    { name, item: `${SITE}/${lang}${path}` }
+  ].map((step, i) => ({ '@type': 'ListItem', position: i + 1, ...step }))
 });
 
 /** The FAQPage record of the questions and answers a page shows, word for word. */
@@ -67,4 +68,19 @@ export const faqLd = (faq) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
   mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))
+});
+
+/** The JobPosting record of one opening, built only from its words and its `posting` facts (app/lib/careers.mjs). No
+    opening has those facts yet, so no page calls this today. No salary: the owner has given none. */
+export const jobPostingLd = (lang, path, opening, posting) => ({
+  '@context': 'https://schema.org',
+  '@type': 'JobPosting',
+  title: opening.title,
+  description: `<ul>${[...opening.does, ...opening.knows].map((x) => `<li>${x}</li>`).join('')}</ul>`,
+  datePosted: posting.datePosted,
+  employmentType: posting.employmentType,
+  hiringOrganization: { '@type': 'Organization', name: 'PT Efolusi Dunia Teknologi', sameAs: SITE, logo: `${SITE}/efolusi/logo-owl-480.webp` },
+  ...(posting.jobLocationType ? { jobLocationType: posting.jobLocationType } : {}),
+  ...(posting.applicantCountry ? { applicantLocationRequirements: { '@type': 'Country', name: posting.applicantCountry } } : {}),
+  url: `${SITE}/${lang}${path}`
 });

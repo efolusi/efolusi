@@ -30,36 +30,28 @@ const id = {
 
   careers: {
     meta: {
-      title: 'Karier di Efolusi: cara kami bekerja dan cara menyapa',
+      title: 'Karier di Efolusi: enam lowongan dari desain ke keamanan',
       description:
-        'Bekerja bersama perusahaan perangkat lunak dari Indonesia yang membangun dan menjalankan produknya sendiri, dengan kepemilikan nyata dari kode sampai server.'
+        'Enam lowongan di perusahaan perangkat lunak dari Indonesia, dari sistem desain sampai keamanan. Cara kami bekerja, isi setiap lowongan, dan cara melamar.'
     },
     heroA: 'Peduli pada cara perangkat lunak dibangun?',
     heroEm: 'Mari bicara',
-    lede: 'Kami suka orang yang membangun hal berguna. Saat ini tidak ada posisi terbuka, tetapi Anda tetap bisa menyapa. Orang-orang terbaik yang pernah bekerja dengan kami hampir tidak pernah pas persis dengan sebuah lowongan.',
-    whatTitleA: 'Rasanya',
-    whatTitleEm: 'kerja di sini',
-    whatTitleB: '',
-    perks: [
-      [
-        'key',
-        'Kepemilikan nyata',
-        'Setiap produk dibangun oleh satu tim yang menjalankan semuanya, dari kode sampai server. Anda akan merilis hal yang dipakai orang di bulan yang sama.'
-      ],
-      [
-        'globe',
-        'Bekerja daring',
-        'Kami di Indonesia dan bekerja daring. Kami peduli apa yang Anda rilis, bukan jam berapa Anda daring.'
-      ],
-      [
-        'git-pull-request',
-        'Sedikit proses, lebih banyak membangun',
-        'Code review sungguhan. Design review sungguhan. "Cukup baik" memang harus baik, bukan sekadar centang.'
-      ],
-      ['trending-up', 'Portofolio yang tumbuh', 'Produk baru berarti masalah baru yang perlu digali, bukan diabaikan tanpa solusi.']
+    lede: 'Kami suka orang yang membangun hal berguna. Kami mencari enam orang, satu untuk setiap lapisan teknologi kami. Orang yang cocok jarang pas persis dengan teks lowongan, jadi ceritakan apa yang Anda bangun.',
+    seeOpenings: 'Lihat lowongan',
+    howTitle: 'Cara kami bekerja',
+    howBody:
+      'Kami tim pendiri yang kecil, dan agen AI menjadi bagian dari cara kami bekerja. Setiap produk dibangun oleh satu tim yang menjalankan semuanya, dari kode sampai server. Setiap perubahan dibaca oleh pembaca kedua yang tidak menulisnya sebelum masuk, dan rilis keluar hanya lewat gerbangnya: semua uji dan pemeriksaan wajib lulus.',
+    howItems: [
+      ['users', 'Tim pendiri yang kecil, yang menjalankan semuanya dari kode sampai server'],
+      ['cpu', 'Agen AI menjadi bagian dari cara kami bekerja'],
+      ['git-pull-request', 'Setiap perubahan dibaca pembaca kedua sebelum masuk'],
+      ['badge-check', 'Rilis keluar hanya lewat gerbang uji dan pemeriksaan'],
+      ['file-text', 'Bekerja secara tertulis: rencana, pull request, dan catatan, dalam bahasa Inggris'],
+      ['globe', 'Kami di Indonesia dan bekerja daring.']
     ],
-    rolesTitle: 'Saat ini tidak ada posisi terbuka',
-    rolesBody: 'Kalau Anda suka cara kami bekerja, Anda tetap bisa menulis dan menyapa kami.',
+    rolesTitle: 'Lowongan, dari lapisan teratas sampai terbawah',
+    rolesBody: 'Setiap lowongan memegang satu lapisan, dari yang dilihat orang sampai cara kami menjaganya tetap aman.',
+    readOpening: 'Baca lowongan',
     reachOut: 'Sapa kami',
     askTitle: 'Yang bisa Anda ceritakan',
     askItems: [
@@ -67,6 +59,126 @@ const id = {
       ['rocket', 'Apa yang ingin Anda bangun berikutnya'],
       ['github', 'Tempat kami bisa melihatnya: portofolio atau repo, bukan CV panjang']
     ],
+    doTitle: 'Yang Anda kerjakan di sini',
+    knowTitle: 'Yang wajib Anda kuasai',
+    applyTitle: 'Cara melamar',
+    applyBody: 'Kirim email kepada kami dengan nama lowongan di baris subjek. Ceritakan apa yang sudah Anda bangun dan tempat kami bisa melihatnya: portofolio atau repo, bukan CV panjang.',
+    applyCta: 'Lamar lewat email',
+    applySubject: 'Lamaran',
+    allOpenings: 'Semua lowongan',
+    openings: {
+      'product-designer': {
+        title: 'Desainer produk, sistem desain',
+        layer: 'Produk dan desain',
+        line: 'Menjaga satu set token desain untuk web dan native, lalu mendesain komponen dan halaman dari token itu.',
+        does: [
+          'Menjaga Design Tokens sebagai satu sumber warna, tipografi, jarak, dan gerak untuk web dan native.',
+          'Mendesain komponen di Meridian (web) dan Glamor (Mac, iPhone, iPad) dari token itu, di setiap keadaan, terang dan gelap.',
+          'Mendesain halaman produk dan layar aplikasi Komando, Cops, Zoyya, dan produk lain.',
+          'Memeriksa kontras dan aksesibilitas sebelum komponen dirilis.'
+        ],
+        knows: [
+          'Desain berbasis token: satu set token untuk dua platform.',
+          'Komponen web dalam HTML dan CSS, cukup untuk membaca Meridian.',
+          'Human Interface Guidelines Apple untuk macOS 15 dan iOS 18.',
+          'Aturan kontras dan keyboard WCAG 2.2 AA.',
+          'Menulis teks antarmuka dalam bahasa Inggris. Bahasa Indonesia menjadi nilai tambah: setiap produk tersedia dalam dua bahasa.'
+        ]
+      },
+      'front-end-engineer': {
+        title: 'Engineer front-end, web',
+        layer: 'Front-end web',
+        line: 'Membangun efolusi.com, situs produk, dan aplikasi web Efolusi SSO serta Efolusi Pay.',
+        does: [
+          'Membangun efolusi.com, situs produk, dan aplikasi web Efolusi SSO serta Efolusi Pay.',
+          'Menjalankannya di Cloudflare Workers lewat OpenNext.',
+          'Menjaga halaman tetap cepat, aksesibel, dan dalam dua bahasa.',
+          'Menulis uji yang berjalan di CI sebelum deploy.'
+        ],
+        knows: [
+          'React 18.3 dan Next.js 15.5 dengan App Router.',
+          'Cloudflare Workers, Wrangler 4, dan adaptor OpenNext untuk Cloudflare.',
+          'TypeScript 5 dan JavaScript modern.',
+          'Vitest untuk uji unit dan uji di browser.',
+          'Node 26 dan pnpm 11.',
+          'Komponen dan token Meridian, bukan CSS sekali pakai.'
+        ]
+      },
+      'apple-platform-engineer': {
+        title: 'Engineer platform Apple (Swift, SwiftUI)',
+        layer: 'Aplikasi native',
+        line: 'Membangun aplikasi Mac, iPhone, dan iPad, serta Glamor, sistem desain native yang dipakai bersama.',
+        does: [
+          'Membangun aplikasi Mac, iPhone, dan iPad untuk Komando dan produk lain.',
+          'Membangun dan menjaga Glamor, sistem desain native yang dipakai bersama aplikasi itu.',
+          'Membuat setiap aplikasi berjalan dalam bahasa Inggris dan Indonesia, dengan VoiceOver dan Dynamic Type.',
+          'Merilis build yang ditandatangani dan dinotarisasi.'
+        ],
+        knows: [
+          'Swift 6 dan SwiftUI, dengan Swift Package Manager.',
+          'macOS 15 dan iOS 18 sebagai versi terendah.',
+          'String catalog untuk bahasa Inggris dan Indonesia.',
+          'Uji snapshot untuk tampilan.',
+          'Penandatanganan kode dan notarisasi Apple.'
+        ]
+      },
+      'go-engineer': {
+        title: 'Engineer Go, aplikasi baris perintah',
+        layer: 'Baris perintah dan back-end',
+        line: 'Membangun Komando, Cops, dan Zoyya: aplikasi baris perintah terbuka yang ditulis dalam Go.',
+        does: [
+          'Membangun Komando, Cops, dan Zoyya: aplikasi baris perintah terbuka yang ditulis dalam Go.',
+          'Menulis uji lebih dulu, termasuk uji ujung ke ujung terhadap layanan sungguhan.',
+          'Menjaga rilis tetap ditandatangani, dinotarisasi untuk macOS, dan punya bukti asal build.',
+          'Membaca dan menjawab issue dan pull request dari orang di luar perusahaan.'
+        ],
+        knows: [
+          'Go 1.27.',
+          'Pengujian di Go: uji tabel, batas waktu, dan uji mutasi.',
+          'Desain baris perintah: flag, kode keluar, dan pesan error yang bisa ditindaklanjuti.',
+          'SDK cloud, SSH, dan protokol yang dipakai aplikasi.',
+          'GitHub Actions, penandatanganan rilis, dan atestasi build.'
+        ]
+      },
+      'cloud-engineer': {
+        title: 'Engineer cloud dan infrastruktur',
+        layer: 'Cloud dan infrastruktur',
+        line: 'Menjalankan layanan di balik Efolusi SSO dan Efolusi Pay, serta menjaga deploy dan rollback tetap aman.',
+        does: [
+          'Menjalankan layanan di balik Efolusi SSO dan Efolusi Pay di server kami sendiri, dengan PostgreSQL 17.',
+          'Menjaga deploy, migrasi database, dan rollback tetap aman dan bisa diulang.',
+          'Mengurus Cloudflare: Workers, domain kustom, Turnstile, batas laju, dan header keamanan.',
+          'Menjaga CI tetap lulus di runner self-hosted.'
+        ],
+        knows: [
+          'PostgreSQL 17: migrasi, peran, dan backup.',
+          'Layanan Node 26 dalam TypeScript: Hono 4 dan Fastify 5, dengan Drizzle ORM.',
+          'Linux di VPS, cron, dan Docker Compose untuk lingkungan lokal.',
+          'Cloudflare Workers dan konfigurasi Wrangler.',
+          'GitHub Actions dengan runner self-hosted.',
+          'Masuk akun dengan Better Auth dan OAuth.'
+        ]
+      },
+      'security-engineer': {
+        title: 'Engineer keamanan (deteksi dan pemindaian)',
+        layer: 'Keamanan',
+        line: 'Membangun Cops dan Zoyya, menulis aturan deteksi, dan meninjau setiap produk sebelum rilis.',
+        does: [
+          'Membangun Cops, pemindai keamanan, dan Zoyya, yang mengawasi host Linux dengan sensor eBPF.',
+          'Menulis aturan deteksi dan mengujinya dengan kasus nyata.',
+          'Meninjau keamanan setiap produk Efolusi sebelum rilis.',
+          'Menangani laporan dari peneliti luar secara tertutup.'
+        ],
+        knows: [
+          'Go 1.27.',
+          'eBPF di Linux, dan C untuk sisi kernel.',
+          'Analisis statis dan format aturan untuk pemindai.',
+          'Keamanan rantai pasok: dependensi yang dipatok, rilis yang ditandatangani, dan bukti asal build.',
+          'Keamanan web di Cloudflare: CSP, HSTS, dan Turnstile.',
+          'Pengungkapan bertanggung jawab: temuan tetap tertutup sampai diperbaiki.'
+        ]
+      }
+    },
     closerA: 'Punya karya yang',
     closerEm: 'layak ditunjukkan',
     closerB: '?',
