@@ -179,7 +179,8 @@ function checkForm(file, name, form, plain) {
 const FAVICONS = ['apple-touch-icon.png', 'favicon.ico', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'icon.svg'];
 const SAFE = 0.4;
 
-// Reads an 8-bit RGBA PNG: { size, px(x, y) -> [r, g, b, a] }.
+// Reads an 8-bit RGBA PNG: { size, data: 4 bytes (r, g, b, a) per pixel, row by row }. These loops and those of
+// checkIcon run for every byte and pixel of the favicons: allocate nothing inside them.
 function readPng(buf) {
   if (buf.readUInt32BE(0) !== 0x89504e47) throw new Error('not a PNG');
   let pos = 8, w = 0, h = 0, idat = [];
@@ -197,31 +198,37 @@ function readPng(buf) {
     const f = raw[y * (stride + 1)], line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
     for (let i = 0; i < stride; i++) {
       const a = i >= 4 ? out[y * stride + i - 4] : 0, b = y ? out[(y - 1) * stride + i] : 0, c = i >= 4 && y ? out[(y - 1) * stride + i - 4] : 0;
-      const p = a + b - c, pr = Math.abs(p - a) <= Math.abs(p - b) && Math.abs(p - a) <= Math.abs(p - c) ? a : Math.abs(p - b) <= Math.abs(p - c) ? b : c;
-      out[y * stride + i] = (line[i] + [0, a, b, (a + b) >> 1, pr][f]) & 255;
+      let add = f === 1 ? a : f === 2 ? b : f === 3 ? (a + b) >> 1 : 0;
+      if (f === 4) {
+        const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - c - c);
+        add = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+      }
+      out[y * stride + i] = (line[i] + add) & 255;
     }
   }
-  return { size: w, px: (x, y) => [...out.subarray((y * w + x) * 4, (y * w + x) * 4 + 4)] };
+  return { size: w, data: out };
 }
-const near = (p, h) => Math.hypot(p[0] - parseInt(h.slice(1, 3), 16), p[1] - parseInt(h.slice(3, 5), 16), p[2] - parseInt(h.slice(5, 7), 16));
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const hex = ([r, g, b]) => '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
 
 // One raster icon: its side, its corners (clear or the box), the box at the middle of its top edge, the mark present
 // (pixels nearer its colour than the box's),
 // and for the maskable icon nothing but the box outside the safe circle.
 function checkIcon(img, want, box, ink, kind) {
-  const errs = [], { size, px } = img, n = size;
+  const errs = [], { size, data } = img, n = size;
   if (size !== want) return [`is ${size} px, must be ${want}`];
+  const px = (x, y) => data.subarray((y * n + x) * 4, (y * n + x) * 4 + 4);
   const corner = px(0, 0), top = px(n >> 1, 1);
   if (kind === 'clear' && corner[3] !== 0) errs.push('corner must be clear (the box has round corners)');
   if (kind !== 'clear' && (corner[3] !== 255 || hex(corner) !== box)) errs.push(`corner must be the box ${box}, opaque, found ${hex(corner)} alpha ${corner[3]}`);
   if (top[3] !== 255 || hex(top) !== box) errs.push(`top edge must be the box ${box}, found ${hex(top)}`);
   let inks = 0, clear = 0, outside = 0;
+  const [ir, ig, ib] = rgb(ink), [br, bg, bb] = rgb(box);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const p = px(x, y);
-    if (p[3] > 128 && near(p, ink) < near(p, box)) inks++;
-    if (p[3] < 255) clear++;
-    if (kind === 'maskable' && Math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) > SAFE * n && (p[3] !== 255 || hex(p) !== box)) outside++;
+    const o = (y * n + x) * 4, r = data[o], g = data[o + 1], b = data[o + 2], a = data[o + 3];
+    if (a > 128 && (r - ir) ** 2 + (g - ig) ** 2 + (b - ib) ** 2 < (r - br) ** 2 + (g - bg) ** 2 + (b - bb) ** 2) inks++;
+    if (a < 255) clear++;
+    if (kind === 'maskable' && Math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) > SAFE * n && (a !== 255 || r !== br || g !== bg || b !== bb)) outside++;
   }
   if (inks < n * n * 0.03) errs.push(`pixels nearer the mark colour ${ink} than the box cover ${(100 * inks / n / n).toFixed(1)}% (under 3%)`);
   if (kind !== 'clear' && clear) errs.push(`${clear} pixels are not opaque`);
@@ -270,6 +277,8 @@ function checkFavicons(dir) {
 }
 
 for (const dir of dirs) {
+  // A FAIL line names a file, not its folder.
+  if (dirs.length > 1) console.log(`== ${dir}`);
   const files = readdirSync(dir).filter((f) => f.endsWith('.svg')).sort();
   const known = new Map(NAMES.flatMap((n) => FORMS.map((f) => [`${n}${f}.svg`, [n, f]])));
   for (const f of files) {
@@ -296,4 +305,6 @@ for (const dir of dirs) {
   }
 }
 console.log(fails ? `CHECK: FAIL (${fails})` : 'CHECK: PASS');
-process.exit(fails ? 1 : 0);
+// Not process.exit(): it can hang for good in Node's shutdown (main thread joins a V8 compiler thread that waits for a
+// garbage collection of the main thread; nodejs/node#54918). Seen in 17 of 400 runs on a folder with broken favicons.
+process.exitCode = fails ? 1 : 0;
