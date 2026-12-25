@@ -1,8 +1,6 @@
 # Efolusi
 
-The open-source marketing site for [Efolusi](https://efolusi.com), a software company from Indonesia. It covers every Efolusi product, security, the company, contact, the $EFO ecosystem token, careers, brand assets and the legal documents, styled with the [Meridian design system](https://github.com/efolusi/meridian).
-
-Repository: <https://github.com/efolusi/efolusi>
+The source of [efolusi.com](https://efolusi.com), the website of PT Efolusi Dunia Teknologi, a software company from Indonesia. The site presents every Efolusi product, security, the company, contact, the $EFO ecosystem token, careers, brand assets and the legal documents, in English and Indonesian, styled with the [Meridian design system](https://github.com/efolusi/meridian). You may read this code and run the site on your own machine; the terms are in [License](#license).
 
 ## Tech Stack
 
@@ -14,7 +12,7 @@ Repository: <https://github.com/efolusi/efolusi>
 
 ## Getting Started
 
-Clone and install dependencies with pnpm 11.24.0 (`npm install -g pnpm@11.24.0`; Node 26 has no corepack):
+Use Node.js 26.13.1 (`.nvmrc`). Clone and install dependencies with pnpm 11.24.0 (`npm install -g pnpm@11.24.0`; Node 26 has no corepack):
 
 ```bash
 git clone https://github.com/efolusi/efolusi.git
@@ -138,7 +136,7 @@ Four Worker secrets open the newsletter, all optional in the deploy. Until all f
 
 Brevo's call takes one template and has no language field, so there is one mail per language. The form sends the language of the page it is shown in (`id` or `en`); the route sends that language's template and puts the language in front of the redirect path (`/id/newsletter/confirmed` or `/en/newsletter/confirmed`), so the person lands on the confirmed page in the language of the mail. The server accepts only `id` or `en` and falls back to the default language (`en`) for anything else; the request never carries a template id or an address.
 
-`BREVO_API_KEY` is the same key as the contact form's. Setting steps in Brevo and in GitHub are in the pull request text of EF118.
+`BREVO_API_KEY` is the same key as the contact form's.
 
 ## Project Structure
 
@@ -147,6 +145,8 @@ app/
   api/
     _lib/guard.js         Shared endpoint protections (origin check, rate limit)
     _lib/turnstile.js     Turnstile check on the server (the gate of both forms)
+    _lib/buyback.js       Reads the token page's figures from the BNB chain
+    buyback/route.js      Read-only endpoint for those figures (GET)
     contact/route.js      Contact form endpoint (Brevo transactional email)
     newsletter/route.js   Newsletter signup endpoint (Brevo double opt-in), closed until its four settings exist
   [lang]/page.js, [lang]/products|about|security|contact/page.js
@@ -157,6 +157,7 @@ app/
                           The legal documents (components/LegalDocument.jsx): the base text in
                           dictionaries/legal-base-*.js, this site's parts in legal-en.js and legal-id.js
   components/             Header, footer, the page parts, the forms and the picture frames
+  consent/                The consent bar that asks before analytics runs (docs/consent.md)
   sitemap.js, robots.js, llms.txt/route.js
                         SEO and AI-answer-engine metadata routes
   chrome.css              Header, footer and buttons, on every page
@@ -183,7 +184,7 @@ worker.js                 The Worker entry: OpenNext's worker, data-route URLs s
 
 ## Endpoint protections
 
-Both API endpoints reject cross-origin POSTs, cap field lengths, check the Turnstile token
+The two form endpoints (contact and newsletter) reject cross-origin POSTs, cap field lengths, check the Turnstile token
 (see [Security check](#security-check-cloudflare-turnstile)), and rate limit per IP
 (5 requests per minute, keyed by `CF-Connecting-IP`) using the Workers Rate Limiting
 bindings `CONTACT_RATE_LIMIT` and `NEWSLETTER_RATE_LIMIT` from `wrangler.jsonc`, read in
