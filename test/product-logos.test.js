@@ -1,4 +1,4 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { copyFileSync, cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -44,6 +44,19 @@ const ratio = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 
+/* Runs brand/logos/check.mjs on a folder. The run is asynchronous: a synchronous child (execFileSync, spawnSync) held
+   the test worker's event loop for the whole run, so neither the test timeout nor Vitest could act, and the deploy job
+   of v0.7.1 sat in this file for 41 minutes until it was cancelled. A run that passes CHILD_TIMEOUT is killed, and the
+   test fails with what the check printed so far. */
+const CHILD_TIMEOUT = 20000;
+const root = new URL('..', import.meta.url);
+const check = (dir) =>
+  new Promise((resolve) => {
+    execFile('node', ['brand/logos/check.mjs', dir], { cwd: root, encoding: 'utf8', timeout: CHILD_TIMEOUT, killSignal: 'SIGKILL' }, (error, stdout, stderr) =>
+      resolve({ status: error ? (typeof error.code === 'number' ? error.code : null) : 0, signal: error?.signal ?? null, stdout, stderr })
+    );
+  });
+
 // Several tests start brand/logos/check.mjs, which decodes every mark and favicon (PNG and ICO); a busy CI runner needs more than the 5 s default.
 describe('product marks (EF21, EF24)', { timeout: 30000 }, () => {
   it('every logo is at /<id>.svg', () => {
@@ -88,10 +101,11 @@ describe('product marks (EF21, EF24)', { timeout: 30000 }, () => {
     }
   });
 
-  it('the sources and the public marks pass the logo system check', () => {
+  it('the sources and the public marks pass the logo system check', async () => {
     for (const dir of ['brand/logos', 'public']) {
-      const out = execFileSync('node', ['brand/logos/check.mjs', dir], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
-      expect(out, dir).toContain('CHECK: PASS');
+      const run = await check(dir);
+      expect(run.status, `${dir}: ${run.signal ?? ''} ${run.stderr}`).toBe(0);
+      expect(run.stdout, dir).toContain('CHECK: PASS');
     }
   });
 
@@ -118,7 +132,7 @@ describe('product marks (EF21, EF24)', { timeout: 30000 }, () => {
     }
   });
 
-  it('the check fails a form whose colour or shape drifts from its source', () => {
+  it('the check fails a form whose colour or shape drifts from its source', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'logos-'));
     try {
       for (const file of FILES) copyFileSync(path(`../brand/logos/${file}`), join(dir, file));
@@ -126,7 +140,7 @@ describe('product marks (EF21, EF24)', { timeout: 30000 }, () => {
       writeFileSync(box, readFileSync(box, 'utf8').replace('#1F5FA8', '#1F5FA9'));
       const mark = join(dir, 'trady-dark.svg');
       writeFileSync(mark, readFileSync(mark, 'utf8').replace(/ d="M\d+/, ' d="M1'));
-      const run = spawnSync('node', ['brand/logos/check.mjs', dir], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
+      const run = await check(dir);
       expect(run.status).toBe(1);
       expect(run.stdout).toContain('FAIL cops-box-light.svg');
       expect(run.stdout).toContain('FAIL trady-dark.svg');
@@ -144,13 +158,13 @@ describe('product marks (EF21, EF24)', { timeout: 30000 }, () => {
     }
   });
 
-  it('the check prints FAIL, and does not crash, when a one-colour mark has no path of the right form', () => {
+  it('the check prints FAIL, and does not crash, when a one-colour mark has no path of the right form', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'logos-'));
     try {
       for (const file of FILES) copyFileSync(path(`../brand/logos/${file}`), join(dir, file));
       const plain = join(dir, 'cuwan.svg');
       writeFileSync(plain, readFileSync(plain, 'utf8').replace('<path fill=', '<path stroke="#000" fill='));
-      const run = spawnSync('node', ['brand/logos/check.mjs', dir], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
+      const run = await check(dir);
       expect(run.status).toBe(1);
       expect(run.stderr).not.toContain('TypeError');
       expect(run.stdout).toContain('FAIL cuwan.svg');
@@ -161,7 +175,7 @@ describe('product marks (EF21, EF24)', { timeout: 30000 }, () => {
     }
   });
 
-  it('the check fails a favicon of the wrong kind, size or colour', () => {
+  it('the check fails a favicon of the wrong kind, size or colour', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'logos-'));
     try {
       for (const file of FILES) copyFileSync(path(`../brand/logos/${file}`), join(dir, file));
@@ -170,7 +184,7 @@ describe('product marks (EF21, EF24)', { timeout: 30000 }, () => {
       copyFileSync(f('cops', 'icon-512.png'), f('cops', 'icon-maskable-512.png'));
       copyFileSync(f('toolips', 'apple-touch-icon.png'), f('trady', 'apple-touch-icon.png'));
       copyFileSync(f('kongkow', 'icon-192.png'), f('kongkow', 'icon-512.png'));
-      const run = spawnSync('node', ['brand/logos/check.mjs', dir], { cwd: new URL('..', import.meta.url), encoding: 'utf8' });
+      const run = await check(dir);
       expect(run.status).toBe(1);
       expect(run.stdout).toContain('FAIL favicons/cops/icon-maskable-512.png');
       expect(run.stdout).toContain('FAIL favicons/trady/apple-touch-icon.png');

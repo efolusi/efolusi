@@ -207,3 +207,26 @@ describe('deploy.yml: settings before the build, a check before traffic moves, a
     ]);
   });
 });
+
+describe('the test step: the same in ci.yml and deploy.yml, and capped', () => {
+  /* The deploy job of v0.7.1 hung in `pnpm test` for 41 minutes while CI on the same commit passed. CI runs the step the
+     deploy runs, on the same checkout (full history, which the sitemap dates read), and the cap fails the step in
+     minutes instead of holding a release. */
+  const step = (path) => {
+    const steps = read(path).split(/\n(?= {6}- )/);
+    const found = steps.find((s) => /^ {6}- run: pnpm test$/m.test(s));
+    return found?.split('\n').filter((line) => !/^\s*#/.test(line)).join('\n');
+  };
+  const checkout = (path) => read(path).split(/\n(?= {6}- )/).find((s) => s.includes('uses: actions/checkout@'));
+
+  it('runs the same command with the same cap and no extra environment', () => {
+    const deploy = step('.github/workflows/deploy.yml');
+    expect(deploy).toMatch(/^ {8}timeout-minutes: 10$/m);
+    expect(deploy).not.toMatch(/env:|secrets\./);
+    expect(step('.github/workflows/ci.yml')).toBe(deploy);
+  });
+
+  it('checks out the full history in both', () => {
+    for (const path of ['.github/workflows/ci.yml', '.github/workflows/deploy.yml']) expect(checkout(path), path).toContain('fetch-depth: 0');
+  });
+});

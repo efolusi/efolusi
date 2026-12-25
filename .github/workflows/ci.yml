@@ -20,6 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
+          # Full history, as in deploy.yml: the tests read git (the sitemap dates), so both jobs test the same checkout.
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
@@ -31,6 +33,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Production dependencies with a published advisory stop the build, as in efolusi/sso.
       - run: pnpm audit --prod
+      # The same step as in deploy.yml, with the same cap.
       - run: pnpm test
+        timeout-minutes: 10
       - run: pnpm run build
 
