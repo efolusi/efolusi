@@ -33,7 +33,19 @@ const MEASURE = `((slack) => {
   const shown = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
   // the extent of an element's own text, wherever it is drawn (a nowrap link overflows its box)
   const textRect = (el) => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect(); };
-  const lines = (el) => { const range = document.createRange(); range.selectNodeContents(el); return new Set([...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top))).size; };
+  // line boxes of an element's text only (an icon beside the text sits a sub-pixel off and is not a line): a Range over
+  // each text node, its rects grouped as one line when their tops are within 2 px
+  const lines = (el) => {
+    const tops = [];
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+      if (!node.textContent.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) if (r.width > 1 && !tops.some((t) => Math.abs(t - r.top) <= 2)) tops.push(r.top);
+    }
+    return tops.length;
+  };
   const inside = (el, cell, what) => {
     const t = textRect(el);
     if (!t.width) return;
