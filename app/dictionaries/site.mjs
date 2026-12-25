@@ -101,6 +101,15 @@ const en = {
     studio: { short: 'Ready-to-use templates on Meridian and Glamor. You add the logic.', long: 'Finished templates built on Meridian and Glamor, so a team only adds its own logic.', plat: 'Meridian and Glamor' },
   },
   footer: {
+    routes: {
+      h: 'Write to Efolusi',
+      list: [
+        ['users', 'Partnership', 'hi@efolusi.com', 'mailto:hi@efolusi.com?subject=Partnership'],
+        ['file-text', 'Press', 'Open the press kit', 'about.html#press'],
+        ['life-buoy', 'A product question', 'Find your product', 'products.html'],
+        ['shield', 'A security report', 'security@efolusi.com', 'mailto:security@efolusi.com'],
+      ],
+    },
     tagline: 'PT Efolusi Dunia Teknologi makes software that runs on your own machine, for you and your AI agent. Made in Indonesia.',
     cols: [
       ['Products', [['Security and operations', 'products.html#security'], ['Content', 'products.html#content'], ['Experiments', 'products.html#experiments'], ['App', 'products.html#app'], ['Building blocks', 'products.html#blocks']]],
@@ -155,8 +164,6 @@ const en = {
     trustArt: { file: 'security.txt names the inbox', you: 'You, with a flaw to report', inbox: 'security@efolusi.com', alt: 'Isometric drawing: in one row, efolusi.com with security.txt lifted off it, the laptop of a person who found a flaw, and a private inbox marked security@efolusi.com; paths join the laptop to both.' },
     companyH: 'The $EFO token and working at Efolusi', tokenH: '$EFO on BNB Smart Chain', tokenBody: 'EFO is live on BNB Smart Chain and trades on Uniswap. This is the only contract address we publish.', tokenLink: 'About the token', copy: 'Copy the address', copied: 'Copied',
     jobsH: 'No open roles right now', jobsBody: 'If you like how we work, write and say hello anyway.', jobsLink: 'About working at Efolusi',
-    closeH: 'Write to the Efolusi team',
-    closeLead: 'Partnerships, press, a question about a product, or just hello. Our team reads every message.',
   },
   products: {
     title: 'Efolusi products: servers, security and content tools', desc: 'Every Efolusi product in five groups (security and operations, content, experiments, an app, the design systems), what each does and where to find it.',
@@ -185,7 +192,6 @@ const en = {
     facts: [['house', 'Legal entity', 'PT Efolusi Dunia Teknologi'], ['globe', 'Headquarters', 'Serang, Indonesia'], ['mail', 'Email', 'hi@efolusi.com'], ['shield', 'Security reports', 'security@efolusi.com'], ['github', 'Open source', 'github.com/efolusi and github.com/sgnd'], ['file-text', 'Who holds what', 'The open-source command lines are published by Sugeng Agung Suganda. The apps, online services, websites, the Efolusi name, the owl and the design systems belong to PT Efolusi Dunia Teknologi.']],
     pressH: 'Press kit', pressLead: 'Marks, facts and a contact for anyone writing about us.',
     press: [['image', 'Brand assets', 'The owl, the wordmark, the product marks and the rules for using them.', 'Open the brand page', `${LIVE}/en/brand`], ['file-text', 'Company facts', 'Name, location, contacts and who holds which rights.', 'Read the facts', '#company'], ['mail', 'Press contact', 'Questions for a story go to the same inbox as everything else.', 'hi@efolusi.com', 'mailto:hi@efolusi.com']],
-    closeH: 'Work with us', closeLead: 'No role is open right now, but we read every message from people who build things that help.', closeCta: 'About working at Efolusi',
   },
   security: {
     title: 'Security at Efolusi: report a flaw, releases, status', desc: 'How Efolusi handles security flaws, release files and your data, how to report a flaw in private to security@efolusi.com, and the status of each service.',
@@ -276,6 +282,15 @@ const id = {
     studio: { short: 'Template siap pakai di atas Meridian dan Glamor. Anda tinggal menambah logika.', long: 'Template jadi di atas Meridian dan Glamor, sehingga tim cukup menambah logikanya sendiri.', plat: 'Meridian dan Glamor' },
   },
   footer: {
+    routes: {
+      h: 'Tulis ke Efolusi',
+      list: [
+        ['users', 'Kemitraan', 'hi@efolusi.com', 'mailto:hi@efolusi.com?subject=Kemitraan'],
+        ['file-text', 'Pers', 'Buka kit pers', 'about.html#press'],
+        ['life-buoy', 'Pertanyaan soal produk', 'Cari produk Anda', 'products.html'],
+        ['shield', 'Laporan keamanan', 'security@efolusi.com', 'mailto:security@efolusi.com'],
+      ],
+    },
     tagline: 'PT Efolusi Dunia Teknologi membuat perangkat lunak yang berjalan di komputer Anda sendiri, untuk Anda dan agen AI Anda. Dibuat di Indonesia.',
     cols: [
       ['Produk', [['Keamanan dan operasi', 'products.html#security'], ['Konten', 'products.html#content'], ['Eksperimen', 'products.html#experiments'], ['Aplikasi', 'products.html#app'], ['Fondasi', 'products.html#blocks']]],
@@ -330,8 +345,6 @@ const id = {
     trustArt: { file: 'security.txt menyebut kotak masuknya', you: 'Anda, dengan celah untuk dilaporkan', inbox: 'security@efolusi.com', alt: 'Gambar isometrik: dalam satu baris, efolusi.com dengan security.txt terangkat di atasnya, laptop orang yang menemukan celah, dan kotak masuk tertutup bertanda security@efolusi.com; jalur menyambungkan laptop ke keduanya.' },
     companyH: 'Token $EFO dan bekerja di Efolusi', tokenH: '$EFO di BNB Smart Chain', tokenBody: 'EFO aktif di BNB Smart Chain dan diperdagangkan di Uniswap. Ini satu-satunya alamat kontrak yang kami terbitkan.', tokenLink: 'Tentang token', copy: 'Salin alamat', copied: 'Tersalin',
     jobsH: 'Saat ini tidak ada posisi terbuka', jobsBody: 'Kalau Anda suka cara kami bekerja, Anda tetap bisa menulis dan menyapa kami.', jobsLink: 'Tentang bekerja di Efolusi',
-    closeH: 'Tulis ke tim Efolusi',
-    closeLead: 'Kemitraan, pers, pertanyaan soal produk, atau sekadar menyapa. Tim kami membaca setiap pesan.',
   },
   products: {
     title: 'Produk Efolusi: alat untuk server, keamanan, dan konten', desc: 'Semua produk Efolusi dalam lima kelompok (keamanan dan operasi, konten, eksperimen, aplikasi, design system), fungsi tiap produk, dan tempat menemukannya.',
@@ -360,7 +373,6 @@ const id = {
     facts: [['house', 'Badan hukum', 'PT Efolusi Dunia Teknologi'], ['globe', 'Kantor pusat', 'Serang, Indonesia'], ['mail', 'Email', 'hi@efolusi.com'], ['shield', 'Laporan keamanan', 'security@efolusi.com'], ['github', 'Open source', 'github.com/efolusi dan github.com/sgnd'], ['file-text', 'Pemegang hak', 'Command line open source diterbitkan oleh Sugeng Agung Suganda. Aplikasi, layanan daring, situs web, nama Efolusi, logo burung hantu, dan design system adalah milik PT Efolusi Dunia Teknologi.']],
     pressH: 'Kit pers', pressLead: 'Logo, fakta, dan kontak untuk siapa pun yang menulis tentang kami.',
     press: [['image', 'Aset brand', 'Burung hantu, wordmark, logo produk, dan aturan memakainya.', 'Buka halaman brand', `${LIVE}/id/brand`], ['file-text', 'Fakta perusahaan', 'Nama, lokasi, kontak, dan siapa memegang hak apa.', 'Baca faktanya', '#company'], ['mail', 'Kontak pers', 'Pertanyaan untuk liputan masuk ke kotak yang sama dengan pesan lain.', 'hi@efolusi.com', 'mailto:hi@efolusi.com']],
-    closeH: 'Bekerja bersama kami', closeLead: 'Saat ini tidak ada posisi terbuka, tetapi kami membaca setiap pesan dari orang yang membangun hal yang bermanfaat.', closeCta: 'Tentang bekerja di Efolusi',
   },
   security: {
     title: 'Keamanan di Efolusi: lapor celah, rilis, dan status', desc: 'Cara Efolusi menangani celah keamanan, file rilis, dan data Anda, cara melaporkan celah secara tertutup ke security@efolusi.com, serta status tiap layanan.',

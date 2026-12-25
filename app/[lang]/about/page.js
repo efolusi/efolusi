@@ -1,7 +1,7 @@
 import { pageMetadata } from '../../lib/page-meta.js';
 import AnimFrame from '../../components/AnimFrame.jsx';
 import SitePage from '../../components/SitePage.jsx';
-import { ArtFrame, Close, Crumbs, Icon, PageHero, Ready, Soon, ext, to } from '../../components/SiteParts.jsx';
+import { ArtFrame, Crumbs, Icon, PageHero, Ready, Soon, ext, to } from '../../components/SiteParts.jsx';
 import { siteCopy } from '../../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
@@ -100,8 +100,6 @@ export default async function AboutPage({ params }) {
           </div>
         </div>
       </section>
-
-      <Close t={t} lang={lang} h={d.closeH} lead={d.closeLead} cta={d.closeCta} href={`/${lang}/careers`} />
     </SitePage>
   );
 }

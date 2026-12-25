@@ -3,7 +3,7 @@ import { pageMetadata } from '../../lib/page-meta.js';
 import SitePage from '../../components/SitePage.jsx';
 // After SitePage, so rest.css comes after site.css and wins where both set a value.
 import '../../rest.css';
-import { ArtFrame, Close, Crumbs, Icon, plainHead, to } from '../../components/SiteParts.jsx';
+import { ArtFrame, Crumbs, Icon, plainHead, to } from '../../components/SiteParts.jsx';
 import { siteCopy } from '../../lib/site-copy.js';
 
 // The copy names a perk icon; `sparkles` is a generic-AI glyph, so the real-review perk shows a checked badge.
@@ -69,8 +69,6 @@ export default async function CareersPage({ params }) {
           </div>
         </div>
       </section>
-
-      <Close t={t} lang={lang} h={plainHead(d.closerA, d.closerEm, d.closerB)} lead={d.closerBody} cta={d.closerCta} href="contact.html" />
     </SitePage>
   );
 }

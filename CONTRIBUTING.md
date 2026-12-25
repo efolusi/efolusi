@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in the Efolusi site. This repository holds the marketing site of PT Efolusi Dunia Teknologi; it is open source so people can learn from it and reuse pieces of it, and we welcome fixes.
+Thanks for your interest in the Efolusi site. This repository holds the marketing site of PT Efolusi Dunia Teknologi; its source is public so people can read it and run it on their own machine, and we welcome fixes. What you may do with the code is in [LICENSE](LICENSE).
 
 ## Ground rules
 
