@@ -1,5 +1,6 @@
 import * as legal from './legal-id.js';
 import { careersApply } from './careers-apply-id.js';
+import { careersClosed } from './careers-closed-id.js';
 
 import { OPENINGS } from '../lib/careers.mjs';
 
@@ -65,14 +66,12 @@ const id = {
     askItems: [
       ['code', 'Apa yang sudah Anda bangun'],
       ['rocket', 'Apa yang ingin Anda bangun berikutnya'],
-      ['github', 'Tempat kami bisa melihatnya: portofolio atau repo, bukan CV panjang']
+      ['github', 'Tempat kami bisa melihatnya: portofolio atau repo, dengan CV singkat']
     ],
     doTitle: 'Yang Anda kerjakan di sini',
     knowTitle: 'Yang wajib Anda kuasai',
     applyTitle: 'Cara melamar',
-    applyBody: 'Kirim email kepada kami dengan nama lowongan di baris subjek. Ceritakan apa yang sudah Anda bangun dan tempat kami bisa melihatnya: portofolio atau repo, bukan CV panjang.',
-    applyCta: 'Lamar lewat email',
-    applySubject: 'Lamaran',
+    applyBody: 'Masuk dengan Efolusi ID Anda, ceritakan apa yang sudah Anda bangun dan tempat kami bisa melihatnya, lalu lampirkan CV singkat dalam bentuk PDF.',
     commonMust: 'Untuk semua lowongan: Anda bisa membaca dan menulis bahasa Inggris untuk pekerjaan.',
     goodTitle: 'Nilai tambah',
     goodNote: 'Anda tidak perlu menguasai semua poin nilai tambah.',
@@ -370,6 +369,7 @@ const id = {
   },
 
   careersApply,
+  careersClosed,
 
   privacy: legal.privacy,
   terms: legal.terms,

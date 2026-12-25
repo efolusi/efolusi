@@ -1,15 +1,16 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
-/* The apply pages exist only while the switch is on. Off (as shipped): no apply page is generated, My applications
-   is a 404, and the role page keeps its email button, so visitors see no change. */
+/* The apply pages exist only while the switch is on. Off (as shipped): no apply page and no role page is
+   generated and My applications is a 404, so visitors see no change (test/careers-closed.test.jsx). On: the role
+   page's apply button leads to the apply page. */
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/en/careers', notFound: () => { throw new Error('NEXT_NOT_FOUND'); } }));
 vi.mock('../app/components/SitePage.jsx', () => ({ default: ({ children }) => <main id="main">{children}</main> }));
 const params = (o) => ({ params: Promise.resolve(o) });
 
 describe('switch off (as shipped)', () => {
-  it('generates no apply page and 404s My applications; the role page still mails', async () => {
+  it('generates no apply page and no role page, and 404s My applications', async () => {
     vi.resetModules();
     const Apply = await import('../app/[lang]/careers/[slug]/apply/page.js');
     const Mine = await import('../app/[lang]/careers/applications/page.js');
@@ -18,16 +19,15 @@ describe('switch off (as shipped)', () => {
     expect(Apply.dynamicParams).toBe(false);
     await expect(Apply.default(params({ lang: 'en', slug: 'go-engineer' }))).rejects.toThrow('NEXT_NOT_FOUND');
     await expect(Mine.default(params({ lang: 'en' }))).rejects.toThrow('NEXT_NOT_FOUND');
-    const html = renderToStaticMarkup(await Role.default(params({ lang: 'en', slug: 'go-engineer' })));
-    expect(html).toContain('href="mailto:hi@efolusi.com');
-    expect(html).not.toContain('/careers/go-engineer/apply');
+    expect(Role.generateStaticParams()).toEqual([]);
+    await expect(Role.default(params({ lang: 'en', slug: 'go-engineer' }))).rejects.toThrow('NEXT_NOT_FOUND');
   });
 });
 
 describe('switch on', () => {
   it('generates one apply page per role, renders the form shell, and the role page links to it', async () => {
     vi.resetModules();
-    vi.doMock('../app/lib/careers.mjs', async (orig) => ({ ...(await orig()), APPLY_FORM_ON: true }));
+    vi.doMock('../app/lib/careers.mjs', async (orig) => { const real = await orig(); return { ...real, APPLY_FORM_ON: true, LISTED_OPENINGS: real.OPENINGS }; });
     const Apply = await import('../app/[lang]/careers/[slug]/apply/page.js');
     const Mine = await import('../app/[lang]/careers/applications/page.js');
     const Role = await import('../app/[lang]/careers/[slug]/page.js');

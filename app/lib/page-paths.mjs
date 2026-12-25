@@ -1,10 +1,10 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { APPLY_FORM_ON, OPENINGS } from './careers.mjs';
+import { APPLY_FORM_ON, LISTED_OPENINGS } from './careers.mjs';
 
 /* The values of each dynamic folder under app/[lang]: one page per value. The careers page has one per opening. */
-const DYNAMIC = { 'careers/[slug]': OPENINGS.map((o) => o.slug) };
+const DYNAMIC = { 'careers/[slug]': LISTED_OPENINGS.map((o) => o.slug) };
 
 /* The page of the 404, under each language (app/[lang]/not-found/page.js). Middleware rewrites every URL that names no
    page to it, with status 404. */

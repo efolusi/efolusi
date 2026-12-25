@@ -7,19 +7,19 @@ import SitePage from '../../../components/SitePage.jsx';
 import '../../../rest.css';
 import { ArtFrame, Crumbs, Icon, Ld } from '../../../components/SiteParts.jsx';
 import { siteCopy } from '../../../lib/site-copy.js';
-import { APPLY_FORM_ON, EMIT_JOB_POSTING, OPENINGS, POSTING, applyHref, openingPath } from '../../../lib/careers.mjs';
+import { EMIT_JOB_POSTING, LISTED_OPENINGS, POSTING, openingPath } from '../../../lib/careers.mjs';
 import { jobPostingLd } from '../../../lib/structured-data.js';
 
-// Only the openings of app/lib/careers.mjs have a page; any other slug is a 404.
+// Only the listed openings of app/lib/careers.mjs have a page (none while the switch is off); any other slug is a 404.
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return OPENINGS.map(({ slug }) => ({ slug }));
+  return LISTED_OPENINGS.map(({ slug }) => ({ slug }));
 }
 
 // The day the roles were opened, as the page shows it: 25 December 2026 / 25 Desember 2026.
 const dateOf = (lang, day) => new Intl.DateTimeFormat(lang === 'id' ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
 
-const find = (slug) => OPENINGS.find((o) => o.slug === slug);
+const find = (slug) => LISTED_OPENINGS.find((o) => o.slug === slug);
 
 export async function generateMetadata({ params }) {
   const { lang, slug } = await params;
@@ -37,11 +37,9 @@ export default async function OpeningPage({ params }) {
   const d = getDictionary(lang).careers;
   const o = d.openings[slug];
   const list = `/${lang}/careers`;
-  // With the apply form on, the button leads to the apply page of this role; off, it stays an email.
-  const dict = getDictionary(lang);
-  const apply = APPLY_FORM_ON ? `/${lang}${openingPath(slug)}/apply` : applyHref(d.applySubject, o.title);
-  const applyIcon = APPLY_FORM_ON ? 'send' : 'mail';
-  const applyCta = APPLY_FORM_ON ? dict.careersApply.applyCta : d.applyCta;
+  // A role page exists only while the apply switch is on (LISTED_OPENINGS), so its button leads to the apply page.
+  const apply = `/${lang}${openingPath(slug)}/apply`;
+  const applyCta = getDictionary(lang).careersApply.applyCta;
   const [a, b, c] = t.rest.careersDesks;
 
   return (
@@ -61,7 +59,7 @@ export default async function OpeningPage({ params }) {
             <p className="t-lead enter">{o.line}</p>
             <p className="t-small op-posted enter">{d.posted} <time dateTime={POSTING.datePosted}>{dateOf(lang, POSTING.datePosted)}</time></p>
             <div className="actions enter">
-              <a className="btn btn-primary" href={apply}><Icon name={applyIcon} size={18} />{applyCta}</a>
+              <a className="btn btn-primary" href={apply}><Icon name="send" size={18} />{applyCta}</a>
               <a className="btn btn-secondary" href={`${list}#roles`}><Icon name="chevron-left" size={18} />{d.allOpenings}</a>
             </div>
           </div>
@@ -91,7 +89,7 @@ export default async function OpeningPage({ params }) {
             <h2 className="t-h4 mt-32" id="apply-h">{d.applyTitle}</h2>
             <p className="t-small mt-8">{d.applyBody}</p>
             <p className="t-small mt-8">{d.proofNote}</p>
-            <div className="actions mt-16"><a className="btn btn-primary" href={apply}><Icon name={applyIcon} size={18} />{applyCta}</a></div>
+            <div className="actions mt-16"><a className="btn btn-primary" href={apply}><Icon name="send" size={18} />{applyCta}</a></div>
           </div>
         </div>
       </section>

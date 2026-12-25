@@ -148,9 +148,10 @@ describe('scripts/rollback-target.mjs: the version to go back to', () => {
 });
 
 describe('scripts/check-csp.mjs: what it asks of a running site', () => {
-  it('reads all 46 pages with status 200, the two 404 pages with 404, and the unknown URLs with 404', () => {
+  // The page list while the careers switch is off (app/lib/careers.mjs): no role page, no apply page.
+  it('reads all 34 pages with status 200, the two 404 pages with 404, and the unknown URLs with 404', () => {
     const pages = pagesToCheck(new URL('../app', import.meta.url).pathname);
-    expect(pages.filter(([, status]) => status === 200)).toHaveLength(44);
+    expect(pages.filter(([, status]) => status === 200)).toHaveLength(32);
     expect(pages.filter(([path, status]) => path.endsWith('/not-found') && status === 404)).toHaveLength(2);
     for (const path of ['/en.rsc', '/id.rsc', '/en/about.rsc', '/csp-check-unknown', '/en/csp-check-unknown', '/id/csp-check-unknown']) expect(pages).toContainEqual([path, 404]);
   });

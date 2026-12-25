@@ -5,17 +5,20 @@ import SitePage from '../../components/SitePage.jsx';
 import '../../rest.css';
 import { ArtFrame, Close, Crumbs, Icon, plainHead, to } from '../../components/SiteParts.jsx';
 import { siteCopy } from '../../lib/site-copy.js';
-import { OPENINGS, openingPath } from '../../lib/careers.mjs';
+import CareersClosed from '../../components/CareersClosed.jsx';
+import { APPLY_FORM_ON, OPENINGS, openingPath } from '../../lib/careers.mjs';
 
 export async function generateMetadata({ params }) {
   const { lang } = await params;
-  const { meta } = getDictionary(lang).careers;
+  const { meta } = APPLY_FORM_ON ? getDictionary(lang).careers : getDictionary(lang).careersClosed;
   return pageMetadata(lang, '/careers', meta.title, meta.description);
 }
 
 export default async function CareersPage({ params }) {
   const { lang } = await params;
   const t = siteCopy(lang);
+  // Off, the page stays as it is live while no role is open.
+  if (!APPLY_FORM_ON) return <SitePage lang={lang}><CareersClosed lang={lang} t={t} d={getDictionary(lang).careersClosed} /></SitePage>;
   const d = getDictionary(lang).careers;
   const contact = to(lang, 'contact.html');
   const [a, b, c] = t.rest.careersDesks;

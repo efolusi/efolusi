@@ -1,5 +1,6 @@
 import * as legal from './legal-en.js';
 import { careersApply } from './careers-apply-en.js';
+import { careersClosed } from './careers-closed-en.js';
 
 import { OPENINGS } from '../lib/careers.mjs';
 
@@ -65,14 +66,12 @@ const en = {
     askItems: [
       ['code', "What you've built"],
       ['rocket', 'What you want to build next'],
-      ['github', 'Where we can see it: a portfolio or a repo, not a long CV']
+      ['github', 'Where we can see it: a portfolio or a repo, with a short CV']
     ],
     doTitle: 'What you do here',
     knowTitle: 'What you must know',
-    applyTitle: 'Where to apply',
-    applyBody: 'Email us with the role in the subject line. Tell us what you have built and where we can see it: a portfolio or a repo, not a long CV.',
-    applyCta: 'Apply by email',
-    applySubject: 'Application',
+    applyTitle: 'How to apply',
+    applyBody: 'Sign in with your Efolusi ID, tell us what you have built and where we can see it, and add a short CV as a PDF.',
     commonMust: 'Every role: you can read and write English at work.',
     goodTitle: 'Good to have',
     goodNote: 'You do not need every point under good to have.',
@@ -370,6 +369,7 @@ const en = {
   },
 
   careersApply,
+  careersClosed,
 
   privacy: legal.privacy,
   terms: legal.terms,

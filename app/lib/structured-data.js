@@ -71,7 +71,8 @@ export const faqLd = (faq) => ({
 });
 
 /** The JobPosting record of one opening, from its words and the shared facts (POSTING, app/lib/careers.mjs). The
-    company is the Organization record by its @id. No salary: the owner has given none, so no baseSalary. */
+    company is the Organization record by its @id. No salary: the owner has given none, so no baseSalary. directApply comes
+    from POSTING: a role page exists only with the apply form on. */
 export const jobPostingLd = (lang, path, opening, posting) => ({
   '@context': 'https://schema.org',
   '@type': 'JobPosting',
@@ -82,6 +83,6 @@ export const jobPostingLd = (lang, path, opening, posting) => ({
   hiringOrganization: { '@id': ORGANIZATION_ID },
   jobLocationType: posting.jobLocationType,
   applicantLocationRequirements: { '@type': 'Country', name: posting.applicantCountry },
-  directApply: false,
+  directApply: posting.directApply === true,
   url: `${SITE}/${lang}${path}`
 });

@@ -142,7 +142,7 @@ Brevo's call takes one template and has no language field, so there is one mail 
 
 ### Careers applications (switched off)
 
-A person applies for a role with an Efolusi ID account and a CV. The flow ships off: `CAREERS_APPLY_ENABLED` in `vars` is `"false"` and `APPLY_FORM_ON` in `app/lib/careers.mjs` is `false`. Both are turned on together (a test checks they agree). Off, every `/api/careers/*` and `/api/auth/*` route answers 404, the apply pages are not pages, and the role pages keep their email button.
+A person applies for a role with an Efolusi ID account and a CV. The flow ships off: `CAREERS_APPLY_ENABLED` in `vars` is `"false"` and `APPLY_FORM_ON` in `app/lib/careers.mjs` is `false`. Both are turned on together (a test checks they agree). Off, every `/api/careers/*` and `/api/auth/*` route answers 404, and visitors see the careers words that are live while no role is open: the careers page (`components/CareersClosed.jsx`, `dictionaries/careers-closed-*.js`), the home card, the about close and the contact FAQ. No role page, apply page or sitemap entry exists. On, the six openings, their pages and the apply form show together.
 
 - Sign-in: `app/api/auth/` is an OIDC client of Efolusi ID (issuer `https://my-api.efolusi.com`, pinned in `app/api/careers/_lib/auth.js`): authorization code with PKCE S256, `state` and `nonce` in a sealed `__Host-` cookie, a return path from an exact allowlist, the EdDSA ID token checked, and a 2-hour session cookie (`HttpOnly`, `Secure`, `SameSite=Lax`) sealed with AES-GCM. No token reaches the browser.
 - Upload: `POST /api/careers/cv` takes the PDF alone as the raw body and streams it to R2, checking only `%PDF-` and the declared length. It runs only after the session, a verified email, the rate limit and Turnstile, and refuses an account's 11th upload in 24 hours. Our own encryption and a byte scan cost 12 to 111 ms CPU for 1 to 5 MB, over the 10 ms of Workers Free; R2 encrypts at rest.
@@ -174,7 +174,7 @@ app/
   [lang]/careers|brand|token/page.js, [lang]/newsletter/confirmed/page.js
                           The other pages, on the same parts plus app/rest.css
   [lang]/careers/[slug]/page.js
-                          One page per opening; the openings and their order are in lib/careers.mjs,
+                          One page per opening, only while the apply switch is on; the openings and their order are in lib/careers.mjs,
                           their words in dictionaries/en.js and id.js (careers.openings)
   privacy|terms|dpa|sla|aup|cookie|trust/page.js
                           The legal documents (components/LegalDocument.jsx): the base text in

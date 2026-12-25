@@ -11,7 +11,10 @@ export const EMIT_JOB_POSTING = false;
    them. Prerendered, so this is fixed at build time; it must agree with CAREERS_APPLY_ENABLED in wrangler.jsonc, which
    switches the routes (test/careers-apply-form.test.jsx). Off: no apply page exists and the button stays an email. */
 export const APPLY_FORM_ON = false;
-export const POSTING = { datePosted: '2026-12-25', employmentType: 'FULL_TIME', jobLocationType: 'TELECOMMUTE', applicantCountry: 'Indonesia' };
+/* The openings visitors see: none while the switch is off, so the careers page, the role pages, the sitemap and
+   the counts stay as they are live while no role is open. */
+export const LISTED_OPENINGS = APPLY_FORM_ON ? OPENINGS : [];
+export const POSTING = { datePosted: '2026-12-25', employmentType: 'FULL_TIME', jobLocationType: 'TELECOMMUTE', applicantCountry: 'Indonesia', directApply: true };
 
 export const OPENINGS = [
   { slug: 'product-designer', icon: 'layers' },
@@ -24,6 +27,3 @@ export const OPENINGS = [
 
 export const openingPath = (slug) => `/careers/${slug}`;
 
-/* The apply button: an email to hi@efolusi.com with the role in the subject line ("Application: Go engineer, ..."). */
-export const APPLY_TO = 'hi@efolusi.com';
-export const applyHref = (subject, title) => `mailto:${APPLY_TO}?subject=${encodeURIComponent(`${subject}: ${title}`)}`;

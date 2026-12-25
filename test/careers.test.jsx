@@ -3,8 +3,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 /* The careers list and one page per opening (owner, 2026-12-25: real open roles, "mulai dari atas ke bawah"): the list
    shows the six openings from the top of the stack to the bottom, each links to its own page in both languages, the
-   apply button mails hi@efolusi.com with the role in the subject, and no page emits a JobPosting while the place of
-   work and the kind of employment are unknown. */
+   apply button leads to the apply page of the role, and JobPosting stays behind its own switch. Read with the apply
+   switch on: off, none of this is shown (test/careers-closed.test.jsx). */
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/en/careers',
@@ -13,9 +13,15 @@ vi.mock('next/navigation', () => ({
   }
 }));
 vi.mock('../app/components/SitePage.jsx', () => ({ default: ({ children }) => <main id="main">{children}</main> }));
+// These tests read the careers pages with the apply switch on; with it off the site shows what is live on main
+// (test/careers-closed.test.jsx).
+vi.mock('../app/lib/careers.mjs', async (orig) => {
+  const real = await orig();
+  return { ...real, APPLY_FORM_ON: true, LISTED_OPENINGS: real.OPENINGS };
+});
 
 const { getDictionary } = await import('../app/dictionaries/config.js');
-const { EMIT_JOB_POSTING, OPENINGS, applyHref } = await import('../app/lib/careers.mjs');
+const { EMIT_JOB_POSTING, OPENINGS } = await import('../app/lib/careers.mjs');
 const List = (await import('../app/[lang]/careers/page.js')).default;
 const Opening = await import('../app/[lang]/careers/[slug]/page.js');
 const { default: sitemap } = await import('../app/sitemap.js');
@@ -115,14 +121,10 @@ describe('one opening', () => {
     }
   });
 
-  it.each([
-    ['en', 'go-engineer', 'mailto:hi@efolusi.com?subject=Application%3A%20Go%20engineer%2C%20command%20lines'],
-    ['id', 'go-engineer', 'mailto:hi@efolusi.com?subject=Lamaran%3A%20Engineer%20Go%2C%20command%20line']
-  ])('(%s) the apply button mails hi@efolusi.com with the role in the subject', (lang, slug, href) => {
-    const d = getDictionary(lang).careers;
-    expect(applyHref(d.applySubject, d.openings[slug].title)).toBe(href);
-    const page = html[`/${lang}/careers/${slug}`];
-    expect(page.split(`href="${href.replace(/&/g, '&amp;')}"`)).toHaveLength(3);
+  it.each(['en', 'id'])('(%s) both apply buttons lead to the apply page; no email address is offered', (lang) => {
+    const page = html[`/${lang}/careers/go-engineer`];
+    expect(page.split(`href="/${lang}/careers/go-engineer/apply"`)).toHaveLength(3);
+    expect(page).not.toContain('mailto:');
   });
 
   it('its breadcrumb goes Efolusi, Careers, the opening', () => {
@@ -141,7 +143,9 @@ describe('the other pages follow the openings', () => {
 
   it.each(['en', 'id'])('(%s) no copy says no role is open while openings exist', (lang) => {
     expect(OPENINGS.length).toBeGreaterThan(0);
-    expect(JSON.stringify(LOCALES[lang]) + JSON.stringify(getDictionary(lang))).not.toMatch(NONE_OPEN);
+    // careersClosed holds the words shown while the switch is off (test/careers-closed.test.jsx)
+    const { careersClosed, ...open } = getDictionary(lang);
+    expect(JSON.stringify(LOCALES[lang]) + JSON.stringify(open)).not.toMatch(NONE_OPEN);
   });
 
   it.each(['en', 'id'])('(%s) the careers title and lede give the count as a number from the data, as the home card does', (lang) => {
@@ -181,10 +185,11 @@ describe('JobPosting behind one switch', () => {
   const on = {};
   beforeAll(async () => {
     vi.resetModules();
-    vi.doMock('../app/lib/careers.mjs', async (orig) => ({ ...(await orig()), EMIT_JOB_POSTING: true }));
+    vi.doMock('../app/lib/careers.mjs', async (orig) => { const real = await orig(); return { ...real, APPLY_FORM_ON: true, LISTED_OPENINGS: real.OPENINGS, EMIT_JOB_POSTING: true }; });
     const On = (await import('../app/[lang]/careers/[slug]/page.js')).default;
     for (const lang of ['en', 'id']) for (const slug of ORDER) on[`/${lang}/careers/${slug}`] = renderToStaticMarkup(await On(params({ lang, slug })));
-    vi.doUnmock('../app/lib/careers.mjs');
+    // Back to the file's own mock: the switch on, JobPosting off.
+    vi.doMock('../app/lib/careers.mjs', async (orig) => { const real = await orig(); return { ...real, APPLY_FORM_ON: true, LISTED_OPENINGS: real.OPENINGS }; });
     vi.resetModules();
   });
 
@@ -209,9 +214,9 @@ describe('JobPosting behind one switch', () => {
       expect(job.applicantLocationRequirements).toEqual({ '@type': 'Country', name: 'Indonesia' });
       expect(text).toContain(`${d.fullTime} · ${d.remote}`);
       expect(d.remote).toContain('Indonesia');
-      // applying is by email, not on the site
-      expect(job.directApply).toBe(false);
-      expect(page).toContain('href="mailto:hi@efolusi.com?subject=');
+      // with the switch on, applying is on the site: directApply and the apply page (plan point 9)
+      expect(job.directApply).toBe(true);
+      expect(page).toContain(`href="/${lang}/careers/${slug}/apply"`);
       expect(job.hiringOrganization).toEqual({ '@id': 'https://efolusi.com/#organization' });
       expect(job.url).toBe(`https://efolusi.com/${lang}/careers/${slug}`);
       expect(job).not.toHaveProperty('baseSalary');
