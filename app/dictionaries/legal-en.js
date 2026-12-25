@@ -1,6 +1,6 @@
 /*
  * The Terms of service and Privacy notice of efolusi.com, English: the base text (legal-base-en.js) and the
- * parts of this site: efolusi.com itself, the Efolusi account at my.efolusi.com, Komando and Efolusi Pay.
+ * parts of this site: efolusi.com itself, Efolusi ID at my.efolusi.com, Komando and Efolusi Pay.
  * See docs/legal-base.md. Keep legal-id.js in step: the same section ids, the same facts.
  */
 
@@ -14,17 +14,17 @@ const DRAFT = '**Draft: pending legal review and not yet in effect.**';
 
 export const terms = composeLegal(baseTerms, {
   links: LINKS,
-  updated: '2026-12-25',
+  updated: '2026-12-26',
   meta: {
     title: 'Terms of service · Efolusi',
-    description: 'The terms for the Efolusi products: the base text for every product, and the parts for efolusi.com, the Efolusi account, Komando and Efolusi Pay.'
+    description: 'The terms for the Efolusi products: the base text for every product, and the parts for efolusi.com, Efolusi ID, Komando and Efolusi Pay.'
   },
   title: 'Efolusi terms of service',
   scope: [
     {
       ul: [
         '**efolusi.com**, this website. See [efolusi.com](#site) and [The $EFO token](#token).',
-        '**The Efolusi account** at my.efolusi.com. See [The Efolusi account](#account).',
+        '**Efolusi ID** at my.efolusi.com. See [Efolusi ID](#account).',
         '**Komando.** See [Komando](#komando).',
         '**Efolusi Pay**, the payment service for Efolusi products. See [Efolusi Pay](#pay).'
       ]
@@ -43,9 +43,9 @@ export const terms = composeLegal(baseTerms, {
   sections: [
     {
       id: 'account',
-      head: 'The Efolusi account',
+      head: 'Efolusi ID',
       blocks: [
-        'The Efolusi account at my.efolusi.com is one account for the Efolusi services that offer sign-in. It is free.',
+        'Efolusi ID at my.efolusi.com is one account for the Efolusi services that offer sign-in. It is free.',
         'You must be at least 18 years old to create an account. Give accurate details when you sign up and keep your email address current, because it is how we reach you.',
         'When you sign in to a service with your account, my.efolusi.com tells that service who you are. The [privacy notice](/{lang}/privacy#account) says what it shares.',
         `Keep your password private, and turn on two-step verification with an authenticator app. You are responsible for what happens under your account. If you think someone else has access to it, change your password and tell us at ${EMAIL}.`,
@@ -126,10 +126,10 @@ export const terms = composeLegal(baseTerms, {
 
 export const privacy = composeLegal(basePrivacy, {
   links: LINKS,
-  updated: '2026-12-25',
+  updated: '2026-12-26',
   meta: {
     title: 'Privacy notice · Efolusi',
-    description: 'How PT Efolusi Dunia Teknologi handles personal data: the base text for every product, and the parts for efolusi.com, the Efolusi account, Komando and Efolusi Pay.'
+    description: 'How PT Efolusi Dunia Teknologi handles personal data: the base text for every product, and the parts for efolusi.com, Efolusi ID, Komando and Efolusi Pay.'
   },
   title: 'Efolusi privacy notice',
   /* The three places the newsletter changes the notice. `withNewsletter` in app/lib/legal-newsletter.js picks
@@ -150,7 +150,7 @@ export const privacy = composeLegal(basePrivacy, {
     {
       ul: [
         '**efolusi.com**, this website. See [efolusi.com](#website).',
-        '**The Efolusi account** at my.efolusi.com. See [The Efolusi account](#account).',
+        '**Efolusi ID** at my.efolusi.com. See [Efolusi ID](#account).',
         '**Komando.** See [Komando](#komando).',
         '**Efolusi Pay.** See [Efolusi Pay](#pay).'
       ]
@@ -181,7 +181,7 @@ export const privacy = composeLegal(basePrivacy, {
     },
     {
       id: 'account',
-      head: 'The Efolusi account',
+      head: 'Efolusi ID',
       blocks: [
         {
           ul: [
@@ -202,7 +202,7 @@ export const privacy = composeLegal(basePrivacy, {
         'The account service runs on a server at Contabo in Germany, behind Cloudflare. Its database, the profile pictures and the backups are kept on that server, and a second copy of the backups is stored with Cloudflare in Europe. Backups are kept for up to 30 days.',
         'Service providers of the account service: Contabo (the server), Cloudflare (delivery, protection, the bot check and the second backup copy), Resend (account emails) and Have I Been Pwned (the breached password check). To read the balance of a linked wallet, we ask public BNB Smart Chain nodes. Google and GitHub take part only if you sign in with them, under their own privacy policies.',
         { h3: 'Deleting your account', id: 'deletion' },
-        'You can delete your Efolusi account at [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete). Sign in and confirm with your password. If your account has no password, the request must follow a sign-in from the last five minutes. In both cases, if you use two-step verification, you also enter a code from your authenticator app.',
+        'You can delete your Efolusi ID at [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete). Sign in and confirm with your password. If your account has no password, the request must follow a sign-in from the last five minutes. In both cases, if you use two-step verification, you also enter a code from your authenticator app.',
         'Deletion happens 7 days after you ask. We email you the date and a link to cancel. Until then you can cancel on the same page or with that link. Your other sign-ins end when you ask, and while the request is pending you cannot change your email address, password, two-step verification or sign-in providers. At the end of the 7 days we remove your profile, password, two-step verification, sessions, connected services, product memberships, linked wallet and profile picture. Security events stay for their two-year period, wallet balance records stay until their 120 days end because they are kept by wallet address, and copies stay in backups for up to 30 days.',
         `At the end of the 7 days we tell each service linked to your account to delete the data it holds for you, and Efolusi Pay, which keeps payment records, is told as well once it is set up to receive the notice. We retry for up to 7 days if a service cannot be reached. Services you have never used are not told. Financial records are kept for the time the law requires. If a service cannot receive the notice, write to ${EMAIL} from your account email address and tell us which one, and we will confirm when it is done.`,
         'You can download a copy of your account data as a JSON file with **Download my data** on your account page.'

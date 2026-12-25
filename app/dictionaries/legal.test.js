@@ -239,8 +239,8 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
       for (const kind of ['terms', 'privacy']) {
         expect(docs[kind].metaLine, `${lang} ${kind}`).toBe(
           lang === 'en'
-            ? 'PT Efolusi Dunia Teknologi · Version 2026-12-25 · Last updated 25 December 2026'
-            : 'PT Efolusi Dunia Teknologi · Versi 2026-12-25 · Terakhir diperbarui 25 Desember 2026'
+            ? 'PT Efolusi Dunia Teknologi · Version 2026-12-25 · Last updated 26 December 2026'
+            : 'PT Efolusi Dunia Teknologi · Versi 2026-12-25 · Terakhir diperbarui 26 Desember 2026'
         );
       }
     }

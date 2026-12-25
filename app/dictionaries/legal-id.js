@@ -14,17 +14,17 @@ const DRAFT = '**Draf: belum ditinjau hukum dan belum berlaku.**';
 
 export const terms = composeLegal(baseTerms, {
   links: LINKS,
-  updated: '2026-12-25',
+  updated: '2026-12-26',
   meta: {
     title: 'Ketentuan layanan · Efolusi',
-    description: 'Ketentuan untuk produk Efolusi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, akun Efolusi, Komando, dan Efolusi Pay.'
+    description: 'Ketentuan untuk produk Efolusi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, Efolusi ID, Komando, dan Efolusi Pay.'
   },
   title: 'Ketentuan layanan Efolusi',
   scope: [
     {
       ul: [
         '**efolusi.com**, situs ini. Lihat [efolusi.com](#site) dan [Token $EFO](#token).',
-        '**Akun Efolusi** di my.efolusi.com. Lihat [Akun Efolusi](#account).',
+        '**Efolusi ID** di my.efolusi.com. Lihat [Efolusi ID](#account).',
         '**Komando.** Lihat [Komando](#komando).',
         '**Efolusi Pay**, layanan pembayaran untuk produk Efolusi. Lihat [Efolusi Pay](#pay).'
       ]
@@ -43,9 +43,9 @@ export const terms = composeLegal(baseTerms, {
   sections: [
     {
       id: 'account',
-      head: 'Akun Efolusi',
+      head: 'Efolusi ID',
       blocks: [
-        'Akun Efolusi di my.efolusi.com adalah satu akun untuk layanan Efolusi yang menyediakan fitur masuk. Akun ini gratis.',
+        'Efolusi ID di my.efolusi.com adalah satu akun untuk layanan Efolusi yang menyediakan fitur masuk. Akun ini gratis.',
         'Anda wajib berusia minimal 18 tahun untuk membuat akun. Isi data yang benar saat mendaftar dan jaga agar alamat email Anda tetap aktif, karena lewat email itulah kami menghubungi Anda.',
         'Saat Anda masuk ke sebuah layanan dengan akun Anda, my.efolusi.com memberi tahu layanan itu siapa Anda. [Pemberitahuan privasi](/{lang}/privacy#account) menjelaskan apa yang dibagikannya.',
         `Jaga kerahasiaan kata sandi Anda, dan aktifkan verifikasi dua langkah dengan aplikasi autentikator. Anda bertanggung jawab atas semua yang terjadi lewat akun Anda. Bila Anda menduga ada orang lain yang bisa mengakses akun Anda, ganti kata sandi dan kabari kami di ${EMAIL}.`,
@@ -126,10 +126,10 @@ export const terms = composeLegal(baseTerms, {
 
 export const privacy = composeLegal(basePrivacy, {
   links: LINKS,
-  updated: '2026-12-25',
+  updated: '2026-12-26',
   meta: {
     title: 'Pemberitahuan privasi · Efolusi',
-    description: 'Cara PT Efolusi Dunia Teknologi menangani data pribadi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, akun Efolusi, Komando, dan Efolusi Pay.'
+    description: 'Cara PT Efolusi Dunia Teknologi menangani data pribadi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, Efolusi ID, Komando, dan Efolusi Pay.'
   },
   title: 'Pemberitahuan privasi Efolusi',
   /* Tiga tempat yang berubah menurut status langganan. Lihat legal-en.js. */
@@ -149,7 +149,7 @@ export const privacy = composeLegal(basePrivacy, {
     {
       ul: [
         '**efolusi.com**, situs ini. Lihat [efolusi.com](#website).',
-        '**Akun Efolusi** di my.efolusi.com. Lihat [Akun Efolusi](#account).',
+        '**Efolusi ID** di my.efolusi.com. Lihat [Efolusi ID](#account).',
         '**Komando.** Lihat [Komando](#komando).',
         '**Efolusi Pay.** Lihat [Efolusi Pay](#pay).'
       ]
@@ -180,7 +180,7 @@ export const privacy = composeLegal(basePrivacy, {
     },
     {
       id: 'account',
-      head: 'Akun Efolusi',
+      head: 'Efolusi ID',
       blocks: [
         {
           ul: [
@@ -201,7 +201,7 @@ export const privacy = composeLegal(basePrivacy, {
         'Layanan akun berjalan di server Contabo di Jerman, di belakang Cloudflare. Database, foto profil, dan backup-nya disimpan di server itu, dan salinan kedua dari backup itu disimpan di Cloudflare di Eropa. Backup disimpan hingga 30 hari.',
         'Penyedia layanan untuk layanan akun: Contabo (server), Cloudflare (pengiriman, perlindungan, pemeriksaan bot, dan salinan kedua dari backup), Resend (email akun), dan Have I Been Pwned (pemeriksaan kata sandi bocor). Untuk membaca saldo dompet yang tertaut, kami bertanya ke node publik BNB Smart Chain. Google dan GitHub hanya terlibat bila Anda masuk lewat salah satunya, berdasarkan kebijakan privasi mereka sendiri.',
         { h3: 'Menghapus akun Anda', id: 'deletion' },
-        'Anda bisa menghapus akun Efolusi di [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete). Masuk, lalu konfirmasi dengan kata sandi Anda. Bila akun Anda tidak punya kata sandi, permintaan itu wajib didahului proses masuk dalam lima menit terakhir. Dalam kedua cara itu, bila Anda memakai verifikasi dua langkah, Anda juga memasukkan kode dari aplikasi autentikator.',
+        'Anda bisa menghapus Efolusi ID di [my.efolusi.com/account/delete](https://my.efolusi.com/account/delete). Masuk, lalu konfirmasi dengan kata sandi Anda. Bila akun Anda tidak punya kata sandi, permintaan itu wajib didahului proses masuk dalam lima menit terakhir. Dalam kedua cara itu, bila Anda memakai verifikasi dua langkah, Anda juga memasukkan kode dari aplikasi autentikator.',
         'Akun dihapus 7 hari setelah Anda memintanya. Kami mengirim email berisi tanggalnya dan tautan untuk membatalkan. Sampai tanggal itu Anda bisa membatalkan di halaman yang sama atau lewat tautan tersebut. Sesi masuk Anda yang lain berakhir saat Anda meminta penghapusan, dan selama permintaan berjalan Anda tidak bisa mengubah alamat email, kata sandi, verifikasi dua langkah, atau penyedia masuk. Setelah 7 hari, profil, kata sandi, verifikasi dua langkah, sesi, layanan terhubung, keanggotaan produk, dompet tertaut, dan foto profil Anda ikut terhapus. Peristiwa keamanan tetap disimpan sampai masa dua tahunnya habis, catatan saldo dompet tetap ada sampai masa 120 harinya habis karena disimpan per alamat dompet, dan salinan tetap ada di backup hingga 30 hari.',
         `Setelah 7 hari kami memberi tahu setiap layanan yang tertaut ke akun Anda untuk menghapus data yang disimpannya tentang Anda, dan Efolusi Pay, yang menyimpan catatan pembayaran, juga diberi tahu setelah disiapkan untuk menerima notifikasi itu. Kami mencoba lagi hingga 7 hari bila layanan tidak bisa dihubungi. Layanan yang tidak pernah Anda pakai tidak diberi tahu. Catatan keuangan tetap disimpan selama jangka waktu yang diwajibkan hukum. Bila sebuah layanan tidak bisa menerima notifikasi itu, tulis ke ${EMAIL} dari alamat email akun Anda dan sebutkan layanannya, dan kami akan mengabari Anda setelah selesai.`,
         'Anda bisa mengunduh salinan data akun Anda sebagai file JSON lewat **Unduh data saya** di halaman akun.'
