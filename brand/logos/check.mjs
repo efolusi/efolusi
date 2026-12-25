@@ -203,7 +203,7 @@ function readPng(buf) {
         const pa = Math.abs(b - c), pb = Math.abs(a - c), pc = Math.abs(a + b - c - c);
         add = pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
       }
-      out[y * stride + i] = (line[i] + add) & 255;
+      out[y * stride + i] = f > 4 ? 0 : (line[i] + add) & 255; // 0 for a filter byte PNG does not have
     }
   }
   return { size: w, data: out };

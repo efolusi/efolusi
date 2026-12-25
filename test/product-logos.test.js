@@ -98,14 +98,15 @@ const checked = () =>
       const parts = run.stdout.replace(/^CHECK: .*\n/m, '').split(/^== (.*)\n/m);
       const section = (name) => parts[parts.indexOf(dirs[name]) + 1] ?? '';
       const said = (name) => `${name}: status ${run.status} ${run.signal ?? ''}\n${section(name)}\n${run.stderr}`;
-      return { ...run, section, said };
+      const fails = (name) => [...section(name).matchAll(/^FAIL (\S+)/gm)].map((m) => m[1]).sort();
+      return { ...run, section, said, fails };
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
   })());
 
 // The limit is above CHILD_TIMEOUT, so a slow run fails with the check's own output and not with the runner's bare timeout.
-describe('product marks (EF21, EF24)', { timeout: CHILD_TIMEOUT + 5000 }, () => {
+describe('product marks', { timeout: CHILD_TIMEOUT + 5000 }, () => {
   it('every logo is at /<id>.svg', () => {
     for (const id of LOGOS) expect(existsSync(path(`../public/${id}.svg`)), id).toBe(true);
     expect(existsSync(path('../public/meridian-mark.svg'))).toBe(false);
@@ -151,8 +152,12 @@ describe('product marks (EF21, EF24)', { timeout: CHILD_TIMEOUT + 5000 }, () => 
   it('the sources and the public marks pass the logo system check', async () => {
     const run = await checked();
     // The run as a whole fails, on the broken folders; that it got to its total line shows it did not stop half way.
-    expect(run.status, run.said('brand/logos')).toBe(1);
-    expect(run.stdout).toMatch(/^CHECK: FAIL \(\d+\)$/m);
+    const all = `status ${run.status} ${run.signal ?? ''}\n${run.stdout}\n${run.stderr}`;
+    expect(run.status, all).toBe(1);
+    // The check counts what it prints: a failure it prints without counting would leave a folder passing on its own.
+    const total = run.stdout.match(/^CHECK: FAIL \((\d+)\)$/m);
+    expect(total, all).not.toBeNull();
+    expect(run.stdout.match(/^FAIL /gm), all).toHaveLength(Number(total[1]));
     for (const name of ['brand/logos', 'public']) {
       for (const file of FILES) expect(run.section(name), run.said(name)).toContain(`PASS ${file}`);
       expect(run.section(name), run.said(name)).not.toMatch(/^FAIL /m);
@@ -185,8 +190,7 @@ describe('product marks (EF21, EF24)', { timeout: CHILD_TIMEOUT + 5000 }, () => 
 
   it('the check fails a form whose colour or shape drifts from its source', async () => {
     const run = await checked();
-    expect(run.section('drift'), run.said('drift')).toContain('FAIL cops-box-light.svg');
-    expect(run.section('drift'), run.said('drift')).toContain('FAIL trady-dark.svg');
+    expect(run.fails('drift'), run.said('drift')).toEqual(['cops-box-light.svg', 'trady-dark.svg']);
   });
 
   it('every logo has its favicon set, with the light box in the icon and the dark box for a dark browser', () => {
@@ -201,16 +205,14 @@ describe('product marks (EF21, EF24)', { timeout: CHILD_TIMEOUT + 5000 }, () => 
   it('the check prints FAIL, and does not crash, when a one-colour mark has no path of the right form', async () => {
     const run = await checked();
     expect(run.stderr).not.toContain('TypeError');
-    for (const text of ['FAIL cuwan.svg', 'FAIL cuwan-box-dark.svg', 'no path of the right form']) {
-      expect(run.section('noPath'), run.said('noPath')).toContain(text);
-    }
+    expect(run.fails('noPath'), run.said('noPath')).toEqual(FORMS.map((f) => `cuwan${f}.svg`).sort());
+    expect(run.section('noPath'), run.said('noPath')).toContain('no path of the right form');
   });
 
   it('the check fails a favicon of the wrong kind, size or colour', async () => {
     const run = await checked();
-    for (const file of ['cops/icon-maskable-512.png', 'trady/apple-touch-icon.png', 'kongkow/icon-512.png']) {
-      expect(run.section('favicons'), run.said('favicons')).toContain(`FAIL favicons/${file}`);
-    }
-    expect(run.section('favicons'), run.said('favicons')).not.toContain('FAIL favicons/zoyya');
+    expect(run.fails('favicons'), run.said('favicons')).toEqual(
+      ['cops/icon-maskable-512.png', 'kongkow/icon-512.png', 'trady/apple-touch-icon.png'].map((f) => `favicons/${f}`)
+    );
   });
 });
