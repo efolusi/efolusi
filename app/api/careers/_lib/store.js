@@ -46,6 +46,17 @@ export function d1Store(db) {
     async remove(id, sub) {
       const row = await db.prepare('DELETE FROM applications WHERE id = ?1 AND sub = ?2 RETURNING cv_object').bind(id, sub).first();
       return row?.cv_object ?? null;
+    },
+    async teamList() {
+      const { results } = await db.prepare('SELECT id, role_slug, state, created_at FROM applications ORDER BY created_at DESC LIMIT 500').all();
+      return results;
+    },
+    teamGet(id) {
+      return db.prepare('SELECT * FROM applications WHERE id = ?1').bind(id).first();
+    },
+    async logAccess({ member, applicationId, action, at }) {
+      await db.prepare('INSERT INTO careers_access (id, member, application_id, action, at) VALUES (?1, ?2, ?3, ?4, ?5)')
+        .bind(crypto.randomUUID(), member, applicationId, action, at).run();
     }
   };
 }
