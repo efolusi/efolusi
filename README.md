@@ -59,7 +59,7 @@ pnpm test
 Runs the Vitest suite: every page in both languages, the legal text, the pictures, llms.txt, the
 API routes, the middleware, the security settings, the deploy guard and the changelog.
 
-Every version in `package.json` has its entry at the top of `CHANGELOG.md` (`## vX.Y.Z - YYYY-MM-DD`, newest first); `pnpm test` fails when the newest entry is not the package version.
+From v0.5.0 on, the [GitHub release notes](https://github.com/efolusi/efolusi/releases) are the changelog, so `CHANGELOG.md` and the `version` in `package.json` stay at 0.5.0; `pnpm test` fails when the newest entry of the file is not the package version.
 
 ```bash
 pnpm build && pnpm exec next start -p 3000
@@ -213,7 +213,7 @@ product; elsewhere it only warns. A repo with no published release (drafts do no
    card says "Coming soon").
 3. Its 64 by 64 mark in `brand/logos/`, with its colours in `brand/logos/forms.json` and its four coloured forms
    from `python3 brand/logos/build.py forms` (`brand/logos/README.md`), then `node scripts/build-art.mjs`. The cards,
-   rows and the brand page show its box form in its own colours. serv has no colour form yet: its one-colour mark is
+   rows and the brand page show its box form in its own colours. Serv has no colour form yet: its one-colour mark is
    the one file in `scripts/art/marks/`, shown on a plain tile. A product with no mark shows its Meridian icon and
    skips this step.
 
@@ -281,15 +281,15 @@ Every change lands through a pull request into the protected `main` branch.
 1. Write the release notes in a file of their own, with a line that starts with `Rollback:`
    and names the previous tag. `CHANGELOG.md` is not updated per release.
 2. When the changes are on `main` and its CI is green, a repository admin runs
-   `sh release.sh vX.Y.Z <notes file>` in a checkout of this repository. `release.sh` is part of
-   the [2ndBrain](https://github.com/sgnd/2ndBrain) kit (`starter/tools/`). It tags the head of
+   the [2ndBrain](https://github.com/sgnd/2ndBrain) kit's `release.sh` in a checkout of this
+   repository: `sh <kit>/starter/tools/release.sh vX.Y.Z <notes file>`. It tags the head of
    `main`, pushes the tag and publishes the GitHub release, titled `vX.Y.Z` alone, with the
    notes. The ruleset "Protect release tags" lets only admins create, move or delete a `v*` tag,
    so the push prints `Bypassed rule violations for refs/tags/vX.Y.Z`: that is the admin bypass
    the rule allows, not an error. A tag pushed with a workflow token would not start the deploy.
 3. The tag push starts `deploy.yml`. After the deploy, `scripts/live-check.mjs` reads `/en`,
    `/id`, `/en/token` and `/en/products` until each answers 200 with the tagged commit in
-   `<meta name="release">` and the products page shows a version, not "Coming soon", on Komando and cops, for up to two minutes; `scripts/check-csp.mjs` reads every live
+   `<meta name="release">` and the products page shows a version, not "Coming soon", on Komando and Cops, for up to two minutes; `scripts/check-csp.mjs` reads every live
    page; `scripts/check-forms.mjs` checks that the contact page and its form routes agree.
    When one of them fails, or the run is cancelled once the deploy step has started, the job runs
    `wrangler rollback` to the version that served before the deploy, then fails. Cancel once: a

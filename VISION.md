@@ -16,7 +16,7 @@ The site carries no secrets and no moat; publishing its source demonstrates the 
 
 ## Where this fits in Efolusi
 
-The portfolio's front door. Every product links back here; here is where a visitor learns the products belong to one company with one thesis: open where it helps, closed where it counts, solving problems the giants overlook. See the company docs in `company/` (`FACTS.md`, `FLYWHEEL.md`) in the Efolusi monorepo.
+The portfolio's front door. Every product links back here; here is where a visitor learns the products belong to one company with one thesis: open where it helps, closed where it counts, solving problems the giants overlook.
 
 ## What success looks like
 
