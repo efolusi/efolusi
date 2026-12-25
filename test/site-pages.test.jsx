@@ -782,9 +782,9 @@ describe('the ways to write to Efolusi, in the footer (owner, 2026-12-26: varian
     expect(inMedia('', '.foot-route-list')).toContain('grid-template-columns:repeat(4,max-content)');
     expect(inMedia('(max-width:1239px)', '.foot-route-list')).toBe('grid-template-columns:repeat(2,max-content);justify-content:space-between;column-gap:32px');
     expect(inMedia('(max-width:760px)', '.foot-route-list')).toBe('grid-template-columns:minmax(0,1fr)');
-    // the picture beside the routes from 900 px, above them from 761 to 899 px (the two by two needs about 790 px)
-    expect(inMedia('(min-width:900px) and (max-width:1239px)', '.foot-routes')).toBe('grid-template-columns:280px minmax(0,1fr)');
-    expect(inMedia('(min-width:761px) and (max-width:899px)', '.foot-routes')).toBe('grid-template-columns:minmax(0,1fr);gap:24px');
+    // from 761 to 1239 px the routes stand alone, two by two, and the picture is left out
+    expect(inMedia('(min-width:761px) and (max-width:1239px)', '.foot-routes')).toBe('grid-template-columns:minmax(0,1fr)');
+    expect(inMedia('(min-width:761px) and (max-width:1239px)', '.foot-art')).toBe('display:none');
     // the last rule that sets the routes' columns in each width range is the one meant for it
     const last = (media) => rules.filter(([m, s, d]) => s === '.foot-route-list' && /grid-template-columns/.test(d)).map(([m]) => m).filter(media).at(-1);
     expect(last((m) => m !== '(max-width:760px)')).toBe('(max-width:1239px)');
@@ -809,7 +809,7 @@ describe('the ways to write to Efolusi, in the footer (owner, 2026-12-26: varian
     const holder = Number(inMedia('(min-width:761px)', '.foot-bottom p > .link').match(/padding-block:([\d.]+)px/)[1]);
     expect(21 + 2 * end).toBeGreaterThanOrEqual(44);
     expect(17 + 2 * holder).toBeGreaterThanOrEqual(44);
-    // the picture: at most 280 px from 761 px up (1440 and 1024), a 280 px column beside the routes at 1024
+    // the picture: at most 280 px wherever it shows beside the routes (1240 px and up; left out at 1024)
     expect(inMedia('(min-width:761px)', '.foot-art')).toBe('max-width:280px');
     expect(inMedia('(min-width:1240px)', '.foot-art .art')).toBe('max-height:104px');
   });

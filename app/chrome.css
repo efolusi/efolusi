@@ -59,9 +59,9 @@ svg.theme-dark-only{display:none}
 /* footer */
 /* Base rules first, every media override after them (a test checks the order). */
 .site-footer{border-top:1px solid var(--border-default);padding-block:64px 32px;background:var(--surface-subtle)}
-/* The ways to write to Efolusi, the footer's first row (approved picture of 2026-12-26): the about picture, at most
-   280 px wide, on the left; the heading and the routes run to the content's right edge, the four in one row from
-   1240 px, two by two below, one column on a phone. The text is centred on the picture. Entries share two grid rows
+/* The ways to write to Efolusi, the footer's first row (approved picture of 2026-12-26): from 1240 px the about
+   picture, at most 280 px wide, on the left and the four routes in one row to the content's right edge; from 761 to
+   1239 px the routes alone, two by two; on a phone the picture above one column of routes. The text is centred on the picture. Entries share two grid rows
    (subgrid): titles and links line up when a title wraps. An address stays on one line; links are 44 px tall. The
    picture's shadow is small, so it stays inside the footer's top line. */
 .foot-routes{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:32px;align-items:center;padding-bottom:48px;margin-bottom:48px;border-bottom:1px solid var(--border-default)}
@@ -90,9 +90,8 @@ svg.theme-dark-only{display:none}
 .foot-tag{max-width:340px}
 .foot-end{display:flex;gap:24px;align-items:baseline;flex-wrap:wrap}
 @media (hover:hover){.foot-col a:hover{color:var(--text-primary)}}
-/* Balance: the drawing is capped so the picture stands near the height of the text beside it. One row (1240 px and
-   up): 104 px of drawing beside about 106 px of text. Two by two: 150 px of drawing beside about 185 px. The drawing
-   keeps its shape and sits centred in its frame. */
+/* Balance: in one row (1240 px and up) the drawing is capped at 104 px, near the 106 px of text beside it; it keeps
+   its shape and sits centred in its frame. */
 @media (min-width:1240px){.foot-art .art{max-height:104px}}
 /* From 761 px up: the picture at most the approved 280 px; the legend in a row.
    Footer column links: hit area exactly the row pitch, never more, so no link covers the next (a 19.6 px line plus
@@ -112,18 +111,16 @@ svg.theme-dark-only{display:none}
    so the row reads balanced (the cells could stretch, but text cannot fill them). */
 @media (max-width:1239px){.foot-route-list{grid-template-columns:repeat(2,max-content);justify-content:space-between;column-gap:32px}}
 @media (min-width:761px) and (max-width:1239px){
-  .foot-art .art{max-height:150px}
+  /* The routes stand alone in two columns, the picture left out: beside it the two by two needs about 790 px in
+     Indonesian, and three rounds broke at widths in between (owner's chief accepted this, 2026-12-26). */
+  .foot-routes{grid-template-columns:minmax(0,1fr)}
+  .foot-art{display:none}
   /* The four link columns take their own width, so "Security and operations" stays on one line; the brand column
      takes the rest. 1240 px and up keeps the approved twelve-column grid. */
   .foot-top{grid-template-columns:minmax(0,1fr) repeat(4,max-content);column-gap:32px}
   .foot-brand,.foot-col{grid-column:auto}
   .foot-col a{white-space:nowrap}
 }
-/* The picture and the two-by-two routes fit side by side from 900 px (280 + 32 + about 480 px of routes in Indonesian
-   needs about 790 px of content); the routes take the width the picture leaves. */
-@media (min-width:900px) and (max-width:1239px){.foot-routes{grid-template-columns:280px minmax(0,1fr)}}
-/* From 761 to 899 px the picture stands above the routes. */
-@media (min-width:761px) and (max-width:899px){.foot-routes{grid-template-columns:minmax(0,1fr);gap:24px}}
 @media (max-width:1080px){.nav a{padding:0 8px}}
 /* tablet (761-1080px): the header takes the phone menu */
 @media (max-width:1080px) and (min-width:761px){.nav-links,.head-actions .hide-s{display:none}.menu-btn{display:inline-flex}}
