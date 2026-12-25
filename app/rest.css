@@ -138,6 +138,39 @@ html.m-enter [data-enter] .brand-art{opacity:1}
 .ask-list li{display:flex;align-items:center;gap:12px;min-height:64px;padding-block:12px;border-bottom:1px solid var(--border-default);font:600 var(--text-lg)/1.35 var(--font-sans);color:var(--text-primary)}
 .ask-list li:last-child{border-bottom:0}
 .ask-list .disc-s{flex-shrink:0}
+/* a list at full width under its heading: three columns, two on a tablet, one on a phone */
+.ask-list.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}
+.ask-list.cols li:last-child{border-bottom:1px solid var(--border-default)}
+@media (max-width:1080px){.ask-list.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.ask-list.cols{grid-template-columns:minmax(0,1fr)}}
+/* the openings: one linked row each, numbered top of the stack to the bottom; the row lifts 2px and its arrow steps */
+.openings{list-style:none;display:flex;flex-direction:column;gap:12px}
+.opening{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:20px 24px;border-radius:var(--radius-md);background:var(--surface-card);border:1px solid var(--border-default);color:var(--text-primary);text-decoration:none;transition:transform var(--dur-base) var(--ease-enter),border-color var(--dur-base) var(--ease-enter)}
+.opening .disc{flex-shrink:0}
+.op-step{font:600 var(--text-sm)/1 var(--font-sans);font-variant-numeric:tabular-nums;color:var(--text-muted);min-width:2ch;text-align:end}
+.op-text{display:flex;flex-direction:column;gap:4px;min-width:0}
+.op-layer{color:var(--text-secondary)}
+.op-meta-row{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:4px}
+.op-where{display:inline-flex;align-items:center;gap:6px;color:var(--text-secondary)}
+.op-where svg{flex-shrink:0;color:var(--accent-edge)}
+.op-meta{flex-wrap:wrap}
+.op-hero .op-posted{margin-top:12px;color:var(--text-secondary)}
+.op-text .t-small:last-child{color:var(--text-secondary)}
+.op-go{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:600 var(--text-md)/1.2 var(--font-sans);color:var(--accent-edge);white-space:nowrap}
+.op-go svg{flex-shrink:0;transition:transform var(--dur-base) var(--ease-enter)}
+@media (hover:hover){.opening:hover{transform:translateY(-2px);border-color:var(--accent-subtle-border)}.opening:hover .op-go svg{transform:translateX(3px)}}
+.opening:active{transform:translateY(0)}
+.opening:focus-visible{outline:2px solid var(--accent-edge);outline-offset:3px}
+/* one opening */
+.op-hero .t-display{font-size:var(--text-5xl);text-wrap:balance}
+.op-meta{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.op-meta .disc-s{flex-shrink:0}
+.crumb a{color:inherit;text-underline-offset:3px;display:inline-block;padding-block:14px;margin-block:-14px;min-height:44px;line-height:16px}
+.op-doc .checks li{color:var(--text-primary);max-width:68ch}
+.op-common{color:var(--text-primary);max-width:68ch}
+.op-doc .op-good svg{color:var(--accent-edge)}
+.op-side .t-small{max-width:60ch}
+@media (prefers-reduced-motion:reduce){.opening,.op-go svg{transition:none}.opening:hover{transform:none}}
 
 /* ---------- 404 and newsletter confirmation: the hero owns the screen */
 .short-hero .crumb{margin-bottom:24px}
@@ -182,4 +215,9 @@ html.m-enter [data-enter] .brand-art{opacity:1}
   .dd-addr{align-items:flex-start}
   .wallets dd a{min-height:44px}
   .doc-meta{margin-top:24px}
+  .opening{grid-template-columns:auto minmax(0,1fr);padding:16px;row-gap:12px}
+  .op-step{display:none}
+  .op-go{grid-column:1/-1;justify-content:center;border-top:1px solid var(--border-default);padding-top:8px}
+  .op-hero .t-display{font-size:var(--text-4xl)}
+  .op-hero .actions .btn,.op-side .btn{width:100%;justify-content:center}
 }

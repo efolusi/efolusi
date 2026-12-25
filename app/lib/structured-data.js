@@ -53,18 +53,35 @@ export const websiteLd = {
 export const ldJson = (data) => JSON.stringify(data).replace(/</g, '\\u003c');
 
 /** The BreadcrumbList of an inner page, as its crumb shows it: the home page of its language, then the page. */
-export const breadcrumbLd = (lang, path, name) => ({
+export const breadcrumbLd = (lang, path, name, parent) => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Efolusi', item: `${SITE}/${lang}` },
-    { '@type': 'ListItem', position: 2, name, item: `${SITE}/${lang}${path}` }
-  ]
+    { name: 'Efolusi', item: `${SITE}/${lang}` },
+    ...(parent ? [{ name: parent.name, item: `${SITE}/${lang}${parent.path}` }] : []),
+    { name, item: `${SITE}/${lang}${path}` }
+  ].map((step, i) => ({ '@type': 'ListItem', position: i + 1, ...step }))
 });
 
-/** The FAQPage record of the questions and answers a page shows, word for word. */
+/** The FAQPage record of the questions and answers a page shows, word for word; an answer's link adds its text. */
 export const faqLd = (faq) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))
+  mainEntity: faq.map(([q, a, link]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: link ? `${a} ${link[0]}` : a } }))
+});
+
+/** The JobPosting record of one opening, from its words and the shared facts (POSTING, app/lib/careers.mjs). The
+    company is the Organization record by its @id. No salary: the owner has given none, so no baseSalary. */
+export const jobPostingLd = (lang, path, opening, posting) => ({
+  '@context': 'https://schema.org',
+  '@type': 'JobPosting',
+  title: opening.title,
+  description: `<p>${opening.line}</p>${[opening.does, [opening.common, ...opening.knows], opening.good].map((list) => `<ul>${list.map((x) => `<li>${x}</li>`).join('')}</ul>`).join('')}`,
+  datePosted: posting.datePosted,
+  employmentType: posting.employmentType,
+  hiringOrganization: { '@id': ORGANIZATION_ID },
+  jobLocationType: posting.jobLocationType,
+  applicantLocationRequirements: { '@type': 'Country', name: posting.applicantCountry },
+  directApply: false,
+  url: `${SITE}/${lang}${path}`
 });

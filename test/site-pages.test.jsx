@@ -21,6 +21,7 @@ vi.mock('../app/components/SitePage.jsx', async () => {
 
 const { LOCALES, PRODUCTS } = await import('../app/dictionaries/site.mjs');
 const { getDictionary } = await import('../app/dictionaries/config.js');
+const { OPENINGS } = await import('../app/lib/careers.mjs');
 const PAGES = {
   '': (await import('../app/[lang]/page.js')).default,
   '/products': (await import('../app/[lang]/products/page.js')).default,
@@ -64,6 +65,9 @@ const routeExists = (path) => {
   if (/\.[a-z0-9]+$/.test(clean)) return existsSync(new URL(`../public${clean}`, import.meta.url));
   const m = /^\/(en|id)(\/.*)?$/.exec(clean);
   if (!m) return false;
+  // The one dynamic route: a page per opening of app/lib/careers.mjs.
+  const opening = /^\/careers\/([a-z-]+)$/.exec(m[2] ?? '');
+  if (opening) return OPENINGS.some((o) => o.slug === opening[1]);
   return existsSync(new URL(`../app/[lang]${m[2] ?? ''}/page.js`, import.meta.url));
 };
 
@@ -240,61 +244,55 @@ describe('the copy of the redesigned pages', () => {
   });
 });
 
-describe('no open role is offered', () => {
-  /* The careers page listed three roles that were not open, and the home, about and contact pages repeated them:
-     people could apply for a job that did not exist. No page, picture, llms.txt line or structured data names a role
-     or says one is open while none is. */
-  const ROLE_NAMES = /Senior JavaScript Engineer|AI Research Engineer|Product Designer/;
-  const OPEN_CLAIMS = /(?<!No )open roles\b|three roles|hiring now|we.re hiring|(?<!tidak ada )posisi (yang )?terbuka|tiga posisi|kami buka sekarang|\b(Yes|Ya): /gi;
+describe('the careers page offers the six open roles and nothing invented', () => {
+  /* Until 2026-12-25 no role was open and the page said so; the owner then opened six roles, one per layer of the
+     stack (test/careers.test.jsx holds their routes and order). The roles the page once listed while none was open
+     never come back. Only a role page carries a JobPosting (test/careers.test.jsx); none of these pages does. */
+  const OLD_ROLES = /Senior JavaScript Engineer|AI Research Engineer/;
   const careersDict = (lang) => getDictionary(lang).careers;
 
-  it('no rendered page names a role or carries a JobPosting', () => {
+  it('no rendered page names an old role or carries a JobPosting', () => {
     for (const [url, page] of Object.entries(html)) {
-      expect(page, url).not.toMatch(ROLE_NAMES);
+      expect(page, url).not.toMatch(OLD_ROLES);
       expect(page, url).not.toContain('JobPosting');
     }
   });
 
-  it.each(['en', 'id'])('no string of the %s copy names a role or says roles are open', (lang) => {
-    const all = JSON.stringify(LOCALES[lang]) + JSON.stringify(getDictionary(lang));
-    expect(all).not.toMatch(ROLE_NAMES);
-    expect(all.match(OPEN_CLAIMS) ?? []).toEqual([]);
+  it.each(['en', 'id'])('the %s careers copy drops the two lines that were not true', (lang) => {
+    const all = JSON.stringify(careersDict(lang));
+    expect(all).not.toMatch(/best people we.ve worked with|Orang-orang terbaik yang pernah bekerja/);
+    expect(all).not.toMatch(/No role is open|tidak ada posisi terbuka/i);
+    expect(all).not.toMatch(/founder, who builds|pendirinya, yang membangun|\bsolo\b/i);
   });
 
   it('the careers picture labels its desks Code, AI and Design, not role titles', async () => {
     const { ART } = await import('../app/lib/site-art.generated.js');
     for (const [lang, words] of [['en', ['Code', 'AI', 'Design']], ['id', ['Kode', 'AI', 'Desain']]]) {
-      expect(ART[lang].careers.body, lang).not.toMatch(ROLE_NAMES);
-      expect(ART[lang].careers.label, lang).not.toMatch(/open role|posisi terbuka/i);
+      expect(ART[lang].careers.body, lang).not.toMatch(OLD_ROLES);
       for (const word of words) expect(ART[lang].careers.body, `${lang} ${word}`).toContain(`>${word}</text>`);
     }
   });
 
-  it('llms.txt says no role is open, and the sitemap keeps the careers page in both languages', async () => {
+  it('llms.txt names the six roles, and the sitemap keeps the careers page and each role in both languages', async () => {
     const { GET } = await import('../app/llms.txt/route.js');
     const body = await GET().text();
-    expect(body).not.toMatch(ROLE_NAMES);
-    expect(body).toContain('- https://efolusi.com/en/careers: what working here is like; no role is open right now\n');
-    expect(sitemap().map((entry) => entry.url).filter((url) => url.includes('careers'))).toEqual(['https://efolusi.com/en/careers', 'https://efolusi.com/id/careers']);
+    expect(body).toContain('- https://efolusi.com/en/careers: how we work and six open roles, one for each layer of the stack, each with its own page\n');
+    const urls = sitemap().map((entry) => entry.url).filter((url) => url.includes('careers'));
+    expect(urls).toHaveLength(14);
+    expect(urls.slice(0, 2)).toEqual(['https://efolusi.com/en/careers', 'https://efolusi.com/id/careers']);
   });
 
   it.each([
-    ['en', 'No open roles right now', 'Say hello'],
-    ['id', 'Saat ini tidak ada posisi terbuka', 'Sapa kami']
-  ])('the careers page (%s) says no role is open and offers a way to say hello', (lang, heading, button) => {
+    ['en', 'What to tell us', 'Say hello'],
+    ['id', 'Yang bisa Anda ceritakan', 'Sapa kami']
+  ])('the careers page (%s) keeps what to tell us, with a way to say hello', (lang, heading, button) => {
     const page = html[`/${lang}/careers`];
-    const at = page.indexOf('id="roles"');
+    const at = page.indexOf('id="ask"');
     const block = page.slice(at, page.indexOf('</section>', at));
-    expect(block).toContain(`<h2 class="t-h2" id="roles-h">${heading}</h2>`);
+    expect(block).toContain(`<h2 class="t-h2" id="ask-h">${heading}</h2>`);
     expect(block).toContain(`<a class="btn btn-primary" href="/${lang}/contact">`);
-    // what to write about: plain items, not links that look like job posts
-    expect(block).not.toMatch(/class="roles/);
+    expect(block).toContain(`>${button}</a>`);
     expect([...block.matchAll(/<li\b/g)]).toHaveLength(careersDict(lang).askItems.length);
-    expect(block.match(/<a\b/g)).toHaveLength(1);
-    // in the page body, the hero, the block and the closing band each offer the same contact button
-    const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
-    const buttons = [...main.matchAll(/<a class="btn btn-primary" href="([^"]+)"[^>]*>[\s\S]*?<\/svg>([^<]+)<\/a>/g)].map(([, href, label]) => [href, label]);
-    expect(buttons).toEqual([[`/${lang}/contact`, button], [`/${lang}/contact`, button], [`/${lang}/contact`, button]]);
   });
 });
 
@@ -305,10 +303,9 @@ describe('where we are and how we work', () => {
   const OLD = /distributed|work async|bekerja async|across timezones|tersebar|lintas zona waktu/i;
 
   it.each([
-    ['en', 'Online by default', "We&#x27;re in Indonesia and work online. We care what you ship, not when you&#x27;re online."],
-    ['id', 'Bekerja daring', 'Kami di Indonesia dan bekerja daring. Kami peduli apa yang Anda rilis, bukan jam berapa Anda daring.']
-  ])('the careers page (%s) names the perk of working online', (lang, title, text) => {
-    expect(html[`/${lang}/careers`]).toContain(`>${title}</`);
+    ['en', "We&#x27;re in Indonesia and work online."],
+    ['id', 'Kami di Indonesia dan bekerja daring.']
+  ])('the careers page (%s) says where we are and that we work online', (lang, text) => {
     expect(html[`/${lang}/careers`]).toContain(text);
   });
 
@@ -338,7 +335,6 @@ describe('where we are and how we work', () => {
   });
 
   it('the Indonesian careers and token pages invite a message in standard words', () => {
-    expect(html['/id/careers']).toContain('Kalau Anda suka cara kami bekerja, Anda tetap bisa menulis dan menyapa kami.');
     expect(html['/id/careers']).toContain('Tulis kepada kami. Kalau');
     expect(html['/id/token']).toContain('Tulis kepada kami. Tim kami membaca setiap pesan.');
     for (const [url, page] of Object.entries(html)) expect(page.match(/Tulis ke kami|tetap tulis dan sapa/), url).toBeNull();
@@ -346,7 +342,7 @@ describe('where we are and how we work', () => {
 
   it.each(['en', 'id'])('the careers page (%s) keeps the list role on its list of what to tell us', (lang) => {
     // Safari drops the list role of a list styled with list-style:none, so the role is given back by hand.
-    expect(html[`/${lang}/careers`]).toContain('<ul class="ask-list" role="list">');
+    expect(html[`/${lang}/careers`]).toContain('<ul class="ask-list cols sec-body" role="list">');
   });
 });
 
@@ -560,9 +556,9 @@ describe('the low items of the 2026-12-23 sweep', () => {
     expect(found).toEqual([]);
   });
 
-  it.each(['en', 'id'])('the careers card on review shows a review icon, not the generic sparkles (%s)', (lang) => {
-    const perk = getDictionary(lang).careers.perks[2];
-    expect(perk[0]).toBe('git-pull-request');
+  it.each(['en', 'id'])('the careers line on review shows a review icon, not the generic sparkles (%s)', (lang) => {
+    const item = getDictionary(lang).careers.howItems.find(([, text]) => /second reader|pembaca kedua/.test(text));
+    expect(item[0]).toBe('git-pull-request');
     expect(JSON.stringify(getDictionary(lang).careers)).not.toContain('sparkles');
     expect(html[`/${lang}/careers`]).toContain('M13 6h3a2 2 0 0 1 2 2v7');
   });

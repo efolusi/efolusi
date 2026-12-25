@@ -1,5 +1,10 @@
 import * as legal from './legal-en.js';
 
+import { OPENINGS } from '../lib/careers.mjs';
+
+// The careers title and lede count the openings, as the home card and the contact FAQ do (site.mjs).
+const ROLES = OPENINGS.length;
+
 const en = {
   htmlLang: 'en',
   ogLocale: 'en_US',
@@ -30,36 +35,30 @@ const en = {
 
   careers: {
     meta: {
-      title: 'Careers at Efolusi: how we work and how to say hello',
+      title: `Careers at Efolusi: ${ROLES} openings across the stack`,
       description:
-        'Work with a software company in Indonesia that builds and runs its own products. Real ownership of the whole stack, from code to servers.'
+        'Six remote, full-time roles at a software company in Indonesia, from design systems to security. How we work, what each role does and how to apply.'
     },
     heroA: 'Care about how software gets built?',
     heroEm: "Let's talk",
-    lede: "We like people who build things that help. No role is open right now, but you can still say hello. The best people we've worked with almost never matched a job post exactly.",
-    whatTitleA: "What it's",
-    whatTitleEm: 'actually like',
-    whatTitleB: '',
-    perks: [
-      [
-        'key',
-        'Real ownership',
-        "Every product is built by one team that runs the whole stack. You'll ship things people use the same month."
-      ],
-      [
-        'globe',
-        'Online by default',
-        "We're in Indonesia and work online. We care what you ship, not when you're online."
-      ],
-      [
-        'git-pull-request',
-        'Less process, more building',
-        'Code review is real. Design review is real. "Good enough" actually has to be good, not a box you tick.'
-      ],
-      ['trending-up', 'A growing portfolio', 'New products mean new problems worth digging into, not ignoring without a fix.']
+    lede: `We like people who build things that help. We are looking for ${ROLES} people, one for each layer of our stack. A good fit rarely matches a job post word for word, so tell us what you build.`,
+    seeOpenings: 'See the openings',
+    howTitle: 'How we work',
+    howBody: 'What holds for every product we build.',
+    howItems: [
+      ['users', 'Our team runs the whole stack, from code to servers'],
+      ['cpu', 'AI agents are part of how we do the work'],
+      ['git-pull-request', 'Every change read by a second reader before it lands'],
+      ['badge-check', 'Releases go out only through a gate of tests and checks'],
+      ['file-text', 'Work in writing: plans, pull requests and notes, in English'],
+      ['globe', "We're in Indonesia and work online."]
     ],
-    rolesTitle: 'No open roles right now',
-    rolesBody: 'If you like how we work, write and say hello anyway.',
+    rolesTitle: 'Openings, from the top of the stack to the bottom',
+    rolesBody: 'Each opening owns one layer, from what people see down to how we keep it safe.',
+    readOpening: 'Read the opening',
+    remote: 'Remote, for people who live in Indonesia',
+    fullTime: 'Full time',
+    posted: 'Posted',
     reachOut: 'Say hello',
     askTitle: 'What to tell us',
     askItems: [
@@ -67,6 +66,155 @@ const en = {
       ['rocket', 'What you want to build next'],
       ['github', 'Where we can see it: a portfolio or a repo, not a long CV']
     ],
+    doTitle: 'What you do here',
+    knowTitle: 'What you must know',
+    applyTitle: 'Where to apply',
+    applyBody: 'Email us with the role in the subject line. Tell us what you have built and where we can see it: a portfolio or a repo, not a long CV.',
+    applyCta: 'Apply by email',
+    applySubject: 'Application',
+    commonMust: 'Every role: you can read and write English at work.',
+    goodTitle: 'Good to have',
+    goodNote: 'You do not need every point under good to have.',
+    proofNote: 'Much good work is not public. A link or a short description of what you did both count as proof.',
+    allOpenings: 'All openings',
+    openings: {
+      'product-designer': {
+        title: 'Product designer, design systems',
+        layer: 'Product and design',
+        line: 'Keep one set of design tokens for web and native, and design the components and pages built from it.',
+        does: [
+          'Keep Design Tokens as the one source of colour, type, space and motion for web and native.',
+          'Design components in Meridian (web) and Glamor (Mac, iPhone, iPad) from those tokens, every state, light and dark.',
+          'Design the product pages and app screens of Komando, Cops, Zoyya and the other products.',
+          'Check contrast and accessibility before a component ships.'
+        ],
+        knows: [
+          'Design systems: show components you designed from tokens, with every state, in light and dark.',
+          'Enough HTML and CSS to read and review a component\'s code.',
+          'Apple\'s Human Interface Guidelines: show a Mac, iPhone or iPad screen you designed.',
+          'Accessibility: contrast, focus and keyboard rules applied in your own work.',
+          'Interface copy: labels, errors and empty states you wrote.'
+        ],
+        good: [
+          'Indonesian interface copy.',
+          'A token pipeline from design files to code.'
+        ]
+      },
+      'front-end-engineer': {
+        title: 'Front-end engineer, web',
+        layer: 'Web front end',
+        line: 'Build efolusi.com, the product sites and the web apps of Efolusi SSO and Efolusi Pay.',
+        does: [
+          'Build efolusi.com, the product sites and the web apps of Efolusi SSO and Efolusi Pay.',
+          'Run them on Cloudflare Workers through OpenNext.',
+          'Keep pages fast, accessible and in two languages.',
+          'Write the tests that run in CI before a deploy.'
+        ],
+        knows: [
+          'React and Next.js in production: a site or app you built, with a link.',
+          'TypeScript or modern JavaScript, in code we can read.',
+          'Tests you wrote that run in CI before a deploy.',
+          'Accessible pages: keyboard, focus, contrast, reduced motion.',
+          'Building inside a design system instead of one-off CSS.'
+        ],
+        good: [
+          'Cloudflare Workers or another edge runtime.',
+          'Sites in more than one language, Indonesian among them.',
+          'Vitest.'
+        ]
+      },
+      'apple-platform-engineer': {
+        title: 'Apple platform engineer (Swift, SwiftUI)',
+        layer: 'Native apps',
+        line: 'Build the Mac, iPhone and iPad apps, and Glamor, the native design system they share.',
+        does: [
+          'Build the Mac, iPhone and iPad apps of Komando and the other products.',
+          'Build and keep Glamor, the native design system those apps share.',
+          'Make each app work in English and Indonesian, with VoiceOver and Dynamic Type.',
+          'Ship signed and notarized builds.'
+        ],
+        knows: [
+          'Swift and SwiftUI in a shipped app, with a link.',
+          'Tests you wrote for views and logic.',
+          'VoiceOver and Dynamic Type in your own screens.',
+          'A Mac app you worked on, not only iPhone.'
+        ],
+        good: [
+          'AppKit, for controls SwiftUI cannot draw.',
+          'Swift packages you maintained.',
+          'String catalogs and apps in more than one language, Indonesian among them.',
+          'You have signed and notarized a Mac app.',
+          'Snapshot tests.'
+        ]
+      },
+      'go-engineer': {
+        title: 'Go engineer, command lines',
+        layer: 'Command lines and back ends',
+        line: 'Build Komando, Cops and Zoyya: open command-line tools written in Go.',
+        does: [
+          'Build Komando, Cops and Zoyya: open command-line tools written in Go.',
+          'Write the tests first, including end-to-end runs against real services.',
+          'Keep releases signed, notarized for macOS and with build provenance.',
+          'Read and answer issues and pull requests from people outside the company.'
+        ],
+        knows: [
+          'Go in production, with tests you wrote.',
+          'A command-line tool you built: flags, exit codes, error messages people can act on.',
+          'Table tests and tests that run against real services.'
+        ],
+        good: [
+          'Open-source work: issues or pull requests you answered or merged.',
+          'Mutation testing.',
+          'SSH, cloud SDKs, or database and queue protocols.',
+          'GitHub Actions release pipelines with signing and build provenance.'
+        ]
+      },
+      'cloud-engineer': {
+        title: 'Cloud and infrastructure engineer',
+        layer: 'Cloud and infrastructure',
+        line: 'Run the services behind Efolusi SSO and Efolusi Pay, and keep deploys and rollbacks safe.',
+        does: [
+          'Run the services behind Efolusi SSO and Efolusi Pay on our own servers, with PostgreSQL.',
+          'Keep deploys, database migrations and rollbacks safe and repeatable.',
+          'Look after Cloudflare: Workers, custom domains, Turnstile, rate limits and security headers.',
+          'Keep CI green on self-hosted runners.'
+        ],
+        knows: [
+          'Linux servers you ran: services, cron, logs, Docker Compose.',
+          'PostgreSQL in production: migrations, roles, backups and a backup you restored yourself.',
+          'Back-end services in TypeScript or another typed language, in production.',
+          'Deploy pipelines with database migrations and a rollback.'
+        ],
+        good: [
+          'Hono, Fastify, Drizzle.',
+          'Cloudflare Workers and Wrangler.',
+          'Self-hosted CI runners.',
+          'Authentication and sessions (OAuth, OpenID Connect).'
+        ]
+      },
+      'security-engineer': {
+        title: 'Security engineer (detection and scanning)',
+        layer: 'Security',
+        line: 'Build Cops and Zoyya, write detection rules, and review every product before a release.',
+        does: [
+          'Build Cops, a security scanner, and Zoyya, which watches a Linux host with an eBPF sensor.',
+          'Write detection rules and test them against real cases.',
+          'Review the security of every Efolusi product before a release.',
+          'Handle reports from outside researchers in private.'
+        ],
+        knows: [
+          'Go you wrote, with tests.',
+          'Detection or scanner rules you wrote (Semgrep, Gitleaks, Nuclei, Rego or similar), with the cases that test them.',
+          'Supply-chain security: pinned dependencies, signed releases, build provenance.',
+          'Web security findings you reported or fixed (XSS, injection, CSP and similar).'
+        ],
+        good: [
+          'Responsible disclosure: findings you kept private until they were fixed.',
+          'eBPF and C on Linux.',
+          'Security headers and bot checks on Cloudflare.'
+        ]
+      }
+    },
     closerA: 'Made something',
     closerEm: 'worth showing',
     closerB: '?',

@@ -42,10 +42,11 @@ describe('every page under /en and /id renders at build time, the 404s among the
     expect(perRequest).toEqual([]);
   });
 
-  it('expects all 34 pages in the prerender output: 16 pages and the 404, in both languages', () => {
+  it('expects all 46 pages in the prerender output: 16 pages, the 6 careers openings and the 404, in both languages', () => {
     const pages = expectedPages(join(root, 'app'));
     for (const path of ['/en', '/id/newsletter/confirmed', '/en/contact', '/id/privacy', '/en/not-found', '/id/not-found']) expect(pages).toContain(path);
-    expect(pages.length).toBe(34);
+    for (const path of ['/en/careers/go-engineer', '/id/careers/security-engineer']) expect(pages).toContain(path);
+    expect(pages.length).toBe(46);
   });
 });
 

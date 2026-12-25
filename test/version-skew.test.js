@@ -42,7 +42,8 @@ describe('scripts/check-csp.mjs right after a deploy', () => {
     const { fetch, asked } = site({ old: { '/id.rsc': true }, times: 2 });
     const { problems, count } = await checkSite({ origin: 'https://efolusi.com', appDir, release: NEW, fetch, sleep: noWait });
     expect(problems).toEqual([]);
-    expect(count).toBe(41);
+    // 46 pages (34, plus 6 careers openings in two languages) and 7 unknown URLs
+    expect(count).toBe(53);
     expect(asked['/id.rsc']).toBe(3);
     expect(asked['/en.rsc']).toBe(1);
   });

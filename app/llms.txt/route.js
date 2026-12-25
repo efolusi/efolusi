@@ -75,7 +75,7 @@ The site is available in English (/en) and Indonesian (/id); English URLs are li
 - https://efolusi.com/en/about: the company, how it operates, its leadership
 - https://efolusi.com/en/security: how Efolusi handles flaws, releases and data, and where to report a security problem
 - https://efolusi.com/en/contact: the contact form, the two mailboxes and the newsletter
-- https://efolusi.com/en/careers: what working here is like; no role is open right now
+- https://efolusi.com/en/careers: how we work and six open roles, one for each layer of the stack, each with its own page
 - https://efolusi.com/en/brand: the owl mark, the wordmark and the usage rules
 - https://efolusi.com/en/terms: Efolusi terms of service: the base text for every Efolusi product, with the parts for this site, Efolusi ID (my.efolusi.com), Komando, and Efolusi Pay (#pay)
 - https://efolusi.com/en/privacy: Efolusi privacy notice, with the same base text and parts; Trady, Cuwan, Toolips and Kongkow publish their own terms and privacy notice

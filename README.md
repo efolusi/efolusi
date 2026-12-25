@@ -153,6 +153,9 @@ app/
                           The five main pages, built from components/SiteParts.jsx and app/site.css
   [lang]/careers|brand|token/page.js, [lang]/newsletter/confirmed/page.js
                           The other pages, on the same parts plus app/rest.css
+  [lang]/careers/[slug]/page.js
+                          One page per opening; the openings and their order are in lib/careers.mjs,
+                          their words in dictionaries/en.js and id.js (careers.openings)
   privacy|terms|dpa|sla|aup|cookie|trust/page.js
                           The legal documents (components/LegalDocument.jsx): the base text in
                           dictionaries/legal-base-*.js, this site's parts in legal-en.js and legal-id.js
