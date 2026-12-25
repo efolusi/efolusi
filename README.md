@@ -1,8 +1,6 @@
 # Efolusi
 
-The open-source marketing site for [Efolusi](https://efolusi.com), a software company from Indonesia. It covers every Efolusi product, security, the company, contact, the $EFO ecosystem token, careers, brand assets and the legal documents, styled with the [Meridian design system](https://github.com/efolusi/meridian).
-
-Repository: <https://github.com/efolusi/efolusi>
+The source of [efolusi.com](https://efolusi.com), the website of PT Efolusi Dunia Teknologi, a software company from Indonesia. The site presents every Efolusi product, security, the company, contact, the $EFO ecosystem token, careers, brand assets and the legal documents, in English and Indonesian, styled with the [Meridian design system](https://github.com/efolusi/meridian). You may read this code and run the site on your own machine; the terms are in [License](#license).
 
 ## Tech Stack
 
@@ -14,7 +12,7 @@ Repository: <https://github.com/efolusi/efolusi>
 
 ## Getting Started
 
-Clone and install dependencies with pnpm 11.24.0 (`npm install -g pnpm@11.24.0`; Node 26 has no corepack):
+Use Node.js 26.13.1 (`.nvmrc`). Clone and install dependencies with pnpm 11.24.0 (`npm install -g pnpm@11.24.0`; Node 26 has no corepack):
 
 ```bash
 git clone https://github.com/efolusi/efolusi.git
@@ -61,7 +59,7 @@ pnpm test
 Runs the Vitest suite: every page in both languages, the legal text, the pictures, llms.txt, the
 API routes, the middleware, the security settings, the deploy guard and the changelog.
 
-Every version in `package.json` has its entry at the top of `CHANGELOG.md` (`## vX.Y.Z - YYYY-MM-DD`, newest first); `pnpm test` fails when the newest entry is not the package version.
+From v0.5.0 on, the [GitHub release notes](https://github.com/efolusi/efolusi/releases) are the changelog, so `CHANGELOG.md` and the `version` in `package.json` stay at 0.5.0; `pnpm test` fails when the newest entry of the file is not the package version.
 
 ```bash
 pnpm build && pnpm exec next start -p 3000
@@ -138,7 +136,7 @@ Four Worker secrets open the newsletter, all optional in the deploy. Until all f
 
 Brevo's call takes one template and has no language field, so there is one mail per language. The form sends the language of the page it is shown in (`id` or `en`); the route sends that language's template and puts the language in front of the redirect path (`/id/newsletter/confirmed` or `/en/newsletter/confirmed`), so the person lands on the confirmed page in the language of the mail. The server accepts only `id` or `en` and falls back to the default language (`en`) for anything else; the request never carries a template id or an address.
 
-`BREVO_API_KEY` is the same key as the contact form's. Setting steps in Brevo and in GitHub are in the pull request text of EF118.
+`BREVO_API_KEY` is the same key as the contact form's.
 
 ## Project Structure
 
@@ -147,6 +145,8 @@ app/
   api/
     _lib/guard.js         Shared endpoint protections (origin check, rate limit)
     _lib/turnstile.js     Turnstile check on the server (the gate of both forms)
+    _lib/buyback.js       Reads the token page's figures from the BNB chain
+    buyback/route.js      Read-only endpoint for those figures (GET)
     contact/route.js      Contact form endpoint (Brevo transactional email)
     newsletter/route.js   Newsletter signup endpoint (Brevo double opt-in), closed until its four settings exist
   [lang]/page.js, [lang]/products|about|security|contact/page.js
@@ -157,6 +157,7 @@ app/
                           The legal documents (components/LegalDocument.jsx): the base text in
                           dictionaries/legal-base-*.js, this site's parts in legal-en.js and legal-id.js
   components/             Header, footer, the page parts, the forms and the picture frames
+  consent/                The consent bar that asks before analytics runs (docs/consent.md)
   sitemap.js, robots.js, llms.txt/route.js
                         SEO and AI-answer-engine metadata routes
   chrome.css              Header, footer and buttons, on every page
@@ -183,7 +184,7 @@ worker.js                 The Worker entry: OpenNext's worker, data-route URLs s
 
 ## Endpoint protections
 
-Both API endpoints reject cross-origin POSTs, cap field lengths, check the Turnstile token
+The two form endpoints (contact and newsletter) reject cross-origin POSTs, cap field lengths, check the Turnstile token
 (see [Security check](#security-check-cloudflare-turnstile)), and rate limit per IP
 (5 requests per minute, keyed by `CF-Connecting-IP`) using the Workers Rate Limiting
 bindings `CONTACT_RATE_LIMIT` and `NEWSLETTER_RATE_LIMIT` from `wrangler.jsonc`, read in
@@ -212,7 +213,7 @@ product; elsewhere it only warns. A repo with no published release (drafts do no
    card says "Coming soon").
 3. Its 64 by 64 mark in `brand/logos/`, with its colours in `brand/logos/forms.json` and its four coloured forms
    from `python3 brand/logos/build.py forms` (`brand/logos/README.md`), then `node scripts/build-art.mjs`. The cards,
-   rows and the brand page show its box form in its own colours. serv has no colour form yet: its one-colour mark is
+   rows and the brand page show its box form in its own colours. Serv has no colour form yet: its one-colour mark is
    the one file in `scripts/art/marks/`, shown on a plain tile. A product with no mark shows its Meridian icon and
    skips this step.
 
@@ -277,23 +278,22 @@ Every change lands through a pull request into the protected `main` branch.
 
 ## Releasing
 
-1. The release pull request adds the version's entry at the top of `CHANGELOG.md` and
-   sets `version` in `package.json`. An entry is also the body of the GitHub release: a bold
-   headline, one paragraph, the semver line, New and/or Fixes, Checks, and Rollback naming
-   the previous tag. `test/changelog.test.js` holds the shape and the version.
-2. After it is merged, a repository admin creates the annotated tag `vX.Y.Z` on that `main`
-   commit and pushes it. The ruleset "Protect release tags" lets only admins create, move or
-   delete a `v*` tag, so the push prints `Bypassed rule violations for refs/tags/vX.Y.Z`:
-   that is the admin bypass the rule allows, not an error. A tag pushed with a workflow token
-   would not start the deploy.
+1. Write the release notes in a file of their own, with a line that starts with `Rollback:`
+   and names the previous tag. `CHANGELOG.md` is not updated per release.
+2. When the changes are on `main` and its CI is green, a repository admin runs
+   the [2ndBrain](https://github.com/sgnd/2ndBrain) kit's `release.sh` in a checkout of this
+   repository: `sh <kit>/starter/tools/release.sh vX.Y.Z <notes file>`. It tags the head of
+   `main`, pushes the tag and publishes the GitHub release, titled `vX.Y.Z` alone, with the
+   notes. The ruleset "Protect release tags" lets only admins create, move or delete a `v*` tag,
+   so the push prints `Bypassed rule violations for refs/tags/vX.Y.Z`: that is the admin bypass
+   the rule allows, not an error. A tag pushed with a workflow token would not start the deploy.
 3. The tag push starts `deploy.yml`. After the deploy, `scripts/live-check.mjs` reads `/en`,
    `/id`, `/en/token` and `/en/products` until each answers 200 with the tagged commit in
-   `<meta name="release">` and the products page shows a version, not "Coming soon", on Komando and cops, for up to two minutes; `scripts/check-csp.mjs` reads every live
+   `<meta name="release">` and the products page shows a version, not "Coming soon", on Komando and Cops, for up to two minutes; `scripts/check-csp.mjs` reads every live
    page; `scripts/check-forms.mjs` checks that the contact page and its form routes agree.
    When one of them fails, or the run is cancelled once the deploy step has started, the job runs
    `wrangler rollback` to the version that served before the deploy, then fails. Cancel once: a
    second cancel stops the rollback too.
-4. Publish the GitHub release: title `vX.Y.Z` alone, body the `CHANGELOG.md` entry.
 
 A failed check after the deploy rolls back by itself. To roll back a release that passed its
 checks, run the deploy workflow by hand on the previous tag.

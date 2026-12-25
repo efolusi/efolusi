@@ -1,5 +1,7 @@
 # Changelog
 
+From v0.5.0 on, the [GitHub release notes](https://github.com/efolusi/efolusi/releases) are the changelog.
+
 ## v0.5.0 - 2026-12-24
 
 **Legal text without internal notes, drafts out of search, product facts from the repositories**
