@@ -44,7 +44,8 @@ const ratio = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 
-describe('product marks (EF21, EF24)', () => {
+// Several tests start brand/logos/check.mjs, which decodes every mark and favicon (PNG and ICO); a busy CI runner needs more than the 5 s default.
+describe('product marks (EF21, EF24)', { timeout: 30000 }, () => {
   it('every logo is at /<id>.svg', () => {
     for (const id of LOGOS) expect(existsSync(path(`../public/${id}.svg`)), id).toBe(true);
     expect(existsSync(path('../public/meridian-mark.svg'))).toBe(false);
