@@ -57,6 +57,47 @@ export function d1Store(db) {
     async logAccess({ member, applicationId, action, at }) {
       await db.prepare('INSERT INTO careers_access (id, member, application_id, action, at) VALUES (?1, ?2, ?3, ?4, ?5)')
         .bind(crypto.randomUUID(), member, applicationId, action, at).run();
+    },
+    async expiredApplications(nowIso, limit) {
+      const { results } = await db.prepare('SELECT id, cv_object, state FROM applications WHERE delete_after <= ?1 LIMIT ?2').bind(nowIso, limit).all();
+      return results;
+    },
+    async deleteApplication(id) {
+      await db.prepare('DELETE FROM applications WHERE id = ?1').bind(id).run();
+    },
+    async unclaimedBefore(iso, limit) {
+      const { results } = await db.prepare('SELECT cv_object FROM uploads WHERE claimed = 0 AND created_at < ?1 LIMIT ?2').bind(iso, limit).all();
+      return results.map((r) => r.cv_object);
+    },
+    async dropUpload(cvObject) {
+      await db.prepare('DELETE FROM uploads WHERE cv_object = ?1').bind(cvObject).run();
+    },
+    /* Records the daily limit no longer needs, the access log after 6 months, handled events after 30 days. */
+    async dropOld({ claimedBefore, accessBefore, eventsBefore }) {
+      await db.batch([
+        db.prepare('DELETE FROM uploads WHERE claimed = 1 AND created_at < ?1').bind(claimedBefore),
+        db.prepare('DELETE FROM careers_access WHERE at < ?1').bind(accessBefore),
+        db.prepare('DELETE FROM webhook_events WHERE received_at < ?1').bind(eventsBefore)
+      ]);
+    },
+    async seenEvent(eventId) {
+      return Boolean(await db.prepare('SELECT 1 AS x FROM webhook_events WHERE event_id = ?1').bind(eventId).first());
+    },
+    /* Every CV key of an account: its applications and its uploads. */
+    async cvObjectsOf(sub) {
+      const { results } = await db
+        .prepare("SELECT cv_object FROM applications WHERE sub = ?1 AND state = 'received' UNION SELECT cv_object FROM uploads WHERE sub = ?1")
+        .bind(sub)
+        .all();
+      return results.map((r) => r.cv_object);
+    },
+    /* Deletes the account's rows and records the event, in one transaction. */
+    async eraseAccount(sub, eventId, at) {
+      await db.batch([
+        db.prepare('DELETE FROM applications WHERE sub = ?1').bind(sub),
+        db.prepare('DELETE FROM uploads WHERE sub = ?1').bind(sub),
+        db.prepare('INSERT INTO webhook_events (event_id, received_at) VALUES (?1, ?2)').bind(eventId, at)
+      ]);
     }
   };
 }

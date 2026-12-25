@@ -20,3 +20,11 @@ describe('careers apply: the off switch in wrangler.jsonc', () => {
     expect(JSON.parse(plain).observability).toEqual({ enabled: true, traces: { enabled: true } });
   });
 });
+
+describe('careers retention cron', () => {
+  it('runs every 10 minutes, and worker.js hands it to the careers scheduled handler', () => {
+    expect(JSON.parse(plain).triggers).toEqual({ crons: ['*/10 * * * *'] });
+    const worker = readFileSync(new URL('../worker.js', import.meta.url), 'utf8');
+    expect(worker).toMatch(/scheduled\(controller, env, ctx\) \{\s*ctx\.waitUntil\(careersScheduled\(env, new Date\(controller\.scheduledTime\)\)\);/);
+  });
+});

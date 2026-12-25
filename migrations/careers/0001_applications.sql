@@ -38,3 +38,9 @@ CREATE TABLE careers_access (
   at TEXT NOT NULL
 );
 CREATE INDEX careers_access_at ON careers_access (at);
+
+-- user.deleted events already handled (idempotency on eventId), kept 30 days.
+CREATE TABLE webhook_events (
+  event_id TEXT PRIMARY KEY,
+  received_at TEXT NOT NULL
+);
