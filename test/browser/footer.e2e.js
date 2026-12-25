@@ -47,6 +47,7 @@ const MEASURE = `((slack) => {
     }
     return tops.length;
   };
+  window.__footerLines = lines; // for the self-check below
   const inside = (el, cell, what) => {
     const t = textRect(el);
     if (!t.width) return;
@@ -106,6 +107,27 @@ const MEASURE = `((slack) => {
 })(${SLACK})`;
 
 describe('the footer at every width', () => {
+  it('self-check: the address rule sees an address that truly wraps', async () => {
+    const tab = await chrome.open(`${SITE}/en`, { width: 1440, theme: 'light' });
+    try {
+      await tab.ev(MEASURE); // defines window.__footerLines
+      const n = await tab.ev(`(() => {
+        const a = [...document.querySelectorAll('.site-footer .foot-route a')].find((el) => el.textContent.includes('security@'));
+        const style = document.createElement('style');
+        style.textContent = '.foot-route a.__wrap{display:block;max-width:60px;white-space:normal;word-break:break-all}';
+        document.head.append(style);
+        a.classList.add('__wrap');
+        const lines = window.__footerLines(a);
+        a.classList.remove('__wrap');
+        style.remove();
+        return lines;
+      })()`);
+      expect(n, 'a wrapped security@ address must count as more than one line').toBeGreaterThan(1);
+    } finally {
+      await tab.close();
+    }
+  });
+
   it('keeps text in its cell and the content, addresses on one line, and hit areas apart, 320 to 1440 px', async () => {
     const faults = [];
     for (const lang of ['en', 'id']) {
