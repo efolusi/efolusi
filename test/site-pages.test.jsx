@@ -764,6 +764,21 @@ describe('the ways to write to Efolusi, in the footer (owner, 2026-12-26: varian
   const chrome = readFileSync('app/chrome.css', 'utf8');
   const rules = cssRules(chrome);
   const inMedia = (media, sel) => rules.find(([m, s]) => m === media && s === sel)?.[2] ?? '';
+  /* The value of one property on one selector at a window width: the last rule (in file order) whose media matches. */
+  const matches = (media, width) => !media || media.split(' and ').every((q) => {
+    const m = q.match(/\((min|max)-width:(\d+)px\)/);
+    if (!m) return false;
+    return m[1] === 'min' ? width >= Number(m[2]) : width <= Number(m[2]);
+  });
+  const winning = (width, sel, prop) => {
+    let value;
+    for (const [m, s, d] of rules) {
+      if (!s.split(',').map((x) => x.trim()).includes(sel) || !matches(m, width)) continue;
+      const hit = d.split(';').find((x) => x.startsWith(prop + ':'));
+      if (hit) value = hit.slice(prop.length + 1);
+    }
+    return value;
+  };
 
   it('puts every footer media override after its base rule, so the override wins', () => {
     rules.forEach(([media, sel], at) => {
@@ -787,9 +802,10 @@ describe('the ways to write to Efolusi, in the footer (owner, 2026-12-26: varian
     // from 761 to 1239 px the routes stand alone, two by two, and the picture is left out
     expect(inMedia('(min-width:761px) and (max-width:1239px)', '.foot-routes')).toBe('grid-template-columns:minmax(0,1fr)');
     expect(inMedia('(min-width:761px) and (max-width:1239px)', '.foot-art')).toBe('display:none');
-    // the last rule that sets the routes' columns in each width range is the one meant for it
-    const last = (media) => rules.filter(([m, s, d]) => s === '.foot-route-list' && /grid-template-columns/.test(d)).map(([m]) => m).filter(media).at(-1);
-    expect(last((m) => m !== '(max-width:760px)')).toBe('(max-width:1239px)');
+    // the rule that wins at each width (the last one whose media matches) sets the routes' columns
+    for (const [width, cols] of [[1440, 'repeat(4,max-content)'], [1239, 'repeat(4,minmax(max-content,1fr))'], [1024, 'repeat(4,minmax(max-content,1fr))'], [980, 'repeat(4,minmax(max-content,1fr))'], [979, 'repeat(2,minmax(max-content,1fr))'], [800, 'repeat(2,minmax(max-content,1fr))'], [761, 'repeat(2,minmax(max-content,1fr))'], [390, 'minmax(0,1fr)']]) {
+      expect(winning(width, '.foot-route-list', 'grid-template-columns'), `${width}`).toBe(cols);
+    }
     // footer column links: hit area <= row pitch (>= 24 px) above the phone; 44 px boxes with no gap on a phone
     const lineHeight = Number(inMedia('', '.foot-col a').match(/line-height:([\d.]+)/)[1]) * 14;
     const gap = Number(inMedia('', '.foot-col').match(/gap:(\d+)px/)[1]);
@@ -803,8 +819,13 @@ describe('the ways to write to Efolusi, in the footer (owner, 2026-12-26: varian
   it('pins the three things the chief accepted: one-line links at 1024, 44 px bottom targets, a picture of at most 280 px', () => {
     // 1024 lies in 761 to 1239, after the base rules: the link columns take their own width and their links never wrap
     const mid = '(min-width:761px) and (max-width:1239px)';
-    expect(inMedia(mid, '.foot-top')).toContain('grid-template-columns:minmax(0,1fr) repeat(4,max-content)');
-    expect(inMedia(mid, '.foot-brand,.foot-col')).toBe('grid-column:auto');
+    // the brand takes its own row and the four link columns are equal, never narrower than their longest link
+    for (const width of [1024, 800]) {
+      expect(winning(width, '.foot-top', 'grid-template-columns'), `${width}`).toBe('repeat(4,minmax(max-content,1fr))');
+      expect(winning(width, '.foot-brand', 'grid-column'), `${width}`).toBe('1/-1');
+      expect(winning(width, '.foot-col', 'grid-column'), `${width}`).toBe('auto');
+    }
+    expect(winning(1440, '.foot-top', 'grid-template-columns')).toBe('repeat(12,minmax(0,1fr))');
     expect(inMedia(mid, '.foot-col a')).toBe('white-space:nowrap');
     // bottom row: line + 2 x padding >= 44 (cookie settings and service status 21 px, "Who holds what" 17 px)
     const end = Number(inMedia('(min-width:761px)', '.foot-end > a,.foot-end > button').match(/padding-block:([\d.]+)px/)[1]);

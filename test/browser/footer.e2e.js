@@ -86,6 +86,18 @@ const MEASURE = `((slack) => {
     const [a, b] = [routes[i - 1], routes[i]];
     if (Math.abs(a.top - b.top) <= 2) { const gap = b.left - a.right; if (gap > 64 + slack) out.push('route columns: ' + gap.toFixed(1) + ' px apart, over 64 by ' + (gap - 64).toFixed(1)); }
   }
+  // the route grid per range: four in a row from 980 px, two from 761 to 979 px, one on a phone
+  if (routes.length) {
+    const perRow = routes.filter((r) => Math.abs(r.top - routes[0].top) <= 2).length;
+    const want = innerWidth >= 980 ? 4 : innerWidth >= 761 ? 2 : 1;
+    if (perRow !== want) out.push('route grid: ' + perRow + ' in a row, want ' + want + ', by ' + Math.abs(perRow - want));
+  }
+  // the four link columns stand at equal pitch from 761 to 1239 px (left edges evenly spaced, within 2 px)
+  if (innerWidth >= 761 && innerWidth <= 1239) {
+    const lefts = [...foot.querySelectorAll('.foot-col')].map((el) => el.getBoundingClientRect().left);
+    const steps = lefts.slice(1).map((x, i) => x - lefts[i]);
+    if (steps.length && Math.max(...steps) - Math.min(...steps) > 2) out.push('link columns: uneven by ' + (Math.max(...steps) - Math.min(...steps)).toFixed(1));
+  }
   // cookie settings and service status share one line at 761 px and up
   if (innerWidth >= 761) {
     const ctl = [...foot.querySelectorAll('.foot-end > a, .foot-end > button')].filter(shown).map((el) => [el, textRect(el)]);
