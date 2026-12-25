@@ -62,7 +62,7 @@ const good = { role: 'backend-engineer', answer: 'I build Go services and like t
 describe('parseApplication', () => {
   it('accepts the required fields and trims them', () => {
     const r = parseApplication({ ...good, answer: `  ${good.answer}  `, phone: ' +62 812 3456 7890 ', link: 'https://example.com/me' });
-    expect(r).toEqual({ ok: true, value: { role: 'backend-engineer', answer: good.answer, phone: '+62 812 3456 7890', link: 'https://example.com/me' } });
+    expect(r).toEqual({ ok: true, value: { role: 'backend-engineer', answer: good.answer, phone: '+62 812 3456 7890', link: 'https://example.com/me', lang: 'en' } });
   });
   it('turns empty optional fields into null', () => {
     expect(parseApplication(good).value).toMatchObject({ phone: null, link: null });

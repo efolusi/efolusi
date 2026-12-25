@@ -57,7 +57,7 @@ export async function handleApply(req, deps) {
       return refuse('already_applied', 409, first?.created_at ? { appliedAt: first.created_at } : {});
     }
     try {
-      await deps.sendConfirmation({ to: session.email, role: fields.role, date: created });
+      await deps.sendConfirmation({ to: session.email, role: fields.role, date: created, lang: fields.lang });
     } catch (error) {
       console.error(JSON.stringify({ event: 'careers_mail_failed', name: error instanceof Error ? error.name : 'error' }));
     }

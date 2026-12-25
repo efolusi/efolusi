@@ -43,6 +43,8 @@ export const careersApply = {
   sentTitle: 'We received your application for {role}.',
   sentBody: 'We emailed you a confirmation. We read every application and answer you by email.',
   mineCta: 'My applications',
+  mailSubject: 'We received your application',
+  mailBody: 'We received your application for the role {role} on {date}. We read every application and answer you by email.\n\nSee its state, withdraw it or delete it on My applications: {link}',
   checkLabel: 'Security check',
   privacyTitle: 'Your data',
   privacy: [

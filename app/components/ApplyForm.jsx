@@ -125,7 +125,7 @@ export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) 
     const applied = await call('/api/careers/apply', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ role, phone, link, answer, cv: upload.data.cv })
+      body: JSON.stringify({ role, lang, phone, link, answer, cv: upload.data.cv })
     });
     if (!applied.ok) return fail(applied);
     setStatus({ type: '', text: '' });

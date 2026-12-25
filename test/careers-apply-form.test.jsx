@@ -173,7 +173,7 @@ describe('ApplyForm', () => {
     expect(cv.init.headers['Content-Type']).toBe('application/pdf');
     expect(cv.init.body).toBeInstanceOf(File);
     expect(apply.url).toBe('/api/careers/apply');
-    expect(JSON.parse(apply.init.body)).toEqual({ role: 'go-engineer', phone: '', link: 'https://example.com/me', answer: 'I build Go services and want to help.', cv: '11111111-1111-4111-8111-111111111111' });
+    expect(JSON.parse(apply.init.body)).toEqual({ role: 'go-engineer', lang: 'en', phone: '', link: 'https://example.com/me', answer: 'I build Go services and want to help.', cv: '11111111-1111-4111-8111-111111111111' });
     expect(form()).toBeNull();
     expect(text()).toContain('We received your application for Go engineer.');
   });

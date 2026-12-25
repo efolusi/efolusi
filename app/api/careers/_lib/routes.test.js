@@ -185,7 +185,7 @@ describe('POST /api/careers/apply', () => {
       cv_object: cv, cv_size: 2048, state: 'received',
       created_at: '2026-12-26T00:00:00.000Z', delete_after: '2027-06-26T00:00:00.000Z'
     });
-    expect(mails).toEqual([{ to: 'ana@example.com', role: 'backend-engineer', date: '2026-12-26T00:00:00.000Z' }]);
+    expect(mails).toEqual([{ to: 'ana@example.com', role: 'backend-engineer', date: '2026-12-26T00:00:00.000Z', lang: 'en' }]);
   });
   it("refuses another account's CV and stores nothing", async () => {
     const d = deps();

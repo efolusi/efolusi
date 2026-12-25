@@ -43,6 +43,8 @@ export const careersApply = {
   sentTitle: 'Kami sudah menerima lamaran Anda untuk {role}.',
   sentBody: 'Kami sudah mengirim email konfirmasi. Kami membaca setiap lamaran dan menjawab Anda lewat email.',
   mineCta: 'Lamaran saya',
+  mailSubject: 'Kami sudah menerima lamaran Anda',
+  mailBody: 'Kami sudah menerima lamaran Anda untuk posisi {role} pada {date}. Kami membaca setiap lamaran dan menjawab Anda lewat email.\n\nLihat statusnya, tarik, atau hapus lamaran Anda di Lamaran saya: {link}',
   checkLabel: 'Pemeriksaan keamanan',
   privacyTitle: 'Data Anda',
   privacy: [

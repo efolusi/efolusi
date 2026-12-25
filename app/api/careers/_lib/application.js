@@ -27,7 +27,9 @@ export function parseApplication(body) {
   const linkText = text(body.link);
   const link = linkText ? httpsLink(linkText) : null;
   if (linkText && !link) return { ok: false, code: 'bad_link' };
-  return { ok: true, value: { role, answer, phone: phone || null, link: linkText ? linkText : null } };
+  // The language of the page it was sent from, for the confirmation email; en unless it is exactly id.
+  const lang = body.lang === 'id' ? 'id' : 'en';
+  return { ok: true, value: { role, answer, phone: phone || null, link: linkText ? linkText : null, lang } };
 }
 
 /* One application per role among rows in state `received`; a withdrawn or deleted one does not count. */
