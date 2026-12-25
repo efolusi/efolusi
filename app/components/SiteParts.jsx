@@ -120,7 +120,7 @@ export function ProductCard({ p, t, lang, long = false, id }) {
         {long ? <h3 className="t-h3">{p.name}</h3> : <h3 className="t-h4">{p.name}</h3>}
         <p className="t-small mt-8">{long ? c.long : c.short}</p>
       </div>
-      {long ? <p className="t-label row-8"><Icon name="monitor" size={16} />{c.plat}</p> : null}
+      {long ? <p className="t-label row-8"><Icon name={p.platIcon} size={16} />{c.plat}</p> : null}
       {long && installLine(p.id, t.lang) ? <p className="t-label row-8"><Icon name="download" size={16} />{installLine(p.id, t.lang)}</p> : null}
       {p.href
         ? <span className="foot">{p.source ? t.source : t.visit}<Icon name="arrow-up-right" size={16} /></span>

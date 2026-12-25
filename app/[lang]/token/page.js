@@ -71,13 +71,13 @@ export default async function TokenPage({ params }) {
       </section>
 
       <section className="sec" id="address" aria-labelledby="address-h">
-        <div className="wrap split ai-start">
-          <div className="s-copy">
+        <div className="wrap">
+          <div className="sec-head" data-align="sec-head">
             <h2 className="t-h2" id="address-h">{plainHead(d.addrTitleA, d.addrTitleEm, d.addrTitleB)}</h2>
-            <p className="t-lead mt-16">{d.addrLede}</p>
+            <p className="t-lead">{d.addrLede}</p>
             <p className="t-small row-8 mt-24"><Icon name="clock" size={16} />{d.readNote}</p>
           </div>
-          <dl className="facts col-7-6">
+          <dl className="facts sec-body">
             {d.facts.map(([k, v], i) => (
               <FactRow key={k} icon={FACT_ICONS[i]} label={k} value={v} address={i === 0 ? copy : null} />
             ))}
@@ -101,7 +101,7 @@ export default async function TokenPage({ params }) {
       </section>
 
       <section className="sec" id="supply" aria-labelledby="supply-h">
-        <div className="wrap split ai-start">
+        <div className="wrap split mid">
           <div className="s-copy">
             <h2 className="t-h2" id="supply-h">{plainHead(d.nomicsTitleA, d.nomicsTitleEm, d.nomicsTitleB)}</h2>
             <p className="t-lead mt-16">{d.nomicsLede}</p>
@@ -124,10 +124,10 @@ export default async function TokenPage({ params }) {
       </section>
 
       <section className="sec sunken" id="buyback" aria-labelledby="buyback-h">
-        <div className="wrap split ai-start">
-          <div className="s-copy">
+        <div className="wrap">
+          <div className="sec-head" data-align="sec-head">
             <h2 className="t-h2" id="buyback-h">{plainHead(d.bbTitleA, d.bbTitleEm, d.bbTitleB)}</h2>
-            <p className="t-lead mt-16">{d.bbLede}</p>
+            <p className="t-lead">{d.bbLede}</p>
           </div>
           <BuybackBurn t={d} lang={lang} icons={bbIcons} />
         </div>
@@ -149,9 +149,9 @@ export default async function TokenPage({ params }) {
       </section>
 
       <section className="sec sunken" id="faq" aria-labelledby="faq-h">
-        <div className="wrap split ai-start">
-          <div className="s-copy col-1-4"><h2 className="t-h2" id="faq-h">{plainHead(d.faqTitleA, d.faqTitleEm, d.faqTitleB)}</h2></div>
-          <div className="faq col-6-7">
+        <div className="wrap">
+          <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="faq-h">{plainHead(d.faqTitleA, d.faqTitleEm, d.faqTitleB)}</h2></div>
+          <div className="faq sec-body">
             {d.faq.map(([q, a], i) => (
               <details key={q} open={i === 0}>
                 <summary>{q}<Icon name="chevron-down" size={20} /></summary>

@@ -168,7 +168,7 @@ const en = {
     closerA: 'Questions about',
     closerEm: '$EFO',
     closerB: '?',
-    closerBody: 'Partnerships, integrations, or anything about the token. Write to us and a person will read it.',
+    closerBody: 'Partnerships, integrations, or anything about the token. Write to us. Our team reads every message.',
     closerCta: 'Get in touch'
   },
 

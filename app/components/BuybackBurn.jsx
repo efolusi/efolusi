@@ -47,7 +47,7 @@ export default function BuybackBurn({ t, lang, icons }) {
   const scale = ready ? Math.max(1, ...rows.map((r) => r.value)) : 1;
 
   return (
-    <div className="card bb col-7-6">
+    <div className="card bb sec-body">
       {/* Only the numbers and the status line change, so only they are announced; the wallets stay still. */}
       <div aria-live="polite">
         <ul className="meters">
