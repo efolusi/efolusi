@@ -56,8 +56,9 @@ const en = {
     rolesTitle: 'Openings, from the top of the stack to the bottom',
     rolesBody: 'Each opening owns one layer, from what people see down to how we keep it safe.',
     readOpening: 'Read the opening',
-    remote: 'Remote',
+    remote: 'Remote, for people who live in Indonesia',
     fullTime: 'Full time',
+    posted: 'Posted',
     reachOut: 'Say hello',
     askTitle: 'What to tell us',
     askItems: [

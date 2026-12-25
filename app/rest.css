@@ -150,7 +150,11 @@ html.m-enter [data-enter] .brand-art{opacity:1}
 .op-step{font:600 var(--text-sm)/1 var(--font-sans);font-variant-numeric:tabular-nums;color:var(--text-muted);min-width:2ch;text-align:end}
 .op-text{display:flex;flex-direction:column;gap:4px;min-width:0}
 .op-layer{color:var(--text-secondary)}
-.op-meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.op-meta-row{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:4px}
+.op-where{display:inline-flex;align-items:center;gap:6px;color:var(--text-secondary)}
+.op-where svg{flex-shrink:0;color:var(--accent-edge)}
+.op-meta{flex-wrap:wrap}
+.op-hero .op-posted{margin-top:12px;color:var(--text-secondary)}
 .op-text .t-small:last-child{color:var(--text-secondary)}
 .op-go{display:inline-flex;align-items:center;gap:8px;min-height:44px;font:600 var(--text-md)/1.2 var(--font-sans);color:var(--accent-edge);white-space:nowrap}
 .op-go svg{flex-shrink:0;transition:transform var(--dur-base) var(--ease-enter)}

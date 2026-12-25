@@ -247,7 +247,7 @@ describe('the copy of the redesigned pages', () => {
 describe('the careers page offers the six open roles and nothing invented', () => {
   /* Until 2026-12-25 no role was open and the page said so; the owner then opened six roles, one per layer of the
      stack (test/careers.test.jsx holds their routes and order). The roles the page once listed while none was open
-     never come back, and no page carries a JobPosting while the place of work and the kind of employment are unknown. */
+     never come back. Only a role page carries a JobPosting (test/careers.test.jsx); none of these pages does. */
   const OLD_ROLES = /Senior JavaScript Engineer|AI Research Engineer/;
   const careersDict = (lang) => getDictionary(lang).careers;
 

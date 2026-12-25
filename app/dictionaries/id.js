@@ -56,8 +56,9 @@ const id = {
     rolesTitle: 'Lowongan, dari lapisan teratas sampai terbawah',
     rolesBody: 'Setiap lowongan memegang satu lapisan, dari yang dilihat orang sampai cara kami menjaganya tetap aman.',
     readOpening: 'Baca lowongan',
-    remote: 'Jarak jauh',
+    remote: 'Jarak jauh, untuk Anda yang tinggal di Indonesia',
     fullTime: 'Penuh waktu',
+    posted: 'Dibuka',
     reachOut: 'Sapa kami',
     askTitle: 'Yang bisa Anda ceritakan',
     askItems: [

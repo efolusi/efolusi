@@ -2,8 +2,10 @@
    words of each one are in the dictionaries (careers.openings.<slug>).
    Every role is remote and full time (owner, 2026-12-25: "Jarak jauh saja", then "full time"), open to applicants in
    Indonesia; the page shows both. POSTING holds the facts of the JobPosting record (structured-data.js), the same for
-   all six. EMIT_JOB_POSTING is the one switch: it stays false until the owner approves the design, and while it is
-   false no page emits a JobPosting (test/careers.test.jsx). */
+   all six. datePosted is 2026-12-25, the day the owner opened the roles ("Ya lowongan sungguhan"); each role page shows
+   it. EMIT_JOB_POSTING is the one switch. It stays off until the apply form (an Efolusi ID account and a CV) works,
+   since careers goes live only then (owner, 2026-12-26); directApply is set with that form. Off, no page emits a
+   JobPosting (test/careers.test.jsx). */
 export const EMIT_JOB_POSTING = false;
 export const POSTING = { datePosted: '2026-12-25', employmentType: 'FULL_TIME', jobLocationType: 'TELECOMMUTE', applicantCountry: 'Indonesia' };
 

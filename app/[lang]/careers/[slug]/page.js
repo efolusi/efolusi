@@ -16,6 +16,9 @@ export function generateStaticParams() {
   return OPENINGS.map(({ slug }) => ({ slug }));
 }
 
+// The day the roles were opened, as the page shows it: 25 December 2026 / 25 Desember 2026.
+const dateOf = (lang, day) => new Intl.DateTimeFormat(lang === 'id' ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T00:00:00Z`));
+
 const find = (slug) => OPENINGS.find((o) => o.slug === slug);
 
 export async function generateMetadata({ params }) {
@@ -48,10 +51,11 @@ export default async function OpeningPage({ params }) {
             <p className="op-meta enter">
               <span className="disc disc-s"><Icon name={opening.icon} size={18} /></span>
               <span className="t-small">{o.layer}</span>
-              <span className="badge badge-ver"><Icon name="globe" size={12} />{d.remote} · {d.fullTime}</span>
+              <span className="t-small op-where"><Icon name="globe" size={14} />{d.fullTime} · {d.remote}</span>
             </p>
             <h1 className="t-display enter">{o.title}</h1>
             <p className="t-lead enter">{o.line}</p>
+            <p className="t-small op-posted enter">{d.posted} <time dateTime={POSTING.datePosted}>{dateOf(lang, POSTING.datePosted)}</time></p>
             <div className="actions enter">
               <a className="btn btn-primary" href={apply}><Icon name="mail" size={18} />{d.applyCta}</a>
               <a className="btn btn-secondary" href={`${list}#roles`}><Icon name="chevron-left" size={18} />{d.allOpenings}</a>
