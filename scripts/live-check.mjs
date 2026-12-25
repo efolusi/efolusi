@@ -1,10 +1,27 @@
 // After a deploy: read the live site until every page in PAGES answers 200 itself (no redirect) and carries the
 // release marker (<meta name="release">) of the deployed commit. The new version takes a moment to reach every edge,
-// so it tries again; it fails only when the pages never agree.
+// so it tries again; it fails only when the pages never agree. On /en/products it also reads that the products that
+// certainly have releases show a version tag and not "Coming soon": a failed release lookup at build time once
+// published "Coming soon" on every released product.
 // Usage (deploy.yml): RELEASE_SHA=<40 hex> [LIVE_ORIGIN=https://efolusi.com] node scripts/live-check.mjs
 import { pathToFileURL } from 'node:url';
 
-export const PAGES = ['/en', '/id', '/en/token'];
+export const PAGES = ['/en', '/id', '/en/token', '/en/products'];
+
+/* Products with published releases for good, so their cards on /en/products must show a tag. */
+export const RELEASED = { '/en/products': ['komando', 'cops'] };
+
+/** For each id, the problem with its card on the products page (no card, or no version tag), or nothing. */
+export function versionProblems(html, ids) {
+  return ids.flatMap((id) => {
+    const at = html.indexOf(`id="${id}"`);
+    if (at === -1) return [`${id}: no card`];
+    const next = html.indexOf('class="card pcard"', at);
+    const card = html.slice(at, next === -1 ? undefined : next);
+    if (/class="badge badge-ver">v\d+\.\d+\.\d+[^<]*</.test(card)) return [];
+    return [/badge-soon/.test(card) ? `${id}: shows "Coming soon", not its version` : `${id}: no version tag`];
+  });
+}
 
 /** The release sha a page carries, or null. */
 export function markerOf(html) {
@@ -15,9 +32,12 @@ async function readPage({ origin, path, sha, fetch }) {
   try {
     const res = await fetch(`${origin}${path}`, { redirect: 'manual', headers: { 'cache-control': 'no-cache' }, signal: AbortSignal.timeout(10_000) });
     if (res.status !== 200) return `${path}: status ${res.status}`;
-    const found = markerOf(await res.text());
+    const html = await res.text();
+    const found = markerOf(html);
     if (!found) return `${path}: no release marker`;
-    return found === sha ? null : `${path}: release ${found}, expected ${sha}`;
+    if (found !== sha) return `${path}: release ${found}, expected ${sha}`;
+    const problems = versionProblems(html, RELEASED[path] ?? []);
+    return problems.length ? `${path}: ${problems.join(', ')}` : null;
   } catch (error) {
     return `${path}: ${error.message}`;
   }
