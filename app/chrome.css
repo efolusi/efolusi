@@ -107,9 +107,9 @@ svg.theme-dark-only{display:none}
   .foot-end > a,.foot-end > button{padding-block:11.5px;margin-block:-11.5px}
   .foot-bottom p > .link{padding-block:13.5px}
 }
-/* Below 1240 px the four routes do not fit one row: two by two, the second column's text ending on the right edge,
-   so the row reads balanced (the cells could stretch, but text cannot fill them). */
-@media (max-width:1239px){.foot-route-list{grid-template-columns:repeat(2,max-content);justify-content:space-between;column-gap:32px}}
+/* Below 1240 px the four routes do not fit one row: two by two in two equal columns, text left-aligned; a column is
+   never narrower than its longest address, so security@efolusi.com stays on one line. */
+@media (max-width:1239px){.foot-route-list{grid-template-columns:repeat(2,minmax(max-content,1fr));column-gap:32px}}
 @media (min-width:761px) and (max-width:1239px){
   /* The routes stand alone in two columns, the picture left out: beside it the two by two needs about 790 px in
      Indonesian, and three rounds broke at widths in between. */
@@ -121,6 +121,9 @@ svg.theme-dark-only{display:none}
   .foot-brand,.foot-col{grid-column:auto}
   .foot-col a{white-space:nowrap}
 }
+/* Below 900 px the holder line takes its own line, with cookie settings and service status together beneath it. The
+   gap is 28 px so the holder link's 44 px area (13.5 px below its line) and the controls' (11.5 px above) stay apart. */
+@media (min-width:761px) and (max-width:899px){.foot-bottom{flex-direction:column;gap:28px}.foot-end{flex-wrap:nowrap}}
 @media (max-width:1080px){.nav a{padding:0 8px}}
 /* tablet (761-1080px): the header takes the phone menu */
 @media (max-width:1080px) and (min-width:761px){.nav-links,.head-actions .hide-s{display:none}.menu-btn{display:inline-flex}}

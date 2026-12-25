@@ -778,9 +778,11 @@ describe('the ways to write to Efolusi, in the footer (owner, 2026-12-26: varian
     expect(inMedia('', '.foot-art .stage')).toContain('box-shadow:var(--shadow-sm)');
     expect(inMedia('', '.foot-route')).toContain('grid-template-rows:subgrid');
     expect(inMedia('', '.foot-route .disc-s svg')).toBe('width:18px;height:18px');
-    // one row of four from 1240 px; two by two below, the second column ending on the right edge; one column on a phone
+    // one row of four from 1240 px; two equal columns below, text left-aligned; one column on a phone
     expect(inMedia('', '.foot-route-list')).toContain('grid-template-columns:repeat(4,max-content)');
-    expect(inMedia('(max-width:1239px)', '.foot-route-list')).toBe('grid-template-columns:repeat(2,max-content);justify-content:space-between;column-gap:32px');
+    expect(inMedia('(max-width:1239px)', '.foot-route-list')).toBe('grid-template-columns:repeat(2,minmax(max-content,1fr));column-gap:32px');
+    expect(inMedia('(min-width:761px) and (max-width:899px)', '.foot-bottom')).toBe('flex-direction:column;gap:28px');
+    expect(inMedia('(min-width:761px) and (max-width:899px)', '.foot-end')).toBe('flex-wrap:nowrap');
     expect(inMedia('(max-width:760px)', '.foot-route-list')).toBe('grid-template-columns:minmax(0,1fr)');
     // from 761 to 1239 px the routes stand alone, two by two, and the picture is left out
     expect(inMedia('(min-width:761px) and (max-width:1239px)', '.foot-routes')).toBe('grid-template-columns:minmax(0,1fr)');
