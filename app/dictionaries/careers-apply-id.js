@@ -8,7 +8,7 @@ export const careersApply = {
   lede: 'Masuk dengan Efolusi ID Anda, isi formulir, dan lampirkan CV Anda. Kami menjawab setiap lamaran.',
   next: 'Setelah Anda mengirimnya, kami mengirim email konfirmasi. Anda dapat memantau, menarik, atau menghapusnya di Lamaran saya.',
   signinTitle: 'Masuk untuk melamar',
-  signinBody: 'Anda melamar dengan Efolusi ID gratis. Membuatnya hanya sekitar satu menit.',
+  signinBody: 'Anda melamar dengan Efolusi ID gratis. Membuatnya hanya perlu sekitar satu menit.',
   signinCta: 'Masuk atau buat Efolusi ID',
   signinFailed: 'Proses masuk tidak selesai. Coba lagi. Jika alamat email Anda belum diverifikasi, verifikasi dulu di my.efolusi.com.',
   verifyCta: 'Buka my.efolusi.com',
@@ -39,7 +39,7 @@ export const careersApply = {
   reapply: 'Anda sudah menarik lamaran sebelumnya untuk posisi ini. Anda dapat melamar lagi.',
   checkFailed: 'Pemeriksaan keamanan gagal. Selesaikan pemeriksaan itu, lalu kirim lagi.',
   failed: 'Terjadi kesalahan. Jawaban Anda tetap tersimpan; coba lagi sebentar lagi.',
-  failedRef: 'Terjadi kesalahan. Jawaban Anda tetap tersimpan; coba lagi sebentar lagi. Nomor rujukan: {ref}',
+  failedRef: 'Terjadi kesalahan. Jawaban Anda tetap tersimpan; coba lagi sebentar lagi. Kode rujukan: {ref}',
   sentTitle: 'Kami sudah menerima lamaran Anda untuk {role}.',
   sentBody: 'Kami sudah mengirim email konfirmasi. Kami membaca setiap lamaran dan menjawab Anda lewat email.',
   mineCta: 'Lamaran saya',
@@ -60,7 +60,7 @@ export const careersApply = {
   withdraw: 'Tarik',
   remove: 'Hapus',
   removeConfirm: 'Hapus lamaran ini beserta CV-nya sekarang? Tindakan ini tidak dapat dibatalkan.',
-  withdrawn: 'Ditarik. CV Anda sudah dihapus; kami menyimpan lamaran ini selama 30 hari agar tim kami melihatnya, lalu menghapusnya.',
-  removed: 'Dihapus, beserta CV-nya.',
+  withdrawn: 'Ditarik. CV Anda sudah dihapus; kami menyimpan lamaran ini selama 30 hari agar tim kami dapat melihatnya, lalu menghapusnya.',
+  removed: 'Lamaran dan CV-nya sudah dihapus.',
   signOut: 'Keluar'
 };

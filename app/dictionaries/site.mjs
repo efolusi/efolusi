@@ -337,7 +337,7 @@ const id = {
     trustLink: 'Baca cara kami bekerja soal keamanan', txtTitle: 'security.txt di efolusi.com',
     trustArt: { file: 'security.txt menyebut kotak masuknya', you: 'Anda, dengan celah untuk dilaporkan', inbox: 'security@efolusi.com', alt: 'Gambar isometrik: dalam satu baris, efolusi.com dengan security.txt terangkat di atasnya, laptop orang yang menemukan celah, dan kotak masuk tertutup bertanda security@efolusi.com; jalur menyambungkan laptop ke keduanya.' },
     companyH: 'Token $EFO dan bekerja di Efolusi', tokenH: '$EFO di BNB Smart Chain', tokenBody: 'EFO aktif di BNB Smart Chain dan diperdagangkan di Uniswap. Ini satu-satunya alamat kontrak yang kami terbitkan.', tokenLink: 'Tentang token', copy: 'Salin alamat', copied: 'Tersalin',
-    jobsH: OPEN ? `${ROLES} lowongan, semuanya jarak jauh` : 'Saat ini tidak ada posisi terbuka', jobsBody: OPEN ? 'Satu untuk setiap lapisan teknologi kami, dari sistem desain sampai keamanan. Baca isi setiap lowongan dan lamar dengan Efolusi ID Anda.' : 'Kalau Anda suka cara kami bekerja, Anda tetap bisa menulis dan menyapa kami.', jobsLink: 'Tentang bekerja di Efolusi',
+    jobsH: OPEN ? `${ROLES} lowongan, semuanya jarak jauh` : 'Saat ini tidak ada posisi terbuka', jobsBody: OPEN ? 'Satu untuk setiap lapisan teknologi kami, dari design system sampai keamanan. Baca isi setiap lowongan dan lamar dengan Efolusi ID Anda.' : 'Kalau Anda suka cara kami bekerja, Anda tetap bisa menulis dan menyapa kami.', jobsLink: 'Tentang bekerja di Efolusi',
     closeH: 'Tulis ke tim Efolusi',
     closeLead: 'Kemitraan, pers, pertanyaan soal produk, atau sekadar menyapa. Tim kami membaca setiap pesan.',
   },
@@ -404,7 +404,7 @@ const id = {
       ['Apa itu Efolusi?', 'Perusahaan perangkat lunak dari Indonesia. Kami membangun produk sendiri dan menjalankan layanannya sendiri; command line-nya open source dan diterbitkan oleh pembuatnya secara pribadi. Nama resminya PT Efolusi Dunia Teknologi.'],
       ['Di mana kantor kalian?', 'Kami di Indonesia dan bekerja daring.'],
       OPEN
-        ? ['Apakah sedang merekrut?', `Ya: ${ROLES} lowongan penuh waktu, jarak jauh, untuk Anda yang tinggal di Indonesia. Setiap lowongan menjelaskan pekerjaannya dan cara melamar, di halaman karier:`, ['efolusi.com/id/careers', '/id/careers']]
+        ? ['Apakah sedang merekrut?', `Ya: ${ROLES} lowongan penuh waktu, jarak jauh, untuk Anda yang tinggal di Indonesia. Setiap lowongan di halaman karier menjelaskan pekerjaannya dan cara melamar:`, ['efolusi.com/id/careers', '/id/careers']]
         : ['Apakah sedang merekrut?', 'Tidak untuk saat ini: tidak ada posisi terbuka. Kalau Anda suka cara kami bekerja, sapa kami lewat formulir.'],
       ['Saya butuh bantuan soal produk. Ke mana?', 'Buka situs produk itu: masing-masing punya dokumentasi dan cara meminta bantuannya sendiri. Formulir ini untuk semua hal lain.'],
       ['Bisakah kita bekerja sama?', 'Bisa. Kirim idenya lewat formulir; kasar pun tidak apa-apa.'],

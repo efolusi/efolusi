@@ -37,9 +37,9 @@ const id = {
 
   careers: {
     meta: {
-      title: `Karier di Efolusi: ${ROLES} lowongan dari desain ke keamanan`,
+      title: `Karier di Efolusi: ${ROLES} lowongan dari desain sampai keamanan`,
       description:
-        'Enam lowongan jarak jauh dan penuh waktu di perusahaan perangkat lunak dari Indonesia, dari sistem desain sampai keamanan. Cara kami bekerja dan cara melamar.'
+        'Enam lowongan jarak jauh dan penuh waktu di perusahaan perangkat lunak dari Indonesia, dari design system sampai keamanan. Cara kami bekerja, isi setiap lowongan, dan cara melamar.'
     },
     heroA: 'Peduli pada cara perangkat lunak dibangun?',
     heroEm: 'Mari bicara',
@@ -50,13 +50,13 @@ const id = {
     howItems: [
       ['users', 'Tim kami menjalankan semuanya, dari kode sampai server'],
       ['cpu', 'Agen AI menjadi bagian dari cara kami bekerja'],
-      ['git-pull-request', 'Setiap perubahan dibaca pembaca kedua sebelum masuk'],
-      ['badge-check', 'Rilis keluar hanya lewat gerbang uji dan pemeriksaan'],
+      ['git-pull-request', 'Setiap perubahan dibaca pembaca kedua sebelum digabungkan'],
+      ['badge-check', 'Rilis hanya keluar setelah lolos gerbang uji dan pemeriksaan'],
       ['file-text', 'Bekerja secara tertulis: rencana, pull request, dan catatan, dalam bahasa Inggris'],
       ['globe', 'Kami di Indonesia dan bekerja daring.']
     ],
     rolesTitle: 'Lowongan, dari lapisan teratas sampai terbawah',
-    rolesBody: 'Setiap lowongan memegang satu lapisan, dari yang dilihat orang sampai cara kami menjaganya tetap aman.',
+    rolesBody: 'Setiap posisi memegang satu lapisan, dari yang dilihat orang sampai cara kami menjaganya tetap aman.',
     readOpening: 'Baca lowongan',
     remote: 'Jarak jauh, untuk Anda yang tinggal di Indonesia',
     fullTime: 'Penuh waktu',
@@ -72,14 +72,14 @@ const id = {
     knowTitle: 'Yang wajib Anda kuasai',
     applyTitle: 'Cara melamar',
     applyBody: 'Masuk dengan Efolusi ID Anda, ceritakan apa yang sudah Anda bangun dan tempat kami bisa melihatnya, lalu lampirkan CV singkat dalam bentuk PDF.',
-    commonMust: 'Untuk semua lowongan: Anda bisa membaca dan menulis bahasa Inggris untuk pekerjaan.',
+    commonMust: 'Untuk semua lowongan: Anda bisa membaca dan menulis dalam bahasa Inggris untuk keperluan kerja.',
     goodTitle: 'Nilai tambah',
     goodNote: 'Anda tidak perlu menguasai semua poin nilai tambah.',
-    proofNote: 'Banyak karya bagus tidak publik. Tautan atau penjelasan singkat tentang yang Anda kerjakan sama-sama dihitung sebagai bukti.',
+    proofNote: 'Banyak karya bagus tidak publik. Tautan maupun penjelasan singkat tentang apa yang Anda kerjakan dihitung sebagai bukti.',
     allOpenings: 'Semua lowongan',
     openings: {
       'product-designer': {
-        title: 'Desainer produk, sistem desain',
+        title: 'Desainer produk, design system',
         layer: 'Produk dan desain',
         line: 'Menjaga satu set token desain untuk web dan native, lalu mendesain komponen dan halaman dari token itu.',
         does: [
@@ -89,7 +89,7 @@ const id = {
           'Memeriksa kontras dan aksesibilitas sebelum komponen dirilis.'
         ],
         knows: [
-          'Sistem desain: tunjukkan komponen yang Anda desain dari token, dengan semua state, dalam mode terang dan gelap.',
+          'Design system: tunjukkan komponen yang Anda desain dari token, dengan semua keadaan, dalam mode terang dan gelap.',
           'HTML dan CSS yang cukup untuk membaca dan meninjau kode komponen.',
           'Human Interface Guidelines Apple: tunjukkan layar Mac, iPhone, atau iPad yang Anda desain.',
           'Aksesibilitas: aturan kontras, fokus, dan keyboard yang Anda terapkan di karya Anda.',
@@ -115,7 +115,7 @@ const id = {
           'TypeScript atau JavaScript modern, dalam kode yang bisa kami baca.',
           'Uji yang Anda tulis dan berjalan di CI sebelum deploy.',
           'Halaman yang aksesibel: keyboard, fokus, kontras, gerak yang dikurangi.',
-          'Membangun di dalam sistem desain, bukan CSS sekali pakai.'
+          'Membangun dengan design system, bukan CSS sekali pakai.'
         ],
         good: [
           'Cloudflare Workers atau runtime edge lain.',
@@ -126,10 +126,10 @@ const id = {
       'apple-platform-engineer': {
         title: 'Engineer platform Apple (Swift, SwiftUI)',
         layer: 'Aplikasi native',
-        line: 'Membangun aplikasi Mac, iPhone, dan iPad, serta Glamor, sistem desain native yang dipakai bersama.',
+        line: 'Membangun aplikasi Mac, iPhone, dan iPad, serta Glamor, design system native yang dipakai bersama.',
         does: [
           'Membangun aplikasi Mac, iPhone, dan iPad untuk Komando dan produk lain.',
-          'Membangun dan menjaga Glamor, sistem desain native yang dipakai bersama aplikasi itu.',
+          'Membangun dan menjaga Glamor, design system native yang dipakai bersama aplikasi itu.',
           'Membuat setiap aplikasi berjalan dalam bahasa Inggris dan Indonesia, dengan VoiceOver dan Dynamic Type.',
           'Merilis build yang ditandatangani dan dinotarisasi.'
         ],
@@ -149,12 +149,12 @@ const id = {
       },
       'go-engineer': {
         title: 'Engineer Go, command line',
-        layer: 'Command line',
+        layer: 'Command line dan back-end',
         line: 'Membangun Komando, Cops, dan Zoyya: command line open source yang ditulis dalam Go.',
         does: [
           'Membangun Komando, Cops, dan Zoyya: command line open source yang ditulis dalam Go.',
           'Menulis uji lebih dulu, termasuk uji ujung ke ujung terhadap layanan sungguhan.',
-          'Menjaga rilis tetap ditandatangani, dinotarisasi untuk macOS, dan punya bukti asal build.',
+          'Memastikan setiap rilis ditandatangani, dinotarisasi untuk macOS, dan disertai atestasi build.',
           'Membaca dan menjawab issue dan pull request dari orang di luar perusahaan.'
         ],
         knows: [
@@ -166,7 +166,7 @@ const id = {
           'Kerja open source: issue atau pull request yang Anda jawab atau gabungkan.',
           'Uji mutasi.',
           'SSH, SDK cloud, atau protokol database dan antrean.',
-          'Alur rilis GitHub Actions dengan tanda tangan dan bukti asal build.'
+          'Alur rilis GitHub Actions dengan tanda tangan dan atestasi build.'
         ]
       },
       'cloud-engineer': {
@@ -197,7 +197,7 @@ const id = {
         layer: 'Keamanan',
         line: 'Membangun Cops dan Zoyya, menulis aturan deteksi, dan meninjau setiap produk sebelum rilis.',
         does: [
-          'Membangun Cops, pemindai keamanan, dan Zoyya, yang mengawasi host Linux dengan sensor eBPF.',
+          'Membangun Cops (pemindai keamanan) dan Zoyya, yang mengawasi host Linux dengan sensor eBPF.',
           'Menulis aturan deteksi dan mengujinya dengan kasus nyata.',
           'Meninjau keamanan setiap produk Efolusi sebelum rilis.',
           'Menangani laporan dari peneliti luar secara tertutup.'
@@ -205,7 +205,7 @@ const id = {
         knows: [
           'Go yang Anda tulis, dengan uji.',
           'Aturan deteksi atau pemindai yang Anda tulis (Semgrep, Gitleaks, Nuclei, Rego, atau sejenisnya), dengan kasus yang mengujinya.',
-          'Keamanan rantai pasok: dependensi yang dipatok, rilis yang ditandatangani, bukti asal build.',
+          'Keamanan rantai pasok: dependensi dengan versi terkunci, rilis yang ditandatangani, atestasi build.',
           'Temuan keamanan web yang Anda laporkan atau perbaiki (XSS, injeksi, CSP, dan sejenisnya).'
         ],
         good: [
