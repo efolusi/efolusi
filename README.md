@@ -140,6 +140,24 @@ Brevo's call takes one template and has no language field, so there is one mail 
 
 `BREVO_API_KEY` is the same key as the contact form's. Setting steps in Brevo and in GitHub are in the pull request text of EF118.
 
+### Careers applications (switched off)
+
+A person applies for a role with an Efolusi ID account and a CV. The flow ships off: `CAREERS_APPLY_ENABLED` in `vars` is `"false"` and `APPLY_FORM_ON` in `app/lib/careers.mjs` is `false`. Both are turned on together (a test checks they agree). Off, every `/api/careers/*` and `/api/auth/*` route answers 404, the apply pages are not pages, and the role pages keep their email button.
+
+- Sign-in: `app/api/auth/` is an OIDC client of Efolusi ID (issuer `https://my-api.efolusi.com`, pinned in `app/api/careers/_lib/auth.js`): authorization code with PKCE S256, `state` and `nonce` in a sealed `__Host-` cookie, a return path from an exact allowlist, the EdDSA ID token checked, and a 2-hour session cookie (`HttpOnly`, `Secure`, `SameSite=Lax`) sealed with AES-GCM. No token reaches the browser.
+- Upload: `POST /api/careers/cv` takes the PDF alone as the raw body and streams it to R2, checking only `%PDF-` and the declared length. It runs only after the session, a verified email, the rate limit and Turnstile, and refuses an account's 11th upload in 24 hours. Our own encryption and a byte scan cost 12 to 111 ms CPU for 1 to 5 MB, over the 10 ms of Workers Free; R2 encrypts at rest.
+- Apply: `POST /api/careers/apply` claims the upload once and stores the row in D1 (`migrations/careers/0001_applications.sql`). My applications: `GET /api/careers/me`, `POST /api/careers/applications` (withdraw, delete).
+- Review: `/api/team/careers` sits behind Cloudflare Access, and the Worker checks the Access JWT and the reviewer list itself. Each view and download is logged. CVs download as attachments only. The `/JavaScript` first filter runs in the reviewer's browser, as a warning.
+- Deletion: a cron every 10 minutes deletes unclaimed uploads after 1 hour and applications 6 months after they were sent (30 days after a withdraw). `POST /api/careers/webhook` handles Efolusi ID's signed `user.deleted`.
+
+Settings, none of them set yet:
+
+- `EFOLUSI_ID_CLIENT_ID`, `EFOLUSI_ID_CLIENT_SECRET` (secret), the client registered on my.efolusi.com
+- `CAREERS_SESSION_SECRET` (secret), at least 32 random bytes in base64 (`openssl rand -base64 32`)
+- `CAREERS_WEBHOOK_SECRET` (secret), the secret of the `user.deleted` endpoint
+- `ACCESS_TEAM_DOMAIN` (`https://<team>.cloudflareaccess.com`), `ACCESS_AUD`, `CAREERS_REVIEWERS` (secret, emails, comma separated; adding a reviewer is a change to this secret only)
+- The R2 bucket `CAREERS_CV` and the D1 database `CAREERS_DB`. They are not in `wrangler.jsonc` yet, because a binding without an id makes a deploy create the resource.
+
 ## Project Structure
 
 ```text
@@ -149,6 +167,8 @@ app/
     _lib/turnstile.js     Turnstile check on the server (the gate of both forms)
     contact/route.js      Contact form endpoint (Brevo transactional email)
     newsletter/route.js   Newsletter signup endpoint (Brevo double opt-in), closed until its four settings exist
+    careers/, auth/, team/careers/
+                          The careers application flow, switched off (see Careers applications)
   [lang]/page.js, [lang]/products|about|security|contact/page.js
                           The five main pages, built from components/SiteParts.jsx and app/site.css
   [lang]/careers|brand|token/page.js, [lang]/newsletter/confirmed/page.js
@@ -173,6 +193,7 @@ scripts/
   check-csp.mjs           Every page's CSP against its inline scripts, and every status
   rollback-target.mjs     Before the deploy: the version to roll back to
   check-forms.mjs         After the deploy: the contact page and its form routes agree
+migrations/careers/      The D1 schema of the careers applications
 docs/
   legal-base.md           How a product site takes the base Terms and Privacy notice
 public/
