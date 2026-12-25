@@ -19,8 +19,9 @@ export function notFound() {
   return new Response('Not Found', { status: 404 });
 }
 
-/* Checks shared by both routes, in order: switch, origin, session, verified email, rate limit. */
-export async function gate(req, deps) {
+/* Checks shared by the careers routes, in order: switch, origin, session, verified email (not needed to withdraw
+   or delete), rate limit. */
+export async function gate(req, deps, { needVerified = true } = {}) {
   if (!careersApplyEnabled(deps.env)) return { response: notFound() };
   const origin = req.headers.get('origin');
   if (origin) {
@@ -30,7 +31,7 @@ export async function gate(req, deps) {
   }
   const session = await deps.getSession(req);
   if (!session?.sub) return { response: refuse('sign_in_required', 401) };
-  if (session.emailVerified !== true) return { response: refuse('email_unverified', 403) };
+  if (needVerified && session.emailVerified !== true) return { response: refuse('email_unverified', 403) };
   if (!(await deps.rateLimit(req, session.sub))) return { response: refuse('too_many_requests', 429) };
   return { session };
 }

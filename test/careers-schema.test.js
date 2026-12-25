@@ -9,10 +9,12 @@ const SQL = readFileSync(new URL('../migrations/careers/0001_applications.sql', 
 function d1(db) {
   return {
     prepare(sql) {
+      // D1 numbers its parameters (?1, ?2); node:sqlite takes them in order, so the values are reordered to match.
+      const order = [...sql.matchAll(/\?(\d+)/g)].map((m) => Number(m[1]) - 1);
       const stmt = db.prepare(sql.replace(/\?(\d+)/g, '?'));
       let args = [];
       return {
-        bind(...values) { args = values; return this; },
+        bind(...values) { args = order.map((i) => values[i]); return this; },
         async first() { return stmt.get(...args) ?? null; },
         async run() { const r = stmt.run(...args); return { meta: { changes: Number(r.changes) } }; },
         async all() { return { results: stmt.all(...args) }; }
@@ -63,5 +65,23 @@ describe('careers D1 migration and store', () => {
     await store.insert(row({ id: 'old' }));
     db.exec("UPDATE applications SET state = 'withdrawn' WHERE id = 'old'");
     await expect(store.insert(row())).resolves.toBeUndefined();
+  });
+});
+
+describe('careers store: My applications', () => {
+  it('lists, withdraws and removes only the rows of the given account', async () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(SQL);
+    const store = d1Store(d1(db));
+    await store.insert(row({ id: 'a1', cv_object: 'cv-a1' }));
+    await store.insert(row({ id: 'b1', sub: 'user-b', cv_object: 'cv-b1' }));
+    expect((await store.listFor('user-a')).map((r) => r.id)).toEqual(['a1']);
+    expect(await store.withdraw('b1', 'user-a', '2027-01-25T00:00:00.000Z')).toBeNull();
+    expect(await store.withdraw('a1', 'user-a', '2027-01-25T00:00:00.000Z')).toBe('cv-a1');
+    expect(await store.withdraw('a1', 'user-a', '2027-01-25T00:00:00.000Z')).toBeNull();
+    expect(await store.listFor('user-a')).toEqual([{ id: 'a1', role_slug: 'backend-engineer', state: 'withdrawn', created_at: '2026-12-26T00:00:00.000Z' }]);
+    expect(await store.remove('b1', 'user-a')).toBeNull();
+    expect(await store.remove('a1', 'user-a')).toBe('cv-a1');
+    expect(await store.listFor('user-a')).toEqual([]);
   });
 });

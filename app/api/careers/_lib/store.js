@@ -27,6 +27,25 @@ export function d1Store(db) {
     async claimUpload(cvObject, sub) {
       const r = await db.prepare('UPDATE uploads SET claimed = 1 WHERE cv_object = ?1 AND sub = ?2 AND claimed = 0').bind(cvObject, sub).run();
       return r.meta.changes === 1;
+    },
+    async listFor(sub) {
+      const { results } = await db
+        .prepare('SELECT id, role_slug, state, created_at FROM applications WHERE sub = ?1 ORDER BY created_at DESC')
+        .bind(sub)
+        .all();
+      return results;
+    },
+    /* The CV key of the application withdrawn, or null when this account has no received application by that id. */
+    async withdraw(id, sub, deleteAfter) {
+      const row = await db
+        .prepare("UPDATE applications SET state = 'withdrawn', delete_after = ?3 WHERE id = ?1 AND sub = ?2 AND state = 'received' RETURNING cv_object")
+        .bind(id, sub, deleteAfter)
+        .first();
+      return row?.cv_object ?? null;
+    },
+    async remove(id, sub) {
+      const row = await db.prepare('DELETE FROM applications WHERE id = ?1 AND sub = ?2 RETURNING cv_object').bind(id, sub).first();
+      return row?.cv_object ?? null;
     }
   };
 }
