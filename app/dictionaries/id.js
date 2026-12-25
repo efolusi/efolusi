@@ -39,7 +39,7 @@ const id = {
     meta: {
       title: `Karier di Efolusi: ${ROLES} lowongan dari desain sampai keamanan`,
       description:
-        'Enam lowongan jarak jauh dan penuh waktu di perusahaan perangkat lunak dari Indonesia, dari design system sampai keamanan. Cara kami bekerja, isi setiap lowongan, dan cara melamar.'
+        'Enam lowongan jarak jauh, penuh waktu, di perusahaan perangkat lunak dari Indonesia, dari design system sampai keamanan: isi setiap lowongan dan cara melamar.'
     },
     heroA: 'Peduli pada cara perangkat lunak dibangun?',
     heroEm: 'Mari bicara',
