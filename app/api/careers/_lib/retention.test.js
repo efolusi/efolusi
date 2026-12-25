@@ -64,7 +64,7 @@ describe('runRetention', () => {
     await store.recordUpload('orphan', 'user-a', '2026-12-26T10:59:00.000Z');
     await store.recordUpload('young', 'user-a', '2026-12-26T11:30:00.000Z');
     await store.recordUpload('claimed', 'user-a', '2026-12-26T10:00:00.000Z');
-    await store.claimUpload('claimed', 'user-a');
+    db.exec("UPDATE uploads SET claimed = 1 WHERE cv_object = 'claimed'");
     const b = bucket();
     const done = await runRetention({ store, bucket: b, now: NOW });
     expect(done.orphans).toBe(1);
@@ -74,7 +74,7 @@ describe('runRetention', () => {
   it('drops upload records and access log entries once they are no longer needed', async () => {
     const { db, store } = fresh();
     await store.recordUpload('c-old', 'user-a', '2026-12-25T11:00:00.000Z');
-    await store.claimUpload('c-old', 'user-a');
+    db.exec("UPDATE uploads SET claimed = 1 WHERE cv_object = 'c-old'");
     db.prepare("INSERT INTO careers_access VALUES ('l1','m','a','view','2026-06-25T00:00:00.000Z')").run();
     db.prepare("INSERT INTO careers_access VALUES ('l2','m','a','view','2026-12-01T00:00:00.000Z')").run();
     await runRetention({ store, bucket: bucket(), now: NOW });

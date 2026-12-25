@@ -28,16 +28,18 @@ function fakeStore() {
   return {
     rows, calls,
     async findReceived(sub, role) { calls.push('findReceived'); return rows.find((r) => r.sub === sub && r.role_slug === role && r.state === 'received') ?? null; },
-    async insert(row) { calls.push('insert'); rows.push({ ...row, state: 'received' }); },
     uploads: [],
     async recordUpload(cv, sub, at) { calls.push('recordUpload'); this.uploads.push({ cv, sub, at, claimed: false }); },
     async uploadsSince(sub, since) { calls.push('uploadsSince'); return this.uploads.filter((u) => u.sub === sub && u.at >= since).length; },
-    async claimUpload(cv, sub) {
-      calls.push('claimUpload');
-      const u = this.uploads.find((x) => x.cv === cv && x.sub === sub && !x.claimed);
-      if (!u) return false;
+    /* The real one is one D1 batch (test/careers-schema.test.js); this keeps its three answers. */
+    async applyWithClaim(row) {
+      calls.push('applyWithClaim');
+      const u = this.uploads.find((x) => x.cv === row.cv_object && x.sub === row.sub && !x.claimed);
+      if (!u) return 'cv_missing';
+      if (rows.some((r) => r.sub === row.sub && r.role_slug === row.role_slug && r.state === 'received')) return 'already_applied';
       u.claimed = true;
-      return true;
+      rows.push({ ...row, state: 'received' });
+      return 'ok';
     }
   };
 }
@@ -220,6 +222,27 @@ describe('POST /api/careers/apply', () => {
     expect((await handleApply(applyRequest(FIELDS), deps({ getSession: async () => null }))).status).toBe(401);
     expect((await handleApply(applyRequest(FIELDS), deps({ getSession: async () => ({ ...SESSION, emailVerified: false }) }))).status).toBe(403);
   });
+  it('a parallel apply that loses the race answers 409 already_applied, not 500', async () => {
+    const d = deps();
+    const cv = await uploaded(d);
+    let first = true;
+    const real = d.store.findReceived.bind(d.store);
+    // Both requests pass the first check before either writes.
+    d.store.findReceived = async (...a) => (first ? ((first = false), null) : real(...a));
+    d.store.rows.push({ sub: 'user-a', role_slug: 'backend-engineer', state: 'received', created_at: '2026-12-25T00:00:00.000Z' });
+    const res = await handleApply(applyRequest({ ...FIELDS, cv }), d);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ ok: false, error: 'already_applied', appliedAt: '2026-12-25T00:00:00.000Z' });
+    expect(d.store.uploads[0].claimed).toBe(false);
+  });
+  it('checks the CV in R2 before anything is written or claimed', async () => {
+    const d = deps();
+    const cv = await uploaded(d);
+    d.env.CAREERS_CV.objects.delete(`cv/${cv}`);
+    expect((await handleApply(applyRequest({ ...FIELDS, cv }), d)).status).toBe(400);
+    expect(d.store.calls).not.toContain('applyWithClaim');
+    expect(d.store.uploads[0].claimed).toBe(false);
+  });
   it('uses one upload for one application only', async () => {
     const d = deps();
     const cv = await uploaded(d);
@@ -232,7 +255,7 @@ describe('POST /api/careers/apply', () => {
   it('answers a generic error with a reference when the store fails, without the error text', async () => {
     const d = deps();
     const cv = await uploaded(d);
-    d.store.insert = async () => { throw new Error('D1_ERROR: secret detail'); };
+    d.store.applyWithClaim = async () => { throw new Error('D1_ERROR: secret detail'); };
     const res = await handleApply(applyRequest({ ...FIELDS, cv }), d);
     expect(res.status).toBe(500);
     const body = await res.text();

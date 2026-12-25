@@ -32,12 +32,12 @@ export async function handleApply(req, deps) {
     const decision = applyDecision({ roleOpen: deps.isOpenRole(fields.role), received });
     if (!decision.ok) return refuse(decision.code, 409, decision.appliedAt ? { appliedAt: decision.appliedAt } : {});
 
-    if (!(await deps.store.claimUpload(body.cv, session.sub))) return refuse('cv_missing', 400);
+    // The CV is checked before anything is written; the claim and the row are then one transaction.
     const cv = await deps.env.CAREERS_CV.head(`cv/${body.cv}`);
     if (!cv || cv.customMetadata?.sub !== session.sub) return refuse('cv_missing', 400);
 
     const created = deps.now().toISOString();
-    await deps.store.insert({
+    const result = await deps.store.applyWithClaim({
       id: crypto.randomUUID(),
       sub: session.sub,
       name: session.name,
@@ -51,6 +51,11 @@ export async function handleApply(req, deps) {
       created_at: created,
       delete_after: deleteAfter(created)
     });
+    if (result === 'cv_missing') return refuse('cv_missing', 400);
+    if (result === 'already_applied') {
+      const first = await deps.store.findReceived(session.sub, fields.role);
+      return refuse('already_applied', 409, first?.created_at ? { appliedAt: first.created_at } : {});
+    }
     try {
       await deps.sendConfirmation({ to: session.email, role: fields.role, date: created });
     } catch (error) {
