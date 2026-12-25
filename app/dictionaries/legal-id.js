@@ -58,7 +58,7 @@ export const terms = composeLegal(baseTerms, {
       head: 'Komando',
       blocks: [
         'Komando adalah satu command line open source untuk server, database, cache, antrean, storage, cluster, dan VPN. Lisensinya GNU Affero General Public License versi 3 (AGPL-3.0). Anda dan agen AI Anda menjalankannya di komputer Anda sendiri, jadi bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya.',
-        'Kata sandi tersimpan di vault terenkripsi, dan tidak ada perintah komando yang menampilkannya kepada agen AI; program yang berjalan sebagai pengguna Anda sendiri tetap bisa membaca kunci vault itu (dokumentasi komando, Settings, Limits).',
+        'Kata sandi tersimpan di vault terenkripsi, dan tidak ada perintah Komando yang menampilkannya kepada agen AI; program yang berjalan sebagai pengguna Anda sendiri tetap bisa membaca kunci vault itu (dokumentasi Komando, Settings, Limits).',
         'Aplikasi Komando untuk Mac, iPhone, dan iPad segera hadir; ketentuan ini akan berlaku untuknya saat aplikasi itu dirilis. Tidak ada aplikasi web.',
         'Pakai Komando hanya pada server dan layanan milik Anda atau yang boleh Anda kelola. Situsnya adalah [komando.efolusi.com](https://komando.efolusi.com).'
       ]

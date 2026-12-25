@@ -42,7 +42,7 @@ describe('the company record', () => {
     expect(holderLd.brand).toEqual(PRODUCTS.filter((p) => p.holder === 'person').map(brand));
     // The open-source command lines are held by their author in person; the app-only product and the design systems
     // by the company (the about page, "Who holds what").
-    expect(holderLd.brand.map((b) => b.name)).toEqual(['Komando', 'cops', 'zoyya', 'Trady', 'Kongkow', 'Toolips', 'Cuwan', 'serv']);
+    expect(holderLd.brand.map((b) => b.name)).toEqual(['Komando', 'Cops', 'Zoyya', 'Trady', 'Kongkow', 'Toolips', 'Cuwan', 'Serv']);
     expect(organizationLd.brand.map((b) => b.name)).toEqual(['Kidstream', 'Meridian', 'Glamor', 'Design Tokens', 'Studio']);
   });
 
@@ -194,7 +194,7 @@ describe('the answers on the contact page', () => {
     expect(p.zoyya.plat).toBe('Linux');
     expect(p.kidstream.plat).toBe('iPhone, iPad and Android');
     const answer = LOCALES.en.contact.faq.find(([q]) => q === 'Which systems do the products run on?')[1];
-    expect(answer).toContain('Komando, cops, Trady, Kongkow and Toolips run on macOS, Linux and Windows; Cuwan on macOS and Linux; zoyya on Linux');
+    expect(answer).toContain('Komando, Cops, Trady, Kongkow and Toolips run on macOS, Linux and Windows; Cuwan on macOS and Linux; Zoyya on Linux');
     expect(answer).toContain('Kidstream is an app for iPhone, iPad and Android');
     const id = LOCALES.id.p;
     for (const k of ['komando', 'cops', 'trady', 'kongkow', 'toolips']) expect(id[k].plat, k).toBe('macOS, Linux, dan Windows');
@@ -202,7 +202,7 @@ describe('the answers on the contact page', () => {
     expect(id.zoyya.plat).toBe('Linux');
     expect(id.kidstream.plat).toBe('iPhone, iPad, dan Android');
     const jawaban = LOCALES.id.contact.faq.find(([q]) => q === 'Produknya berjalan di sistem apa saja?')[1];
-    expect(jawaban).toContain('Komando, cops, Trady, Kongkow, dan Toolips berjalan di macOS, Linux, dan Windows; Cuwan di macOS dan Linux; zoyya di Linux');
+    expect(jawaban).toContain('Komando, Cops, Trady, Kongkow, dan Toolips berjalan di macOS, Linux, dan Windows; Cuwan di macOS dan Linux; Zoyya di Linux');
     expect(jawaban).toContain('Kidstream adalah aplikasi untuk iPhone, iPad, dan Android');
   });
 });

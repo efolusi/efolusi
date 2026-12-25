@@ -58,7 +58,7 @@ export const terms = composeLegal(baseTerms, {
       head: 'Komando',
       blocks: [
         'Komando is one open-source command line for servers, databases, caches, queues, storage, clusters and VPNs. Its licence is the GNU Affero General Public License, version 3 (AGPL-3.0). You and your AI agent run it on your own computer, so the section [Software that runs on your device](#device) applies to it.',
-        "Passwords stay in an encrypted vault, and no komando command shows one to an AI agent; a program that runs as your own user can still read the vault's key (komando's docs, Settings, Limits).",
+        "Passwords stay in an encrypted vault, and no Komando command shows one to an AI agent; a program that runs as your own user can still read the vault's key (Komando's docs, Settings, Limits).",
         'The Komando apps for Mac, iPhone and iPad are coming soon; these terms will cover them when they are released. There is no web app.',
         'Use Komando only on servers and services that you own or may manage. Its site is [komando.efolusi.com](https://komando.efolusi.com).'
       ]

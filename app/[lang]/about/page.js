@@ -71,9 +71,9 @@ export default async function AboutPage({ params }) {
       </section>
 
       <section className="sec sunken" id="company" aria-labelledby="company-h">
-        <div className="wrap split ai-start">
-          <div className="s-copy"><h2 className="t-h2" id="company-h">{d.factsH}</h2></div>
-          <dl className="facts col-7-6">
+        <div className="wrap">
+          <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="company-h">{d.factsH}</h2></div>
+          <dl className="facts sec-body">
             {d.facts.flatMap(([icon, k, v]) => [
               <dt key={`${k}-k`}><Icon name={icon} size={16} />{k}</dt>,
               <dd key={`${k}-v`}>{v}</dd>

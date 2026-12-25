@@ -122,12 +122,11 @@ describe('layout rules found by the overflow walk', () => {
     return '';
   };
 
-  it('from 761 to 1080 px product cards stand two a row, the App column under Experiments, the four rules two a row', () => {
-    /* The approved rule. The group classes (.span-3 and .span-4 four and three across, .col-s8 beside .col-s4) beat the
-       plain .pcard rule, so at 768 the cards stood three and four across and the App card ran 19 px past the edge. */
+  it('from 761 to 1080 px product cards stand two a row, the four rules two a row', () => {
+    /* The approved rule. The group classes (.span-3 and .span-4 four and three across) beat the plain .pcard rule, so
+       at 768 the cards stood three and four across. Experiments and App are separate sections since 2026-12-25. */
     const tablet = block(site, '@media (max-width:1080px) and (min-width:761px){');
-    expect(tablet).toContain('.span-3>.pcard,.span-4>.pcard,.span-12>.pcard{grid-column:span 6}');
-    expect(tablet).toContain('.wrap.pgrid>.col-s8,.wrap.pgrid>.col-s4{grid-column:1/-1}');
+    expect(tablet).toContain('.span-3>.pcard,.span-4>.pcard{grid-column:span 6}');
     expect(tablet).toContain('.feats>.col-s3{grid-column:span 6}');
   });
 

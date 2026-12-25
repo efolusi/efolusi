@@ -40,7 +40,7 @@ export default function SiteFooter({ lang }) {
             ))}
           </div>
           <div className="foot-bottom">
-            <p className="t-small">{withYear(t.footer.holders)}</p>
+            <p className="t-small">{withYear(t.footer.holders)} <a className="link" href={to(lang, t.footer.holdersLink[1])}>{t.footer.holdersLink[0]}</a></p>
             <div className="foot-end">
               <ConsentSettings lang={lang} />
               <a className="link t-small nowrap" href={STATUS} rel="noopener">{lang === 'id' ? 'Status layanan' : 'Service status'}</a>
