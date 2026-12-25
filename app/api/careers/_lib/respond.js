@@ -15,6 +15,11 @@ export function serverError(where, error) {
   return refuse('server_error', 500, { reference });
 }
 
+/* The R2 bucket and the D1 database are bound. Without them a route refuses with 503 instead of failing later. */
+export function configured(deps) {
+  return Boolean(deps.store && deps.env?.CAREERS_CV);
+}
+
 export function notFound() {
   return new Response('Not Found', { status: 404 });
 }
@@ -23,6 +28,7 @@ export function notFound() {
    or delete), rate limit. */
 export async function gate(req, deps, { needVerified = true } = {}) {
   if (!careersApplyEnabled(deps.env)) return { response: notFound() };
+  if (!configured(deps)) return { response: refuse('not_configured', 503) };
   const origin = req.headers.get('origin');
   if (origin) {
     let same = false;

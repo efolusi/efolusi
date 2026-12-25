@@ -1,9 +1,10 @@
 import { careersApplyEnabled } from '../_lib/switch.js';
-import { json, notFound, refuse, serverError } from '../_lib/respond.js';
+import { configured, json, notFound, refuse, serverError } from '../_lib/respond.js';
 
 /* GET /api/careers/me: who is signed in and their own applications, for the apply page and My applications. */
 export async function handleMe(req, deps) {
   if (!careersApplyEnabled(deps.env)) return notFound();
+  if (!configured(deps)) return refuse('not_configured', 503);
   const session = await deps.getSession(req);
   const key = session?.sub ? `sub:${session.sub}` : `ip:${req.headers.get('cf-connecting-ip') || 'unknown'}`;
   if (!(await deps.readLimit(req, key))) return refuse('too_many_requests', 429);

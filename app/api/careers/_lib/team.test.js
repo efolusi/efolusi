@@ -132,3 +132,12 @@ describe('/api/team/careers/cv', () => {
     expect(reads).toBe(0);
   });
 });
+
+describe('/api/team/careers without the bindings', () => {
+  it('answers 503 to a reviewer instead of failing', async () => {
+    const s = await setup();
+    const t = await token(s.k);
+    expect((await handleTeamPage(req('/api/team/careers', t), { ...s.deps, store: null })).status).toBe(503);
+    expect((await handleTeamCv(req('/api/team/careers/cv?id=a1', t), { ...s.deps, env: { ...s.deps.env, CAREERS_CV: undefined } })).status).toBe(503);
+  });
+});

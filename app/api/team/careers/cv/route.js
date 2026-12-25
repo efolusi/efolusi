@@ -1,5 +1,6 @@
 import { reviewerOf } from '../../../careers/_lib/team.js';
 import { careersApplyEnabled } from '../../../careers/_lib/switch.js';
+import { configured } from '../../../careers/_lib/respond.js';
 
 const plain = (status, text) => new Response(text, { status, headers: { 'cache-control': 'no-store', 'content-type': 'text/plain; charset=utf-8' } });
 
@@ -8,6 +9,7 @@ export async function handleTeamCv(req, deps) {
   if (!careersApplyEnabled(deps.env)) return plain(404, 'Not Found');
   const member = await reviewerOf(req, deps);
   if (!member) return plain(403, 'Forbidden');
+  if (!configured(deps)) return plain(503, 'Not configured');
   const id = new URL(req.url).searchParams.get('id') ?? '';
   const a = await deps.store.teamGet(id);
   if (!a) return plain(404, 'Not Found');

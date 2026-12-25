@@ -1,5 +1,6 @@
 import { escapeHtml as e, reviewerOf } from '../../careers/_lib/team.js';
 import { careersApplyEnabled } from '../../careers/_lib/switch.js';
+import { configured } from '../../careers/_lib/respond.js';
 
 /* The first filter runs in the reviewer's browser, on the bytes it downloads, and only when asked: on the server
    it costs 9 to 43 ms CPU for 1 to 5 MB (measured 2026-12-26), over the 10 ms of Workers Free. It is a warning,
@@ -29,6 +30,7 @@ export async function handleTeamPage(req, deps) {
   if (!careersApplyEnabled(deps.env)) return plain(404, 'Not Found');
   const member = await reviewerOf(req, deps);
   if (!member) return plain(403, 'Forbidden');
+  if (!configured(deps)) return plain(503, 'Not configured');
   const nonce = crypto.randomUUID().replace(/-/g, '');
   const id = new URL(req.url).searchParams.get('id');
 

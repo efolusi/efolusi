@@ -25,7 +25,7 @@ describe('careersTurnstile: required while the flow is on', () => {
 });
 
 describe('GET /api/careers/me: a light rate limit', () => {
-  const deps = (over) => ({ env: { CAREERS_APPLY_ENABLED: 'true' }, getSession: async () => null, readLimit: async () => true, store: { listFor: async () => [] }, ...over });
+  const deps = (over) => ({ env: { CAREERS_APPLY_ENABLED: 'true', CAREERS_CV: {} }, getSession: async () => null, readLimit: async () => true, store: { listFor: async () => [] }, ...over });
   it('answers 429 when the read limit says no, before reading the store', async () => {
     let reads = 0;
     const res = await handleMe(new Request('https://efolusi.com/api/careers/me'), deps({ readLimit: async () => false, getSession: async () => ({ sub: 'a' }), store: { listFor: async () => { reads += 1; return []; } } }));
