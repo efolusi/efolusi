@@ -150,6 +150,17 @@ describe('POST /api/careers/webhook (user.deleted)', () => {
     expect((await handleWebhook(hook(event()), { ...s.deps, env: { ...s.deps.env, CAREERS_WEBHOOK_SECRET: '' } })).status).toBe(503);
     expect((await handleWebhook(hook(event()), { ...s.deps, env: { CAREERS_WEBHOOK_SECRET: SECRET } })).status).toBe(503);
   });
+  it('refuses a body over 4 KB without a Content-Length, reading no more than the cap', async () => {
+    const s = setup();
+    let pulled = 0;
+    const body = new ReadableStream({
+      pull(c) { pulled += 1024; if (pulled > 64 * 1024) c.close(); else c.enqueue(new Uint8Array(1024)); }
+    });
+    const req = new Request('https://efolusi.com/api/careers/webhook', { method: 'POST', body, duplex: 'half', headers: { 'x-efolusi-signature': 'sha256=00' } });
+    expect(req.headers.get('content-length')).toBeNull();
+    expect((await handleWebhook(req, s.deps)).status).toBe(413);
+    expect(pulled).toBeLessThanOrEqual(8 * 1024);
+  });
   it('refuses a body over 4 KB before checking anything', async () => {
     const s = setup();
     expect((await handleWebhook(hook(event({ email: 'x'.repeat(5000) })), s.deps)).status).toBe(413);

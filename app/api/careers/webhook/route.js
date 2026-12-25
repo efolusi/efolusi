@@ -11,6 +11,25 @@ function hexBytes(hex) {
   return Uint8Array.from(hex.match(/../g), (h) => parseInt(h, 16));
 }
 
+/* The body as bytes, or null once it passes `max`: read chunk by chunk, so a body without a Content-Length is
+   never held in full. */
+async function readCapped(body, max) {
+  if (!body) return new Uint8Array(0);
+  const reader = body.getReader();
+  const out = new Uint8Array(max);
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return out.slice(0, size);
+    if (size + value.length > max) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    out.set(value, size);
+    size += value.length;
+  }
+}
+
 /* POST /api/careers/webhook: Efolusi ID's signed user.deleted (sso CONSUMER-CONTRACT section 4). The signature is
    checked on the raw body (HMAC-SHA256, constant time through WebCrypto verify), then the timestamp window, then
    the event id. Every application, CV and upload of that account is deleted; 2xx only when that is done. It does
@@ -20,8 +39,8 @@ export async function handleWebhook(req, deps) {
   const secret = String(env.CAREERS_WEBHOOK_SECRET ?? '');
   if (secret.length < 32 || !env.CAREERS_DB || !env.CAREERS_CV) return answer(503);
   if (Number(req.headers.get('content-length') ?? 0) > MAX_BODY) return answer(413);
-  const raw = new Uint8Array(await req.arrayBuffer());
-  if (raw.length > MAX_BODY) return answer(413);
+  const raw = await readCapped(req.body, MAX_BODY);
+  if (!raw) return answer(413);
 
   const header = req.headers.get('x-efolusi-signature') ?? '';
   const sig = header.startsWith('sha256=') ? hexBytes(header.slice(7)) : null;
