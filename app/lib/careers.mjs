@@ -8,12 +8,10 @@
    JobPosting (test/careers.test.jsx). */
 export const EMIT_JOB_POSTING = false;
 /* The pages of the apply flow (the apply page of each role, My applications) and the apply button that leads to
-   them. Prerendered, so this is fixed at build time; it must agree with CAREERS_APPLY_ENABLED in wrangler.jsonc, which
-   switches the routes (test/careers-apply-form.test.jsx). Off: no apply page exists and the button stays an email. */
+   them, and the openings themselves. Prerendered, so this is fixed at build time. The routes need it too: they run
+   only while this and CAREERS_APPLY_ENABLED in wrangler.jsonc are both on (api/careers/_lib/switch.js), and a test
+   keeps the two equal (test/careers-apply-form.test.jsx). Off: no opening, role page or apply page is shown. */
 export const APPLY_FORM_ON = false;
-/* The openings visitors see: none while the switch is off, so the careers page, the role pages, the sitemap and
-   the counts stay as they are live while no role is open. */
-export const LISTED_OPENINGS = APPLY_FORM_ON ? OPENINGS : [];
 export const POSTING = { datePosted: '2026-12-25', employmentType: 'FULL_TIME', jobLocationType: 'TELECOMMUTE', applicantCountry: 'Indonesia', directApply: true };
 
 export const OPENINGS = [
@@ -24,6 +22,10 @@ export const OPENINGS = [
   { slug: 'cloud-engineer', icon: 'server' },
   { slug: 'security-engineer', icon: 'shield' }
 ];
+
+/* The openings visitors see: none while the switch is off, so the careers page, the role pages, the sitemap and
+   the counts stay as they are live while no role is open. Below OPENINGS, which it reads at load. */
+export const LISTED_OPENINGS = APPLY_FORM_ON ? OPENINGS : [];
 
 export const openingPath = (slug) => `/careers/${slug}`;
 

@@ -14,12 +14,15 @@ async function drain(stream) {
 }
 
 describe('careersApplyEnabled', () => {
-  it('is on only for the exact string "true"', () => {
-    expect(careersApplyEnabled({ CAREERS_APPLY_ENABLED: 'true' })).toBe(true);
+  it('is on only for the exact string "true" and the build flag on', () => {
+    expect(careersApplyEnabled({ CAREERS_APPLY_ENABLED: 'true' }, true)).toBe(true);
     for (const v of [undefined, '', 'false', 'TRUE', '1', 'yes', true]) {
-      expect(careersApplyEnabled({ CAREERS_APPLY_ENABLED: v })).toBe(false);
+      expect(careersApplyEnabled({ CAREERS_APPLY_ENABLED: v }, true)).toBe(false);
     }
-    expect(careersApplyEnabled(undefined)).toBe(false);
+    expect(careersApplyEnabled(undefined, true)).toBe(false);
+  });
+  it('stays off while the build flag is off, whatever the runtime setting: no API for roles no page shows', () => {
+    expect(careersApplyEnabled({ CAREERS_APPLY_ENABLED: 'true' }, false)).toBe(false);
   });
 });
 

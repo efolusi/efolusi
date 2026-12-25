@@ -1,10 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { vi, describe, expect, it } from 'vitest';
 import { verifyJwt, jwksKeys } from './jwt.js';
 import { sealKey, seal, unseal } from './seal.js';
 import { readAuthConfig, returnPath, readSession, SESSION_COOKIE, FLOW_COOKIE, ISSUER } from './auth.js';
 import { handleLogin } from '../../auth/login/route.js';
 import { handleCallback } from '../../auth/callback/route.js';
 import { handleLogout } from '../../auth/logout/route.js';
+
+// These tests run the routes with the flow on, which needs the build flag on too (api/careers/_lib/switch.js).
+vi.mock('../../../lib/careers.mjs', async (orig) => {
+  const real = await orig();
+  return { ...real, APPLY_FORM_ON: true, LISTED_OPENINGS: real.OPENINGS };
+});
 
 const b64u = (bytes) => Buffer.from(bytes).toString('base64url');
 const SECRET = Buffer.alloc(32, 7).toString('base64');

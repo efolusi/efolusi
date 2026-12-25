@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+// These tests run the routes with the flow on, which needs the build flag on too (api/careers/_lib/switch.js).
+vi.mock('../app/lib/careers.mjs', async (orig) => {
+  const real = await orig();
+  return { ...real, APPLY_FORM_ON: true, LISTED_OPENINGS: real.OPENINGS };
+});
+
 /* Unbound R2 and D1 and missing secrets break nothing: every careers route module, loaded the way the Worker loads
    it, answers 404 with the switch off and a clean refusal (never a crash or a 500) with the switch on, and the cron
    and the webhook do nothing. */
@@ -39,7 +45,7 @@ const request = (method, path) => new Request(`https://efolusi.com${path}`, {
 });
 
 describe('careers routes with nothing bound', () => {
-  it.each(ROUTES)('%s: 404 with the switch off (the webhook: 503, so a sender retries)', async (route, method, path) => {
+  it.each(ROUTES)('%s: 404 with the runtime switch off (the webhook: 503, so a sender retries)', async (route, method, path) => {
     env = {};
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const mod = await MODULES[route]();

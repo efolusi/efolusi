@@ -2,6 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { careersTurnstile } from './checks.js';
 import { handleMe } from '../me/route.js';
 
+// These tests run the routes with the flow on, which needs the build flag on too (api/careers/_lib/switch.js).
+vi.mock('../../../lib/careers.mjs', async (orig) => {
+  const real = await orig();
+  return { ...real, APPLY_FORM_ON: true, LISTED_OPENINGS: real.OPENINGS };
+});
+
 afterEach(() => vi.restoreAllMocks());
 const req = () => new Request('https://efolusi.com/api/careers/cv', { method: 'POST' });
 

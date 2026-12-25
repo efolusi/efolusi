@@ -1,6 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { vi, describe, expect, it } from 'vitest';
 import { handleMe } from '../me/route.js';
 import { handleMine } from '../applications/route.js';
+
+// These tests run the routes with the flow on, which needs the build flag on too (api/careers/_lib/switch.js).
+vi.mock('../../../lib/careers.mjs', async (orig) => {
+  const real = await orig();
+  return { ...real, APPLY_FORM_ON: true, LISTED_OPENINGS: real.OPENINGS };
+});
 
 const ORIGIN = 'https://efolusi.com';
 const SESSION = { sub: 'user-a', name: 'Ana', email: 'ana@example.com', emailVerified: true };
