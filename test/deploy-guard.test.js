@@ -161,13 +161,17 @@ describe('deploy.yml: settings before the build, a check before traffic moves, a
   const steps = deploy.split(/\n(?= {6}- )/);
   const at = (pattern) => steps.findIndex((step) => pattern.test(step));
 
-  it('works out the page settings with the secrets in that step only, then builds with no secret', () => {
+  it('works out the page settings with the secrets in that step only, then builds with no secret but the run\'s own token', () => {
     const settings = at(/run: node scripts\/page-settings\.mjs >> "\$GITHUB_ENV"/);
     const build = at(/run: pnpm exec opennextjs-cloudflare build/);
     expect(settings).toBeGreaterThan(at(/run: pnpm test/));
     expect(build).toBe(settings + 1);
     expect(steps[settings]).toContain('TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}');
-    expect(steps[build]).not.toMatch(/secrets\.|env:/);
+    // The build gets exactly two values: this run's GITHUB_TOKEN for the release lookup, and the flag that stops the
+    // build when a lookup fails. No secret of the production environment.
+    expect(steps[build]).not.toMatch(/secrets\./);
+    const env = steps[build].match(/\n {8}env:\n((?: {10}.*\n)+)/)[1].trim().split(/\n\s*/);
+    expect(env).toEqual(['GITHUB_TOKEN: ${{ github.token }}', "RELEASE_LOOKUP_REQUIRED: '1'"]);
   });
 
   it('checks the CSP and every status of the built Worker on the runner before the deploy', () => {

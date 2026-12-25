@@ -201,7 +201,11 @@ and the footer take theirs from `app/dictionaries/site.mjs`, English and Indones
 brand, careers, legal, 404 and newsletter pages from `app/dictionaries/en.js` and `id.js`. Keep both languages in
 step (`test/site-pages.test.jsx` checks the keys of `site.mjs`). The product list (id, name, mark, group, link)
 is `PRODUCTS` in `site.mjs`. The release tag on each card is read from GitHub at build time, never written in the
-source. Adding a product takes three steps:
+source (`app/lib/latest-releases.mjs`). The build sends `GITHUB_TOKEN` with that lookup when it is set (the workflows
+give the run's own token; it goes only to api.github.com and is never inlined into the bundle); a local build without
+it asks unauthenticated. A failed lookup logs each repo with its HTTP status and rate-limit headers or its error. With
+`RELEASE_LOOKUP_REQUIRED=1`, which the deploy sets, it stops the build instead of showing "Coming soon" for a released
+product; elsewhere it only warns. A repo with no published release (drafts do not count) shows "Coming soon". Adding a product takes three steps:
 
 1. One row in `PRODUCTS` and its copy under `p` in both languages of `app/dictionaries/site.mjs`.
 2. Its repository in `releaseRepos` in `app/lib/latest-releases.mjs`, once it publishes releases (until then the
@@ -283,8 +287,8 @@ Every change lands through a pull request into the protected `main` branch.
    that is the admin bypass the rule allows, not an error. A tag pushed with a workflow token
    would not start the deploy.
 3. The tag push starts `deploy.yml`. After the deploy, `scripts/live-check.mjs` reads `/en`,
-   `/id` and `/en/token` until each answers 200 with the tagged commit in
-   `<meta name="release">`, for up to two minutes; `scripts/check-csp.mjs` reads every live
+   `/id`, `/en/token` and `/en/products` until each answers 200 with the tagged commit in
+   `<meta name="release">` and the products page shows a version, not "Coming soon", on Komando and cops, for up to two minutes; `scripts/check-csp.mjs` reads every live
    page; `scripts/check-forms.mjs` checks that the contact page and its form routes agree.
    When one of them fails, or the run is cancelled once the deploy step has started, the job runs
    `wrangler rollback` to the version that served before the deploy, then fails. Cancel once: a

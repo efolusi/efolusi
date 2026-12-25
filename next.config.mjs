@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { latestReleases, releaseRepos } from './app/lib/latest-releases.mjs';
+import { latestReleases, releaseRepos, reportFailures } from './app/lib/latest-releases.mjs';
 import { pageDates } from './app/lib/page-dates.mjs';
 import { pagePaths } from './app/lib/page-paths.mjs';
 import { pageSettings } from './app/lib/page-settings.mjs';
@@ -47,7 +47,10 @@ const dates = pageDates(fileURLToPath(new URL('.', import.meta.url)));
 const settings = pageSettings(process.env);
 
 // The newest release tag of each product, read from GitHub on every build so the cards cannot go stale.
-// A failed lookup leaves that product on "Coming soon" and says so in the build log.
+// The lookup sends GITHUB_TOKEN when the workflow gives one (authenticated, so the hosted runner's shared rate limit
+// does not apply); a local build without it asks unauthenticated. GITHUB_TOKEN is read here only and is never put in
+// `env` below, so it is not inlined into the bundle. A failed lookup stops a deploy build (RELEASE_LOOKUP_REQUIRED=1);
+// in any other build it leaves that product on "Coming soon" and says so in the build log.
 // `next build` evaluates this file in several processes (four in Next 15). The first one asks GitHub and hands the
 // answer to the processes it starts through EFOLUSI_RELEASES_READ, so one build asks once per repository: eleven
 // calls of the sixty an hour GitHub allows without a token, not forty-four.
@@ -55,8 +58,9 @@ const settings = pageSettings(process.env);
 async function readReleases() {
   if (process.env.VITEST) return {};
   if (process.env.EFOLUSI_RELEASES_READ) return JSON.parse(process.env.EFOLUSI_RELEASES_READ);
-  const { tags, failed } = await latestReleases(releaseRepos);
-  if (failed.length) console.warn(`WARNING: release lookup failed for ${failed.join(', ')}; the site shows "Coming soon" for them.`);
+  const result = await latestReleases(releaseRepos, fetch, { token: process.env.GITHUB_TOKEN });
+  reportFailures(result, { required: process.env.RELEASE_LOOKUP_REQUIRED === '1' });
+  const { tags } = result;
   process.env.EFOLUSI_RELEASES_READ = JSON.stringify(tags);
   return tags;
 }

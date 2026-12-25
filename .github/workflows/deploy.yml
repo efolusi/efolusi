@@ -54,8 +54,15 @@ jobs:
           BREVO_NEWSLETTER_TEMPLATE_ID_EN: ${{ secrets.BREVO_NEWSLETTER_TEMPLATE_ID_EN }}
           BREVO_NEWSLETTER_REDIRECT_URL: ${{ secrets.BREVO_NEWSLETTER_REDIRECT_URL }}
         run: node scripts/page-settings.mjs >> "$GITHUB_ENV"
-      # Build before any secret is on disk or in the environment.
-      - run: pnpm exec opennextjs-cloudflare build
+      # Build before any secret is on disk or in the environment. The one token the build gets is this run's own
+      # GITHUB_TOKEN (contents: read), for the release lookup only (app/lib/latest-releases.mjs): it goes in the
+      # Authorization header to api.github.com, never into the bundle or the log. RELEASE_LOOKUP_REQUIRED stops the
+      # build when a lookup fails, so the site never goes out with "Coming soon" on a released product.
+      - name: Build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_LOOKUP_REQUIRED: '1'
+        run: pnpm exec opennextjs-cloudflare build
       # Every page under /en and /id, the 404s among them, is prerendered; its CSP names each inline script by hash. This
       # reads the built pages and writes the hashes into the built middleware, and stops the deploy when a page was not
       # prerendered.
@@ -118,8 +125,8 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-      # The release is live only when the site serves it: three pages answer 200 themselves with this
-      # commit's release marker. It reads public pages only (no secret) and tries again for two minutes.
+      # The release is live only when the site serves it: four pages answer 200 themselves with this
+      # commit's release marker, and /en/products shows a version, not "Coming soon", on Komando and cops. It reads public pages only (no secret) and tries again for two minutes.
       # The runner reaches one Cloudflare edge, so a pass proves the release on that one edge.
       - name: Check that the live site serves this release
         timeout-minutes: 5

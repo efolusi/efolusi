@@ -36,5 +36,8 @@ jobs:
       # The same step as in deploy.yml, with the same cap.
       - run: pnpm test
         timeout-minutes: 10
+      # The release lookup sends this run's own token, as in deploy.yml; a failed lookup only warns here.
       - run: pnpm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 

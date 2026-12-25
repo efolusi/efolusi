@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { PAGES, failureMessage, liveCheck, markerOf } from '../scripts/live-check.mjs';
+import { PAGES, RELEASED, failureMessage, liveCheck, markerOf, versionProblems } from '../scripts/live-check.mjs';
 
 /* After a deploy, the job reads the live site: every page in PAGES answers 200 itself (no redirect) and carries the
    release marker of the commit that was deployed. The new version needs a moment to reach every edge, so the check
@@ -11,7 +11,11 @@ import { PAGES, failureMessage, liveCheck, markerOf } from '../scripts/live-chec
 const SHA = 'a'.repeat(40);
 const OLD = 'b'.repeat(40);
 const ORIGIN = 'https://efolusi.com';
-const page = (sha) => `<!DOCTYPE html><html><head><meta charSet="utf-8"/><meta name="release" content="${sha}"/></head><body></body></html>`;
+const card = (id, badge) => `<a class="card pcard" id="${id}" href="https://example.com"><div class="top"><span class="tile"></span>${badge}</div><h3 class="t-h3">${id}</h3></a>`;
+const VER = '<span class="badge badge-ver">v1.2.3</span>';
+const SOON = '<span class="badge badge-soon" lang="en"><svg></svg>Coming soon</span>';
+const cards = (badge) => ['komando', 'cops', 'kidstream'].map((id) => card(id, id === 'kidstream' ? SOON : badge)).join('');
+const page = (sha, badge = VER) => `<!DOCTYPE html><html><head><meta charSet="utf-8"/><meta name="release" content="${sha}"/></head><body>${cards(badge)}</body></html>`;
 const answer = (status, body = '') => ({ status, text: async () => body });
 
 /* A fake fetch: `serve(url, call)` gives the answer for each request; every request is recorded. */
@@ -38,8 +42,12 @@ describe('markerOf', () => {
 });
 
 describe('the pages it reads', () => {
-  it('are three pages in both languages, the heaviest one among them', () => {
-    expect(PAGES).toEqual(['/en', '/id', '/en/token']);
+  it('are four pages in both languages, the heaviest one and the products page among them', () => {
+    expect(PAGES).toEqual(['/en', '/id', '/en/token', '/en/products']);
+  });
+
+  it('reads on the products page that Komando and cops show their version', () => {
+    expect(RELEASED).toEqual({ '/en/products': ['komando', 'cops'] });
   });
 });
 
@@ -78,7 +86,8 @@ describe('liveCheck', () => {
     expect(result.problems).toEqual([
       `/en: release ${OLD}, expected ${SHA}`,
       `/id: release ${OLD}, expected ${SHA}`,
-      '/en/token: status 500'
+      '/en/token: status 500',
+      `/en/products: release ${OLD}, expected ${SHA}`
     ]);
   });
 
@@ -90,7 +99,50 @@ describe('liveCheck', () => {
     });
     const result = await run(fetch, { attempts: 1 });
     expect(result.ok).toBe(false);
-    expect(result.problems).toEqual(['/en: status 307', '/id: no release marker', '/en/token: fetch failed']);
+    expect(result.problems).toEqual(['/en: status 307', '/id: no release marker', '/en/token: fetch failed', '/en/products: fetch failed']);
+  });
+});
+
+describe('a released product on the products page', () => {
+  it('passes when its card shows a version tag, a pre-release included', () => {
+    expect(versionProblems(cards(VER), ['komando', 'cops'])).toEqual([]);
+    expect(versionProblems(cards('<span class="badge badge-ver">v1.0.0-rc.2</span>'), ['cops'])).toEqual([]);
+  });
+
+  it('fails when its card shows "Coming soon", and the live check names it after its tries', async () => {
+    expect(versionProblems(cards(SOON), ['komando', 'cops'])).toEqual(['komando: shows "Coming soon", not its version', 'cops: shows "Coming soon", not its version']);
+    const { fetch } = fakeFetch(() => answer(200, page(SHA, SOON)));
+    const result = await run(fetch);
+    expect(result.ok).toBe(false);
+    expect(result.problems).toEqual(['/en/products: komando: shows "Coming soon", not its version, cops: shows "Coming soon", not its version']);
+  });
+
+  it('does not take the version of the next card for its own', () => {
+    const html = card('komando', SOON) + card('cops', VER);
+    expect(versionProblems(html, ['komando', 'cops'])).toEqual(['komando: shows "Coming soon", not its version']);
+  });
+
+  it('fails when the card is missing', () => {
+    expect(versionProblems('<html></html>', ['komando'])).toEqual(['komando: no card']);
+  });
+
+  it('reads the markup the site really renders (ProductCard), with a tag and without', async () => {
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { createElement } = await import('react');
+    const render = async (releases) => {
+      vi.resetModules();
+      vi.stubEnv('EFOLUSI_RELEASES', JSON.stringify(releases));
+      const { ProductCard, byId } = await import('../app/components/SiteParts.jsx');
+      const { LOCALES } = await import('../app/dictionaries/site.mjs');
+      return ['komando', 'cops'].map((id) => renderToStaticMarkup(createElement(ProductCard, { p: byId[id], t: LOCALES.en, lang: 'en', long: true, id }))).join('');
+    };
+    try {
+      expect(versionProblems(await render({ komando: 'v0.17.0', cops: 'v1.0.0-rc.2' }), ['komando', 'cops'])).toEqual([]);
+      expect(versionProblems(await render({}), ['komando', 'cops'])).toEqual(['komando: shows "Coming soon", not its version', 'cops: shows "Coming soon", not its version']);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 });
 
@@ -123,7 +175,7 @@ describe('the command line', () => {
 
   it('can be imported where there is no script path (node -e), without running the check', () => {
     const out = execFileSync(process.execPath, ['-e', "import('./scripts/live-check.mjs').then((m) => console.log(m.PAGES.length))"], { encoding: 'utf8' });
-    expect(out.trim()).toBe('3');
+    expect(out.trim()).toBe('4');
   });
 
   it('refuses an origin that is not https', () => {
