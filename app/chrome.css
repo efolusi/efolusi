@@ -110,10 +110,11 @@ svg.theme-dark-only{display:none}
 /* Below 1240 px the four routes do not fit one row: two by two in two equal columns, text left-aligned; a column is
    never narrower than its longest address, so security@efolusi.com stays on one line. */
 @media (max-width:1239px){.foot-route-list{grid-template-columns:repeat(2,minmax(max-content,1fr));column-gap:32px}}
-/* From 980 to 1239 px the four routes stand in one row of four equal columns, left-aligned, with tighter inner gaps:
+/* From 1010 to 1239 px the four routes stand in one row of four equal columns, left-aligned, with tighter inner gaps:
    a route needs about 224 px for security@efolusi.com (36 tile + 8 + 16 icon + 6 + about 158 text), so four take
-   about 944 px of content, which a 980 px window has. Below 980 px they stay two by two. */
-@media (min-width:980px) and (max-width:1239px){.foot-route-list{grid-template-columns:repeat(4,minmax(max-content,1fr));column-gap:16px}.foot-route{column-gap:8px}.foot-route .link{gap:6px}}
+   about 944 px of content. The media width counts a visible scrollbar (17 px on Windows, Linux, or macOS set to
+   always show), so the row starts at 1010 px, where 944 px still fits beside one. Below 1010 px they stay two by two. */
+@media (min-width:1010px) and (max-width:1239px){.foot-route-list{grid-template-columns:repeat(4,minmax(max-content,1fr));column-gap:16px}.foot-route{column-gap:8px}.foot-route .link{gap:6px}}
 @media (min-width:761px) and (max-width:1239px){
   /* The routes stand alone in two columns, the picture left out: beside it the two by two needs about 790 px in
      Indonesian, and three rounds broke at widths in between. */

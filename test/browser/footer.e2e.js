@@ -15,7 +15,7 @@ import { Chrome } from './chrome.js';
 const SITE = process.env.SITE_URL;
 if (!SITE) throw new Error('SITE_URL is not set: run the OpenNext Worker preview (pnpm preview) and point SITE_URL at the address it prints');
 
-const WIDTHS = [...new Set([...Array.from({ length: (1440 - 320) / 20 + 1 }, (_, i) => 320 + i * 20), 760, 761, 1239, 1240])].sort((a, b) => a - b);
+const WIDTHS = [...new Set([...Array.from({ length: (1440 - 320) / 20 + 1 }, (_, i) => 320 + i * 20), 760, 761, 899, 900, 1009, 1010, 1239, 1240])].sort((a, b) => a - b);
 const SLACK = 0.5;
 
 let chrome;
@@ -86,10 +86,10 @@ const MEASURE = `((slack) => {
     const [a, b] = [routes[i - 1], routes[i]];
     if (Math.abs(a.top - b.top) <= 2) { const gap = b.left - a.right; if (gap > 64 + slack) out.push('route columns: ' + gap.toFixed(1) + ' px apart, over 64 by ' + (gap - 64).toFixed(1)); }
   }
-  // the route grid per range: four in a row from 980 px, two from 761 to 979 px, one on a phone
+  // the route grid per range: four in a row from 1010 px, two from 761 to 1009 px, one on a phone
   if (routes.length) {
     const perRow = routes.filter((r) => Math.abs(r.top - routes[0].top) <= 2).length;
-    const want = innerWidth >= 980 ? 4 : innerWidth >= 761 ? 2 : 1;
+    const want = innerWidth >= 1010 ? 4 : innerWidth >= 761 ? 2 : 1;
     if (perRow !== want) out.push('route grid: ' + perRow + ' in a row, want ' + want + ', by ' + Math.abs(perRow - want));
   }
   // the four link columns stand at equal pitch from 761 to 1239 px (left edges evenly spaced, within 2 px)
@@ -145,10 +145,15 @@ describe('the footer at every width', () => {
     for (const lang of ['en', 'id']) {
       const tab = await chrome.open(`${SITE}/${lang}`, { width: 1440, theme: 'light' });
       try {
-        for (const width of WIDTHS) {
-          await tab.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
-          await tab.ev('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))');
-          for (const f of await tab.ev(MEASURE)) faults.push(`${width} ${lang} ${f}`);
+        // twice: with the headless overlay scrollbar, then with a classic 17 px scrollbar that takes layout width (as on
+        // Windows, Linux, or macOS set to always show), forced by styling the page's scrollbar
+        for (const bar of ['overlay', 'classic 17px']) {
+          if (bar !== 'overlay') await tab.ev(`(() => { const s = document.createElement('style'); s.id = '__bar'; s.textContent = 'html{overflow-y:scroll}::-webkit-scrollbar{width:17px;height:17px}::-webkit-scrollbar-thumb{background:#888}'; document.head.append(s); return innerWidth - document.documentElement.clientWidth; })()`).then((w) => { if (w !== 17) faults.push(`classic scrollbar not set: ${w} px wide`); });
+          for (const width of WIDTHS) {
+            await tab.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 600 });
+            await tab.ev('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))');
+            for (const f of await tab.ev(MEASURE)) faults.push(`${width} ${lang} ${bar === 'overlay' ? '' : '[17px scrollbar] '}${f}`);
+          }
         }
       } finally {
         await tab.close();

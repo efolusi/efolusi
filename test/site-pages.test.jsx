@@ -803,7 +803,7 @@ describe('the ways to write to Efolusi, in the footer (owner, 2026-12-26: varian
     expect(inMedia('(min-width:761px) and (max-width:1239px)', '.foot-routes')).toBe('grid-template-columns:minmax(0,1fr)');
     expect(inMedia('(min-width:761px) and (max-width:1239px)', '.foot-art')).toBe('display:none');
     // the rule that wins at each width (the last one whose media matches) sets the routes' columns
-    for (const [width, cols] of [[1440, 'repeat(4,max-content)'], [1239, 'repeat(4,minmax(max-content,1fr))'], [1024, 'repeat(4,minmax(max-content,1fr))'], [980, 'repeat(4,minmax(max-content,1fr))'], [979, 'repeat(2,minmax(max-content,1fr))'], [800, 'repeat(2,minmax(max-content,1fr))'], [761, 'repeat(2,minmax(max-content,1fr))'], [390, 'minmax(0,1fr)']]) {
+    for (const [width, cols] of [[1440, 'repeat(4,max-content)'], [1239, 'repeat(4,minmax(max-content,1fr))'], [1024, 'repeat(4,minmax(max-content,1fr))'], [1010, 'repeat(4,minmax(max-content,1fr))'], [1009, 'repeat(2,minmax(max-content,1fr))'], [800, 'repeat(2,minmax(max-content,1fr))'], [761, 'repeat(2,minmax(max-content,1fr))'], [390, 'minmax(0,1fr)']]) {
       expect(winning(width, '.foot-route-list', 'grid-template-columns'), `${width}`).toBe(cols);
     }
     // footer column links: hit area <= row pitch (>= 24 px) above the phone; 44 px boxes with no gap on a phone
