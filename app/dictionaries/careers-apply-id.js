@@ -1,6 +1,6 @@
 /* Formulir lamaran dan halaman Lamaran saya. Isinya harus sama dengan careers-apply-en.js: kunci yang sama, fakta
-   yang sama. Teks privasi adalah teks yang disetujui pemilik pada 2026-12-26, kata demi kata,
-   kecuali satu kata: "cadangan" menjadi "backup", kata baku situs ini (test/indonesian-words.test.js). */
+   yang sama. Teks privasi adalah teks yang disetujui pemilik pada 2026-12-26, kata demi kata
+   (test/indonesian-words.test.js mengecualikan satu kalimatnya yang memakai "cadangan"). */
 export const careersApply = {
   applyCta: 'Lamar dengan Efolusi ID',
   crumb: 'Melamar',
@@ -47,7 +47,7 @@ export const careersApply = {
   privacyTitle: 'Data Anda',
   privacy: [
     'Lamaran kerja.',
-    'Saat Anda melamar posisi di Efolusi, Anda masuk dengan Efolusi ID Anda. Kami memakai dan menyimpan nama dan alamat email dari Efolusi ID Anda, serta data yang Anda isi di formulir: nomor telepon (opsional), tautan ke karya Anda (opsional), jawaban Anda, dan CV Anda. Kami memakai data ini hanya untuk menilai lamaran Anda dan menghubungi Anda tentang lamaran itu. Dasar hukumnya adalah langkah yang Anda minta sebelum kemungkinan adanya kontrak. Hanya orang di Efolusi yang menangani rekrutmen yang dapat melihatnya. Cloudflare menyimpannya untuk kami dalam keadaan terenkripsi. Anda dapat menarik atau menghapus lamaran kapan saja di halaman "Lamaran saya". Kami menghapus lamaran beserta CV-nya dan salinan nama serta alamat email Anda 6 bulan setelah Anda mengirimnya, atau lebih awal jika Anda menghapusnya atau menghapus Efolusi ID Anda. Data yang sudah dihapus dapat tetap ada di backup hingga 30 hari. Kami tidak memakai lamaran Anda untuk pemasaran.'
+    'Saat Anda melamar posisi di Efolusi, Anda masuk dengan Efolusi ID Anda. Kami memakai dan menyimpan nama dan alamat email dari Efolusi ID Anda, serta data yang Anda isi di formulir: nomor telepon (opsional), tautan ke karya Anda (opsional), jawaban Anda, dan CV Anda. Kami memakai data ini hanya untuk menilai lamaran Anda dan menghubungi Anda tentang lamaran itu. Dasar hukumnya adalah langkah yang Anda minta sebelum kemungkinan adanya kontrak. Hanya orang di Efolusi yang menangani rekrutmen yang dapat melihatnya. Cloudflare menyimpannya untuk kami dalam keadaan terenkripsi. Anda dapat menarik atau menghapus lamaran kapan saja di halaman "Lamaran saya". Kami menghapus lamaran beserta CV-nya dan salinan nama serta alamat email Anda 6 bulan setelah Anda mengirimnya, atau lebih awal jika Anda menghapusnya atau menghapus Efolusi ID Anda. Data yang sudah dihapus dapat tetap ada di cadangan hingga 30 hari. Kami tidak memakai lamaran Anda untuk pemasaran.'
   ],
   mineTitle: 'Lamaran saya',
   mineLede: 'Lamaran yang Anda kirim dengan Efolusi ID Anda.',

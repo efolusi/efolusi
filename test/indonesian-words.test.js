@@ -25,7 +25,12 @@ function strings(value, path, out = []) {
 }
 
 const LEGAL = ['terms', 'privacy', 'dpa', 'sla', 'aup', 'cookie', 'trust'];
-const texts = [...strings(LOCALES.id, 'site.id'), ...strings(getDictionary('id'), 'dictionary.id')];
+/* One exception, as narrow as it can be: the owner approved the careers privacy text word for word on 2026-12-26
+   ("ikuti saran", on the exact text of the careers plan), and that text says "cadangan". Only this sentence, only at
+   this path, is let through; the word stays ruled out everywhere else, in this string too. */
+const APPROVED = { path: 'dictionary.id.careersApply.privacy[1]', sentence: 'Data yang sudah dihapus dapat tetap ada di cadangan hingga 30 hari.' };
+const withoutApproved = ([path, t]) => [path, path === APPROVED.path ? t.replace(APPROVED.sentence, '') : t];
+const texts = [...strings(LOCALES.id, 'site.id'), ...strings(getDictionary('id'), 'dictionary.id')].map(withoutApproved);
 
 describe('the Indonesian copy uses the settled word for each thing', () => {
   it('reads the site copy and the legal text it guards', () => {
@@ -36,6 +41,13 @@ describe('the Indonesian copy uses the settled word for each thing', () => {
 
   it('has none of the forms the word list rules out', () => {
     expect(texts.filter(([, t]) => FAULTS.test(t)).map(([path, t]) => `${path}: ${t.match(FAULTS)[0]}`)).toEqual([]);
+  });
+
+  it('lets the approved careers sentence through, and only there', () => {
+    const raw = strings(getDictionary('id'), 'dictionary.id');
+    expect(raw.find(([path]) => path === APPROVED.path)[1]).toContain(APPROVED.sentence);
+    expect(FAULTS.test(withoutApproved([APPROVED.path, `${APPROVED.sentence} Simpan di cadangan.`])[1])).toBe(true);
+    expect(FAULTS.test(withoutApproved(['dictionary.id.privacy.x', APPROVED.sentence])[1])).toBe(true);
   });
 
   it('says "pemberitahuan" only for a notice', () => {
