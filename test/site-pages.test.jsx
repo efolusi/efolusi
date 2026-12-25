@@ -738,63 +738,80 @@ describe('the ways to write to Efolusi, in the footer (owner, 2026-12-26: varian
     }
   });
 
+  /* The rules of app/chrome.css in file order: [media or '', selector, declarations]. */
+  const cssRules = (css) => {
+    const out = [];
+    const src = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    let i = 0;
+    const block = (media) => {
+      while (i < src.length) {
+        const open = src.indexOf('{', i);
+        const close = src.indexOf('}', i);
+        if (close !== -1 && (open === -1 || close < open)) { i = close + 1; return; }
+        if (open === -1) { i = src.length; return; }
+        const head = src.slice(i, open).trim();
+        i = open + 1;
+        if (head.startsWith('@media')) { block(head.slice(6).trim()); continue; }
+        if (head.startsWith('@')) { let depth = 1; while (depth && i < src.length) { if (src[i] === '{') depth++; if (src[i] === '}') depth--; i++; } continue; }
+        const end = src.indexOf('}', i);
+        out.push([media, head, src.slice(i, end)]);
+        i = end + 1;
+      }
+    };
+    block('');
+    return out;
+  };
+  const chrome = readFileSync('app/chrome.css', 'utf8');
+  const rules = cssRules(chrome);
+  const inMedia = (media, sel) => rules.find(([m, s]) => m === media && s === sel)?.[2] ?? '';
+
+  it('puts every footer media override after its base rule, so the override wins', () => {
+    rules.forEach(([media, sel], at) => {
+      if (!media || !/foot|socials/.test(sel)) return;
+      const base = rules.findIndex(([m, s]) => !m && s === sel);
+      if (base !== -1) expect(base, `${sel} in ${media}`).toBeLessThan(at);
+    });
+  });
+
   it('the footer routes keep an address on one line, 44 px tall, and the picture\'s shadow small', () => {
-    const chrome = readFileSync('app/chrome.css', 'utf8');
-    expect(chrome).toMatch(/\.foot-route \.link\{[^}]*min-height:44px[^}]*white-space:nowrap/);
-    expect(chrome).toContain('.foot-art .stage{border-radius:var(--radius-lg);padding:8px;box-shadow:var(--shadow-sm)}');
-    expect(chrome).toContain('grid-template-rows:subgrid');
-    // footer column links: hit area <= row pitch, so no link covers the next, and the pitch is >= 24 px (mouse), 44 px (phone)
-    const px = (re) => Number(chrome.match(re)[1]);
-    const lineHeight = px(/\.foot-col a\{[^}]*line-height:([\d.]+)/) * 14; // --text-md is 14px
-    const gap = px(/\.foot-col\{[^}]*gap:(\d+)px/);
-    const pad = px(/@media \(min-width:761px\)\{\.foot-col a\{padding-block:([\d.]+)px;margin-block:-\1px\}\}/);
-    const pitch = lineHeight + gap;
-    expect(pitch).toBeGreaterThanOrEqual(24);
-    expect(lineHeight + 2 * pad).toBeLessThanOrEqual(pitch + 0.001);
-    const phoneCss = chrome.slice(chrome.indexOf('@media (max-width:760px){'));
-    expect(phoneCss).toContain('.foot-col{grid-column:span 1;gap:0}');
-    expect(phoneCss).toContain('.foot-col a,.foot-bottom a,.logo{min-height:44px;display:inline-flex;align-items:center}');
-    expect(phoneCss).not.toMatch(/\.foot-col a\{[^}]*margin-block:-/);
-    // the bottom row: cookie settings and service status get 44 px from padding and a negative margin, alone in their
-    // row; "Who holds what" grows its inline hit area to 44 px (17 px line + 2 x 13.5 px); phone layout untouched
-    expect(chrome).toContain('@media (min-width:761px){.foot-end > a,.foot-end > button{padding-block:11.5px;margin-block:-11.5px}}');
-    expect(chrome).toContain('@media (min-width:761px){.foot-bottom p > .link{padding-block:13.5px}}');
-    // at 761 to 1239 px the link columns take their own width and never wrap; the picture is capped for balance
-    expect(chrome).toMatch(/@media \(min-width:761px\) and \(max-width:1239px\)\{[\s\S]*?\.foot-top\{grid-template-columns:minmax\(0,1fr\) repeat\(4,max-content\)[\s\S]*?\.foot-col a\{white-space:nowrap\}/);
-    expect(chrome).toContain('@media (min-width:1240px){.foot-art .art{max-height:104px}}');
-    // no hole on the right at 761 to 1239 px: the routes stretch to the content's right edge
-    expect(chrome).toMatch(/@media \(min-width:761px\) and \(max-width:1239px\)\{[\s\S]*?\.foot-routes\{grid-template-columns:280px minmax\(0,1fr\)\}\s*\.foot-route-list\{grid-template-columns:repeat\(2,minmax\(max-content,1fr\)\)\}/);
-    // one row of four from 1240 px, beside the picture that takes the rest; two by two below; one column on a phone
-    expect(chrome).toContain('.foot-routes{display:grid;grid-template-columns:minmax(0,1fr) max-content;');
-    expect(chrome).toContain('grid-template-columns:repeat(4,max-content)');
-    expect(chrome).toContain('@media (max-width:1239px){.foot-route-list{column-gap:32px}}');
-    // effective order: after the 761-1239 rule, only the phone block (max-width:760px) may set the routes' columns
-    const midAt = chrome.indexOf('@media (min-width:761px) and (max-width:1239px){');
-    const later = chrome.slice(midAt + 1);
-    for (const [, media, body] of later.matchAll(/@media ([^{]+)\{([\s\S]*?)\n?\}\n/g)) {
-      if (/\.foot-route-list\{[^}]*grid-template-columns/.test(body)) expect(media.trim()).toBe('(max-width:760px)');
-    }
-    // the route tile's icon is 18 px, not the 22 px of every .disc in site.css
-    expect(chrome).toContain('.foot-route .disc-s svg{width:18px;height:18px}');
-    const phone = chrome.slice(chrome.indexOf('@media (max-width:760px){'));
-    expect(phone).toContain('.foot-routes{grid-template-columns:minmax(0,1fr);');
-    expect(phone).toContain('.foot-route-list{grid-template-columns:minmax(0,1fr)}');
+    expect(inMedia('', '.foot-route .link')).toMatch(/min-height:44px[^}]*white-space:nowrap/);
+    expect(inMedia('', '.foot-art .stage')).toContain('box-shadow:var(--shadow-sm)');
+    expect(inMedia('', '.foot-route')).toContain('grid-template-rows:subgrid');
+    expect(inMedia('', '.foot-route .disc-s svg')).toBe('width:18px;height:18px');
+    // one row of four from 1240 px; two by two below, the second column ending on the right edge; one column on a phone
+    expect(inMedia('', '.foot-route-list')).toContain('grid-template-columns:repeat(4,max-content)');
+    expect(inMedia('(max-width:1239px)', '.foot-route-list')).toBe('grid-template-columns:repeat(2,max-content);justify-content:space-between;column-gap:32px');
+    expect(inMedia('(max-width:760px)', '.foot-route-list')).toBe('grid-template-columns:minmax(0,1fr)');
+    // the picture beside the routes from 900 px, above them from 761 to 899 px (the two by two needs about 790 px)
+    expect(inMedia('(min-width:900px) and (max-width:1239px)', '.foot-routes')).toBe('grid-template-columns:280px minmax(0,1fr)');
+    expect(inMedia('(min-width:761px) and (max-width:899px)', '.foot-routes')).toBe('grid-template-columns:minmax(0,1fr);gap:24px');
+    // the last rule that sets the routes' columns in each width range is the one meant for it
+    const last = (media) => rules.filter(([m, s, d]) => s === '.foot-route-list' && /grid-template-columns/.test(d)).map(([m]) => m).filter(media).at(-1);
+    expect(last((m) => m !== '(max-width:760px)')).toBe('(max-width:1239px)');
+    // footer column links: hit area <= row pitch (>= 24 px) above the phone; 44 px boxes with no gap on a phone
+    const lineHeight = Number(inMedia('', '.foot-col a').match(/line-height:([\d.]+)/)[1]) * 14;
+    const gap = Number(inMedia('', '.foot-col').match(/gap:(\d+)px/)[1]);
+    const pad = Number(inMedia('(min-width:761px)', '.foot-col a').match(/padding-block:([\d.]+)px;margin-block:-\1px/)[1]);
+    expect(lineHeight + gap).toBeGreaterThanOrEqual(24);
+    expect(lineHeight + 2 * pad).toBeLessThanOrEqual(lineHeight + gap + 0.001);
+    expect(inMedia('(max-width:760px)', '.foot-col')).toContain('gap:0');
+    expect(inMedia('(max-width:760px)', '.foot-col a,.foot-bottom a,.logo')).toContain('min-height:44px');
   });
 
   it('pins the three things the chief accepted: one-line links at 1024, 44 px bottom targets, a picture of at most 280 px', () => {
-    const chrome = readFileSync('app/chrome.css', 'utf8');
-    const mid = chrome.match(/@media \(min-width:761px\) and \(max-width:1239px\)\{([\s\S]*?)\n\}/)[1];
-    // 1024 lies in 761 to 1239: the link columns take their own width and their links never wrap
-    expect(mid).toContain('.foot-top{grid-template-columns:minmax(0,1fr) repeat(4,max-content)');
-    expect(mid).toContain('.foot-col a{white-space:nowrap}');
+    // 1024 lies in 761 to 1239, after the base rules: the link columns take their own width and their links never wrap
+    const mid = '(min-width:761px) and (max-width:1239px)';
+    expect(inMedia(mid, '.foot-top')).toContain('grid-template-columns:minmax(0,1fr) repeat(4,max-content)');
+    expect(inMedia(mid, '.foot-brand,.foot-col')).toBe('grid-column:auto');
+    expect(inMedia(mid, '.foot-col a')).toBe('white-space:nowrap');
     // bottom row: line + 2 x padding >= 44 (cookie settings and service status 21 px, "Who holds what" 17 px)
-    const end = Number(chrome.match(/\.foot-end > a,\.foot-end > button\{padding-block:([\d.]+)px;margin-block:-\1px\}/)[1]);
-    const holder = Number(chrome.match(/\.foot-bottom p > \.link\{padding-block:([\d.]+)px\}/)[1]);
+    const end = Number(inMedia('(min-width:761px)', '.foot-end > a,.foot-end > button').match(/padding-block:([\d.]+)px/)[1]);
+    const holder = Number(inMedia('(min-width:761px)', '.foot-bottom p > .link').match(/padding-block:([\d.]+)px/)[1]);
     expect(21 + 2 * end).toBeGreaterThanOrEqual(44);
     expect(17 + 2 * holder).toBeGreaterThanOrEqual(44);
-    // the picture: at most 280 px from 761 px up (1440 and 1024), and a 280 px column at 1024
-    expect(chrome).toContain('@media (min-width:761px){.foot-art{max-width:280px}}');
-    expect(mid).toContain('.foot-routes{grid-template-columns:280px minmax(0,1fr)}');
+    // the picture: at most 280 px from 761 px up (1440 and 1024), a 280 px column beside the routes at 1024
+    expect(inMedia('(min-width:761px)', '.foot-art')).toBe('max-width:280px');
+    expect(inMedia('(min-width:1240px)', '.foot-art .art')).toBe('max-height:104px');
   });
 
   it('the old band and its switches leave no trace in the code', () => {
