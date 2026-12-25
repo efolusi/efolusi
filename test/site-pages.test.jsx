@@ -845,3 +845,26 @@ describe('the ways to write to Efolusi, in the footer (owner, 2026-12-26: varian
     }
   });
 });
+
+describe('a stacked split keeps the section spacing (seen 2026-12-26: the contact inbox heading touched the form card)', () => {
+  const site = readFileSync('app/site.css', 'utf8');
+  const block = (head) => { const at = site.indexOf(head); return site.slice(at, site.indexOf('\n}', at)); };
+
+  it('761 to 1080 px: the second block of a split stands --head-gap (48 px) below the first', () => {
+    expect(block('@media (max-width:1080px) and (min-width:761px){')).toContain('.split>*+[class*="col-"]{margin-top:var(--head-gap)}');
+  });
+
+  it('760 px and down: the row gap plus the margin make --head-gap (32 px)', () => {
+    const phone = block('@media (max-width:760px){\n  :root{--sec:64px;--head-gap:32px');
+    expect(phone).toContain('.split,.feats');
+    expect(phone).toContain('row-gap:16px');
+    expect(phone).toContain('.split>*+[class*="col-"]{margin-top:calc(var(--head-gap) - 16px)}');
+  });
+
+  it.each(['en', 'id'])('the contact page (%s) puts the inbox list in the second column block of its split', (lang) => {
+    const page = html[`/${lang}/contact`];
+    const at = page.indexOf('id="write"');
+    expect(page.slice(at, page.indexOf('</section>', at))).toMatch(/<div class="wrap split ai-start"><div class="card col-1-7">[\s\S]*<\/div><div class="col-9-4"><h2 class="t-h3">/);
+  });
+});
+

@@ -354,6 +354,8 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
   .grid,.hero .wrap,.page-hero .wrap,.split,.feats,.pgrid,.strip,.people{grid-template-columns:minmax(0,1fr)!important;row-gap:16px}
   .hero .wrap>*,.page-hero .wrap>*,.split>*,.feats>*,.pgrid>*,.strip>*,.people>*{grid-column:1/-1!important}
   .split.rev .s-copy{order:1}.split.rev .s-art{order:2}
+  /* the same section spacing on a phone: the row gap (16 px) plus this makes --head-gap (32 px) */
+  .split>*+[class*="col-"]{margin-top:calc(var(--head-gap) - 16px)}
   .t-display{font-size:var(--text-5xl);line-height:1.1}
   .page-hero .t-display{font-size:var(--text-5xl)}
   .t-h2{font-size:var(--text-4xl);line-height:1.12}
@@ -457,6 +459,9 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
   .feat{grid-column:span 6}
   .person{grid-column:span 12}
   .split>[class*="col-"]{grid-column:1/-1!important}
+  /* A stacked split keeps the section spacing between its blocks: the contact page's inbox list under the form card,
+     the careers and token cards under their copy (seen 2026-12-26: the heading touched the card at 1024). */
+  .split>*+[class*="col-"]{margin-top:var(--head-gap)}
   /* the approved breakpoint rule "product cards two a row" (761 to 1080 px), which the group and column classes above
      overrode in the approved HTML: at 768 the cards stood three and four across; the about page's four rules
      stood four across in the same way */
