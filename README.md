@@ -278,15 +278,15 @@ Every change lands through a pull request into the protected `main` branch.
 
 ## Releasing
 
-1. The release pull request adds the version's entry at the top of `CHANGELOG.md` and
-   sets `version` in `package.json`. An entry is also the body of the GitHub release: a bold
-   headline, one paragraph, the semver line, New and/or Fixes, Checks, and Rollback naming
-   the previous tag. `test/changelog.test.js` holds the shape and the version.
-2. After it is merged, a repository admin creates the annotated tag `vX.Y.Z` on that `main`
-   commit and pushes it. The ruleset "Protect release tags" lets only admins create, move or
-   delete a `v*` tag, so the push prints `Bypassed rule violations for refs/tags/vX.Y.Z`:
-   that is the admin bypass the rule allows, not an error. A tag pushed with a workflow token
-   would not start the deploy.
+1. Write the release notes in a file of their own, with a line that starts with `Rollback:`
+   and names the previous tag. `CHANGELOG.md` is not updated per release.
+2. When the changes are on `main` and its CI is green, a repository admin runs
+   `sh release.sh vX.Y.Z <notes file>` in a checkout of this repository. `release.sh` is part of
+   the [2ndBrain](https://github.com/sgnd/2ndBrain) kit (`starter/tools/`). It tags the head of
+   `main`, pushes the tag and publishes the GitHub release, titled `vX.Y.Z` alone, with the
+   notes. The ruleset "Protect release tags" lets only admins create, move or delete a `v*` tag,
+   so the push prints `Bypassed rule violations for refs/tags/vX.Y.Z`: that is the admin bypass
+   the rule allows, not an error. A tag pushed with a workflow token would not start the deploy.
 3. The tag push starts `deploy.yml`. After the deploy, `scripts/live-check.mjs` reads `/en`,
    `/id`, `/en/token` and `/en/products` until each answers 200 with the tagged commit in
    `<meta name="release">` and the products page shows a version, not "Coming soon", on Komando and cops, for up to two minutes; `scripts/check-csp.mjs` reads every live
@@ -294,7 +294,6 @@ Every change lands through a pull request into the protected `main` branch.
    When one of them fails, or the run is cancelled once the deploy step has started, the job runs
    `wrangler rollback` to the version that served before the deploy, then fails. Cancel once: a
    second cancel stops the rollback too.
-4. Publish the GitHub release: title `vX.Y.Z` alone, body the `CHANGELOG.md` entry.
 
 A failed check after the deploy rolls back by itself. To roll back a release that passed its
 checks, run the deploy workflow by hand on the previous tag.

@@ -8,7 +8,8 @@ const headings = [...changelog.matchAll(/^## (.*)$/gm)].map(([, heading]) => hea
 const parse = (heading) => heading.match(/^v(\d+)\.(\d+)\.(\d+) - (\d{4}-\d{2}-\d{2})$/);
 
 /* EF74: the CHANGELOG is in the sibling format (Meridian, Glamor): "## vX.Y.Z - YYYY-MM-DD", newest first, and every
-   version of package.json has its entry, so a release cannot go out without its line. It starts at v0.0.23. */
+   version of package.json has its entry. It starts at v0.0.23 and ends at v0.5.0: from then on the GitHub release notes
+   are the changelog, and no entry is added per release. */
 describe('CHANGELOG.md is in step with package.json', () => {
   it('starts with the title "# Changelog"', () => {
     expect(changelog.startsWith('# Changelog\n')).toBe(true);
