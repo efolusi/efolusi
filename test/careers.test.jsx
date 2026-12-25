@@ -19,6 +19,7 @@ const { EMIT_JOB_POSTING, OPENINGS, applyHref } = await import('../app/lib/caree
 const List = (await import('../app/[lang]/careers/page.js')).default;
 const Opening = await import('../app/[lang]/careers/[slug]/page.js');
 const { default: sitemap } = await import('../app/sitemap.js');
+const { LOCALES } = await import('../app/dictionaries/site.mjs');
 
 const ORDER = ['product-designer', 'front-end-engineer', 'apple-platform-engineer', 'go-engineer', 'cloud-engineer', 'security-engineer'];
 const params = (o) => ({ params: Promise.resolve(o) });
@@ -111,6 +112,27 @@ describe('one opening', () => {
       [2, 'https://efolusi.com/en/careers'],
       [3, 'https://efolusi.com/en/careers/security-engineer']
     ]);
+  });
+});
+
+describe('the other pages follow the openings', () => {
+  const NONE_OPEN = /no open roles?|no role is open|not right now|tidak ada posisi terbuka|tidak untuk saat ini/i;
+
+  it.each(['en', 'id'])('(%s) no copy says no role is open while openings exist', (lang) => {
+    expect(OPENINGS.length).toBeGreaterThan(0);
+    expect(JSON.stringify(LOCALES[lang]) + JSON.stringify(getDictionary(lang))).not.toMatch(NONE_OPEN);
+  });
+
+  it.each(['en', 'id'])('(%s) the home card and the about close count the openings', (lang) => {
+    const t = LOCALES[lang];
+    expect(t.home.jobsH).toContain(String(OPENINGS.length));
+    expect(t.about.closeLead).toContain(String(OPENINGS.length));
+  });
+
+  it.each([['en', 'Are you hiring?'], ['id', 'Apakah sedang merekrut?']])('(%s) the contact FAQ answer counts the openings and names the careers page', (lang, q) => {
+    const [, answer] = LOCALES[lang].contact.faq.find(([question]) => question === q);
+    expect(answer).toContain(String(OPENINGS.length));
+    expect(answer).toContain(`efolusi.com/${lang}/careers`);
   });
 });
 

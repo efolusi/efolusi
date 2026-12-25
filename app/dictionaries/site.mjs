@@ -2,7 +2,11 @@
 // and Indonesian, as approved on 2026-12-22; `rest` holds the few words the other pages added on 2026-12-23 (their own
 // copy stays in app/dictionaries/en.js and id.js). After a label of a picture changes, run `node scripts/build-art.mjs`.
 // Product data is shared; each product's copy sits in the locale objects under the same id.
+import { OPENINGS } from '../lib/careers.mjs';
+
 export const LIVE = 'https://efolusi.com';
+// The careers lines of the home, about and contact pages count the openings of app/lib/careers.mjs, so they cannot drift.
+const ROLES = OPENINGS.length;
 export const STATUS = 'https://stats.uptimerobot.com/SrVLCmD6V7';
 export const TOKEN = '0xb61a09e93b4f14585e9afbac3adaea626f25fb07';
 
@@ -148,7 +152,7 @@ const en = {
     trustLink: 'Read how we work on security', txtTitle: 'security.txt on efolusi.com',
     trustArt: { file: 'security.txt names the inbox', you: 'You, with a flaw to report', inbox: 'security@efolusi.com', alt: 'Isometric drawing: in one row, efolusi.com with security.txt lifted off it, the laptop of a person who found a flaw, and a private inbox marked security@efolusi.com; paths join the laptop to both.' },
     companyH: 'The $EFO token and working at Efolusi', tokenH: '$EFO on BNB Smart Chain', tokenBody: 'EFO is live on BNB Smart Chain and trades on Uniswap. This is the only contract address we publish.', tokenLink: 'About the token', copy: 'Copy the address', copied: 'Copied',
-    jobsH: 'No open roles right now', jobsBody: 'If you like how we work, write and say hello anyway.', jobsLink: 'About working at Efolusi',
+    jobsH: `${ROLES} open roles, all remote`, jobsBody: 'One for each layer of our stack, from design systems to security. Read what each role does and apply by email.', jobsLink: 'About working at Efolusi',
     closeH: 'Write to the Efolusi team',
     closeLead: 'Partnerships, press, a question about a product, or just hello. A person reads every message.',
   },
@@ -179,7 +183,7 @@ const en = {
     facts: [['house', 'Legal entity', 'PT Efolusi Dunia Teknologi'], ['globe', 'Headquarters', 'Serang, Indonesia'], ['mail', 'Email', 'hi@efolusi.com'], ['shield', 'Security reports', 'security@efolusi.com'], ['github', 'Open source', 'github.com/efolusi and github.com/sgnd'], ['file-text', 'Who holds what', 'The open-source command lines are published by Sugeng Agung Suganda. The apps, online services, websites, the Efolusi name, the owl and the design systems belong to PT Efolusi Dunia Teknologi.']],
     pressH: 'Press kit', pressLead: 'Marks, facts and a contact for anyone writing about us.',
     press: [['image', 'Brand assets', 'The owl, the wordmark, the product marks and the rules for using them.', 'Open the brand page', `${LIVE}/en/brand`], ['file-text', 'Company facts', 'Name, location, contacts and who holds which rights.', 'Read the facts', '#company'], ['mail', 'Press contact', 'Questions for a story go to the same inbox as everything else.', 'hi@efolusi.com', 'mailto:hi@efolusi.com']],
-    closeH: 'Work with us', closeLead: 'No role is open right now, but we read every message from people who build things that help.', closeCta: 'About working at Efolusi',
+    closeH: 'Work with us', closeLead: `We have ${ROLES} open roles, all remote, and we read every message from people who build things that help.`, closeCta: 'About working at Efolusi',
   },
   security: {
     title: 'Security at Efolusi: report a flaw, releases, status', desc: 'How Efolusi handles security flaws, release files and your data, how to report a flaw in private to security@efolusi.com, and the status of each service.',
@@ -214,7 +218,7 @@ const en = {
     faq: [
       ['What is Efolusi?', 'A software company from Indonesia. We build our own products and run the services ourselves; their command lines are open source, published by their author in person. The legal name is PT Efolusi Dunia Teknologi.'],
       ['Where are you based?', "We're in Indonesia and work online."],
-      ['Are you hiring?', 'Not right now: no role is open. If you like how we work, say hello through the form.'],
+      ['Are you hiring?', `Yes: ${ROLES} remote, full-time roles, listed on the careers page at efolusi.com/en/careers. Each one says what you do and how to apply by email.`],
       ['I need help with a product. Where do I go?', 'Go to the product\u2019s own site: each one has its docs and its way to ask for help. This form is for everything else.'],
       ['Can we work together?', 'Yes. Send the idea through the form; rough is fine.'],
       ['Is it free?', 'Every command line is free and open source, on GitHub. The apps for desktop and phone and the cloud will be paid, and they are coming soon: they sign in with one Efolusi account and bill through Efolusi Pay. The products page shows what each product offers today.'],
@@ -323,7 +327,7 @@ const id = {
     trustLink: 'Baca cara kami bekerja soal keamanan', txtTitle: 'security.txt di efolusi.com',
     trustArt: { file: 'security.txt menyebut kotak masuknya', you: 'Anda, dengan celah untuk dilaporkan', inbox: 'security@efolusi.com', alt: 'Gambar isometrik: dalam satu baris, efolusi.com dengan security.txt terangkat di atasnya, laptop orang yang menemukan celah, dan kotak masuk tertutup bertanda security@efolusi.com; jalur menyambungkan laptop ke keduanya.' },
     companyH: 'Token $EFO dan bekerja di Efolusi', tokenH: '$EFO di BNB Smart Chain', tokenBody: 'EFO aktif di BNB Smart Chain dan diperdagangkan di Uniswap. Ini satu-satunya alamat kontrak yang kami terbitkan.', tokenLink: 'Tentang token', copy: 'Salin alamat', copied: 'Tersalin',
-    jobsH: 'Saat ini tidak ada posisi terbuka', jobsBody: 'Kalau Anda suka cara kami bekerja, Anda tetap bisa menulis dan menyapa kami.', jobsLink: 'Tentang bekerja di Efolusi',
+    jobsH: `${ROLES} lowongan, semuanya jarak jauh`, jobsBody: 'Satu untuk setiap lapisan teknologi kami, dari sistem desain sampai keamanan. Baca isi setiap lowongan dan lamar lewat email.', jobsLink: 'Tentang bekerja di Efolusi',
     closeH: 'Tulis ke tim Efolusi',
     closeLead: 'Kemitraan, pers, pertanyaan soal produk, atau sekadar menyapa. Setiap pesan dibaca oleh orang.',
   },
@@ -354,7 +358,7 @@ const id = {
     facts: [['house', 'Badan hukum', 'PT Efolusi Dunia Teknologi'], ['globe', 'Kantor pusat', 'Serang, Indonesia'], ['mail', 'Email', 'hi@efolusi.com'], ['shield', 'Laporan keamanan', 'security@efolusi.com'], ['github', 'Open source', 'github.com/efolusi dan github.com/sgnd'], ['file-text', 'Pemegang hak', 'Command line open source diterbitkan oleh Sugeng Agung Suganda. Aplikasi, layanan daring, situs web, nama Efolusi, logo burung hantu, dan design system adalah milik PT Efolusi Dunia Teknologi.']],
     pressH: 'Kit pers', pressLead: 'Logo, fakta, dan kontak untuk siapa pun yang menulis tentang kami.',
     press: [['image', 'Aset brand', 'Burung hantu, wordmark, logo produk, dan aturan memakainya.', 'Buka halaman brand', `${LIVE}/id/brand`], ['file-text', 'Fakta perusahaan', 'Nama, lokasi, kontak, dan siapa memegang hak apa.', 'Baca faktanya', '#company'], ['mail', 'Kontak pers', 'Pertanyaan untuk liputan masuk ke kotak yang sama dengan pesan lain.', 'hi@efolusi.com', 'mailto:hi@efolusi.com']],
-    closeH: 'Bekerja bersama kami', closeLead: 'Saat ini tidak ada posisi terbuka, tetapi kami membaca setiap pesan dari orang yang membangun hal yang bermanfaat.', closeCta: 'Tentang bekerja di Efolusi',
+    closeH: 'Bekerja bersama kami', closeLead: `Kami membuka ${ROLES} lowongan, semuanya jarak jauh, dan kami membaca setiap pesan dari orang yang membangun hal yang bermanfaat.`, closeCta: 'Tentang bekerja di Efolusi',
   },
   security: {
     title: 'Keamanan di Efolusi: lapor celah, rilis, dan status', desc: 'Cara Efolusi menangani celah keamanan, file rilis, dan data Anda, cara melaporkan celah secara tertutup ke security@efolusi.com, serta status tiap layanan.',
@@ -389,7 +393,7 @@ const id = {
     faq: [
       ['Apa itu Efolusi?', 'Perusahaan perangkat lunak dari Indonesia. Kami membangun produk sendiri dan menjalankan layanannya sendiri; command line-nya open source dan diterbitkan oleh pembuatnya secara pribadi. Nama resminya PT Efolusi Dunia Teknologi.'],
       ['Di mana kantor kalian?', 'Kami di Indonesia dan bekerja daring.'],
-      ['Apakah sedang merekrut?', 'Tidak untuk saat ini: tidak ada posisi terbuka. Kalau Anda suka cara kami bekerja, sapa kami lewat formulir.'],
+      ['Apakah sedang merekrut?', `Ya: ${ROLES} lowongan jarak jauh dan penuh waktu, tercantum di halaman karier efolusi.com/id/careers. Setiap lowongan menjelaskan pekerjaannya dan cara melamar lewat email.`],
       ['Saya butuh bantuan soal produk. Ke mana?', 'Buka situs produk itu: masing-masing punya dokumentasi dan cara meminta bantuannya sendiri. Formulir ini untuk semua hal lain.'],
       ['Bisakah kita bekerja sama?', 'Bisa. Kirim idenya lewat formulir; kasar pun tidak apa-apa.'],
       ['Apakah gratis?', 'Setiap command line gratis dan open source, di GitHub. Aplikasi desktop dan ponsel serta cloud akan berbayar dan segera hadir: keduanya masuk dengan satu akun Efolusi dan ditagih melalui Efolusi Pay. Halaman produk menunjukkan apa yang ditawarkan setiap produk saat ini.'],
