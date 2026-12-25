@@ -8,7 +8,10 @@ import { PRODUCTS } from '../app/dictionaries/site.mjs';
    kongkow.xyz, zoyya.xyz) answer 526 and must not appear in a link, a legal line or any other text of the site. */
 
 const OWN_IDS = ['toolips', 'cuwan', 'kongkow', 'trady', 'komando', 'cops', 'zoyya', 'meridian', 'my', 'pay'];
-const ALLOWED_HOSTS = new Set([...OWN_IDS.map((id) => `${id}.efolusi.com`), 'efolusi.com', 'www.efolusi.com']);
+/* my-api.efolusi.com is the Efolusi ID issuer that the careers sign-in calls server side (sso CONSUMER-CONTRACT);
+   no page links to it. */
+const API_HOSTS = ['my-api.efolusi.com'];
+const ALLOWED_HOSTS = new Set([...OWN_IDS.map((id) => `${id}.efolusi.com`), 'efolusi.com', 'www.efolusi.com', ...API_HOSTS]);
 /* Names that mark a host as one of ours; any host containing one must be on the allow-list. */
 const OWN_NAMES = ['toolips', 'cuwan', 'kongkow', 'trady', 'komando', 'cops', 'zoyya', 'meridian', 'glamor', 'efolusi'];
 /* The products that live on GitHub, not on a subdomain (serv until its site is live), and those with no site yet. */
@@ -40,9 +43,9 @@ describe('every product address is its efolusi.com subdomain', () => {
 });
 
 describe('no link, legal line or text names a host of ours outside the allow-list', () => {
-  it('the allow-list is the own-product subdomains plus efolusi.com and www', () => {
+  it('the allow-list is the own-product subdomains plus efolusi.com, www and the Efolusi ID API', () => {
     expect([...ALLOWED_HOSTS].sort()).toEqual(
-      ['cops', 'cuwan', 'komando', 'kongkow', 'meridian', 'my', 'pay', 'toolips', 'trady', 'zoyya'].map((id) => `${id}.efolusi.com`).concat(['efolusi.com', 'www.efolusi.com']).sort()
+      ['cops', 'cuwan', 'komando', 'kongkow', 'meridian', 'my', 'pay', 'toolips', 'trady', 'zoyya'].map((id) => `${id}.efolusi.com`).concat(['efolusi.com', 'www.efolusi.com', 'my-api.efolusi.com']).sort()
     );
   });
 
