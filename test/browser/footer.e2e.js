@@ -15,7 +15,7 @@ import { Chrome } from './chrome.js';
 const SITE = process.env.SITE_URL;
 if (!SITE) throw new Error('SITE_URL is not set: run the OpenNext Worker preview (pnpm preview) and point SITE_URL at the address it prints');
 
-const WIDTHS = [...new Set([...Array.from({ length: (1440 - 320) / 20 + 1 }, (_, i) => 320 + i * 20), 760, 761, 1239, 1240])].sort((a, b) => a - b);
+const WIDTHS = [...new Set([...Array.from({ length: (1440 - 320) / 20 + 1 }, (_, i) => 320 + i * 20), 760, 761, 899, 900, 1009, 1010, 1239, 1240])].sort((a, b) => a - b);
 const SLACK = 0.5;
 
 let chrome;
@@ -86,6 +86,18 @@ const MEASURE = `((slack) => {
     const [a, b] = [routes[i - 1], routes[i]];
     if (Math.abs(a.top - b.top) <= 2) { const gap = b.left - a.right; if (gap > 64 + slack) out.push('route columns: ' + gap.toFixed(1) + ' px apart, over 64 by ' + (gap - 64).toFixed(1)); }
   }
+  // the route grid per range: four in a row from 1010 px, two from 761 to 1009 px, one on a phone
+  if (routes.length) {
+    const perRow = routes.filter((r) => Math.abs(r.top - routes[0].top) <= 2).length;
+    const want = innerWidth >= 1010 ? 4 : innerWidth >= 761 ? 2 : 1;
+    if (perRow !== want) out.push('route grid: ' + perRow + ' in a row, want ' + want + ', by ' + Math.abs(perRow - want));
+  }
+  // the four link columns stand at equal pitch from 761 to 1239 px (left edges evenly spaced, within 2 px)
+  if (innerWidth >= 761 && innerWidth <= 1239) {
+    const lefts = [...foot.querySelectorAll('.foot-col')].map((el) => el.getBoundingClientRect().left);
+    const steps = lefts.slice(1).map((x, i) => x - lefts[i]);
+    if (steps.length && Math.max(...steps) - Math.min(...steps) > 2) out.push('link columns: uneven by ' + (Math.max(...steps) - Math.min(...steps)).toFixed(1));
+  }
   // cookie settings and service status share one line at 761 px and up
   if (innerWidth >= 761) {
     const ctl = [...foot.querySelectorAll('.foot-end > a, .foot-end > button')].filter(shown).map((el) => [el, textRect(el)]);
@@ -143,5 +155,39 @@ describe('the footer at every width', () => {
       }
     }
     expect(faults, `${faults.length} footer faults:\n${faults.join('\n')}`).toEqual([]);
+  });
+
+  /* The same sweep with a classic 17 px scrollbar, which takes width from the page while the media width stays the
+     window's (Windows, Linux, macOS set to always show). A second Chrome starts with overlay scrollbars off and the page
+     scrolls always. Where that Chrome still draws an overlay (0 px) or a narrower bar (macOS: 15 px), the missing
+     width is SIMULATED with padding on the html element: the layout loses the same 17 px and the media width is
+     unchanged, which is what a classic scrollbar does to the layout. The guard fails at any width where the page does
+     not lose exactly 17 px. */
+  it('passes the same checks with a classic 17 px scrollbar, 320 to 1440 px', async () => {
+    const classic = await Chrome.start(['--disable-features=OverlayScrollbar,OverlayScrollbars']);
+    const faults = [];
+    try {
+      for (const lang of ['en', 'id']) {
+        const tab = await classic.open(`${SITE}/${lang}`, { width: 1440, theme: 'light' });
+        try {
+          const bar = await tab.ev(`(() => { const s = document.createElement('style'); s.textContent = 'html{overflow-y:scroll}'; document.head.append(s); return innerWidth - document.documentElement.clientWidth; })()`);
+          if (bar < 17) await tab.ev(`(() => { const s = document.createElement('style'); s.textContent = 'html{padding-right:${17 - bar}px}'; document.head.append(s); return 1; })()`);
+          const mode = bar >= 17 ? 'real 17px scrollbar' : bar > 0 ? `${bar}px scrollbar + ${17 - bar}px simulated` : 'simulated 17px scrollbar';
+          for (const width of WIDTHS) {
+            // desktop emulation at every width: a phone draws an overlay scrollbar, and a classic bar is a desktop case
+            await tab.send('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+            await tab.ev('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))');
+            const lost = await tab.ev('innerWidth - document.documentElement.clientWidth + parseFloat(getComputedStyle(document.documentElement).paddingRight)');
+            if (Math.abs(lost - 17) > 0.5) faults.push(`${width} ${lang} [${mode}] guard: the page lost ${lost} px, not 17`);
+            for (const f of await tab.ev(MEASURE)) faults.push(`${width} ${lang} [${mode}] ${f}`);
+          }
+        } finally {
+          await tab.close();
+        }
+      }
+    } finally {
+      await classic.stop();
+    }
+    expect(faults, `${faults.length} footer faults with a scrollbar:\n${faults.join('\n')}`).toEqual([]);
   });
 });

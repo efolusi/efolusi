@@ -764,6 +764,21 @@ describe('the ways to write to Efolusi, in the footer (owner, 2026-12-26: varian
   const chrome = readFileSync('app/chrome.css', 'utf8');
   const rules = cssRules(chrome);
   const inMedia = (media, sel) => rules.find(([m, s]) => m === media && s === sel)?.[2] ?? '';
+  /* The value of one property on one selector at a window width: the last rule (in file order) whose media matches. */
+  const matches = (media, width) => !media || media.split(' and ').every((q) => {
+    const m = q.match(/\((min|max)-width:(\d+)px\)/);
+    if (!m) return false;
+    return m[1] === 'min' ? width >= Number(m[2]) : width <= Number(m[2]);
+  });
+  const winning = (width, sel, prop) => {
+    let value;
+    for (const [m, s, d] of rules) {
+      if (!s.split(',').map((x) => x.trim()).includes(sel) || !matches(m, width)) continue;
+      const hit = d.split(';').find((x) => x.startsWith(prop + ':'));
+      if (hit) value = hit.slice(prop.length + 1);
+    }
+    return value;
+  };
 
   it('puts every footer media override after its base rule, so the override wins', () => {
     rules.forEach(([media, sel], at) => {
@@ -787,9 +802,10 @@ describe('the ways to write to Efolusi, in the footer (owner, 2026-12-26: varian
     // from 761 to 1239 px the routes stand alone, two by two, and the picture is left out
     expect(inMedia('(min-width:761px) and (max-width:1239px)', '.foot-routes')).toBe('grid-template-columns:minmax(0,1fr)');
     expect(inMedia('(min-width:761px) and (max-width:1239px)', '.foot-art')).toBe('display:none');
-    // the last rule that sets the routes' columns in each width range is the one meant for it
-    const last = (media) => rules.filter(([m, s, d]) => s === '.foot-route-list' && /grid-template-columns/.test(d)).map(([m]) => m).filter(media).at(-1);
-    expect(last((m) => m !== '(max-width:760px)')).toBe('(max-width:1239px)');
+    // the rule that wins at each width (the last one whose media matches) sets the routes' columns
+    for (const [width, cols] of [[1440, 'repeat(4,max-content)'], [1239, 'repeat(4,minmax(max-content,1fr))'], [1024, 'repeat(4,minmax(max-content,1fr))'], [1010, 'repeat(4,minmax(max-content,1fr))'], [1009, 'repeat(2,minmax(max-content,1fr))'], [800, 'repeat(2,minmax(max-content,1fr))'], [761, 'repeat(2,minmax(max-content,1fr))'], [390, 'minmax(0,1fr)']]) {
+      expect(winning(width, '.foot-route-list', 'grid-template-columns'), `${width}`).toBe(cols);
+    }
     // footer column links: hit area <= row pitch (>= 24 px) above the phone; 44 px boxes with no gap on a phone
     const lineHeight = Number(inMedia('', '.foot-col a').match(/line-height:([\d.]+)/)[1]) * 14;
     const gap = Number(inMedia('', '.foot-col').match(/gap:(\d+)px/)[1]);
@@ -803,8 +819,13 @@ describe('the ways to write to Efolusi, in the footer (owner, 2026-12-26: varian
   it('pins the three things the chief accepted: one-line links at 1024, 44 px bottom targets, a picture of at most 280 px', () => {
     // 1024 lies in 761 to 1239, after the base rules: the link columns take their own width and their links never wrap
     const mid = '(min-width:761px) and (max-width:1239px)';
-    expect(inMedia(mid, '.foot-top')).toContain('grid-template-columns:minmax(0,1fr) repeat(4,max-content)');
-    expect(inMedia(mid, '.foot-brand,.foot-col')).toBe('grid-column:auto');
+    // the brand takes its own row and the four link columns are equal, never narrower than their longest link
+    for (const width of [1024, 800]) {
+      expect(winning(width, '.foot-top', 'grid-template-columns'), `${width}`).toBe('repeat(4,minmax(max-content,1fr))');
+      expect(winning(width, '.foot-brand', 'grid-column'), `${width}`).toBe('1/-1');
+      expect(winning(width, '.foot-col', 'grid-column'), `${width}`).toBe('auto');
+    }
+    expect(winning(1440, '.foot-top', 'grid-template-columns')).toBe('repeat(12,minmax(0,1fr))');
     expect(inMedia(mid, '.foot-col a')).toBe('white-space:nowrap');
     // bottom row: line + 2 x padding >= 44 (cookie settings and service status 21 px, "Who holds what" 17 px)
     const end = Number(inMedia('(min-width:761px)', '.foot-end > a,.foot-end > button').match(/padding-block:([\d.]+)px/)[1]);
@@ -824,3 +845,37 @@ describe('the ways to write to Efolusi, in the footer (owner, 2026-12-26: varian
     }
   });
 });
+
+describe('a stacked split keeps the section spacing (seen 2026-12-26: the contact inbox heading touched the form card)', () => {
+  const site = readFileSync('app/site.css', 'utf8');
+  const block = (head) => { const at = site.indexOf(head); return site.slice(at, site.indexOf('\n}', at)); };
+
+  it('761 to 1080 px: the second block of a split stands --head-gap (48 px) below the first', () => {
+    expect(block('@media (max-width:1080px) and (min-width:761px){')).toContain('.split>*+[class*="col-"]{margin-top:var(--head-gap)}');
+  });
+
+  it('760 px and down: the row gap plus the margin make --head-gap (32 px)', () => {
+    const phone = block('@media (max-width:760px){\n  :root{--sec:64px;--head-gap:32px');
+    expect(phone).toContain('.split,.feats');
+    expect(phone).toContain('row-gap:16px');
+    expect(phone).toContain('.split>*+[class*="col-"]{margin-top:calc(var(--head-gap) - 16px)}');
+  });
+
+  it('rest.css sets no margin of its own on a split\'s card, so careers and token use the one rule', () => {
+    expect(readFileSync('app/rest.css', 'utf8')).not.toMatch(/\.split\s*>\s*\.card\s*\{[^}]*margin/);
+  });
+
+  it.each([['en', '/careers', 'roles'], ['id', '/careers', 'roles'], ['en', '/token', 'supply'], ['id', '/token', 'supply']])('%s%s #%s: its card is a col- block after the copy, so the stacked-split rule gives it the gap', (lang, path, id) => {
+    const page = html[`/${lang}${path}`];
+    const at = page.indexOf(`id="${id}"`);
+    const sec = page.slice(at, page.indexOf('</section>', at));
+    expect(sec).toMatch(/class="[^"]*split[^"]*"><div class="s-copy[^"]*">[\s\S]*?<\/div><div class="card[^"]*col-7-6">/);
+  });
+
+  it.each(['en', 'id'])('the contact page (%s) puts the inbox list in the second column block of its split', (lang) => {
+    const page = html[`/${lang}/contact`];
+    const at = page.indexOf('id="write"');
+    expect(page.slice(at, page.indexOf('</section>', at))).toMatch(/<div class="wrap split ai-start"><div class="card col-1-7">[\s\S]*<\/div><div class="col-9-4"><h2 class="t-h3">/);
+  });
+});
+
