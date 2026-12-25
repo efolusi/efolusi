@@ -66,12 +66,7 @@ const en = {
       ['code', "What you've built"],
       ['rocket', 'What you want to build next'],
       ['github', 'Where we can see it: a portfolio or a repo, not a long CV']
-    ],
-    closerA: 'Made something',
-    closerEm: 'worth showing',
-    closerB: '?',
-    closerBody: 'Write to us. If you care about software that helps and can show us something you made, we want to hear from you.',
-    closerCta: 'Say hello'
+    ]
   },
 
   token: {
@@ -164,12 +159,7 @@ const en = {
         'How do I avoid scams?',
         "Check the contract address here, character by character, before you interact with anything. And remember: we never message you first, we'll never ask for your seed phrase, and we don't run surprise airdrops or presales anywhere but this site."
       ]
-    ],
-    closerA: 'Questions about',
-    closerEm: '$EFO',
-    closerB: '?',
-    closerBody: 'Partnerships, integrations, or anything about the token. Write to us. Our team reads every message.',
-    closerCta: 'Get in touch'
+    ]
   },
 
   brand: {
@@ -212,12 +202,7 @@ const en = {
       'Use our name or owl to brand your product or token',
       "Imply we endorse or partner with you when we don't",
       'Call any contract address ours except the one on the token page'
-    ],
-    closerA: 'Need something',
-    closerEm: 'else',
-    closerB: '?',
-    closerBody: "Need a bigger file, a product logo, or a quote for a story? Email us, we're quick.",
-    closerCta: 'Email us'
+    ]
   },
 
   privacy: legal.privacy,
