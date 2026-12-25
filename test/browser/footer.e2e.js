@@ -14,7 +14,7 @@ import { Chrome } from './chrome.js';
 const SITE = process.env.SITE_URL;
 if (!SITE) throw new Error('SITE_URL is not set: start the built site (pnpm build && pnpm start) and point SITE_URL at it');
 
-const WIDTHS = Array.from({ length: (1440 - 320) / 20 + 1 }, (_, i) => 320 + i * 20);
+const WIDTHS = [...new Set([...Array.from({ length: (1440 - 320) / 20 + 1 }, (_, i) => 320 + i * 20), 760, 761, 1239, 1240])].sort((a, b) => a - b);
 const SLACK = 0.5;
 
 let chrome;

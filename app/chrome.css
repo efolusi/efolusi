@@ -112,7 +112,7 @@ svg.theme-dark-only{display:none}
 @media (max-width:1239px){.foot-route-list{grid-template-columns:repeat(2,max-content);justify-content:space-between;column-gap:32px}}
 @media (min-width:761px) and (max-width:1239px){
   /* The routes stand alone in two columns, the picture left out: beside it the two by two needs about 790 px in
-     Indonesian, and three rounds broke at widths in between (owner's chief accepted this, 2026-12-26). */
+     Indonesian, and three rounds broke at widths in between. */
   .foot-routes{grid-template-columns:minmax(0,1fr)}
   .foot-art{display:none}
   /* The four link columns take their own width, so "Security and operations" stays on one line; the brand column
