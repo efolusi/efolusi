@@ -9,7 +9,7 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
 | `app/dictionaries/legal-base-en.js`, `legal-base-id.js` | The base: `LEGAL_VERSION`, `LEGAL_UPDATED`, the company's name, address, contact email and security email, the `webAnalytics` and `googleAnalytics` paragraphs, and `terms` and `privacy`. Each document has `intro`, `before` (sections placed before the product part), `after` (sections placed after it), `updated` and `metaLine`. The two files import nothing but each other |
 | `app/lib/legal-compose.js` | `composeLegal(base, part)`: builds one page from the base and a part |
 | `app/lib/legal-inline.js` | The markup inside the text: `[label](href)` and `**strong**`; `{lang}` in a link becomes the page language |
-| `app/dictionaries/legal-en.js`, `legal-id.js` | The part of efolusi.com (this site, the Efolusi account, Komando, Efolusi Pay) and the Efolusi Pay documents. Read them as a worked example |
+| `app/dictionaries/legal-en.js`, `legal-id.js` | The part of efolusi.com (this site, Efolusi ID, Komando, Efolusi Pay) and the Efolusi Pay documents. Read them as a worked example |
 
 ## Take the base into a product site
 
