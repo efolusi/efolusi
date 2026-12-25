@@ -72,6 +72,10 @@ const id = {
     applyBody: 'Kirim email kepada kami dengan nama lowongan di baris subjek. Ceritakan apa yang sudah Anda bangun dan tempat kami bisa melihatnya: portofolio atau repo, bukan CV panjang.',
     applyCta: 'Lamar lewat email',
     applySubject: 'Lamaran',
+    commonMust: 'Untuk semua lowongan: Anda bisa membaca dan menulis bahasa Inggris untuk pekerjaan.',
+    goodTitle: 'Nilai tambah',
+    goodNote: 'Anda tidak perlu menguasai semua poin nilai tambah.',
+    proofNote: 'Banyak karya bagus tidak publik. Tautan atau penjelasan singkat tentang yang Anda kerjakan sama-sama dihitung sebagai bukti.',
     allOpenings: 'Semua lowongan',
     openings: {
       'product-designer': {
@@ -85,11 +89,15 @@ const id = {
           'Memeriksa kontras dan aksesibilitas sebelum komponen dirilis.'
         ],
         knows: [
-          'Desain berbasis token: satu set token untuk dua platform.',
-          'Komponen web dalam HTML dan CSS, cukup untuk membaca Meridian.',
-          'Human Interface Guidelines Apple untuk macOS 15 dan iOS 18.',
-          'Aturan kontras dan keyboard WCAG 2.2 AA.',
-          'Menulis teks antarmuka dalam bahasa Inggris. Bahasa Indonesia menjadi nilai tambah: setiap produk tersedia dalam dua bahasa.'
+          'Sistem desain: tunjukkan komponen yang Anda desain dari token, dengan semua state, dalam mode terang dan gelap.',
+          'HTML dan CSS yang cukup untuk membaca dan meninjau kode komponen.',
+          'Human Interface Guidelines Apple: tunjukkan layar Mac, iPhone, atau iPad yang Anda desain.',
+          'Aksesibilitas: aturan kontras, fokus, dan keyboard yang Anda terapkan di karya Anda.',
+          'Teks antarmuka: label, pesan error, dan tampilan kosong yang Anda tulis.'
+        ],
+        good: [
+          'Teks antarmuka dalam bahasa Indonesia.',
+          'Alur token dari file desain ke kode.'
         ]
       },
       'front-end-engineer': {
@@ -103,12 +111,16 @@ const id = {
           'Menulis uji yang berjalan di CI sebelum deploy.'
         ],
         knows: [
-          'React 18.3 dan Next.js 15.5 dengan App Router.',
-          'Cloudflare Workers, Wrangler 4, dan adaptor OpenNext untuk Cloudflare.',
-          'TypeScript 5 dan JavaScript modern.',
-          'Vitest untuk uji unit dan uji di browser.',
-          'Node 26 dan pnpm 11.',
-          'Komponen dan token Meridian, bukan CSS sekali pakai.'
+          'React dan Next.js di produksi: situs atau aplikasi yang Anda bangun, dengan tautannya.',
+          'TypeScript atau JavaScript modern, dalam kode yang bisa kami baca.',
+          'Uji yang Anda tulis dan berjalan di CI sebelum deploy.',
+          'Halaman yang aksesibel: keyboard, fokus, kontras, gerak yang dikurangi.',
+          'Membangun di dalam sistem desain, bukan CSS sekali pakai.'
+        ],
+        good: [
+          'Cloudflare Workers atau runtime edge lain.',
+          'Situs dalam lebih dari satu bahasa, termasuk bahasa Indonesia.',
+          'Vitest.'
         ]
       },
       'apple-platform-engineer': {
@@ -122,11 +134,17 @@ const id = {
           'Merilis build yang ditandatangani dan dinotarisasi.'
         ],
         knows: [
-          'Swift 6 dan SwiftUI, dengan Swift Package Manager.',
-          'macOS 15 dan iOS 18 sebagai versi terendah.',
-          'String catalog untuk bahasa Inggris dan Indonesia.',
-          'Uji snapshot untuk tampilan.',
-          'Penandatanganan kode dan notarisasi Apple.'
+          'Swift dan SwiftUI di aplikasi yang sudah rilis, dengan tautannya.',
+          'Uji yang Anda tulis untuk tampilan dan logika.',
+          'VoiceOver dan Dynamic Type di layar buatan Anda.',
+          'Aplikasi Mac yang pernah Anda kerjakan, tidak hanya iPhone.'
+        ],
+        good: [
+          'AppKit, untuk kontrol yang tidak bisa digambar SwiftUI.',
+          'Paket Swift yang Anda rawat.',
+          'String catalog dan aplikasi dalam lebih dari satu bahasa, termasuk bahasa Indonesia.',
+          'Aplikasi Mac yang pernah Anda tanda tangani dan notarisasi.',
+          'Uji snapshot.'
         ]
       },
       'go-engineer': {
@@ -140,11 +158,15 @@ const id = {
           'Membaca dan menjawab issue dan pull request dari orang di luar perusahaan.'
         ],
         knows: [
-          'Go 1.27.',
-          'Pengujian di Go: uji tabel, batas waktu, dan uji mutasi.',
-          'Desain command line: flag, kode keluar, dan pesan error yang bisa ditindaklanjuti.',
-          'SDK cloud, SSH, dan protokol yang dipakai aplikasi.',
-          'GitHub Actions, penandatanganan rilis, dan atestasi build.'
+          'Go di produksi, dengan uji yang Anda tulis.',
+          'Command line yang Anda bangun: flag, kode keluar, dan pesan error yang bisa ditindaklanjuti.',
+          'Uji tabel dan uji yang berjalan terhadap layanan sungguhan.'
+        ],
+        good: [
+          'Kerja open source: issue atau pull request yang Anda jawab atau gabungkan.',
+          'Uji mutasi.',
+          'SSH, SDK cloud, atau protokol database dan antrean.',
+          'Alur rilis GitHub Actions dengan tanda tangan dan bukti asal build.'
         ]
       },
       'cloud-engineer': {
@@ -152,18 +174,22 @@ const id = {
         layer: 'Cloud dan infrastruktur',
         line: 'Menjalankan layanan di balik Efolusi SSO dan Efolusi Pay, serta menjaga deploy dan rollback tetap aman.',
         does: [
-          'Menjalankan layanan di balik Efolusi SSO dan Efolusi Pay di server kami sendiri, dengan PostgreSQL 17.',
+          'Menjalankan layanan di balik Efolusi SSO dan Efolusi Pay di server kami sendiri, dengan PostgreSQL.',
           'Menjaga deploy, migrasi database, dan rollback tetap aman dan bisa diulang.',
           'Mengurus Cloudflare: Workers, domain kustom, Turnstile, batas laju, dan header keamanan.',
           'Menjaga CI tetap lulus di runner self-hosted.'
         ],
         knows: [
-          'PostgreSQL 17: migrasi, peran, dan backup.',
-          'Layanan Node 26 dalam TypeScript: Hono 4 dan Fastify 5, dengan Drizzle ORM.',
-          'Linux di VPS, cron, dan Docker Compose untuk lingkungan lokal.',
-          'Cloudflare Workers dan konfigurasi Wrangler.',
-          'GitHub Actions dengan runner self-hosted.',
-          'Masuk akun dengan Better Auth dan OAuth.'
+          'Server Linux yang Anda jalankan: layanan, cron, log, Docker Compose.',
+          'PostgreSQL di produksi: migrasi, role, backup, dan backup yang pernah Anda restore sendiri.',
+          'Layanan back-end dalam TypeScript atau bahasa bertipe lain, di produksi.',
+          'Alur deploy dengan migrasi database dan rollback.'
+        ],
+        good: [
+          'Hono, Fastify, Drizzle.',
+          'Cloudflare Workers dan Wrangler.',
+          'Runner CI self-hosted.',
+          'Autentikasi dan sesi (OAuth, OpenID Connect).'
         ]
       },
       'security-engineer': {
@@ -177,12 +203,15 @@ const id = {
           'Menangani laporan dari peneliti luar secara tertutup.'
         ],
         knows: [
-          'Go 1.27.',
-          'eBPF di Linux, dan C untuk sisi kernel.',
-          'Analisis statis dan format aturan untuk pemindai.',
-          'Keamanan rantai pasok: dependensi yang dipatok, rilis yang ditandatangani, dan bukti asal build.',
-          'Keamanan web di Cloudflare: CSP, HSTS, dan Turnstile.',
-          'Pengungkapan bertanggung jawab: temuan tetap tertutup sampai diperbaiki.'
+          'Go yang Anda tulis, dengan uji.',
+          'Aturan deteksi atau pemindai yang Anda tulis (Semgrep, Gitleaks, Nuclei, Rego, atau sejenisnya), dengan kasus yang mengujinya.',
+          'Keamanan rantai pasok: dependensi yang dipatok, rilis yang ditandatangani, bukti asal build.',
+          'Temuan keamanan web yang Anda laporkan atau perbaiki (XSS, injeksi, CSP, dan sejenisnya).'
+        ],
+        good: [
+          'Pengungkapan bertanggung jawab: temuan yang Anda rahasiakan sampai diperbaiki.',
+          'eBPF dan C di Linux.',
+          'Header keamanan dan pemeriksaan bot di Cloudflare.'
         ]
       }
     },

@@ -76,7 +76,7 @@ export const jobPostingLd = (lang, path, opening, posting) => ({
   '@context': 'https://schema.org',
   '@type': 'JobPosting',
   title: opening.title,
-  description: `<p>${opening.line}</p><ul>${[...opening.does, ...opening.knows].map((x) => `<li>${x}</li>`).join('')}</ul>`,
+  description: `<p>${opening.line}</p>${[opening.does, [opening.common, ...opening.knows], opening.good].map((list) => `<ul>${list.map((x) => `<li>${x}</li>`).join('')}</ul>`).join('')}`,
   datePosted: posting.datePosted,
   employmentType: posting.employmentType,
   hiringOrganization: { '@id': ORGANIZATION_ID },

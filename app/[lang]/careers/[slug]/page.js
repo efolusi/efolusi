@@ -43,7 +43,7 @@ export default async function OpeningPage({ params }) {
   return (
     <SitePage lang={lang}>
       <Crumbs lang={lang} path={openingPath(slug)} name={o.title} parent={{ name: t.nav.careers, path: '/careers' }} />
-      {EMIT_JOB_POSTING && <Ld data={jobPostingLd(lang, openingPath(slug), o, POSTING)} />}
+      {EMIT_JOB_POSTING && <Ld data={jobPostingLd(lang, openingPath(slug), { ...o, common: d.commonMust }, POSTING)} />}
       <section className="page-hero op-hero" data-enter="">
         <div className="wrap">
           <div className="ph-copy">
@@ -71,7 +71,11 @@ export default async function OpeningPage({ params }) {
             <h2 className="t-h3" id="do-h">{d.doTitle}</h2>
             <ul className="checks" role="list">{o.does.map((x) => <li key={x}><Icon name="check" size={20} />{x}</li>)}</ul>
             <h2 className="t-h3 mt-48" id="know-h">{d.knowTitle}</h2>
+            <p className="t-body mt-16 op-common">{d.commonMust}</p>
             <ul className="checks" role="list">{o.knows.map((x) => <li key={x}><Icon name="check" size={20} />{x}</li>)}</ul>
+            <h2 className="t-h3 mt-48" id="good-h">{d.goodTitle}</h2>
+            <ul className="checks op-good" role="list">{o.good.map((x) => <li key={x}><Icon name="plus" size={20} />{x}</li>)}</ul>
+            <p className="t-small mt-16">{d.goodNote}</p>
           </div>
           <div className="card col-7-6 op-side">
             <h2 className="t-h4" id="how-h">{d.howTitle}</h2>
@@ -82,6 +86,7 @@ export default async function OpeningPage({ params }) {
             </ul>
             <h2 className="t-h4 mt-32" id="apply-h">{d.applyTitle}</h2>
             <p className="t-small mt-8">{d.applyBody}</p>
+            <p className="t-small mt-8">{d.proofNote}</p>
             <div className="actions mt-16"><a className="btn btn-primary" href={apply}><Icon name="mail" size={18} />{d.applyCta}</a></div>
           </div>
         </div>

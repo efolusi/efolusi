@@ -167,6 +167,8 @@ html.m-enter [data-enter] .brand-art{opacity:1}
 .op-meta .disc-s{flex-shrink:0}
 .crumb a{color:inherit;text-underline-offset:3px;display:inline-block;padding-block:14px;margin-block:-14px;min-height:44px;line-height:16px}
 .op-doc .checks li{color:var(--text-primary);max-width:68ch}
+.op-common{color:var(--text-primary);max-width:68ch}
+.op-doc .op-good svg{color:var(--accent-edge)}
 .op-side .t-small{max-width:60ch}
 @media (prefers-reduced-motion:reduce){.opening,.op-go svg{transition:none}.opening:hover{transform:none}}
 

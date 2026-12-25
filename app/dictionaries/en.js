@@ -72,6 +72,10 @@ const en = {
     applyBody: 'Email us with the role in the subject line. Tell us what you have built and where we can see it: a portfolio or a repo, not a long CV.',
     applyCta: 'Apply by email',
     applySubject: 'Application',
+    commonMust: 'Every role: you can read and write English at work.',
+    goodTitle: 'Good to have',
+    goodNote: 'You do not need every point under good to have.',
+    proofNote: 'Much good work is not public. A link or a short description of what you did both count as proof.',
     allOpenings: 'All openings',
     openings: {
       'product-designer': {
@@ -85,11 +89,15 @@ const en = {
           'Check contrast and accessibility before a component ships.'
         ],
         knows: [
-          'Token-based design: one token set that feeds two platforms.',
-          'Web components in HTML and CSS, well enough to read Meridian.',
-          "Apple's Human Interface Guidelines for macOS 15 and iOS 18.",
-          'WCAG 2.2 AA contrast and keyboard rules.',
-          'Writing interface copy in English. Indonesian is a plus: every product ships in both.'
+          'Design systems: show components you designed from tokens, with every state, in light and dark.',
+          'Enough HTML and CSS to read and review a component\'s code.',
+          'Apple\'s Human Interface Guidelines: show a Mac, iPhone or iPad screen you designed.',
+          'Accessibility: contrast, focus and keyboard rules applied in your own work.',
+          'Interface copy: labels, errors and empty states you wrote.'
+        ],
+        good: [
+          'Indonesian interface copy.',
+          'A token pipeline from design files to code.'
         ]
       },
       'front-end-engineer': {
@@ -103,12 +111,16 @@ const en = {
           'Write the tests that run in CI before a deploy.'
         ],
         knows: [
-          'React 18.3 and Next.js 15.5 with the App Router.',
-          'Cloudflare Workers, Wrangler 4 and the OpenNext adapter for Cloudflare.',
-          'TypeScript 5 and modern JavaScript.',
-          'Vitest for unit and browser tests.',
-          'Node 26 and pnpm 11.',
-          'Meridian components and tokens instead of one-off CSS.'
+          'React and Next.js in production: a site or app you built, with a link.',
+          'TypeScript or modern JavaScript, in code we can read.',
+          'Tests you wrote that run in CI before a deploy.',
+          'Accessible pages: keyboard, focus, contrast, reduced motion.',
+          'Building inside a design system instead of one-off CSS.'
+        ],
+        good: [
+          'Cloudflare Workers or another edge runtime.',
+          'Sites in more than one language, Indonesian among them.',
+          'Vitest.'
         ]
       },
       'apple-platform-engineer': {
@@ -122,11 +134,17 @@ const en = {
           'Ship signed and notarized builds.'
         ],
         knows: [
-          'Swift 6 and SwiftUI, with Swift Package Manager.',
-          'macOS 15 and iOS 18 as the lowest versions.',
-          'String catalogs for English and Indonesian.',
-          'Snapshot tests of views.',
-          'Apple code signing and notarization.'
+          'Swift and SwiftUI in a shipped app, with a link.',
+          'Tests you wrote for views and logic.',
+          'VoiceOver and Dynamic Type in your own screens.',
+          'A Mac app you worked on, not only iPhone.'
+        ],
+        good: [
+          'AppKit, for controls SwiftUI cannot draw.',
+          'Swift packages you maintained.',
+          'String catalogs and apps in more than one language, Indonesian among them.',
+          'You have signed and notarized a Mac app.',
+          'Snapshot tests.'
         ]
       },
       'go-engineer': {
@@ -140,11 +158,15 @@ const en = {
           'Read and answer issues and pull requests from people outside the company.'
         ],
         knows: [
-          'Go 1.27.',
-          'Testing in Go: table tests, timeouts and mutation testing.',
-          'Command-line design: flags, exit codes and error messages people can act on.',
-          'Cloud SDKs, SSH and the protocols the tools speak.',
-          'GitHub Actions, release signing and build attestations.'
+          'Go in production, with tests you wrote.',
+          'A command-line tool you built: flags, exit codes, error messages people can act on.',
+          'Table tests and tests that run against real services.'
+        ],
+        good: [
+          'Open-source work: issues or pull requests you answered or merged.',
+          'Mutation testing.',
+          'SSH, cloud SDKs, or database and queue protocols.',
+          'GitHub Actions release pipelines with signing and build provenance.'
         ]
       },
       'cloud-engineer': {
@@ -152,18 +174,22 @@ const en = {
         layer: 'Cloud and infrastructure',
         line: 'Run the services behind Efolusi SSO and Efolusi Pay, and keep deploys and rollbacks safe.',
         does: [
-          'Run the services behind Efolusi SSO and Efolusi Pay on our own servers, with PostgreSQL 17.',
+          'Run the services behind Efolusi SSO and Efolusi Pay on our own servers, with PostgreSQL.',
           'Keep deploys, database migrations and rollbacks safe and repeatable.',
           'Look after Cloudflare: Workers, custom domains, Turnstile, rate limits and security headers.',
           'Keep CI green on self-hosted runners.'
         ],
         knows: [
-          'PostgreSQL 17: migrations, roles and backups.',
-          'Node 26 services in TypeScript: Hono 4 and Fastify 5, with Drizzle ORM.',
-          'Linux on a VPS, cron, and Docker Compose for local stacks.',
-          'Cloudflare Workers and Wrangler configuration.',
-          'GitHub Actions with self-hosted runners.',
-          'Sign-in with Better Auth and OAuth.'
+          'Linux servers you ran: services, cron, logs, Docker Compose.',
+          'PostgreSQL in production: migrations, roles, backups and a backup you restored yourself.',
+          'Back-end services in TypeScript or another typed language, in production.',
+          'Deploy pipelines with database migrations and a rollback.'
+        ],
+        good: [
+          'Hono, Fastify, Drizzle.',
+          'Cloudflare Workers and Wrangler.',
+          'Self-hosted CI runners.',
+          'Authentication and sessions (OAuth, OpenID Connect).'
         ]
       },
       'security-engineer': {
@@ -177,12 +203,15 @@ const en = {
           'Handle reports from outside researchers in private.'
         ],
         knows: [
-          'Go 1.27.',
-          'eBPF on Linux, and C for the kernel side.',
-          'Static analysis and rule formats for scanners.',
-          'Supply-chain security: pinned dependencies, signed releases and build provenance.',
-          'Web security on Cloudflare: CSP, HSTS and Turnstile.',
-          'Responsible disclosure: findings stay private until they are fixed.'
+          'Go you wrote, with tests.',
+          'Detection or scanner rules you wrote (Semgrep, Gitleaks, Nuclei, Rego or similar), with the cases that test them.',
+          'Supply-chain security: pinned dependencies, signed releases, build provenance.',
+          'Web security findings you reported or fixed (XSS, injection, CSP and similar).'
+        ],
+        good: [
+          'Responsible disclosure: findings you kept private until they were fixed.',
+          'eBPF and C on Linux.',
+          'Security headers and bot checks on Cloudflare.'
         ]
       }
     },

@@ -77,6 +77,10 @@ describe('the careers list', () => {
       for (const o of [en, id]) for (const key of ['title', 'layer', 'line']) expect(o[key], `${slug} ${key}`).toBeTruthy();
       expect(id.does).toHaveLength(en.does.length);
       expect(id.knows).toHaveLength(en.knows.length);
+      expect(id.good).toHaveLength(en.good.length);
+      // at most five must-know points, and no version numbers
+      expect(en.knows.length).toBeLessThanOrEqual(5);
+      for (const o of [en, id]) expect(JSON.stringify([o.knows, o.good, o.does])).not.toMatch(/[A-Za-z] \d+(\.\d+)?\b/);
     }
   });
 });
@@ -100,8 +104,13 @@ describe('one opening', () => {
       expect([...page.matchAll(/<h1\b/g)]).toHaveLength(1);
       expect(page).toContain(`<h2 class="t-h3" id="do-h">${d.doTitle}</h2>`);
       expect(page).toContain(`>${d.knowTitle}</h2>`);
-      const checks = [...page.matchAll(/<ul class="checks"[^>]*>([\s\S]*?)<\/ul>/g)].map(([, list]) => list.match(/<li\b/g).length);
-      expect(checks).toEqual([o.does.length, o.knows.length]);
+      const checks = [...page.matchAll(/<ul class="checks[^"]*"[^>]*>([\s\S]*?)<\/ul>/g)].map(([, list]) => list.match(/<li\b/g).length);
+      expect(checks).toEqual([o.does.length, o.knows.length, o.good.length]);
+      // the one must-know of every role stands once, above the lists; the notes on good to have and on proof follow
+      expect(page.split(d.commonMust)).toHaveLength(2);
+      expect(page.indexOf(d.commonMust)).toBeLessThan(page.indexOf('<ul class="checks" role="list">', page.indexOf('id="know-h"')));
+      expect(page.indexOf(d.goodNote)).toBeGreaterThan(page.indexOf('id="good-h"'));
+      expect(page).toContain(d.proofNote.replace(/'/g, '&#x27;'));
       expect(page).toContain(`href="/${lang}/careers#roles"`);
     }
   });
