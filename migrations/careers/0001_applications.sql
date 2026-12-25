@@ -19,6 +19,16 @@ CREATE TABLE applications (
 CREATE UNIQUE INDEX applications_one_received ON applications (sub, role_slug) WHERE state = 'received';
 CREATE INDEX applications_delete_after ON applications (delete_after);
 
+-- Every CV upload, for the daily limit per account and to delete an upload that no application claimed.
+CREATE TABLE uploads (
+  cv_object TEXT PRIMARY KEY,
+  sub TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  claimed INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX uploads_sub_created ON uploads (sub, created_at);
+CREATE INDEX uploads_unclaimed ON uploads (claimed, created_at);
+
 -- Who on the team viewed or downloaded which application, kept 6 months.
 CREATE TABLE careers_access (
   id TEXT PRIMARY KEY,

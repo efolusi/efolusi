@@ -28,7 +28,17 @@ function fakeStore() {
   return {
     rows, calls,
     async findReceived(sub, role) { calls.push('findReceived'); return rows.find((r) => r.sub === sub && r.role_slug === role && r.state === 'received') ?? null; },
-    async insert(row) { calls.push('insert'); rows.push({ ...row, state: 'received' }); }
+    async insert(row) { calls.push('insert'); rows.push({ ...row, state: 'received' }); },
+    uploads: [],
+    async recordUpload(cv, sub, at) { calls.push('recordUpload'); this.uploads.push({ cv, sub, at, claimed: false }); },
+    async uploadsSince(sub, since) { calls.push('uploadsSince'); return this.uploads.filter((u) => u.sub === sub && u.at >= since).length; },
+    async claimUpload(cv, sub) {
+      calls.push('claimUpload');
+      const u = this.uploads.find((x) => x.cv === cv && x.sub === sub && !x.claimed);
+      if (!u) return false;
+      u.claimed = true;
+      return true;
+    }
   };
 }
 function deps(over = {}) {
@@ -122,12 +132,37 @@ describe('POST /api/careers/cv', () => {
     expect((await handleCvUpload(pdfRequest('%PDF-1.7 x'), d)).status).toBe(429);
     expect(d.env.CAREERS_CV.calls).toEqual([]);
   });
+  it('checks Turnstile after the session and before the body, and writes nothing when it refuses', async () => {
+    const order = [];
+    const refused = new Response('{}', { status: 403 });
+    const d = deps({ getSession: async () => { order.push('session'); return SESSION; }, turnstile: async () => { order.push('turnstile'); return refused; } });
+    expect(await handleCvUpload(pdfRequest('%PDF-1.7 x'), d)).toBe(refused);
+    expect(order).toEqual(['session', 'turnstile']);
+    expect(d.env.CAREERS_CV.calls).toEqual([]);
+    expect(d.store.calls).toEqual([]);
+  });
+  it('refuses the 11th upload of an account within 24 hours, before the body is read', async () => {
+    const d = deps();
+    for (let i = 0; i < 10; i += 1) d.store.uploads.push({ cv: `c${i}`, sub: 'user-a', at: '2026-12-25T12:00:00.000Z', claimed: false });
+    d.store.uploads.push({ cv: 'old', sub: 'user-a', at: '2026-12-24T23:59:59.000Z', claimed: false });
+    const res = await handleCvUpload(pdfRequest('%PDF-1.7 x'), d);
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toBe('daily_limit');
+    expect(d.env.CAREERS_CV.calls).toEqual([]);
+  });
+  it('records the upload for the account, so an unclaimed one can be deleted after an hour', async () => {
+    const d = deps();
+    const { cv } = await (await handleCvUpload(pdfRequest('%PDF-1.7 hello'), d)).json();
+    expect(d.store.uploads).toEqual([{ cv, sub: 'user-a', at: '2026-12-26T00:00:00.000Z', claimed: false }]);
+  });
 });
 
 describe('POST /api/careers/apply', () => {
   async function uploaded(d, sub = 'user-a') {
-    d.env.CAREERS_CV.objects.set('cv/11111111-1111-4111-8111-111111111111', { size: 2048, customMetadata: { sub } });
-    return '11111111-1111-4111-8111-111111111111';
+    const cv = '11111111-1111-4111-8111-111111111111';
+    d.env.CAREERS_CV.objects.set(`cv/${cv}`, { size: 2048, customMetadata: { sub } });
+    d.store.uploads.push({ cv, sub, at: '2026-12-26T00:00:00.000Z', claimed: false });
+    return cv;
   }
   it('stores the application with name and email from the session, and sends the confirmation', async () => {
     const d = deps();
@@ -181,13 +216,18 @@ describe('POST /api/careers/apply', () => {
     d.store.rows.push({ sub: 'user-a', role_slug: 'backend-engineer', state: 'withdrawn', created_at: '2026-12-20T00:00:00.000Z' });
     expect((await handleApply(applyRequest({ ...FIELDS, cv }), d)).status).toBe(201);
   });
-  it('refuses without a session, an unverified email, or a failed Turnstile check', async () => {
+  it('refuses without a session or with an unverified email', async () => {
     expect((await handleApply(applyRequest(FIELDS), deps({ getSession: async () => null }))).status).toBe(401);
     expect((await handleApply(applyRequest(FIELDS), deps({ getSession: async () => ({ ...SESSION, emailVerified: false }) }))).status).toBe(403);
-    const refused = new Response('{}', { status: 403 });
-    const d = deps({ turnstile: async () => refused });
-    expect(await handleApply(applyRequest(FIELDS), d)).toBe(refused);
-    expect(d.store.calls).toEqual([]);
+  });
+  it('uses one upload for one application only', async () => {
+    const d = deps();
+    const cv = await uploaded(d);
+    expect((await handleApply(applyRequest({ ...FIELDS, cv }), d)).status).toBe(201);
+    d.store.rows[0].state = 'withdrawn';
+    const again = await handleApply(applyRequest({ ...FIELDS, cv }), d);
+    expect(again.status).toBe(400);
+    expect((await again.json()).error).toBe('cv_missing');
   });
   it('answers a generic error with a reference when the store fails, without the error text', async () => {
     const d = deps();

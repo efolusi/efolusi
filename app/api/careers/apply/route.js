@@ -10,13 +10,11 @@ function deleteAfter(created) {
   return d.toISOString();
 }
 
-/* POST /api/careers/apply: the form fields and the key of a CV this account uploaded. */
+/* POST /api/careers/apply: the form fields and the key of a CV this account uploaded. Turnstile was checked on
+   the upload, which the application must claim, so it is not asked twice. */
 export async function handleApply(req, deps) {
   const { response, session } = await gate(req, deps);
   if (response) return response;
-
-  const refused = await deps.turnstile(req);
-  if (refused) return refused;
 
   let body;
   try {
@@ -34,6 +32,7 @@ export async function handleApply(req, deps) {
     const decision = applyDecision({ roleOpen: deps.isOpenRole(fields.role), received });
     if (!decision.ok) return refuse(decision.code, 409, decision.appliedAt ? { appliedAt: decision.appliedAt } : {});
 
+    if (!(await deps.store.claimUpload(body.cv, session.sub))) return refuse('cv_missing', 400);
     const cv = await deps.env.CAREERS_CV.head(`cv/${body.cv}`);
     if (!cv || cv.customMetadata?.sub !== session.sub) return refuse('cv_missing', 400);
 

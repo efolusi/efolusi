@@ -15,6 +15,18 @@ export function d1Store(db) {
         )
         .bind(row.id, row.sub, row.name, row.email, row.role_slug, row.phone, row.link, row.answer, row.cv_object, row.cv_size, row.created_at, row.delete_after)
         .run();
+    },
+    async recordUpload(cvObject, sub, createdAt) {
+      await db.prepare('INSERT INTO uploads (cv_object, sub, created_at) VALUES (?1, ?2, ?3)').bind(cvObject, sub, createdAt).run();
+    },
+    async uploadsSince(sub, since) {
+      const row = await db.prepare('SELECT count(*) AS n FROM uploads WHERE sub = ?1 AND created_at >= ?2').bind(sub, since).first();
+      return Number(row?.n ?? 0);
+    },
+    /* True once, for the account that uploaded it. */
+    async claimUpload(cvObject, sub) {
+      const r = await db.prepare('UPDATE uploads SET claimed = 1 WHERE cv_object = ?1 AND sub = ?2 AND claimed = 0').bind(cvObject, sub).run();
+      return r.meta.changes === 1;
     }
   };
 }

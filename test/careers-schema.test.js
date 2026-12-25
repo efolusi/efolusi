@@ -14,7 +14,8 @@ function d1(db) {
       return {
         bind(...values) { args = values; return this; },
         async first() { return stmt.get(...args) ?? null; },
-        async run() { return stmt.run(...args); }
+        async run() { const r = stmt.run(...args); return { meta: { changes: Number(r.changes) } }; },
+        async all() { return { results: stmt.all(...args) }; }
       };
     }
   };
@@ -41,6 +42,18 @@ describe('careers D1 migration and store', () => {
     const store = d1Store(d1(db));
     await store.insert(row());
     await expect(store.insert(row())).rejects.toThrow(/UNIQUE/);
+  });
+
+  it('counts uploads per account since a time, and claims an upload once, for its own account only', async () => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(SQL);
+    const store = d1Store(d1(db));
+    await store.recordUpload('cv1', 'user-a', '2026-12-26T00:00:00.000Z');
+    await store.recordUpload('cv2', 'user-a', '2026-12-24T00:00:00.000Z');
+    expect(await store.uploadsSince('user-a', '2026-12-25T00:00:00.000Z')).toBe(1);
+    expect(await store.claimUpload('cv1', 'user-b')).toBe(false);
+    expect(await store.claimUpload('cv1', 'user-a')).toBe(true);
+    expect(await store.claimUpload('cv1', 'user-a')).toBe(false);
   });
 
   it('allows a new received row once the earlier one is withdrawn', async () => {
