@@ -1,0 +1,261 @@
+// @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { getDictionary } from '../app/dictionaries/config.js';
+import ApplyForm from '../app/components/ApplyForm.jsx';
+import MyApplications from '../app/components/MyApplications.jsx';
+import { APPLY_FORM_ON } from '../app/lib/careers.mjs';
+import { wranglerVars } from '../scripts/page-settings.mjs';
+
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+
+/* The careers apply form and My applications in every state of the plan (point 2), in both languages. A refusal
+   keeps every field the person filled. */
+
+const PLAN_EN = '**Job applications.** When you apply for a role at Efolusi, you sign in with your Efolusi ID. We use and keep the name and email address of your Efolusi ID, and the data you fill in on the form: your phone number (optional), a link to your work (optional), your answer and your CV. We use this data only to assess your application and to contact you about it. The legal basis is steps you asked for before a possible contract. Only the people at Efolusi who handle hiring can see it. Cloudflare stores it for us, encrypted. You can withdraw or delete an application at any time on the "My applications" page. We delete an application, with its CV and the copy of your name and email address, 6 months after you sent it, or earlier when you delete it or your Efolusi ID. Deleted data can remain in backups for up to 30 days. We do not use your application for marketing.';
+/* The plan's ID text with one word swapped: "cadangan" is "backup" on this site (test/indonesian-words.test.js). */
+const PLAN_ID = '**Lamaran kerja.** Saat Anda melamar posisi di Efolusi, Anda masuk dengan Efolusi ID Anda. Kami memakai dan menyimpan nama dan alamat email dari Efolusi ID Anda, serta data yang Anda isi di formulir: nomor telepon (opsional), tautan ke karya Anda (opsional), jawaban Anda, dan CV Anda. Kami memakai data ini hanya untuk menilai lamaran Anda dan menghubungi Anda tentang lamaran itu. Dasar hukumnya adalah langkah yang Anda minta sebelum kemungkinan adanya kontrak. Hanya orang di Efolusi yang menangani rekrutmen yang dapat melihatnya. Cloudflare menyimpannya untuk kami dalam keadaan terenkripsi. Anda dapat menarik atau menghapus lamaran kapan saja di halaman "Lamaran saya". Kami menghapus lamaran beserta CV-nya dan salinan nama serta alamat email Anda 6 bulan setelah Anda mengirimnya, atau lebih awal jika Anda menghapusnya atau menghapus Efolusi ID Anda. Data yang sudah dihapus dapat tetap ada di backup hingga 30 hari. Kami tidak memakai lamaran Anda untuk pemasaran.';
+
+let host;
+let root;
+beforeEach(() => {
+  host = document.createElement('div');
+  document.body.appendChild(host);
+  root = createRoot(host);
+});
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+const ME = { ok: true, signedIn: true, name: 'Ana', email: 'ana@example.com', emailVerified: true, applications: [] };
+const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+/* A fetch that answers /api/careers/me with `me` and the two posts with the given replies, and records calls. */
+function stubFetch(me, replies = {}) {
+  const calls = [];
+  vi.stubGlobal('fetch', vi.fn(async (url, init = {}) => {
+    calls.push({ url, init });
+    if (url === '/api/careers/me') return reply(200, me);
+    const next = replies[url];
+    if (typeof next === 'function') return next();
+    return next ?? reply(500, { ok: false, error: 'server_error', reference: 'ref-1' });
+  }));
+  return calls;
+}
+const mountForm = async (lang = 'en', search = '') => {
+  window.history.replaceState(null, '', `/${lang}/careers/go-engineer/apply${search}`);
+  await act(async () => {
+    root.render(createElement(ApplyForm, { d: getDictionary(lang).careersApply, lang, role: 'go-engineer', roleTitle: 'Go engineer', siteKey: null }));
+  });
+  await act(async () => {});
+};
+const text = () => host.textContent.replace(/\s+/g, ' ');
+const form = () => host.querySelector('form');
+async function fill({ answer = 'I build Go services and want to help.', link = '', file = new File(['%PDF-1.7 x'], 'cv.pdf', { type: 'application/pdf' }) } = {}) {
+  const f = form();
+  await act(async () => {
+    const set = (el, v) => { Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); };
+    set(f.elements.answer, answer);
+    set(f.elements.link, link);
+    Object.defineProperty(f.elements.cv, 'files', { value: file ? [file] : [], configurable: true });
+    f.elements.cv.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}
+const submit = async () => { await act(async () => { form().requestSubmit(); }); await act(async () => {}); };
+
+describe('the switch for the pages', () => {
+  it('APPLY_FORM_ON is off and agrees with CAREERS_APPLY_ENABLED in wrangler.jsonc', () => {
+    expect(APPLY_FORM_ON).toBe(false);
+    const vars = wranglerVars(readFileSync(join(process.cwd(), 'wrangler.jsonc'), 'utf8'));
+    expect(String(APPLY_FORM_ON)).toBe(vars.CAREERS_APPLY_ENABLED);
+  });
+});
+
+describe('ApplyForm', () => {
+  it.each([['en', PLAN_EN], ['id', PLAN_ID]])('(%s) shows the approved privacy text word for word', async (lang, plan) => {
+    stubFetch(ME);
+    await mountForm(lang);
+    const want = plan.replace(/\*\*/g, '');
+    expect(text()).toContain(want);
+  });
+
+  it('signed out: a sign-in link with the role and language, and no form', async () => {
+    stubFetch({ ok: true, signedIn: false });
+    await mountForm('id');
+    expect(form()).toBeNull();
+    expect(host.querySelector('a[href="/api/auth/login?lang=id&role=go-engineer"]')).not.toBeNull();
+  });
+
+  it('after a failed sign-in: says so and links to verify the email on my.efolusi.com', async () => {
+    stubFetch({ ok: true, signedIn: false });
+    await mountForm('en', '?signin=failed');
+    expect(text()).toContain(getDictionary('en').careersApply.signinFailed);
+    expect(host.querySelector('a[href="https://my.efolusi.com"]')).not.toBeNull();
+  });
+
+  it('unverified email: a link to verify, and no form', async () => {
+    stubFetch({ ...ME, emailVerified: false });
+    await mountForm();
+    expect(form()).toBeNull();
+    expect(text()).toContain(getDictionary('en').careersApply.unverified);
+  });
+
+  it('already applied: the date and a link to My applications, and no second form', async () => {
+    stubFetch({ ...ME, applications: [{ id: 'a1', role: 'go-engineer', state: 'received', createdAt: '2026-12-20T00:00:00.000Z' }] });
+    await mountForm();
+    expect(form()).toBeNull();
+    expect(text()).toContain('20 December 2026');
+    expect(host.querySelector('a[href="/en/careers/applications"]')).not.toBeNull();
+  });
+
+  it('after a withdraw: the form again, with the note', async () => {
+    stubFetch({ ...ME, applications: [{ id: 'a1', role: 'go-engineer', state: 'withdrawn', createdAt: '2026-12-20T00:00:00.000Z' }] });
+    await mountForm();
+    expect(form()).not.toBeNull();
+    expect(text()).toContain(getDictionary('en').careersApply.reapply);
+  });
+
+  it('shows name and email from Efolusi ID read-only, phone first', async () => {
+    stubFetch(ME);
+    await mountForm();
+    expect(form().elements.name.readOnly).toBe(true);
+    expect(form().elements.name.value).toBe('Ana');
+    expect(form().elements.email.readOnly).toBe(true);
+    expect(form().elements.phone.type).toBe('tel');
+  });
+
+  it('a file over 5 MB is refused in the browser, nothing is sent, the fields are kept', async () => {
+    const calls = stubFetch(ME);
+    await mountForm();
+    const big = new File(['x'], 'cv.pdf', { type: 'application/pdf' });
+    Object.defineProperty(big, 'size', { value: 5 * 1024 * 1024 + 1 });
+    await fill({ file: big });
+    await submit();
+    expect(text()).toContain(getDictionary('en').careersApply.tooLarge);
+    expect(calls.filter((c) => c.url !== '/api/careers/me')).toEqual([]);
+    expect(form().elements.answer.value).toBe('I build Go services and want to help.');
+  });
+
+  it('a file that is not a PDF is refused, nothing is sent', async () => {
+    const calls = stubFetch(ME);
+    await mountForm();
+    await fill({ file: new File(['hi'], 'cv.docx', { type: 'application/msword' }) });
+    await submit();
+    expect(text()).toContain(getDictionary('en').careersApply.wrongType);
+    expect(calls.filter((c) => c.url !== '/api/careers/me')).toEqual([]);
+  });
+
+  it('an answer under 20 characters and a link that is not https are marked', async () => {
+    stubFetch(ME);
+    await mountForm();
+    await fill({ answer: 'short', link: 'http://example.com' });
+    await submit();
+    expect(form().elements.answer.getAttribute('aria-invalid')).toBe('true');
+    expect(form().elements.link.getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('sends the CV as the raw body, then the fields with its key, and shows the confirmation', async () => {
+    const calls = stubFetch(ME, {
+      '/api/careers/cv': () => reply(201, { ok: true, cv: '11111111-1111-4111-8111-111111111111' }),
+      '/api/careers/apply': () => reply(201, { ok: true })
+    });
+    await mountForm();
+    await fill({ link: 'https://example.com/me' });
+    await submit();
+    const [cv, apply] = calls.filter((c) => c.url !== '/api/careers/me');
+    expect(cv.url).toBe('/api/careers/cv');
+    expect(cv.init.headers['Content-Type']).toBe('application/pdf');
+    expect(cv.init.body).toBeInstanceOf(File);
+    expect(apply.url).toBe('/api/careers/apply');
+    expect(JSON.parse(apply.init.body)).toEqual({ role: 'go-engineer', phone: '', link: 'https://example.com/me', answer: 'I build Go services and want to help.', cv: '11111111-1111-4111-8111-111111111111' });
+    expect(form()).toBeNull();
+    expect(text()).toContain('We received your application for Go engineer.');
+  });
+
+  it.each([
+    ['daily_limit', 429, 'dailyLimit'],
+    ['too_many_requests', 429, 'tooMany'],
+    ['role_closed', 409, 'roleClosed'],
+    ['wrong_type', 415, 'wrongType'],
+    ['too_large', 413, 'tooLarge']
+  ])('a refusal %s shows its message and keeps the fields', async (error, status, key) => {
+    stubFetch(ME, { '/api/careers/cv': () => reply(status, { ok: false, error }) });
+    await mountForm();
+    await fill();
+    await submit();
+    expect(text()).toContain(getDictionary('en').careersApply[key]);
+    expect(form().elements.answer.value).toBe('I build Go services and want to help.');
+  });
+
+  it('a server error shows the reference; offline shows the generic message', async () => {
+    stubFetch(ME, { '/api/careers/cv': () => reply(201, { ok: true, cv: '11111111-1111-4111-8111-111111111111' }), '/api/careers/apply': () => reply(500, { ok: false, error: 'server_error', reference: 'ref-42' }) });
+    await mountForm();
+    await fill();
+    await submit();
+    expect(text()).toContain('ref-42');
+    stubFetch(ME, { '/api/careers/cv': () => { throw new TypeError('offline'); } });
+    await submit();
+    expect(text()).toContain(getDictionary('en').careersApply.failed);
+    expect(form().elements.answer.value).toBe('I build Go services and want to help.');
+  });
+
+  it('locks the button while sending', async () => {
+    let release;
+    stubFetch(ME, { '/api/careers/cv': () => new Promise((r) => { release = () => r(reply(500, { ok: false, error: 'server_error' })); }) });
+    await mountForm();
+    await fill();
+    await act(async () => { form().requestSubmit(); });
+    expect(form().querySelector('button[type="submit"]').disabled).toBe(true);
+    expect(text()).toContain(getDictionary('en').careersApply.sending);
+    await act(async () => { release(); });
+  });
+});
+
+describe('MyApplications', () => {
+  const mountMine = async (lang = 'en') => {
+    await act(async () => {
+      root.render(createElement(MyApplications, { d: getDictionary(lang).careersApply, lang, roleTitles: { 'go-engineer': 'Go engineer' } }));
+    });
+    await act(async () => {});
+  };
+  const APPS = [{ id: 'a1', role: 'go-engineer', state: 'received', createdAt: '2026-12-20T00:00:00.000Z' }];
+
+  it('signed out: a sign-in link back here', async () => {
+    stubFetch({ ok: true, signedIn: false });
+    await mountMine('id');
+    expect(host.querySelector('a[href="/api/auth/login?lang=id&next=applications"]')).not.toBeNull();
+  });
+
+  it('lists role, date and state; withdraw posts and shows the new state', async () => {
+    const calls = stubFetch({ ...ME, applications: APPS }, { '/api/careers/applications': () => reply(200, { ok: true }) });
+    await mountMine();
+    expect(text()).toContain('Go engineer');
+    expect(text()).toContain('20 December 2026');
+    const withdraw = [...host.querySelectorAll('button')].find((b) => b.textContent.includes(getDictionary('en').careersApply.withdraw));
+    await act(async () => { withdraw.click(); });
+    await act(async () => {});
+    expect(JSON.parse(calls.find((c) => c.url === '/api/careers/applications').init.body)).toEqual({ action: 'withdraw', id: 'a1' });
+    expect(text()).toContain(getDictionary('en').careersApply.states.withdrawn);
+  });
+
+  it('delete asks first; cancel sends nothing, confirm removes the row', async () => {
+    const calls = stubFetch({ ...ME, applications: APPS }, { '/api/careers/applications': () => reply(200, { ok: true }) });
+    await mountMine();
+    const del = () => [...host.querySelectorAll('button')].find((b) => b.textContent.includes(getDictionary('en').careersApply.remove));
+    vi.stubGlobal('confirm', () => false);
+    await act(async () => { del().click(); });
+    expect(calls.some((c) => c.url === '/api/careers/applications')).toBe(false);
+    vi.stubGlobal('confirm', () => true);
+    await act(async () => { del().click(); });
+    await act(async () => {});
+    expect(text()).not.toContain('Go engineer');
+    expect(text()).toContain(getDictionary('en').careersApply.none);
+  });
+});

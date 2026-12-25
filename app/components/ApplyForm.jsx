@@ -1,0 +1,177 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+
+import TurnstileWidget from './TurnstileWidget.jsx';
+import { TURNSTILE_HEADER } from '../lib/turnstile-client.js';
+import { CV_MAX_BYTES, call, dayOf, fill, loginHref, readMe } from '../lib/careers-apply-client.js';
+
+const VERIFY = 'https://my.efolusi.com';
+
+/* The apply form of one role (plan point 2). It asks /api/careers/me who is signed in, then shows one of: signed
+   out (sign-in link), unverified email, already applied, or the form (with a note after a withdraw). Sending posts
+   the CV alone as the raw body, then the fields with the key it got back. Every refusal shows its message in the
+   status line and keeps every field. */
+export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) {
+  const widget = useRef(null);
+  const [me, setMe] = useState(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [signinFailed, setSigninFailed] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState({ type: '', text: '' });
+  const [sent, setSent] = useState(false);
+  const key = typeof siteKey === 'string' && siteKey ? siteKey : null;
+
+  useEffect(() => {
+    setSigninFailed(new URLSearchParams(window.location.search).get('signin') === 'failed');
+    readMe().then(setMe, () => setLoadFailed(true));
+  }, []);
+
+  const privacy = (
+    <section className="mt-32" aria-labelledby="privacy-h">
+      <h2 className="t-h4" id="privacy-h">{d.privacyTitle}</h2>
+      <p className="t-small mt-8"><b>{d.privacy[0]}</b> {d.privacy[1]}</p>
+    </section>
+  );
+
+  if (loadFailed) return <><p className="form-status status err" role="status">{d.failed}</p>{privacy}</>;
+  if (!me) return <><p className="t-small" role="status">{d.loading}</p>{privacy}</>;
+
+  if (!me.signedIn) {
+    return (
+      <>
+        {signinFailed ? (
+          <p className="form-status status err" role="status">{d.signinFailed} <a href={VERIFY}>{d.verifyCta}</a></p>
+        ) : null}
+        <h2 className="t-h3">{d.signinTitle}</h2>
+        <p className="t-body mt-8">{d.signinBody}</p>
+        <div className="actions mt-16"><a className="btn btn-primary" href={loginHref(lang, { role })}>{d.signinCta}</a></div>
+        {privacy}
+      </>
+    );
+  }
+
+  if (!me.emailVerified) {
+    return <><p className="form-status status err" role="status">{d.unverified} <a href={VERIFY}>{d.verifyCta}</a></p>{privacy}</>;
+  }
+
+  const mine = `/${lang}/careers/applications`;
+  const ofRole = (me.applications ?? []).filter((a) => a.role === role);
+  const received = ofRole.find((a) => a.state === 'received');
+  if (sent) {
+    return (
+      <div role="status">
+        <h2 className="t-h3">{fill(d.sentTitle, { role: roleTitle })}</h2>
+        <p className="t-body mt-8">{d.sentBody}</p>
+        <div className="actions mt-16"><a className="btn btn-primary" href={mine}>{d.mineCta}</a></div>
+      </div>
+    );
+  }
+  if (received) {
+    return (
+      <>
+        <p className="t-body" role="status">{fill(d.alreadyApplied, { date: dayOf(lang, received.createdAt) })}</p>
+        <div className="actions mt-16"><a className="btn btn-primary" href={mine}>{d.mineCta}</a></div>
+      </>
+    );
+  }
+
+  const MESSAGES = {
+    too_large: d.tooLarge, wrong_type: d.wrongType, length_mismatch: d.wrongType, length_required: d.wrongType,
+    too_many_requests: d.tooMany, daily_limit: d.dailyLimit, role_closed: d.roleClosed,
+    turnstile_failed: d.checkFailed, turnstile_unavailable: d.failed, email_unverified: d.unverified,
+    sign_in_required: d.signinFailed
+  };
+  const fail = (result) => {
+    const text = MESSAGES[result.error] ?? (result.reference ? fill(d.failedRef, { ref: result.reference }) : d.failed);
+    setStatus({ type: 'err', text, closed: result.error === 'role_closed' });
+  };
+
+  const onSubmit = async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const value = (name) => String(form.elements[name].value || '').trim();
+    const file = form.elements.cv.files?.[0];
+    const found = {};
+    const answer = value('answer');
+    if (answer.length < 20 || answer.length > 1000) found.answer = d.needAnswer;
+    const link = value('link');
+    if (link && (!/^https:\/\/[^\s]+$/.test(link) || link.length > 300)) found.link = d.badLink;
+    const phone = value('phone');
+    if (phone && !/^[0-9+()\-\s]{1,20}$/.test(phone)) found.phone = d.badPhone;
+    if (!file) found.cv = d.needCv;
+    else if (file.size > CV_MAX_BYTES) found.cv = d.tooLarge;
+    else if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) found.cv = d.wrongType;
+    setErrors(found);
+    const first = ['phone', 'link', 'answer', 'cv'].find((n) => found[n]);
+    if (first) {
+      setStatus({ type: 'err', text: found[first] });
+      form.elements[first].focus();
+      return;
+    }
+    const token = widget.current?.token() ?? '';
+    if (key && !token) {
+      setStatus({ type: 'err', text: d.checkFailed });
+      return;
+    }
+    setStatus({ type: 'sending', text: d.sending });
+    const upload = await call('/api/careers/cv', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/pdf', ...(token ? { [TURNSTILE_HEADER]: token } : {}) },
+      body: file
+    });
+    widget.current?.reset();
+    if (!upload.ok) return fail(upload);
+    const applied = await call('/api/careers/apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role, phone, link, answer, cv: upload.data.cv })
+    });
+    if (!applied.ok) return fail(applied);
+    setStatus({ type: '', text: '' });
+    setSent(true);
+  };
+
+  const sending = status.type === 'sending';
+  const field = (name, label, control, hint = null) => {
+    const describedBy = [hint ? `a-${name}-h` : null, errors[name] ? `a-${name}-e` : null].filter(Boolean).join(' ') || undefined;
+    return (
+      <div className="field">
+        <label htmlFor={`a-${name}`}>{label}</label>
+        {control({ id: `a-${name}`, name, 'aria-invalid': errors[name] ? 'true' : undefined, 'aria-describedby': describedBy })}
+        {hint ? <span className="hint" id={`a-${name}-h`}>{hint}</span> : null}
+        {errors[name] ? <span className="error" id={`a-${name}-e`}>{errors[name]}</span> : null}
+      </div>
+    );
+  };
+
+  return (
+    <>
+      {ofRole.some((a) => a.state === 'withdrawn') ? <p className="t-body">{d.reapply}</p> : null}
+      <p className="t-small mt-8">{d.next}</p>
+      <form className="form mt-24" noValidate onSubmit={onSubmit} aria-busy={sending}>
+        <fieldset disabled={sending} className="form-fields">
+          {field('name', d.name, (p) => <input {...p} readOnly value={me.name ?? ''} autoComplete="name" />, d.fromId)}
+          {field('email', d.email, (p) => <input {...p} readOnly type="email" value={me.email ?? ''} autoComplete="email" />, d.fromId)}
+          {field('phone', d.phone, (p) => <input {...p} type="tel" autoComplete="tel" maxLength={20} />)}
+          {field('link', d.link, (p) => <input {...p} type="url" inputMode="url" maxLength={300} />, d.linkHint)}
+          {field('answer', d.answer, (p) => <textarea {...p} required maxLength={1000} rows={6} />, d.answerHint)}
+          {field('cv', d.cv, (p) => <input {...p} type="file" required accept="application/pdf,.pdf" />)}
+        </fieldset>
+        {key ? (
+          <div className="check-slot is-live">
+            <TurnstileWidget ref={widget} siteKey={key} action="careers" lang={lang} label={d.checkLabel} />
+          </div>
+        ) : null}
+        <div className="actions">
+          <button className="btn btn-primary" type="submit" disabled={sending}>{sending ? d.sending : d.send}</button>
+        </div>
+        <p className={`form-status status${status.type === 'err' ? ' err' : ''}`} role="status">
+          {status.text}
+          {status.closed ? <> <a href={`/${lang}/careers#roles`}>{d.openRoles}</a></> : null}
+        </p>
+      </form>
+      {privacy}
+    </>
+  );
+}

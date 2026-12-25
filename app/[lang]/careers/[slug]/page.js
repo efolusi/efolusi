@@ -7,7 +7,7 @@ import SitePage from '../../../components/SitePage.jsx';
 import '../../../rest.css';
 import { ArtFrame, Crumbs, Icon, Ld } from '../../../components/SiteParts.jsx';
 import { siteCopy } from '../../../lib/site-copy.js';
-import { EMIT_JOB_POSTING, OPENINGS, POSTING, applyHref, openingPath } from '../../../lib/careers.mjs';
+import { APPLY_FORM_ON, EMIT_JOB_POSTING, OPENINGS, POSTING, applyHref, openingPath } from '../../../lib/careers.mjs';
 import { jobPostingLd } from '../../../lib/structured-data.js';
 
 // Only the openings of app/lib/careers.mjs have a page; any other slug is a 404.
@@ -37,7 +37,11 @@ export default async function OpeningPage({ params }) {
   const d = getDictionary(lang).careers;
   const o = d.openings[slug];
   const list = `/${lang}/careers`;
-  const apply = applyHref(d.applySubject, o.title);
+  // With the apply form on, the button leads to the apply page of this role; off, it stays an email.
+  const dict = getDictionary(lang);
+  const apply = APPLY_FORM_ON ? `/${lang}${openingPath(slug)}/apply` : applyHref(d.applySubject, o.title);
+  const applyIcon = APPLY_FORM_ON ? 'send' : 'mail';
+  const applyCta = APPLY_FORM_ON ? dict.careersApply.applyCta : d.applyCta;
   const [a, b, c] = t.rest.careersDesks;
 
   return (
@@ -57,7 +61,7 @@ export default async function OpeningPage({ params }) {
             <p className="t-lead enter">{o.line}</p>
             <p className="t-small op-posted enter">{d.posted} <time dateTime={POSTING.datePosted}>{dateOf(lang, POSTING.datePosted)}</time></p>
             <div className="actions enter">
-              <a className="btn btn-primary" href={apply}><Icon name="mail" size={18} />{d.applyCta}</a>
+              <a className="btn btn-primary" href={apply}><Icon name={applyIcon} size={18} />{applyCta}</a>
               <a className="btn btn-secondary" href={`${list}#roles`}><Icon name="chevron-left" size={18} />{d.allOpenings}</a>
             </div>
           </div>
@@ -87,7 +91,7 @@ export default async function OpeningPage({ params }) {
             <h2 className="t-h4 mt-32" id="apply-h">{d.applyTitle}</h2>
             <p className="t-small mt-8">{d.applyBody}</p>
             <p className="t-small mt-8">{d.proofNote}</p>
-            <div className="actions mt-16"><a className="btn btn-primary" href={apply}><Icon name="mail" size={18} />{d.applyCta}</a></div>
+            <div className="actions mt-16"><a className="btn btn-primary" href={apply}><Icon name={applyIcon} size={18} />{applyCta}</a></div>
           </div>
         </div>
       </section>

@@ -32,8 +32,8 @@ async function outcome(fn, lang) {
 }
 
 describe('a [lang] that names no language is a 404, never a crash', () => {
-  it('reads the layout and all 18 pages (17 and the page of one careers opening)', () => {
-    expect(modules).toHaveLength(19);
+  it('reads the layout and all 20 pages (17, the page of one careers opening, and the 2 pages of the apply flow)', () => {
+    expect(modules).toHaveLength(21);
   });
 
   it.each(['en.rsc', 'id.rsc', '__proto__', 'constructor', 'xx'])('every page and generateMetadata with lang %s answers or calls notFound()', async (lang) => {

@@ -1,4 +1,5 @@
 import * as legal from './legal-en.js';
+import { careersApply } from './careers-apply-en.js';
 
 import { OPENINGS } from '../lib/careers.mjs';
 
@@ -367,6 +368,8 @@ const en = {
     closerBody: "Need a bigger file, a product logo, or a quote for a story? Email us, we're quick.",
     closerCta: 'Email us'
   },
+
+  careersApply,
 
   privacy: legal.privacy,
   terms: legal.terms,

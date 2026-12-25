@@ -7,6 +7,10 @@
    since careers goes live only then (owner, 2026-12-26); directApply is set with that form. Off, no page emits a
    JobPosting (test/careers.test.jsx). */
 export const EMIT_JOB_POSTING = false;
+/* The pages of the apply flow (the apply page of each role, My applications) and the apply button that leads to
+   them. Prerendered, so this is fixed at build time; it must agree with CAREERS_APPLY_ENABLED in wrangler.jsonc, which
+   switches the routes (test/careers-apply-form.test.jsx). Off: no apply page exists and the button stays an email. */
+export const APPLY_FORM_ON = false;
 export const POSTING = { datePosted: '2026-12-25', employmentType: 'FULL_TIME', jobLocationType: 'TELECOMMUTE', applicantCountry: 'Indonesia' };
 
 export const OPENINGS = [

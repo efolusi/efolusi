@@ -1,4 +1,5 @@
 import * as legal from './legal-id.js';
+import { careersApply } from './careers-apply-id.js';
 
 import { OPENINGS } from '../lib/careers.mjs';
 
@@ -367,6 +368,8 @@ const id = {
     closerBody: 'Butuh file lebih besar, logo produk, atau kutipan untuk sebuah liputan? Email kami, kami cepat kok.',
     closerCta: 'Email kami'
   },
+
+  careersApply,
 
   privacy: legal.privacy,
   terms: legal.terms,
