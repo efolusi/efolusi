@@ -291,10 +291,10 @@ describe('no open role is offered', () => {
     expect(block).not.toMatch(/class="roles/);
     expect([...block.matchAll(/<li\b/g)]).toHaveLength(careersDict(lang).askItems.length);
     expect(block.match(/<a\b/g)).toHaveLength(1);
-    // in the page body, the hero, the block and the closing band each offer the same contact button
+    // in the page body, the hero and the block each offer the same contact button (the closing band is gone)
     const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
     const buttons = [...main.matchAll(/<a class="btn btn-primary" href="([^"]+)"[^>]*>[\s\S]*?<\/svg>([^<]+)<\/a>/g)].map(([, href, label]) => [href, label]);
-    expect(buttons).toEqual([[`/${lang}/contact`, button], [`/${lang}/contact`, button], [`/${lang}/contact`, button]]);
+    expect(buttons).toEqual([[`/${lang}/contact`, button], [`/${lang}/contact`, button]]);
   });
 });
 
@@ -337,10 +337,8 @@ describe('where we are and how we work', () => {
     expect(body).toContain('- Headquarters: Serang, Indonesia\n');
   });
 
-  it('the Indonesian careers and token pages invite a message in standard words', () => {
+  it('the Indonesian careers page invites a message in standard words', () => {
     expect(html['/id/careers']).toContain('Kalau Anda suka cara kami bekerja, Anda tetap bisa menulis dan menyapa kami.');
-    expect(html['/id/careers']).toContain('Tulis kepada kami. Kalau');
-    expect(html['/id/token']).toContain('Tulis kepada kami. Tim kami membaca setiap pesan.');
     for (const [url, page] of Object.entries(html)) expect(page.match(/Tulis ke kami|tetap tulis dan sapa/), url).toBeNull();
   });
 
@@ -663,7 +661,7 @@ describe.each(['en', 'id'])('the sections reworked on 2026-12-25 (%s)', (lang) =
     expect(s).toContain('class="sec-head"');
   });
 
-  it.each(['', '/contact'])('says on "%s" that the team reads every message', (path) => {
+  it.each(['/contact'])('says on "%s" that the team reads every message', (path) => {
     const line = lang === 'en' ? 'Our team reads every message.' : 'Tim kami membaca setiap pesan.';
     expect(text(html[`/${lang}${path}`])).toContain(line);
   });
@@ -704,5 +702,106 @@ describe('the status table on a phone', () => {
     for (const lang of ['en', 'id']) expect(html[`/${lang}/security`]).toContain('<table class="table status-table">');
     expect(site).toContain('.status-table tbody,.status-table tr,.status-table tbody th,.status-table td{display:block}');
     expect(site).toContain('.status-table td a{overflow-wrap:anywhere}');
+  });
+});
+
+describe('the ways to write to Efolusi, in the footer (owner, 2026-12-26: variant B)', () => {
+  const ROUTES = {
+    en: [['Partnership', 'mailto:hi@efolusi.com?subject=Partnership', 'hi@efolusi.com'], ['Press', '/en/about#press', 'Open the press kit'], ['A product question', '/en/products', 'Find your product'], ['A security report', 'mailto:security@efolusi.com', 'security@efolusi.com']],
+    id: [['Kemitraan', 'mailto:hi@efolusi.com?subject=Kemitraan', 'hi@efolusi.com'], ['Pers', '/id/about#press', 'Buka kit pers'], ['Pertanyaan soal produk', '/id/products', 'Cari produk Anda'], ['Laporan keamanan', 'mailto:security@efolusi.com', 'security@efolusi.com']]
+  };
+
+  it.each(Object.keys(PAGES))('every page ends with the four routes in its footer, in both languages: %s', (path) => {
+    for (const lang of ['en', 'id']) {
+      const page = html[`/${lang}${path}`];
+      const foot = page.slice(page.indexOf('<footer'));
+      const row = foot.slice(foot.indexOf('class="foot-routes"'), foot.indexOf('class="foot-top"'));
+      expect(row, `${lang}${path}`).toContain(`id="foot-routes-h">${lang === 'en' ? 'Write to Efolusi' : 'Tulis ke Efolusi'}</h2>`);
+      const items = [...row.matchAll(/<li class="foot-route"><span[\s\S]*?<\/span><b>([^<]+)<\/b><a class="link" href="([^"]+)"[^>]*>[\s\S]*?<\/svg>([^<]+)<\/a><\/li>/g)].map((m) => m.slice(1));
+      expect(items, `${lang}${path}`).toEqual(ROUTES[lang]);
+      // no icon twice in a route: the security tile has the shield, its link the mail icon
+      for (const li of row.match(/<li class="foot-route">[\s\S]*?<\/li>/g)) {
+        const [tile, link] = li.match(/<svg[\s\S]*?<\/svg>/g);
+        expect(tile.replace(/width="\d+" height="\d+"/, '')).not.toBe(link.replace(/width="\d+" height="\d+"/, ''));
+      }
+      // the picture beside the routes is the about picture, named, with its legend
+      expect(row).toMatch(/<svg class="art art-about"[^>]*role="img"/);
+    }
+  });
+
+  it.each(Object.keys(PAGES))('no page has the closing contact band any more: %s', (path) => {
+    for (const lang of ['en', 'id']) {
+      const page = html[`/${lang}${path}`];
+      expect(page, `${lang}${path}`).not.toContain('class="close"');
+      expect(page).not.toContain('id="close-h"');
+      expect(page).not.toContain('logo-owl-480.webp" width="240" height="240" alt="Efolusi"');
+    }
+  });
+
+  it('the footer routes keep an address on one line, 44 px tall, and the picture\'s shadow small', () => {
+    const chrome = readFileSync('app/chrome.css', 'utf8');
+    expect(chrome).toMatch(/\.foot-route \.link\{[^}]*min-height:44px[^}]*white-space:nowrap/);
+    expect(chrome).toContain('.foot-art .stage{border-radius:var(--radius-lg);padding:8px;box-shadow:var(--shadow-sm)}');
+    expect(chrome).toContain('grid-template-rows:subgrid');
+    // footer column links: hit area <= row pitch, so no link covers the next, and the pitch is >= 24 px (mouse), 44 px (phone)
+    const px = (re) => Number(chrome.match(re)[1]);
+    const lineHeight = px(/\.foot-col a\{[^}]*line-height:([\d.]+)/) * 14; // --text-md is 14px
+    const gap = px(/\.foot-col\{[^}]*gap:(\d+)px/);
+    const pad = px(/@media \(min-width:761px\)\{\.foot-col a\{padding-block:([\d.]+)px;margin-block:-\1px\}\}/);
+    const pitch = lineHeight + gap;
+    expect(pitch).toBeGreaterThanOrEqual(24);
+    expect(lineHeight + 2 * pad).toBeLessThanOrEqual(pitch + 0.001);
+    const phoneCss = chrome.slice(chrome.indexOf('@media (max-width:760px){'));
+    expect(phoneCss).toContain('.foot-col{grid-column:span 1;gap:0}');
+    expect(phoneCss).toContain('.foot-col a,.foot-bottom a,.logo{min-height:44px;display:inline-flex;align-items:center}');
+    expect(phoneCss).not.toMatch(/\.foot-col a\{[^}]*margin-block:-/);
+    // the bottom row: cookie settings and service status get 44 px from padding and a negative margin, alone in their
+    // row; "Who holds what" grows its inline hit area to 44 px (17 px line + 2 x 13.5 px); phone layout untouched
+    expect(chrome).toContain('@media (min-width:761px){.foot-end > a,.foot-end > button{padding-block:11.5px;margin-block:-11.5px}}');
+    expect(chrome).toContain('@media (min-width:761px){.foot-bottom p > .link{padding-block:13.5px}}');
+    // at 761 to 1239 px the link columns take their own width and never wrap; the picture is capped for balance
+    expect(chrome).toMatch(/@media \(min-width:761px\) and \(max-width:1239px\)\{[\s\S]*?\.foot-top\{grid-template-columns:minmax\(0,1fr\) repeat\(4,max-content\)[\s\S]*?\.foot-col a\{white-space:nowrap\}/);
+    expect(chrome).toContain('@media (min-width:1240px){.foot-art .art{max-height:104px}}');
+    // no hole on the right at 761 to 1239 px: the routes stretch to the content's right edge
+    expect(chrome).toMatch(/@media \(min-width:761px\) and \(max-width:1239px\)\{[\s\S]*?\.foot-routes\{grid-template-columns:280px minmax\(0,1fr\)\}\s*\.foot-route-list\{grid-template-columns:repeat\(2,minmax\(max-content,1fr\)\)\}/);
+    // one row of four from 1240 px, beside the picture that takes the rest; two by two below; one column on a phone
+    expect(chrome).toContain('.foot-routes{display:grid;grid-template-columns:minmax(0,1fr) max-content;');
+    expect(chrome).toContain('grid-template-columns:repeat(4,max-content)');
+    expect(chrome).toContain('@media (max-width:1239px){.foot-route-list{column-gap:32px}}');
+    // effective order: after the 761-1239 rule, only the phone block (max-width:760px) may set the routes' columns
+    const midAt = chrome.indexOf('@media (min-width:761px) and (max-width:1239px){');
+    const later = chrome.slice(midAt + 1);
+    for (const [, media, body] of later.matchAll(/@media ([^{]+)\{([\s\S]*?)\n?\}\n/g)) {
+      if (/\.foot-route-list\{[^}]*grid-template-columns/.test(body)) expect(media.trim()).toBe('(max-width:760px)');
+    }
+    // the route tile's icon is 18 px, not the 22 px of every .disc in site.css
+    expect(chrome).toContain('.foot-route .disc-s svg{width:18px;height:18px}');
+    const phone = chrome.slice(chrome.indexOf('@media (max-width:760px){'));
+    expect(phone).toContain('.foot-routes{grid-template-columns:minmax(0,1fr);');
+    expect(phone).toContain('.foot-route-list{grid-template-columns:minmax(0,1fr)}');
+  });
+
+  it('pins the three things the chief accepted: one-line links at 1024, 44 px bottom targets, a picture of at most 280 px', () => {
+    const chrome = readFileSync('app/chrome.css', 'utf8');
+    const mid = chrome.match(/@media \(min-width:761px\) and \(max-width:1239px\)\{([\s\S]*?)\n\}/)[1];
+    // 1024 lies in 761 to 1239: the link columns take their own width and their links never wrap
+    expect(mid).toContain('.foot-top{grid-template-columns:minmax(0,1fr) repeat(4,max-content)');
+    expect(mid).toContain('.foot-col a{white-space:nowrap}');
+    // bottom row: line + 2 x padding >= 44 (cookie settings and service status 21 px, "Who holds what" 17 px)
+    const end = Number(chrome.match(/\.foot-end > a,\.foot-end > button\{padding-block:([\d.]+)px;margin-block:-\1px\}/)[1]);
+    const holder = Number(chrome.match(/\.foot-bottom p > \.link\{padding-block:([\d.]+)px\}/)[1]);
+    expect(21 + 2 * end).toBeGreaterThanOrEqual(44);
+    expect(17 + 2 * holder).toBeGreaterThanOrEqual(44);
+    // the picture: at most 280 px from 761 px up (1440 and 1024), and a 280 px column at 1024
+    expect(chrome).toContain('@media (min-width:761px){.foot-art{max-width:280px}}');
+    expect(mid).toContain('.foot-routes{grid-template-columns:280px minmax(0,1fr)}');
+  });
+
+  it('the old band and its switches leave no trace in the code', () => {
+    const site = readFileSync('app/site.css', 'utf8');
+    expect(site).not.toMatch(/\.close\b|\.owl-stage|\.sec-head\.center/);
+    for (const file of ['app/components/SiteParts.jsx', 'app/components/SiteFooter.jsx', 'app/dictionaries/site.mjs']) {
+      expect(readFileSync(file, 'utf8')).not.toMatch(/EFOLUSI_CLOSE_|export function Close\b|closeH|closeLead/);
+    }
   });
 });

@@ -58,12 +58,64 @@ svg.theme-dark-only{display:none}
 
 /* footer */
 .site-footer{border-top:1px solid var(--border-default);padding-block:64px 32px;background:var(--surface-subtle)}
+/* The ways to write to Efolusi, the footer's first row (approved picture of 2026-12-26): the about picture takes what
+   the routes leave; the heading and the routes sit at the right edge, the four in one row from 1240 px, two by two
+   below, one column on a phone. The text is centred on the picture. Entries share two grid rows (subgrid): titles and links
+   line up when a title wraps. An address stays on one line; links are 44 px tall. The picture's shadow is small, so
+   it stays inside the footer's top line. */
+.foot-routes{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:32px;align-items:center;padding-bottom:48px;margin-bottom:48px;border-bottom:1px solid var(--border-default)}
+.foot-art .stage{border-radius:var(--radius-lg);padding:8px;box-shadow:var(--shadow-sm)}
+.foot-route-list{list-style:none;margin-top:16px;display:grid;grid-template-columns:repeat(4,max-content);column-gap:20px;row-gap:16px}
+.foot-route{display:grid;grid-template-columns:36px auto;grid-row:span 2;grid-template-rows:subgrid;column-gap:12px;row-gap:0;align-items:center}
+.foot-route .disc-s{grid-row:1 / span 2;width:36px;height:36px;border-radius:10px;align-self:start}
+/* site.css sizes every .disc icon at 22 px; a route tile's icon is 18 px. */
+.foot-route .disc-s svg{width:18px;height:18px}
+.foot-route b{font:600 var(--text-md)/1.4 var(--font-sans);align-self:end}
+.foot-route .link{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:var(--text-md);font-weight:600;color:var(--text-link);white-space:nowrap;align-self:start}
+/* The drawn labels are 13 units in a 756-unit drawing: about 3.4 px at 1440 (a 196 px drawing beside one row of
+   routes) and 8 px at 1024, under the 11 px a label needs. The legend under the picture names them instead. */
+.foot-art .art .iso-label{display:none}
+.foot-art .legend{display:flex;flex-direction:column;gap:6px;margin:8px 8px 4px;list-style:none}
+/* Balance: the drawing is capped so the picture stands near the height of the text beside it, still centred on it.
+   One row (1240 px and up): text about 106 px, picture about 104 px of drawing plus legend and padding. Two by two
+   (761 to 1239 px): text about 185 px, a picture 280 px wide with 150 px of drawing. The drawing keeps its shape and
+   sits centred in its frame. */
+@media (min-width:1240px){.foot-art .art{max-height:104px}}
+/* The picture is at most the approved 280 px wide on every width with the routes beside it. */
+@media (min-width:761px){.foot-art{max-width:280px}}
+@media (min-width:761px){.foot-art .legend{flex-direction:row;flex-wrap:wrap;gap:4px 16px}}
+@media (min-width:761px) and (max-width:1239px){
+  /* The routes take all the width the picture leaves, so the row ends at the content's right edge. */
+  .foot-routes{grid-template-columns:280px minmax(0,1fr)}
+  .foot-route-list{grid-template-columns:repeat(2,minmax(max-content,1fr))}
+  .foot-art .art{max-height:150px}
+  /* The four link columns take their own width, so "Security and operations" stays on one line at 1024; the brand
+     column takes the rest. 1240 px and up keeps the approved twelve-column grid. */
+  .foot-top{grid-template-columns:minmax(0,1fr) repeat(4,max-content);column-gap:32px}
+  .foot-brand,.foot-col{grid-column:auto}
+  .foot-col a{white-space:nowrap}
+}
+.foot-art .legend li{display:flex;align-items:center;gap:8px;font:600 var(--text-sm)/1.4 var(--font-sans);color:var(--text-primary)}
+.foot-art .legend li::before{content:"";width:8px;height:8px;border-radius:999px;background:var(--iso-flow);flex-shrink:0}
+/* Below 1240 px the four routes no longer fit one row beside the picture: two by two, still beside it. */
+@media (max-width:1239px){.foot-route-list{column-gap:32px}}
 .foot-top{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:40px}
 .foot-brand{grid-column:span 4;display:flex;flex-direction:column;gap:16px}
 .foot-col{grid-column:span 2;display:flex;flex-direction:column;gap:12px}
 .foot-col b{font:600 var(--text-md)/1.4 var(--font-sans)}
 .foot-col a{font-size:var(--text-md);color:var(--text-secondary);line-height:1.4;transition:color var(--dur-fast)}
 @media (hover:hover){.foot-col a:hover{color:var(--text-primary)}}
+/* Above the phone layout a link's hit area is exactly its row pitch, never more, so no link covers the next: a 19.6 px
+   line plus the 12 px gap is a 31.6 px pitch (over the 24 px floor), and half the gap as padding, taken back by a
+   negative margin, makes each area 31.6 px with nothing moved. On a phone the column has no gap and each link is a
+   44 px box: pitch and area 44 px. */
+@media (min-width:761px){.foot-col a{padding-block:6px;margin-block:-6px}}
+/* The bottom row's controls (cookie settings, service status) stand alone in their row: a 44 px hit area from padding
+   taken back by a negative margin, with nothing above or below to cover. "Who holds what" ends the holder line, with
+   plain text above it: as an inline link its padding (13.5 px) grows the hit area to 44 px without moving a line.
+   On a phone all three are already 44 px boxes, and the phone layout is unchanged. */
+@media (min-width:761px){.foot-end > a,.foot-end > button{padding-block:11.5px;margin-block:-11.5px}}
+@media (min-width:761px){.foot-bottom p > .link{padding-block:13.5px}}
 .socials{display:flex;gap:8px}
 .foot-bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-top:48px;padding-top:24px;border-top:1px solid var(--border-default)}
 .foot-bottom p{max-width:720px}
@@ -78,6 +130,9 @@ svg.theme-dark-only{display:none}
   .nav-links,.head-actions .hide-s{display:none}
   .menu-btn{display:inline-flex;width:44px;height:44px}
   .icon-btn{width:44px;height:44px}
+  .foot-routes{grid-template-columns:minmax(0,1fr);gap:24px;padding-bottom:32px;margin-bottom:32px}
+  .foot-art{max-width:none}
+  .foot-route-list{grid-template-columns:minmax(0,1fr)}
   .foot-top{grid-template-columns:repeat(2,minmax(0,1fr))!important;row-gap:16px}
   .foot-brand{grid-column:1/-1}
   .foot-col{grid-column:span 1;gap:0}

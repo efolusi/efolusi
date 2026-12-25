@@ -2,7 +2,7 @@ import { PRODUCTS } from '../../dictionaries/site.mjs';
 import { pageMetadata } from '../../lib/page-meta.js';
 import AnimFrame from '../../components/AnimFrame.jsx';
 import SitePage from '../../components/SitePage.jsx';
-import { Close, Crumbs, Icon, ProductCard, Ready, Soon, Tile, ext, to } from '../../components/SiteParts.jsx';
+import { Crumbs, Icon, ProductCard, Ready, Soon, Tile, ext, to } from '../../components/SiteParts.jsx';
 import { siteCopy } from '../../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
@@ -112,8 +112,6 @@ export default async function ProductsPage({ params }) {
           </div>
         </div>
       </section>
-
-      <Close t={t} lang={lang} h={t.home.closeH} lead={t.home.closeLead} cta={t.contactCta} href="contact.html" />
     </SitePage>
   );
 }

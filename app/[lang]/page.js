@@ -3,7 +3,7 @@ import { pageMetadata } from '../lib/page-meta.js';
 import CopyButton from '../components/CopyButton.jsx';
 import SitePage from '../components/SitePage.jsx';
 import WordHighlight from '../components/WordHighlight.jsx';
-import { ArtFrame, Blocks, Chain, Close, Icon, ProductCard, ProductRow, SecurityTxt, Soon, TierRow, to } from '../components/SiteParts.jsx';
+import { ArtFrame, Blocks, Chain, Icon, ProductCard, ProductRow, SecurityTxt, Soon, TierRow, to } from '../components/SiteParts.jsx';
 import { siteCopy } from '../lib/site-copy.js';
 import { ldJson, websiteLd } from '../lib/structured-data.js';
 
@@ -145,8 +145,6 @@ export default async function HomePage({ params }) {
           </div>
         </div>
       </section>
-
-      <Close t={t} lang={lang} h={h.closeH} lead={h.closeLead} cta={t.contactCta} href="contact.html" />
     </SitePage>
   );
 }
