@@ -22,9 +22,15 @@ function json(part) {
   return JSON.parse(new TextDecoder().decode(b64urlBytes(part)));
 }
 
-/* A key lookup over a JWKS source. An unknown kid refetches the set once, then fails. */
-export function jwksKeys(fetchSet, alg) {
+/* A key lookup over a JWKS source. The set is kept for 5 minutes (the issuer's own cache time), so a key the issuer
+   removes stops working within that. An unknown kid refetches the set, but at most once a minute, so random kids
+   cannot make every request fetch. */
+export const JWKS_TTL_MS = 5 * 60 * 1000;
+export const JWKS_MISS_MS = 60 * 1000;
+
+export function jwksKeys(fetchSet, alg, { clock = () => Date.now() } = {}) {
   let cache = null;
+  let fetchedAt = 0;
   const spec = ALGS[alg];
   async function load() {
     const set = await fetchSet();
@@ -34,11 +40,12 @@ export function jwksKeys(fetchSet, alg) {
       const { kid, alg: _a, use: _u, key_ops: _k, ...material } = jwk;
       keys.set(kid, await crypto.subtle.importKey('jwk', material, spec.import, false, ['verify']));
     }
-    return keys;
+    cache = keys;
+    fetchedAt = clock();
   }
   return async (kid) => {
-    cache ??= await load();
-    if (!cache.has(kid)) cache = await load();
+    if (!cache || clock() - fetchedAt >= JWKS_TTL_MS) await load();
+    if (!cache.has(kid) && clock() - fetchedAt >= JWKS_MISS_MS) await load();
     return cache.get(kid) ?? null;
   };
 }
@@ -67,7 +74,7 @@ export async function verifyJwt(token, { keys, alg, issuer, audience, now, leewa
   return claims;
 }
 
-/* A JWKS fetcher by URL, cached per isolate for 5 minutes (the issuer's own cache time). */
+/* A JWKS fetcher by URL; jwksKeys decides when to call it. */
 export function jwksFromUrl(url, fetchImpl = fetch) {
   return async () => {
     const res = await fetchImpl(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(5000) });

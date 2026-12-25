@@ -57,15 +57,39 @@ describe('verifyJwt (EdDSA)', () => {
     await expect(verifyJwt(await sign(other.pair, 'k1', claims()), opts)).rejects.toThrow('signature');
     await expect(verifyJwt(await sign(k.pair, 'k1', claims(), 'none'), opts)).rejects.toThrow('alg');
   });
-  it('refetches the key set once on an unknown kid, then refuses', async () => {
+  it('refetches the key set on an unknown kid, at most once a minute', async () => {
     const k = await edKeys('new');
     let fetches = 0;
-    const keys = jwksKeys(async () => { fetches += 1; return { keys: fetches === 1 ? [] : [k.jwk] }; }, 'EdDSA');
+    let clock = 1_000_000;
+    const keys = jwksKeys(async () => { fetches += 1; return { keys: fetches === 1 ? [] : [k.jwk] }; }, 'EdDSA', { clock: () => clock });
     const opts = { keys, alg: 'EdDSA', issuer: ISSUER, audience: 'efolusi-site', now: NOW };
+    await expect(verifyJwt(await sign(k.pair, 'new', claims()), opts)).rejects.toThrow('kid');
+    expect(fetches).toBe(1);
+    clock += 30_000;
+    await expect(verifyJwt(await sign(k.pair, 'new', claims()), opts)).rejects.toThrow('kid');
+    expect(fetches).toBe(1);
+    clock += 31_000;
     expect((await verifyJwt(await sign(k.pair, 'new', claims()), opts)).sub).toBe('user-a');
     expect(fetches).toBe(2);
-    await expect(verifyJwt(await sign(k.pair, 'gone', claims()), opts)).rejects.toThrow('kid');
-    expect(fetches).toBe(3);
+    await expect(verifyJwt(await sign(k.pair, 'random', claims()), opts)).rejects.toThrow('kid');
+    await expect(verifyJwt(await sign(k.pair, 'random2', claims()), opts)).rejects.toThrow('kid');
+    expect(fetches).toBe(2);
+  });
+  it('drops the key set after 5 minutes, so a key the issuer removed stops working', async () => {
+    const k = await edKeys('k1');
+    let published = [k.jwk];
+    let fetches = 0;
+    let clock = 1_000_000;
+    const keys = jwksKeys(async () => { fetches += 1; return { keys: published }; }, 'EdDSA', { clock: () => clock });
+    const opts = { keys, alg: 'EdDSA', issuer: ISSUER, audience: 'efolusi-site', now: NOW };
+    expect((await verifyJwt(await sign(k.pair, 'k1', claims()), opts)).sub).toBe('user-a');
+    published = [];
+    clock += 299_000;
+    expect((await verifyJwt(await sign(k.pair, 'k1', claims()), opts)).sub).toBe('user-a');
+    expect(fetches).toBe(1);
+    clock += 2_000;
+    await expect(verifyJwt(await sign(k.pair, 'k1', claims()), opts)).rejects.toThrow('kid');
+    expect(fetches).toBe(2);
   });
 });
 
