@@ -17,6 +17,7 @@ describe('careers apply: the off switch in wrangler.jsonc', () => {
 
   it('limits careers requests to 3 per 60 s per key, and turns traces on', () => {
     expect(JSON.parse(plain).ratelimits).toContainEqual({ name: 'CAREERS_RATE_LIMIT', namespace_id: '1003', simple: { limit: 3, period: 60 } });
+    expect(JSON.parse(plain).ratelimits).toContainEqual({ name: 'CAREERS_READ_RATE_LIMIT', namespace_id: '1004', simple: { limit: 30, period: 60 } });
     expect(JSON.parse(plain).observability).toEqual({ enabled: true, traces: { enabled: true } });
   });
 });

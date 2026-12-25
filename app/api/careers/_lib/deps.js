@@ -1,6 +1,6 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 import { OPENINGS } from '../../../lib/careers.mjs';
-import { turnstileGate } from '../../_lib/turnstile.js';
+import { careersTurnstile } from './checks.js';
 import { parseSender } from '../../contact/route.js';
 import { readSession } from './auth.js';
 import { d1Store } from './store.js';
@@ -24,7 +24,13 @@ export function productionDeps() {
       const byIp = await limiter.limit({ key: `ip:${req.headers.get('cf-connecting-ip') || 'unknown'}` });
       return byAccount.success === true && byIp.success === true;
     },
-    turnstile: (req) => turnstileGate(req, 'careers', { env: process.env }),
+    // /api/careers/me: 30 per 60 s, a separate binding so page loads do not use up the upload brake.
+    readLimit: async (req, key) => {
+      const limiter = env.CAREERS_READ_RATE_LIMIT;
+      if (!limiter || typeof limiter.limit !== 'function') return false;
+      return (await limiter.limit({ key })).success === true;
+    },
+    turnstile: (req) => careersTurnstile(req, process.env),
     // eslint-disable-next-line no-undef -- a Workers runtime class
     fixedLength: (length) => new FixedLengthStream(length),
     now: () => new Date(),

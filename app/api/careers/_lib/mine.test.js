@@ -28,7 +28,7 @@ function setup(over = {}) {
     }
   };
   const env = { CAREERS_APPLY_ENABLED: 'true', CAREERS_CV: { async delete(key) { deleted.push(key); } } };
-  return { rows, deleted, deps: { env, store, getSession: async () => SESSION, rateLimit: async () => true, now: () => NOW, ...over } };
+  return { rows, deleted, deps: { env, store, getSession: async () => SESSION, rateLimit: async () => true, readLimit: async () => true, now: () => NOW, ...over } };
 }
 const post = (body, origin = ORIGIN) => new Request(`${ORIGIN}/api/careers/applications`, { method: 'POST', body: JSON.stringify(body), headers: { 'content-type': 'application/json', origin } });
 
