@@ -97,6 +97,12 @@
 .wallets dd a svg{width:14px;height:14px;flex-shrink:0;transition:transform var(--dur-base) var(--ease-enter)}
 @media (hover:hover){.wallets dd a:hover{text-decoration-color:currentColor}.wallets dd a:hover svg{transform:translate(2px,-2px)}}
 .sunken .card.bb{box-shadow:var(--shadow-md)}
+/* the buyback card across the content width: the meters on the left, the wallets on the right; stacked at 760 px */
+@media (min-width:761px){
+  .card.bb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px;align-items:start}
+  .card.bb .wallets{margin-top:0;padding-top:0;border-top:0;padding-inline-start:48px;border-inline-start:1px solid var(--border-default)}
+  .card.bb .wallets dt:first-child{margin-top:0}
+}
 
 /* ---------- brand */
 /* the owl is the largest paint of the brand page: it rises and sharpens in with the picture but is never transparent */
@@ -171,7 +177,7 @@ html.m-enter [data-enter] .brand-art{opacity:1}
   .marks-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .feats .feat.col-s3{grid-column:span 6}
 }
-@media (max-width:1080px) and (min-width:761px){.split > .card{margin-top:40px}.split > .facts{margin-top:40px}}
+@media (max-width:1080px) and (min-width:761px){.split > .card{margin-top:40px}}
 /* phone */
 @media (max-width:760px){
   .legal-hero{padding-block:40px 40px}
@@ -194,7 +200,7 @@ html.m-enter [data-enter] .brand-art{opacity:1}
   .mtile .dl-pair .btn svg{display:none}
   .asset .btn{align-self:stretch;height:44px}
   .mtile .btn{height:44px}
-  .split > .card,.split > .facts{margin-top:32px}
+  .split > .card{margin-top:32px}
   .dd-addr{align-items:flex-start}
   .wallets dd a{min-height:44px}
   .doc-meta{margin-top:24px}

@@ -60,9 +60,9 @@ export default async function ContactPage({ params }) {
       </section>
 
       <section className="sec sunken" id="faq" aria-labelledby="faq-h">
-        <div className="wrap split ai-start">
-          <div className="s-copy col-1-4"><h2 className="t-h2" id="faq-h">{d.faqH}</h2></div>
-          <div className="faq col-6-7">
+        <div className="wrap">
+          <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="faq-h">{d.faqH}</h2></div>
+          <div className="faq sec-body">
             {d.faq.map(([q, a], i) => (
               <details key={q} open={i === 0}>
                 <summary>{q}<Icon name="chevron-down" size={20} /></summary>

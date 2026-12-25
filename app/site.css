@@ -164,6 +164,8 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .prow .name svg{width:16px;height:16px;color:var(--text-muted);transition:transform var(--dur-base) var(--ease-enter)}
 .prow .t-small{margin-top:2px}
 @media (hover:hover){a.prow:hover{background:var(--surface-sunken)}a.prow:hover .name svg{transform:translate(2px,-2px);color:var(--text-primary)}}
+/* with the chains hidden the list ends the card: its last row drops the rule the chain used to sit under */
+.line>.plist:last-child>.prow:last-child{border-bottom:0}
 .chain{display:flex;align-items:stretch;gap:40px;border-radius:var(--radius-md);background:var(--surface-sunken);padding:16px;position:relative}
 .node{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:12px;background:var(--surface-card);border:1px solid var(--border-default)}
 .node .mark{width:36px;height:36px;border-radius:10px}.node .mark svg{width:22px;height:22px}
@@ -180,9 +182,11 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .pcard .foot svg{width:16px;height:16px;transition:transform var(--dur-base) var(--ease-enter)}
 @media (hover:hover){a.pcard:hover .foot svg{transform:translate(2px,-2px)}}
 .pcard .foot.none{color:var(--text-muted)}
-.group-title{display:flex;align-items:center;gap:12px;margin:56px 0 24px}
+/* a group header: the disc sits on the title's first line, its centre on the line's centre (the title is --text-4xl at
+   line-height 1.1), so it rides up beside the title and the line under the title starts under the title */
+.group-title{display:flex;align-items:flex-start;gap:16px;margin:56px 0 24px}
 .group-title:first-child{margin-top:0}
-.group-title .disc{width:40px;height:40px;border-radius:12px}.group-title .disc svg{width:20px;height:20px}
+.group-title .disc{width:48px;height:48px;border-radius:14px;margin-top:calc(var(--text-4xl) * 1.1 / 2 - 24px)}.group-title .disc svg{width:var(--icon-xl);height:var(--icon-xl)}
 
 /* statement moment: word-highlight mapped to Meridian tokens */
 .mo-wh__text{font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--t-h2);line-height:1.16;letter-spacing:var(--display-tracking);max-width:960px;text-wrap:pretty}
@@ -207,6 +211,9 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 /* platform and pricing entry */
 .split{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:center}
 .split .s-copy{grid-column:1/span 6}
+/* a short text beside a taller picture sits on the picture's middle, 8px above it (optical); a text as tall as the
+   picture or taller keeps ai-start. Only where the two columns stand side by side. */
+@media (min-width:1081px){.split.mid{align-items:center}.split.mid>.s-copy{margin-top:-8px}}
 .split .s-art{grid-column:7/span 6}
 .split.rev .s-copy{grid-column:8/span 5;order:2}
 .split.rev .s-art{grid-column:1/span 6;order:1}
@@ -305,6 +312,28 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .mailbox{display:flex;gap:16px;align-items:flex-start;padding-block:20px;border-bottom:1px solid var(--border-default)}
 .mailbox:first-of-type{border-top:1px solid var(--border-default)}
 .mailbox a{color:var(--text-link);font-weight:600}
+/* products page: the three price steps in a row of equal cards, the two platform cards side by side at equal height */
+.steps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.plat2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.step3,.plat-card{display:flex;flex-direction:column;gap:12px;height:100%}
+.step3 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.plat-card .btn{margin-top:auto;align-self:flex-start;min-height:44px}
+.band .plat-card,.band .step3{background:color-mix(in srgb,var(--tone-cocoa-on-fill) 8%,transparent);border-color:color-mix(in srgb,var(--tone-cocoa-on-fill) 18%,transparent)}
+@media (max-width:760px){.steps3,.plat2{grid-template-columns:minmax(0,1fr)}}
+/* a title-led list: the title above, the list under it on the same left edge and across the content width; the
+   answer and value text keep a reading measure (the FAQ answer has its own max-width below) */
+.facts dd{padding-inline-end:max(0px,calc(100% - 72ch))}
+/* the one-card App group: the card runs the full width, the name and sentence on the left, the platforms and the
+   site state in a column of their own on the right; at 760 px and under it is the usual stacked card */
+.span-12>.pcard{grid-column:1/-1}
+@media (min-width:761px){
+  .span-12>.pcard{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:48px;row-gap:16px;align-items:start}
+  .span-12>.pcard>.top{grid-column:1;grid-row:1}.span-12>.pcard>div:not(.top){grid-column:1;grid-row:2}
+  .span-12>.pcard>.t-label,.span-12>.pcard>.foot{grid-column:2;grid-row:1}
+  .span-12>.pcard>.foot{grid-row:2;margin-top:0;align-self:end}
+  .span-12>.pcard>.t-label{align-self:end;padding-bottom:16px;border-bottom:1px solid var(--border-default)}
+  .span-12>.pcard>.foot{border-top:0;padding-top:0}
+}
 .faq{display:flex;flex-direction:column;border-top:1px solid var(--border-default)}
 .faq details{border-bottom:1px solid var(--border-default)}
 .faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;cursor:pointer;font:600 var(--text-xl)/1.3 var(--font-display)}
@@ -365,6 +394,14 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
   .close{padding-block:72px}
   .table th,.table td{padding:12px}
   .table .hide-s{display:none}
+  /* the status table at a phone width: each service is one block, its name above its address, so nothing runs
+     past the card at 320 px; the column heads stay for screen readers */
+  .status-table thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .status-table tbody,.status-table tr,.status-table tbody th,.status-table td{display:block}
+  .status-table tr{padding:12px 16px;border-bottom:1px solid var(--border-default)}
+  .status-table tr:last-child{border-bottom:0}
+  .status-table tbody th,.status-table td{padding:0;border-bottom:0}
+  .status-table td a{overflow-wrap:anywhere}
   .facts{grid-template-columns:minmax(0,1fr)}
   .facts dt{border-bottom:0;padding-bottom:0}
   .pcard{grid-column:1/-1}
@@ -376,9 +413,9 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 /* layout helpers that replace inline styles (one class per job; the site build maps them to the same tokens) */
 .mt-4{margin-top:var(--space-1)}.mt-8{margin-top:var(--space-2)}.mt-16{margin-top:var(--space-4)}.mt-24{margin-top:var(--space-6)}.mt-32{margin-top:var(--space-8)}.mt-48{margin-top:var(--space-12)}.mt-auto{margin-top:auto}.mb-12{margin-bottom:var(--space-3)}
 .ai-start{align-items:start}.grow{flex:1}.row-8{display:flex;align-items:center;gap:var(--space-2)}.row-12{display:flex;align-items:center;gap:var(--space-3)}.row-wrap{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center}
-.col-full{grid-column:1/-1}.col-1-4{grid-column:1/span 4}.col-1-6{grid-column:1/span 6}.col-1-7{grid-column:1/span 7}.col-6-7{grid-column:6/span 7}.col-7-6{grid-column:7/span 6}.col-9-4{grid-column:9/span 4}.col-s3{grid-column:span 3}.col-s4{grid-column:span 4}.col-s8{grid-column:span 8}
-.span-3>.pcard{grid-column:span 3}.span-4>.pcard{grid-column:span 4}.span-6>.pcard{grid-column:span 6}.span-12>.pcard{grid-column:span 12}
-.t-h2-s{font-size:var(--text-4xl)}.t-h2-xs{font-size:var(--text-3xl)}
+.col-full{grid-column:1/-1}.col-1-4{grid-column:1/span 4}.col-1-6{grid-column:1/span 6}.col-1-7{grid-column:1/span 7}.col-6-7{grid-column:6/span 7}.col-7-6{grid-column:7/span 6}.col-9-4{grid-column:9/span 4}.col-s3{grid-column:span 3}
+.span-3>.pcard{grid-column:span 3}.span-4>.pcard{grid-column:span 4}.span-6>.pcard{grid-column:span 6}
+.t-h2-s{font-size:var(--text-4xl)}
 .card-flush{padding:0;overflow:hidden}.label-row{margin-bottom:var(--space-4);display:flex;gap:var(--space-2);align-items:center}
 .step-item{list-style:none}.step-top{display:flex;justify-content:space-between;align-items:center}
 .pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
@@ -431,10 +468,9 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
   .person{grid-column:span 12}
   .split>[class*="col-"]{grid-column:1/-1!important}
   /* the approved breakpoint rule "product cards two a row" (761 to 1080 px), which the group and column classes above
-     overrode in the approved HTML: at 768 the cards stood three and four across and the App column ran off the
-     right edge; the about page's four rules stood four across in the same way */
-  .span-3>.pcard,.span-4>.pcard,.span-12>.pcard{grid-column:span 6}
-  .wrap.pgrid>.col-s8,.wrap.pgrid>.col-s4{grid-column:1/-1}
+     overrode in the approved HTML: at 768 the cards stood three and four across; the about page's four rules
+     stood four across in the same way */
+  .span-3>.pcard,.span-4>.pcard{grid-column:span 6}
   .feats>.col-s3{grid-column:span 6}
 }
 

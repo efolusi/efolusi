@@ -28,7 +28,7 @@ export function laptop(a, x, y, z, w, facing = 'left') {
 }
 
 // Home hero: one row on one slab, from the security and operations products through your machine with its AI agent
-// and the Efolusi account with Efolusi Pay to the content products. Each link runs straight along the slab from the
+// and Efolusi ID with Efolusi Pay to the content products. Each link runs straight along the slab from the
 // centre of one part to the centre of the next; nothing stands behind a labelled part, so every label rises clear.
 export function heroArt(L) {
   const a = scene({ ox: 380, oy: 118, s: 15 });

@@ -78,7 +78,7 @@ export default async function SecurityPage({ params }) {
         <div className="wrap">
           <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="status-h">{d.statusH}</h2><p className="t-lead">{d.statusLead}</p></div>
           <div className="sec-body card card-flush">
-            <table className="table">
+            <table className="table status-table">
               <thead><tr><th scope="col">{d.cols[0]}</th><th scope="col">{d.cols[1]}</th><th scope="col" className="hide-s">{d.cols[2]}</th></tr></thead>
               <tbody>
                 {d.services.map(([name, address, what]) => {

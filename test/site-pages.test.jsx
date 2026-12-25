@@ -336,7 +336,7 @@ describe('where we are and how we work', () => {
 
   it('the Indonesian careers and token pages invite a message in standard words', () => {
     expect(html['/id/careers']).toContain('Tulis kepada kami. Kalau');
-    expect(html['/id/token']).toContain('Tulis kepada kami dan');
+    expect(html['/id/token']).toContain('Tulis kepada kami. Tim kami membaca setiap pesan.');
     for (const [url, page] of Object.entries(html)) expect(page.match(/Tulis ke kami|tetap tulis dan sapa/), url).toBeNull();
   });
 
@@ -462,7 +462,9 @@ describe('the product facts on the products page', () => {
     expect(en).toContain('job boards, your feed and your DMs are coming soon.');
     expect(en).toContain('hash files and check TLS, HTTP, DNS and email records');
     expect(en).toContain('More everyday internet tools are coming soon.');
-    expect(en).toContain('Blocking, macOS and Windows are coming soon, and so are file system watch and device management for Windows, Android, iOS, Mac and Linux.');
+    expect(en).toContain('proves which program it really is. macOS and Windows are coming soon, and so are file system watch and device management for Windows, Android, iOS, Mac and Linux.');
+    expect(text(html['/en'])).toContain('See which program connects where, on Linux.');
+    expect(en).not.toMatch(/and block|blocks each|blocking per program/i);
     expect(en).not.toMatch(/allow or deny each one/);
     expect(en).not.toMatch(/turns what you say|every network you use/i);
     expect(text(card('en', 'glamor').replace('<a class="card pcard" id="glamor"', ''))).toContain('Mac, iPhone and iPad');
@@ -582,5 +584,121 @@ describe('the low items of the 2026-12-23 sweep', () => {
     expect(LOCALES.id.p.cuwan.long).toContain('Binance spot dan USD-M futures');
     expect(LOCALES.id.p.cuwan.long).toContain('Mainnet Hyperliquid segera hadir.');
     expect(JSON.stringify(LOCALES)).not.toMatch(/on crypto exchanges|di bursa kripto/);
+  });
+});
+
+describe.each(['en', 'id'])('the products page groups and platform icons (%s)', (lang) => {
+  const page = () => html[`/${lang}/products`];
+  const section = (id) => page().match(new RegExp(`<section class="sec[^"]*" id="${id}"[\\s\\S]*?</section>`))?.[0] ?? '';
+
+  it('gives Experiments and App each a section and band of their own, alternating plain and sunken', () => {
+    for (const g of ['experiments', 'app']) expect(section(g), g).toContain(`<h2 id="${g}-h" class="t-h2 t-h2-s">`);
+    expect(section('experiments')).not.toContain('id="app"');
+    expect(section('experiments')).toContain('id="cuwan"');
+    expect(section('app')).toContain('id="kidstream"');
+    const bands = [...page().matchAll(/<section class="(sec[^"]*)" id="(security|content|experiments|app|blocks)"/g)].map(([, c, id]) => [id, c]);
+    expect(bands).toEqual([['security', 'sec'], ['content', 'sec sunken'], ['experiments', 'sec'], ['app', 'sec sunken'], ['blocks', 'sec']]);
+  });
+
+  // Expected icon per platform line, written by hand from what the line says: desktop systems a monitor, phones and
+  // tablets a phone, the web a globe, source or a framework code, a data format a file, two design systems layers.
+  const ICON = { komando: 'monitor', cops: 'monitor', zoyya: 'monitor', trady: 'monitor', kongkow: 'monitor', toolips: 'monitor', cuwan: 'monitor', serv: 'code', kidstream: 'smartphone', meridian: 'globe', glamor: 'code', 'design-tokens': 'file-text', studio: 'layers' };
+  it.each(Object.entries(ICON))('%s shows the %s icon beside its platform line', async (id, name) => {
+    const { Icon } = await import('../app/components/SiteParts.jsx');
+    const card = page().match(new RegExp(`class="card pcard" id="${id}"[\\s\\S]*?class="foot`))[0];
+    const line = card.match(/<p class="t-label row-8">([\s\S]*?)<\/p>/)[1];
+    expect(line).toContain(renderToStaticMarkup(<Icon name={name} size={16} />));
+    expect(line).toContain(LOCALES[lang].p[id].plat.replace(/&/g, '&amp;'));
+  });
+});
+
+describe.each(['en', 'id'])('the home page product lines with the chains switched off (%s)', (lang) => {
+  it('renders no chain, no caption with its badge and no empty box in either line card', async () => {
+    const { SHOW_CHAINS } = await import('../app/dictionaries/site.mjs');
+    expect(SHOW_CHAINS).toBe(false);
+    const lines = html[`/${lang}`].match(/<section class="sec" id="lines"[\s\S]*?<\/section>/)[0];
+    expect(lines).not.toContain('data-diagram="chain"');
+    expect(lines).not.toContain('chain-foot');
+    expect(text(lines)).not.toContain(LOCALES[lang].home.together);
+    for (const g of ['security', 'content']) {
+      const card = lines.match(new RegExp(`<article class="card line" id="${g}">([\\s\\S]*?)</article>`))[1];
+      expect(card).toMatch(/<div class="plist">[\s\S]*<\/div>$/);
+    }
+  });
+
+  it('keeps the chain component: switched on it draws the three products and their verbs', async () => {
+    const { Chain } = await import('../app/components/SiteParts.jsx');
+    const markup = renderToStaticMarkup(<Chain list={LOCALES[lang].home.chains.security} t={LOCALES[lang]} />);
+    expect(markup).toContain('data-diagram="chain"');
+    for (const name of ['Cops', 'Komando', 'Zoyya']) expect(markup).toContain(`<b>${name}</b>`);
+  });
+});
+
+describe.each(['en', 'id'])('the sections reworked on 2026-12-25 (%s)', (lang) => {
+  const sec = (path, id) => html[`/${lang}${path}`].match(new RegExp(`<section class="[^"]*" id="${id}"[\\s\\S]*?</section>`))[0];
+
+  it('gives the price steps a section of their own, before Platform, as three cards in their real order', () => {
+    const page = html[`/${lang}/products`];
+    expect(page.indexOf('id="pricing"')).toBeLessThan(page.indexOf('id="platform"'));
+    const pricing = sec('/products', 'pricing');
+    expect(pricing).toContain('<h2 id="pricing-h" class="t-h2 t-h2-s">');
+    expect([...pricing.matchAll(/class="card step3"/g)]).toHaveLength(3);
+    expect(text(pricing).indexOf(LOCALES[lang].home.tiers[0][1])).toBeLessThan(text(pricing).indexOf(LOCALES[lang].home.tiers[2][1]));
+  });
+
+  it('shows Platform as two cards whose actions are buttons, and no second heading style', () => {
+    const platform = sec('/products', 'platform');
+    expect([...platform.matchAll(/class="card plat-card"/g)]).toHaveLength(2);
+    expect([...platform.matchAll(/<a class="btn btn-secondary"/g)]).toHaveLength(2);
+    expect(platform).not.toContain('t-h3');
+  });
+
+  it.each([['/contact', 'faq'], ['/token', 'faq'], ['/token', 'address'], ['/token', 'buyback'], ['/about', 'company']])('%s #%s puts its title above its list, not beside it', (path, id) => {
+    const s = sec(path, id);
+    expect(s).not.toContain('split');
+    expect(s).toContain('class="sec-head"');
+  });
+
+  it.each(['', '/contact'])('says on "%s" that the team reads every message', (path) => {
+    const line = lang === 'en' ? 'Our team reads every message.' : 'Tim kami membaca setiap pesan.';
+    expect(text(html[`/${lang}${path}`])).toContain(line);
+  });
+
+  it('keeps the footer to one short line that names both holders and links the terms section', () => {
+    const foot = html[`/${lang}`].match(/<div class="foot-bottom"><p class="t-small">([\s\S]*?)<\/p>/)[1];
+    expect(text(foot)).toContain(lang === 'en' ? 'Command lines © Sugeng Agung Suganda.' : 'Command line © Sugeng Agung Suganda.');
+    expect(foot).toContain(`href="/${lang}/terms#licences"`);
+    expect(text(html[`/${lang}/terms`])).toContain(lang === 'en' ? 'The Efolusi name and the owl belong to PT Efolusi Dunia Teknologi.' : 'Nama Efolusi dan logo burung hantu adalah milik PT Efolusi Dunia Teknologi.');
+  });
+});
+
+describe('the stacked sections run the full content width (2026-12-25, round 2)', () => {
+  const site = readFileSync(new URL('../app/site.css', import.meta.url), 'utf8');
+  const rest = readFileSync(new URL('../app/rest.css', import.meta.url), 'utf8');
+
+  it('caps no FAQ, fact list or buyback card at 792 px; the text inside keeps a reading measure', () => {
+    expect(site).not.toMatch(/\.faq[^{]*\{max-width:792px\}/);
+    expect(site).not.toMatch(/\.facts\.sec-body[^{]*\{max-width/);
+    expect(site).toContain('.faq details p{padding-bottom:24px;max-width:720px}');
+    expect(site).toContain('.facts dd{padding-inline-end:max(0px,calc(100% - 72ch))}');
+  });
+
+  it('sets the buyback meters and wallets side by side above 760 px', () => {
+    expect(rest).toMatch(/@media \(min-width:761px\)\{\s*\.card\.bb\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/);
+  });
+
+  it.each(['en', 'id'])('gives Kidstream a full-width card with its platforms in a column of their own (%s)', (lang) => {
+    const app = html[`/${lang}/products`].match(/<section class="sec[^"]*" id="app"[\s\S]*?<\/section>/)[0];
+    expect(app).toContain('class="pgrid span-12"');
+    expect(site).toMatch(/\.span-12>\.pcard>\.t-label,\.span-12>\.pcard>\.foot\{grid-column:2/);
+  });
+});
+
+describe('the status table on a phone', () => {
+  it('stacks each service as a block under 760 px, so it fits at 320 px', () => {
+    const site = readFileSync(new URL('../app/site.css', import.meta.url), 'utf8');
+    for (const lang of ['en', 'id']) expect(html[`/${lang}/security`]).toContain('<table class="table status-table">');
+    expect(site).toContain('.status-table tbody,.status-table tr,.status-table tbody th,.status-table td{display:block}');
+    expect(site).toContain('.status-table td a{overflow-wrap:anywhere}');
   });
 });

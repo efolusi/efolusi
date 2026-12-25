@@ -73,6 +73,7 @@ export const terms = {
       blocks: [
         'Where the source code of a product is published under an open-source licence, the product part names that licence, and it governs how you may use, copy, change and share that code. Nothing in these terms limits the rights an open-source licence gives you.',
         `The open-source command lines are published by Sugeng Agung Suganda, who holds the copyright in them, apart from code by others that they include. The apps, the online services and the websites are made by ${ENTITY}, which holds the rights in them, runs the online services and uses the command lines with his permission.`,
+        `The Efolusi name and the owl belong to ${ENTITY}.`,
         'Where a product runs or includes a program made by someone else, that program comes under its own licence.'
       ]
     },

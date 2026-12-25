@@ -28,12 +28,12 @@ const BODY = `# Efolusi
 - Co-founder: Rakha Febryza Rasendriya
 
 ## Products
-Thirteen products in five groups. Every command line is open source and free, and runs on the user's own machine, for people and their AI agents. Paid desktop and phone apps and a cloud on the same core are coming soon; they sign in with one Efolusi account and bill through Efolusi Pay. Versions are the latest release tags.
+Thirteen products in five groups. Every command line is open source and free, and runs on the user's own machine, for people and their AI agents. Paid desktop and phone apps and a cloud on the same core are coming soon; they sign in with one Efolusi ID and bill through Efolusi Pay. Versions are the latest release tags.
 
 Security and operations:
-- Komando (${productById.komando.href}): one safe command line for servers, databases, caches, queues, storage, clusters and VPNs: your AI agent runs the command and you give the yes. Passwords stay in an encrypted vault, and no komando command shows one to an AI agent; a program that runs as your own user can still read the vault's key (komando's docs, Settings, Limits).${facts('komando')} Open source (AGPL-3.0)${withRelease(releases.komando, 'release')}. Source: https://github.com/sgnd/komando
-- cops (${productById.cops.href}): one command line that checks your code, secrets, dependencies and infrastructure (Dockerfile and CI settings) for security problems.${facts('cops')} Open source${withRelease(releases.cops, 'release')}. Source: https://github.com/sgnd/cops
-- zoyya (${productById.zoyya.href}): one command line that shows which program opens which connection and proves which program it really is. Blocking, macOS and Windows are coming soon, and so are file system watch and device management for Windows, Android, iOS, Mac and Linux.${facts('zoyya')} Open source${withRelease(releases.zoyya, 'release')}. Source: https://github.com/sgnd/zoyya
+- Komando (${productById.komando.href}): one safe command line for servers, databases, caches, queues, storage, clusters and VPNs: your AI agent runs the command and you give the yes. Passwords stay in an encrypted vault, and no Komando command shows one to an AI agent; a program that runs as your own user can still read the vault's key (Komando's docs, Settings, Limits).${facts('komando')} Open source (AGPL-3.0)${withRelease(releases.komando, 'release')}. Source: https://github.com/sgnd/komando
+- Cops (${productById.cops.href}): one command line that checks your code, secrets, dependencies and infrastructure (Dockerfile and CI settings) for security problems.${facts('cops')} Open source${withRelease(releases.cops, 'release')}. Source: https://github.com/sgnd/cops
+- Zoyya (${productById.zoyya.href}): one command line that shows which program opens which connection and proves which program it really is. macOS and Windows are coming soon, and so are file system watch and device management for Windows, Android, iOS, Mac and Linux.${facts('zoyya')} Open source${withRelease(releases.zoyya, 'release')}. Source: https://github.com/sgnd/zoyya
 
 Content:
 - Trady (${productById.trady.href}): one local command line that cuts long recordings into short captioned clips: it finds the minutes worth sharing, cuts them and captions them on your own computer, without uploading anything. Clips from YouTube and TikTok, and sharing through Kongkow, are coming soon.${facts('trady')} Not a trading product. Open source${withRelease(releases.trady, 'release')}. Source: https://github.com/sgnd/trady
@@ -42,7 +42,7 @@ Content:
 
 Experiments:
 - Cuwan (${productById.cuwan.href}): one local command line for grid trading bots on Binance spot and USD-M futures (live and testnet) and the Hyperliquid testnet, with Hyperliquid mainnet coming soon, and your exchange keys staying on your own machine; the only trading product in the portfolio.${facts('cuwan')} Open source${withRelease(releases.cuwan, 'release')}. Source: https://github.com/sgnd/cuwan
-- serv (${productById.serv.href}): runs apps, databases, key-value stores and queues on a chain of nodes instead of one always-on server. Open source; its site is coming soon.
+- Serv (${productById.serv.href}): runs apps, databases, key-value stores and queues on a chain of nodes instead of one always-on server. Open source; its site is coming soon.
 
 App:
 - Kidstream: videos for children from a list their parents approve, in a player of its own, for iPhone, iPad and Android. Coming soon.
@@ -54,7 +54,7 @@ Building blocks:
 - Studio: ready-to-use templates built on Meridian and Glamor, so a team only adds its own logic. Coming soon.
 
 ## Shared platform
-- The Efolusi account (https://my.efolusi.com): one account for the Efolusi services that offer sign-in. Efolusi Pay: the payment service for Efolusi products. Neither is a separate product.
+- Efolusi ID (https://my.efolusi.com): one account for the Efolusi services that offer sign-in. Efolusi Pay: the payment service for Efolusi products. Neither is a separate product.
 
 ## $EFO token
 - Official contract address: 0xb61a09e93b4f14585e9afbac3adaea626f25fb07
@@ -77,7 +77,7 @@ The site is available in English (/en) and Indonesian (/id); English URLs are li
 - https://efolusi.com/en/contact: the contact form, the two mailboxes and the newsletter
 - https://efolusi.com/en/careers: how we work and six open roles, one for each layer of the stack, each with its own page
 - https://efolusi.com/en/brand: the owl mark, the wordmark and the usage rules
-- https://efolusi.com/en/terms: Efolusi terms of service: the base text for every Efolusi product, with the parts for this site, the Efolusi account (my.efolusi.com), Komando, and Efolusi Pay (#pay)
+- https://efolusi.com/en/terms: Efolusi terms of service: the base text for every Efolusi product, with the parts for this site, Efolusi ID (my.efolusi.com), Komando, and Efolusi Pay (#pay)
 - https://efolusi.com/en/privacy: Efolusi privacy notice, with the same base text and parts; Trady, Cuwan, Toolips and Kongkow publish their own terms and privacy notice
 - https://efolusi.com/en/trust: Efolusi Pay security controls and sub-processor list
 `;

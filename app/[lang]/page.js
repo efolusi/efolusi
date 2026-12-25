@@ -1,4 +1,4 @@
-import { PRODUCTS, TOKEN } from '../dictionaries/site.mjs';
+import { PRODUCTS, SHOW_CHAINS, TOKEN } from '../dictionaries/site.mjs';
 import { pageMetadata } from '../lib/page-meta.js';
 import CopyButton from '../components/CopyButton.jsx';
 import SitePage from '../components/SitePage.jsx';
@@ -51,8 +51,12 @@ export default async function HomePage({ params }) {
                   <div><h3 className="t-h3">{t.groups[g].name}</h3><p className="t-small">{t.groups[g].who}</p></div>
                 </div>
                 <div className="plist">{PRODUCTS.filter((p) => p.group === g).map((p) => <ProductRow key={p.id} p={p} t={t} />)}</div>
-                <Chain list={h.chains[g]} t={t} />
-                <div className="chain-foot"><span className="t-small">{h.together}</span><Soon t={t} /></div>
+                {SHOW_CHAINS ? (
+                  <>
+                    <Chain list={h.chains[g]} t={t} />
+                    <div className="chain-foot"><span className="t-small">{h.together}</span><Soon t={t} /></div>
+                  </>
+                ) : null}
               </article>
             ))}
           </div>
@@ -61,7 +65,7 @@ export default async function HomePage({ params }) {
 
       <section className="sec sunken" id="more" aria-labelledby="more-h">
         <div className="wrap">
-          <div className="split ai-start">
+          <div className="split mid">
             <div className="s-copy"><h2 className="t-h2" id="more-h">{h.moreH}</h2><p className="t-lead mt-16">{h.moreLead}</p></div>
             <div className="s-art" data-align="split-art"><Blocks labels={h.blocks} t={t} /></div>
           </div>
@@ -81,8 +85,8 @@ export default async function HomePage({ params }) {
           <p className="t-label"><Icon name="badge-check" size={16} />{h.why}</p>
           <WordHighlight html={h.statement} />
           <div className="principles">
-            {h.principles.map(([icon, b, s, isSoon]) => (
-              <div className="pr" key={b}><span className="disc"><Icon name={icon} size={20} /></span><b>{b}</b><span>{s}</span>{isSoon ? <Soon t={t} /> : null}</div>
+            {h.principles.map(([icon, b, s]) => (
+              <div className="pr" key={b}><span className="disc"><Icon name={icon} size={20} /></span><b>{b}</b><span>{s}</span></div>
             ))}
           </div>
         </div>

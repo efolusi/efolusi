@@ -282,7 +282,7 @@ const id = {
     closerA: 'Ada pertanyaan soal',
     closerEm: '$EFO',
     closerB: '?',
-    closerBody: 'Kerja sama, integrasi, atau apa pun soal token. Tulis kepada kami dan akan dibaca oleh orang sungguhan.',
+    closerBody: 'Kerja sama, integrasi, atau apa pun soal token. Tulis kepada kami. Tim kami membaca setiap pesan.',
     closerCta: 'Hubungi kami'
   },
 

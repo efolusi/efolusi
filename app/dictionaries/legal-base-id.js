@@ -50,6 +50,7 @@ export const terms = {
       blocks: [
         'Bila kode sumber sebuah produk diterbitkan di bawah lisensi open source, bagian produk menyebut lisensi itu dan lisensi itulah yang mengatur cara Anda memakai, menyalin, mengubah, dan membagikan kode tersebut. Tidak ada isi ketentuan ini yang membatasi hak yang diberikan lisensi open source kepada Anda.',
         `Command line open source diterbitkan oleh Sugeng Agung Suganda, pemegang hak ciptanya, kecuali kode buatan pihak lain yang disertakan di dalamnya. Aplikasi, layanan daring, dan situs web dibuat oleh ${ENTITY}, pemegang hak atasnya, yang menjalankan layanan daring itu dan memakai command line itu dengan izin pemegang hak ciptanya.`,
+        `Nama Efolusi dan logo burung hantu adalah milik ${ENTITY}.`,
         'Bila sebuah produk menjalankan atau menyertakan program buatan pihak lain, program itu tunduk pada lisensinya sendiri.'
       ]
     },

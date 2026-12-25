@@ -2,7 +2,7 @@ import { PRODUCTS } from '../../dictionaries/site.mjs';
 import { pageMetadata } from '../../lib/page-meta.js';
 import AnimFrame from '../../components/AnimFrame.jsx';
 import SitePage from '../../components/SitePage.jsx';
-import { Close, Crumbs, Icon, ProductCard, TierRow, Tile, ext, to } from '../../components/SiteParts.jsx';
+import { Close, Crumbs, Icon, ProductCard, Ready, Soon, Tile, ext, to } from '../../components/SiteParts.jsx';
 import { siteCopy } from '../../lib/site-copy.js';
 
 export async function generateMetadata({ params }) {
@@ -12,15 +12,20 @@ export async function generateMetadata({ params }) {
 }
 
 const GROUPS = ['security', 'content', 'experiments', 'app', 'blocks'];
-const SPAN = { security: 4, content: 4, experiments: 6, app: 6, blocks: 3 };
+const SPAN = { security: 4, content: 4, experiments: 6, app: 12, blocks: 3 };
+// One band per group, each its own section; the bands alternate plain and sunken down the page.
 
-function GroupTitle({ t, g, small = false }) {
+function Head({ id, icon, name, who }) {
   return (
     <div className="group-title">
-      <span className="disc"><Icon name={t.groups[g].icon} size={20} /></span>
-      <div><h2 id={`${g}-h`} className={`t-h2 ${small ? 't-h2-xs' : 't-h2-s'}`}>{t.groups[g].name}</h2><p className="t-body mt-4">{t.groups[g].who}</p></div>
+      <span className="disc"><Icon name={icon} size={24} /></span>
+      <div><h2 id={id} className="t-h2 t-h2-s">{name}</h2><p className="t-body mt-4">{who}</p></div>
     </div>
   );
+}
+
+function GroupTitle({ t, g }) {
+  return <Head id={`${g}-h`} icon={t.groups[g].icon} name={t.groups[g].name} who={t.groups[g].who} />;
 }
 
 function Grid({ t, lang, g, span }) {
@@ -73,37 +78,37 @@ export default async function ProductsPage({ params }) {
         </div>
       </section>
 
-      <Group t={t} lang={lang} g="security" sunken={false} />
-      <Group t={t} lang={lang} g="content" sunken />
-      <section className="sec" id="experiments" aria-labelledby="experiments-h">
-        <div className="wrap pgrid ai-start">
-          <div className="col-s8"><GroupTitle t={t} g="experiments" small /><Grid t={t} lang={lang} g="experiments" span={6} /></div>
-          <div className="col-s4" id="app"><GroupTitle t={t} g="app" small /><Grid t={t} lang={lang} g="app" span={12} /></div>
+      {GROUPS.map((g, i) => <Group key={g} t={t} lang={lang} g={g} sunken={i % 2 === 1} />)}
+
+      {/* The price model and the shared platform, one topic per section since 2026-12-25 (before: one section, two
+          columns, two heading styles). The three steps stand in their real order. */}
+      <section className="sec sunken" id="pricing" aria-labelledby="pricing-h">
+        <div className="wrap">
+          <Head id="pricing-h" icon="coins" name={d.priceH} who={d.priceLead} />
+          <div className="steps3">
+            {t.home.tiers.map(([icon, b, s, state]) => (
+              <div className="card step3" key={b}>
+                <div className="top"><span className="disc"><Icon name={icon} size={24} /></span>{state === 'free' ? <Ready t={t} /> : <Soon t={t} />}</div>
+                <h3 className="t-h4">{b}</h3>
+                <p className="t-small">{s}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
-      <Group t={t} lang={lang} g="blocks" sunken />
 
       <section className="sec band" id="platform" aria-labelledby="platform-h">
         <div className="wrap">
-          <div className="group-title">
-            <span className="disc"><Icon name="key-round" size={20} /></span>
-            <div><h2 id="platform-h" className="t-h2 t-h2-s">{t.groups.platform.name}</h2><p className="t-body mt-4">{t.groups.platform.who}</p></div>
-          </div>
-          <div className="split ai-start">
-            <div className="s-copy col-1-6">
-              {plat.map(([n, s, cta, href], i) => (
-                <div className="tier mb-12" key={n}>
-                  <span className="disc"><Icon name={i ? 'wallet' : 'key-round'} size={20} /></span>
-                  <span><b>{n}</b><p className="t-small">{s}</p></span>
-                  <a className="link t-small nowrap" href={to(lang, href)} {...ext(to(lang, href))}>{cta}</a>
-                </div>
-              ))}
-            </div>
-            <div className="s-art col-7-6">
-              <h3 className="t-h3" id="pricing">{d.priceH}</h3>
-              <p className="t-small mt-8">{d.priceLead}</p>
-              <div className="tiers mt-16">{t.home.tiers.map((row) => <TierRow key={row[1]} row={row} t={t} />)}</div>
-            </div>
+          <Head id="platform-h" icon="key-round" name={t.groups.platform.name} who={t.groups.platform.who} />
+          <div className="plat2">
+            {plat.map(([n, s, cta, href], i) => (
+              <div className="card plat-card" key={n}>
+                <span className="disc"><Icon name={i ? 'wallet' : 'user'} size={24} /></span>
+                <h3 className="t-h4">{n}</h3>
+                <p className="t-small">{s}</p>
+                <a className="btn btn-secondary" href={to(lang, href)} {...ext(to(lang, href))}><Icon name={i ? 'file-text' : 'log-in'} size={18} />{cta}</a>
+              </div>
+            ))}
           </div>
         </div>
       </section>
