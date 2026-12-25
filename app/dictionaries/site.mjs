@@ -224,7 +224,7 @@ const en = {
     faq: [
       ['What is Efolusi?', 'A software company from Indonesia. We build our own products and run the services ourselves; their command lines are open source, published by their author in person. The legal name is PT Efolusi Dunia Teknologi.'],
       ['Where are you based?', "We're in Indonesia and work online."],
-      ['Are you hiring?', `Yes: ${ROLES} remote, full-time roles, listed on the careers page at efolusi.com/en/careers. Each one says what you do and how to apply by email.`],
+      ['Are you hiring?', `Yes: ${ROLES} remote, full-time roles. Each one says what you do and how to apply by email, on the careers page:`, ['efolusi.com/en/careers', '/en/careers']],
       ['I need help with a product. Where do I go?', 'Go to the product\u2019s own site: each one has its docs and its way to ask for help. This form is for everything else.'],
       ['Can we work together?', 'Yes. Send the idea through the form; rough is fine.'],
       ['Is it free?', 'Every command line is free and open source, on GitHub. The apps for desktop and phone and the cloud will be paid, and they are coming soon: they sign in with one Efolusi ID and bill through Efolusi Pay. The products page shows what each product offers today.'],
@@ -399,7 +399,7 @@ const id = {
     faq: [
       ['Apa itu Efolusi?', 'Perusahaan perangkat lunak dari Indonesia. Kami membangun produk sendiri dan menjalankan layanannya sendiri; command line-nya open source dan diterbitkan oleh pembuatnya secara pribadi. Nama resminya PT Efolusi Dunia Teknologi.'],
       ['Di mana kantor kalian?', 'Kami di Indonesia dan bekerja daring.'],
-      ['Apakah sedang merekrut?', `Ya: ${ROLES} lowongan jarak jauh dan penuh waktu, tercantum di halaman karier efolusi.com/id/careers. Setiap lowongan menjelaskan pekerjaannya dan cara melamar lewat email.`],
+      ['Apakah sedang merekrut?', `Ya: ${ROLES} lowongan jarak jauh dan penuh waktu. Setiap lowongan menjelaskan pekerjaannya dan cara melamar lewat email, di halaman karier:`, ['efolusi.com/id/careers', '/id/careers']],
       ['Saya butuh bantuan soal produk. Ke mana?', 'Buka situs produk itu: masing-masing punya dokumentasi dan cara meminta bantuannya sendiri. Formulir ini untuk semua hal lain.'],
       ['Bisakah kita bekerja sama?', 'Bisa. Kirim idenya lewat formulir; kasar pun tidak apa-apa.'],
       ['Apakah gratis?', 'Setiap command line gratis dan open source, di GitHub. Aplikasi desktop dan ponsel serta cloud akan berbayar dan segera hadir: keduanya masuk dengan satu Efolusi ID dan ditagih melalui Efolusi Pay. Halaman produk menunjukkan apa yang ditawarkan setiap produk saat ini.'],

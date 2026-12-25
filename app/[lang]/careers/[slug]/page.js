@@ -64,14 +64,18 @@ export default async function OpeningPage({ params }) {
       <section className="sec" aria-labelledby="do-h">
         <div className="wrap split ai-start">
           <div className="s-copy op-doc">
-            <h2 className="t-h2" id="do-h">{d.doTitle}</h2>
+            <h2 className="t-h3" id="do-h">{d.doTitle}</h2>
             <ul className="checks" role="list">{o.does.map((x) => <li key={x}><Icon name="check" size={20} />{x}</li>)}</ul>
-            <h2 className="t-h2 mt-48" id="know-h">{d.knowTitle}</h2>
+            <h2 className="t-h3 mt-48" id="know-h">{d.knowTitle}</h2>
             <ul className="checks" role="list">{o.knows.map((x) => <li key={x}><Icon name="check" size={20} />{x}</li>)}</ul>
           </div>
           <div className="card col-7-6 op-side">
             <h2 className="t-h4" id="how-h">{d.howTitle}</h2>
-            <p className="t-small mt-8">{d.howBody}</p>
+            <ul className="ask-list" role="list">
+              {d.howItems.map(([icon, item]) => (
+                <li key={item}><span className="disc disc-s"><Icon name={icon} size={18} /></span>{item}</li>
+              ))}
+            </ul>
             <h2 className="t-h4 mt-32" id="apply-h">{d.applyTitle}</h2>
             <p className="t-small mt-8">{d.applyBody}</p>
             <div className="actions mt-16"><a className="btn btn-primary" href={apply}><Icon name="mail" size={18} />{d.applyCta}</a></div>

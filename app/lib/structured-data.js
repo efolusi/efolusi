@@ -63,11 +63,11 @@ export const breadcrumbLd = (lang, path, name, parent) => ({
   ].map((step, i) => ({ '@type': 'ListItem', position: i + 1, ...step }))
 });
 
-/** The FAQPage record of the questions and answers a page shows, word for word. */
+/** The FAQPage record of the questions and answers a page shows, word for word; an answer's link adds its text. */
 export const faqLd = (faq) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } }))
+  mainEntity: faq.map(([q, a, link]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: link ? `${a} ${link[0]}` : a } }))
 });
 
 /** The JobPosting record of one opening, from its words and the shared facts (POSTING, app/lib/careers.mjs). The

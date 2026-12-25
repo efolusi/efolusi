@@ -63,10 +63,11 @@ export default async function ContactPage({ params }) {
         <div className="wrap">
           <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="faq-h">{d.faqH}</h2></div>
           <div className="faq sec-body">
-            {d.faq.map(([q, a], i) => (
+            {/* An answer may end on a link: [question, answer, [link text, href]]. */}
+            {d.faq.map(([q, a, link], i) => (
               <details key={q} open={i === 0}>
                 <summary>{q}<Icon name="chevron-down" size={20} /></summary>
-                <p className="t-body">{a}</p>
+                <p className="t-body">{a}{link && <> <a className="link" href={link[1]}>{link[0]}</a></>}</p>
               </details>
             ))}
           </div>

@@ -36,18 +36,16 @@ export default async function CareersPage({ params }) {
       </section>
 
       <section className="sec" id="how" aria-labelledby="how-h">
-        <div className="wrap split ai-start">
-          <div className="s-copy">
+        <div className="wrap">
+          <div className="sec-head">
             <h2 className="t-h2" id="how-h">{d.howTitle}</h2>
-            <p className="t-lead mt-16">{d.howBody}</p>
+            <p className="t-lead">{d.howBody}</p>
           </div>
-          <div className="card col-7-6">
-            <ul className="ask-list" role="list">
-              {d.howItems.map(([icon, item]) => (
-                <li key={item}><span className="disc disc-s"><Icon name={icon} size={18} /></span>{item}</li>
-              ))}
-            </ul>
-          </div>
+          <ul className="ask-list cols sec-body" role="list">
+            {d.howItems.map(([icon, item]) => (
+              <li key={item}><span className="disc disc-s"><Icon name={icon} size={18} /></span>{item}</li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -81,18 +79,16 @@ export default async function CareersPage({ params }) {
       </section>
 
       <section className="sec" id="ask" aria-labelledby="ask-h">
-        <div className="wrap split ai-start">
-          <div className="s-copy">
+        <div className="wrap">
+          <div className="sec-head">
             <h2 className="t-h2" id="ask-h">{d.askTitle}</h2>
             <div className="actions mt-24"><a className="btn btn-primary" href={contact}><Icon name="mail" size={18} />{d.reachOut}</a></div>
           </div>
-          <div className="card col-7-6">
-            <ul className="ask-list" role="list">
-              {d.askItems.map(([icon, item]) => (
-                <li key={item}><span className="disc disc-s"><Icon name={icon} size={18} /></span>{item}</li>
-              ))}
-            </ul>
-          </div>
+          <ul className="ask-list cols sec-body" role="list">
+            {d.askItems.map(([icon, item]) => (
+              <li key={item}><span className="disc disc-s"><Icon name={icon} size={18} /></span>{item}</li>
+            ))}
+          </ul>
         </div>
       </section>
 

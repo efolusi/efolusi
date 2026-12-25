@@ -184,7 +184,8 @@ describe('the answers on the contact page', () => {
     }
     const html = renderToStaticMarkup(await (await import('../app/[lang]/contact/page.js')).default({ params: Promise.resolve({ lang }) }));
     const record = blocks(html).map((b) => JSON.parse(b)).find((r) => r['@type'] === 'FAQPage');
-    expect(record.mainEntity.map((e) => [e.name, e.acceptedAnswer.text])).toEqual(faq);
+    // the record repeats each answer as the page shows it: an answer that ends on a link adds the link's text
+    expect(record.mainEntity.map((e) => [e.name, e.acceptedAnswer.text])).toEqual(faq.map(([q, a, link]) => [q, link ? `${a} ${link[0]}` : a]));
   });
 
   it('the systems answer agrees with the platform line of each product', () => {

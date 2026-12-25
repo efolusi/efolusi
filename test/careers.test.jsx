@@ -55,6 +55,18 @@ describe('the careers list', () => {
     for (const slug of ORDER) expect(html[`/${lang}/careers/${slug}`]).toContain(`</svg>${words}</span>`);
   });
 
+  it.each(['en', 'id'])('(%s) "How we work" and "What to tell us" put the heading above a full-width list, said once', (lang) => {
+    const page = html[`/${lang}/careers`];
+    const d = getDictionary(lang).careers;
+    for (const id of ['how', 'ask']) {
+      const at = page.indexOf(`id="${id}"`);
+      const block = page.slice(at, page.indexOf('</section>', at));
+      expect(block).not.toContain('split');
+      expect(block.indexOf(`id="${id}-h"`)).toBeLessThan(block.indexOf('<ul class="ask-list cols'));
+    }
+    expect(d.howBody.split(/[.!?](\s|$)/).filter((x) => x && x.trim()).length).toBe(1);
+  });
+
   it.each(['en', 'id'])('(%s) the hero button leads to the openings', (lang) => {
     expect(html[`/${lang}/careers`]).toContain(`<a class="btn btn-primary" href="#roles">`);
   });
@@ -86,7 +98,7 @@ describe('one opening', () => {
       const o = d.openings[slug];
       expect(page).toContain(`<h1 class="t-display enter">${o.title.replace(/&/g, '&amp;')}</h1>`);
       expect([...page.matchAll(/<h1\b/g)]).toHaveLength(1);
-      expect(page).toContain(`>${d.doTitle}</h2>`);
+      expect(page).toContain(`<h2 class="t-h3" id="do-h">${d.doTitle}</h2>`);
       expect(page).toContain(`>${d.knowTitle}</h2>`);
       const checks = [...page.matchAll(/<ul class="checks"[^>]*>([\s\S]*?)<\/ul>/g)].map(([, list]) => list.match(/<li\b/g).length);
       expect(checks).toEqual([o.does.length, o.knows.length]);
@@ -96,7 +108,7 @@ describe('one opening', () => {
 
   it.each([
     ['en', 'go-engineer', 'mailto:hi@efolusi.com?subject=Application%3A%20Go%20engineer%2C%20command%20lines'],
-    ['id', 'go-engineer', 'mailto:hi@efolusi.com?subject=Lamaran%3A%20Engineer%20Go%2C%20aplikasi%20baris%20perintah']
+    ['id', 'go-engineer', 'mailto:hi@efolusi.com?subject=Lamaran%3A%20Engineer%20Go%2C%20command%20line']
   ])('(%s) the apply button mails hi@efolusi.com with the role in the subject', (lang, slug, href) => {
     const d = getDictionary(lang).careers;
     expect(applyHref(d.applySubject, d.openings[slug].title)).toBe(href);
@@ -123,16 +135,27 @@ describe('the other pages follow the openings', () => {
     expect(JSON.stringify(LOCALES[lang]) + JSON.stringify(getDictionary(lang))).not.toMatch(NONE_OPEN);
   });
 
+  it.each(['en', 'id'])('(%s) the careers title and lede give the count as a number from the data, as the home card does', (lang) => {
+    const d = getDictionary(lang).careers;
+    for (const text of [d.meta.title, d.lede]) {
+      expect(text).toContain(String(OPENINGS.length));
+      expect(text).not.toMatch(/\b(six|enam)\b/i);
+    }
+  });
+
   it.each(['en', 'id'])('(%s) the home card and the about close count the openings', (lang) => {
     const t = LOCALES[lang];
     expect(t.home.jobsH).toContain(String(OPENINGS.length));
     expect(t.about.closeLead).toContain(String(OPENINGS.length));
   });
 
-  it.each([['en', 'Are you hiring?'], ['id', 'Apakah sedang merekrut?']])('(%s) the contact FAQ answer counts the openings and names the careers page', (lang, q) => {
-    const [, answer] = LOCALES[lang].contact.faq.find(([question]) => question === q);
+  it.each([['en', 'Are you hiring?'], ['id', 'Apakah sedang merekrut?']])('(%s) the contact FAQ answer counts the openings and links the careers page', async (lang, q) => {
+    const [, answer, link] = LOCALES[lang].contact.faq.find(([question]) => question === q);
     expect(answer).toContain(String(OPENINGS.length));
-    expect(answer).toContain(`efolusi.com/${lang}/careers`);
+    expect(link).toEqual([`efolusi.com/${lang}/careers`, `/${lang}/careers`]);
+    const Contact = (await import('../app/[lang]/contact/page.js')).default;
+    const page = renderToStaticMarkup(await Contact(params({ lang })));
+    expect(page).toContain(`<a class="link" href="/${lang}/careers">efolusi.com/${lang}/careers</a>`);
   });
 });
 

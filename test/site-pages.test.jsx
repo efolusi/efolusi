@@ -342,7 +342,7 @@ describe('where we are and how we work', () => {
 
   it.each(['en', 'id'])('the careers page (%s) keeps the list role on its list of what to tell us', (lang) => {
     // Safari drops the list role of a list styled with list-style:none, so the role is given back by hand.
-    expect(html[`/${lang}/careers`]).toContain('<ul class="ask-list" role="list">');
+    expect(html[`/${lang}/careers`]).toContain('<ul class="ask-list cols sec-body" role="list">');
   });
 });
 

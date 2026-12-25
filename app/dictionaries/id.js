@@ -1,5 +1,10 @@
 import * as legal from './legal-id.js';
 
+import { OPENINGS } from '../lib/careers.mjs';
+
+// The careers title and lede count the openings, as the home card and the contact FAQ do (site.mjs).
+const ROLES = OPENINGS.length;
+
 const id = {
   htmlLang: 'id',
   ogLocale: 'id_ID',
@@ -30,17 +35,16 @@ const id = {
 
   careers: {
     meta: {
-      title: 'Karier di Efolusi: enam lowongan dari desain ke keamanan',
+      title: `Karier di Efolusi: ${ROLES} lowongan dari desain ke keamanan`,
       description:
         'Enam lowongan jarak jauh dan penuh waktu di perusahaan perangkat lunak dari Indonesia, dari sistem desain sampai keamanan. Cara kami bekerja dan cara melamar.'
     },
     heroA: 'Peduli pada cara perangkat lunak dibangun?',
     heroEm: 'Mari bicara',
-    lede: 'Kami suka orang yang membangun hal berguna. Kami mencari enam orang, satu untuk setiap lapisan teknologi kami. Orang yang cocok jarang pas persis dengan teks lowongan, jadi ceritakan apa yang Anda bangun.',
+    lede: `Kami suka orang yang membangun hal berguna. Kami mencari ${ROLES} orang, satu untuk setiap lapisan teknologi kami. Orang yang cocok jarang pas persis dengan teks lowongan, jadi ceritakan apa yang Anda bangun.`,
     seeOpenings: 'Lihat lowongan',
     howTitle: 'Cara kami bekerja',
-    howBody:
-      'Tim kami mendirikan Efolusi, dan agen AI menjadi bagian dari cara kami bekerja. Setiap produk dibangun oleh satu tim yang menjalankan semuanya, dari kode sampai server. Setiap perubahan dibaca oleh pembaca kedua yang tidak menulisnya sebelum masuk, dan rilis keluar hanya lewat gerbangnya: semua uji dan pemeriksaan wajib lulus.',
+    howBody: 'Yang berlaku untuk setiap produk yang kami bangun.',
     howItems: [
       ['users', 'Tim kami menjalankan semuanya, dari kode sampai server'],
       ['cpu', 'Agen AI menjadi bagian dari cara kami bekerja'],
@@ -125,11 +129,11 @@ const id = {
         ]
       },
       'go-engineer': {
-        title: 'Engineer Go, aplikasi baris perintah',
-        layer: 'Baris perintah dan back-end',
-        line: 'Membangun Komando, Cops, dan Zoyya: aplikasi baris perintah terbuka yang ditulis dalam Go.',
+        title: 'Engineer Go, command line',
+        layer: 'Command line',
+        line: 'Membangun Komando, Cops, dan Zoyya: command line open source yang ditulis dalam Go.',
         does: [
-          'Membangun Komando, Cops, dan Zoyya: aplikasi baris perintah terbuka yang ditulis dalam Go.',
+          'Membangun Komando, Cops, dan Zoyya: command line open source yang ditulis dalam Go.',
           'Menulis uji lebih dulu, termasuk uji ujung ke ujung terhadap layanan sungguhan.',
           'Menjaga rilis tetap ditandatangani, dinotarisasi untuk macOS, dan punya bukti asal build.',
           'Membaca dan menjawab issue dan pull request dari orang di luar perusahaan.'
@@ -137,7 +141,7 @@ const id = {
         knows: [
           'Go 1.27.',
           'Pengujian di Go: uji tabel, batas waktu, dan uji mutasi.',
-          'Desain baris perintah: flag, kode keluar, dan pesan error yang bisa ditindaklanjuti.',
+          'Desain command line: flag, kode keluar, dan pesan error yang bisa ditindaklanjuti.',
           'SDK cloud, SSH, dan protokol yang dipakai aplikasi.',
           'GitHub Actions, penandatanganan rilis, dan atestasi build.'
         ]

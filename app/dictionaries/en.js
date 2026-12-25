@@ -1,5 +1,10 @@
 import * as legal from './legal-en.js';
 
+import { OPENINGS } from '../lib/careers.mjs';
+
+// The careers title and lede count the openings, as the home card and the contact FAQ do (site.mjs).
+const ROLES = OPENINGS.length;
+
 const en = {
   htmlLang: 'en',
   ogLocale: 'en_US',
@@ -30,17 +35,16 @@ const en = {
 
   careers: {
     meta: {
-      title: 'Careers at Efolusi: six openings across the stack',
+      title: `Careers at Efolusi: ${ROLES} openings across the stack`,
       description:
         'Six remote, full-time roles at a software company in Indonesia, from design systems to security. How we work, what each role does and how to apply.'
     },
     heroA: 'Care about how software gets built?',
     heroEm: "Let's talk",
-    lede: 'We like people who build things that help. We are looking for six people, one for each layer of our stack. A good fit rarely matches a job post word for word, so tell us what you build.',
+    lede: `We like people who build things that help. We are looking for ${ROLES} people, one for each layer of our stack. A good fit rarely matches a job post word for word, so tell us what you build.`,
     seeOpenings: 'See the openings',
     howTitle: 'How we work',
-    howBody:
-      'Our team founded Efolusi, and AI agents are part of how we do the work. Every product is built by one team that runs the whole stack. Each change is read by a second reader that did not write it before it lands, and a release goes out only through its gate: the tests and the checks must be green.',
+    howBody: 'What holds for every product we build.',
     howItems: [
       ['users', 'Our team runs the whole stack, from code to servers'],
       ['cpu', 'AI agents are part of how we do the work'],
