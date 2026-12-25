@@ -104,10 +104,11 @@ describe('product marks (EF21, EF24)', { timeout: 30000 }, () => {
   it('the sources and the public marks pass the logo system check', async () => {
     for (const dir of ['brand/logos', 'public']) {
       const run = await check(dir);
-      expect(run.status, `${dir}: ${run.signal ?? ''} ${run.stderr}`).toBe(0);
+      expect(run.status, `${dir}: ${run.signal ?? ''}\n${run.stdout}\n${run.stderr}`).toBe(0);
       expect(run.stdout, dir).toContain('CHECK: PASS');
     }
-  });
+    // Two runs of up to CHILD_TIMEOUT each: the test allows both, so a slow run fails with the check's own output.
+  }, 2 * CHILD_TIMEOUT + 5000);
 
   it('the coloured forms carry the approved colours', () => {
     for (const [id, [light, dark, boxLight, boxDark]] of Object.entries(APPROVED)) {
