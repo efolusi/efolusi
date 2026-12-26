@@ -72,6 +72,10 @@ dotted links of the diagrams at 1440, 900 and 390 px: each runs from an edge cen
 and every link of a frame moves with one loop, rests within 5 seconds and stands still under reduced motion. It needs
 Google Chrome (or `CHROME_PATH`) and is not part of `pnpm test`.
 
+Every browser test starts Chrome through `test/browser/chrome.js`, with scrollbars hidden by a launch flag. One of
+them opens every page at 320, 390 and 430 px, with the menu shut and open, and fails on anything wider than the screen; it needs the Worker preview
+(`pnpm preview`) as `SITE_URL`.
+
 ```bash
 pnpm run check:links
 ```

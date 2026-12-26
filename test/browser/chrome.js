@@ -6,6 +6,8 @@ import { join } from 'node:path';
 // A headless Chrome driven over the DevTools protocol, with no package beyond Node's own WebSocket: the tests in this
 // folder read what the browser computed on a real page. --headless=new never shows a window. Copied from the cops
 // site (test/browser/chrome.ts), in plain JavaScript.
+// Every browser test starts Chrome with Chrome.start() here, so all of them draw the same page. Scrollbars are hidden
+// by a launch flag, never by CSS in the page.
 // On macOS a scripted Chrome can show a "Keychain Not Found" window: so it runs with a mock keychain and plain
 // password storage, with the real home folder, and only its profile in a fresh temporary folder.
 
@@ -14,10 +16,10 @@ const CHROME_PATHS = {
   linux: '/usr/bin/google-chrome'
 };
 
-/** The arguments and environment of a headless Chrome whose profile is the folder `profile`; `extra` adds flags. */
-export function chromeLaunch(profile, environment = process.env, extra = []) {
+/** The arguments and environment of a headless Chrome whose profile is the folder `profile`. */
+export function chromeLaunch(profile, environment = process.env) {
   return {
-    args: ['--headless=new', '--use-mock-keychain', '--password-store=basic', `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', ...extra, 'about:blank'],
+    args: ['--headless=new', '--use-mock-keychain', '--password-store=basic', '--hide-scrollbars', `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', 'about:blank'],
     env: { ...environment, HOME: userInfo().homedir }
   };
 }
@@ -59,12 +61,11 @@ export class Chrome {
     });
   }
 
-  /** Starts Chrome; `extra` adds launch flags (the footer sweep's classic-scrollbar pass). */
-  static async start(extra = []) {
+  static async start() {
     const path = process.env.CHROME_PATH ?? CHROME_PATHS[process.platform];
     if (!path) throw new Error(`no Chrome for ${process.platform}: set CHROME_PATH`);
     const profile = mkdtempSync(join(tmpdir(), 'efolusi-site-browser-'));
-    const { args, env } = chromeLaunch(profile, process.env, extra);
+    const { args, env } = chromeLaunch(profile);
     const child = spawn(path, args, { stdio: 'ignore', env });
     let port = 0;
     for (let i = 0; i < 300 && !port; i++) {
