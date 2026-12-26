@@ -174,6 +174,10 @@ describe('deploy.yml: settings before the build, a check before traffic moves, a
     expect(env).toEqual(['GITHUB_TOKEN: ${{ github.token }}', "RELEASE_LOOKUP_REQUIRED: '1'"]);
   });
 
+  it('the package deploy script requires the release lookup too', () => {
+    expect(JSON.parse(read('package.json')).scripts.deploy).toMatch(/^RELEASE_LOOKUP_REQUIRED=1 opennextjs-cloudflare build /);
+  });
+
   it('checks the CSP and every status of the built Worker on the runner before the deploy', () => {
     const fill = at(/run: node scripts\/csp-hashes\.mjs/);
     const local = at(/node scripts\/check-csp\.mjs http:\/\/127\.0\.0\.1:8787/);

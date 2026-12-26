@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 
-import { latestReleases, releaseRepos, reportFailures } from '../app/lib/latest-releases.mjs';
+import { UNRELEASED, fixtureTags, latestReleases, releaseRepos, reportFailures } from '../app/lib/latest-releases.mjs';
 import { PRODUCTS } from '../app/dictionaries/site.mjs';
 
 const repos = { komando: 'sgnd/komando', cops: 'sgnd/cops', cuwan: 'sgnd/cuwan', trady: 'sgnd/trady', toolips: 'sgnd/toolips' };
@@ -117,12 +117,21 @@ describe('the token and the failure log', () => {
     expect(reasons.komando).toContain('[redacted]');
   });
 
-  it('an empty release list stays null and does not stop a deploy build; a 404 does', async () => {
-    const empty = await latestReleases({ zoyya: 'sgnd/zoyya' }, async () => answer(200, []), { token: TOKEN });
-    expect(empty.tags).toEqual({ zoyya: null });
+  it('an empty release list does not stop a deploy build for a product with no release yet; a 404 does', async () => {
+    expect(UNRELEASED).toEqual(['serv']);
+    const empty = await latestReleases({ serv: 'sgnd/serv' }, async () => answer(200, []), { token: TOKEN });
+    expect(empty.tags).toEqual({ serv: null });
     expect(() => reportFailures(empty, { required: true })).not.toThrow();
     const missing = await latestReleases({ serv: 'sgnd/serv' }, async () => answer(404, {}), { token: TOKEN });
     expect(() => reportFailures(missing, { required: true })).toThrow('serv (HTTP 404)');
+  });
+
+  it.each([['an empty list', []], ['drafts only', [{ tag_name: 'v9.0.0', draft: true }]]])('a deploy build throws when a released product answers %s', async (_, releases) => {
+    const result = await latestReleases({ zoyya: 'sgnd/zoyya' }, async () => answer(200, releases), { token: TOKEN });
+    expect(() => reportFailures(result, { required: true })).toThrow('zoyya (no published release in the answer)');
+    const warn = vi.fn();
+    reportFailures(result, { warn });
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('a deploy build throws on a failed lookup, naming the repo and the status, never the token', async () => {
@@ -142,6 +151,39 @@ describe('the token and the failure log', () => {
     expect(warn).toHaveBeenCalledWith('WARNING: release lookup failed for komando (HTTP 403); the site shows "Coming soon" for them.');
     reportFailures({ failed: [], reasons: {} }, { required: true, warn });
     expect(warn).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the capture fixture (RELEASE_FIXTURE), for local pictures only', () => {
+  const file = (body) => () => JSON.stringify(body);
+  const good = { readAt: '2026-12-26T22:21:00+07:00', tags: { komando: 'v0.33.1', serv: null } };
+
+  it('gives its versions, null for a product it leaves out, and says in the log which file and time', () => {
+    const warn = vi.fn();
+    const tags = fixtureTags('f.json', { read: file(good), warn });
+    expect(tags).toMatchObject({ komando: 'v0.33.1', serv: null, cops: null });
+    expect(Object.keys(tags)).toEqual(Object.keys(releaseRepos));
+    expect(warn).toHaveBeenCalledWith('WARNING: release versions come from the fixture f.json, read from GitHub at 2026-12-26T22:21:00+07:00. For local pictures only.');
+  });
+
+  it('is refused by a deploy build before it is read', () => {
+    const read = vi.fn();
+    expect(() => fixtureTags('f.json', { required: true, read })).toThrow('a deploy build (RELEASE_LOOKUP_REQUIRED=1) refuses it');
+    expect(read).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['no time', { tags: {} }, '"readAt" must be the time'],
+    ['an unknown product', { ...good, tags: { nope: 'v1.0.0' } }, 'no product "nope"'],
+    ['a value that is no version', { ...good, tags: { komando: 'latest' } }, '"latest" is not a version tag (komando)']
+  ])('is refused with %s', (_, body, message) => {
+    expect(() => fixtureTags('f.json', { read: file(body), warn: vi.fn() })).toThrow(message);
+  });
+
+  it('the committed fixture reads, and has a version for every released product', () => {
+    const read = (path) => readFileSync(path, 'utf8');
+    const tags = fixtureTags(new URL('./fixtures/releases.json', import.meta.url).pathname, { read, warn: vi.fn() });
+    expect(Object.keys(tags).filter((id) => tags[id] === null)).toEqual(UNRELEASED);
   });
 });
 

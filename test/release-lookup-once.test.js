@@ -71,3 +71,49 @@ describe('a failed release lookup in a deploy build', () => {
     expect(out).not.toContain(TOKEN);
   });
 });
+
+/* Every way a required build could still reach "Coming soon" without failing, and the fixture's limits. */
+const none = join(dir, 'none.mjs');
+writeFileSync(none, `globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => [] });`);
+
+function config(stubFile, env) {
+  const run = spawnSync(process.execPath, ['--import', stubFile, '-e', "await import('./next.config.mjs'); process.stdout.write(process.env.EFOLUSI_RELEASES_READ)"], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: 'production', GITHUB_SHA: 'a'.repeat(40), ...env }
+  });
+  return { code: run.status, out: run.stdout, err: run.stderr };
+}
+
+describe('a deploy build gets every version or fails', () => {
+  const required = { RELEASE_LOOKUP_REQUIRED: '1', GITHUB_TOKEN: TOKEN };
+
+  it('fails when released products answer an empty list', () => {
+    const { code, err } = config(none, required);
+    expect(code).not.toBe(0);
+    expect(err).toContain('komando (no published release in the answer)');
+    expect(err).not.toContain('serv (no published');
+  });
+
+  it('fails on a handed-over answer that lacks a version', () => {
+    const { code, err } = config(failing, { ...required, EFOLUSI_RELEASES_READ: JSON.stringify({ komando: 'v9.9.9' }) });
+    expect(code).not.toBe(0);
+    expect(err).toContain('cops (no published release in the answer)');
+  });
+
+  it('refuses the capture fixture, even beside a handed-over answer', () => {
+    for (const handed of [{}, { EFOLUSI_RELEASES_READ: '{}' }]) {
+      const { code, err } = config(failing, { ...required, ...handed, RELEASE_FIXTURE: 'test/fixtures/releases.json' });
+      expect(code).not.toBe(0);
+      expect(err).toContain('RELEASE_FIXTURE is for local pictures only');
+    }
+  });
+
+  it('any other build takes the fixture, asks GitHub nothing and logs it', () => {
+    const { code, out, err } = config(failing, { RELEASE_FIXTURE: 'test/fixtures/releases.json' });
+    expect(code).toBe(0);
+    expect(JSON.parse(out).komando).toMatch(/^v/);
+    expect(err).toContain('release versions come from the fixture test/fixtures/releases.json');
+    expect(err).not.toContain('release lookup failed');
+  });
+});

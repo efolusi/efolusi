@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { latestReleases, releaseRepos, reportFailures } from './app/lib/latest-releases.mjs';
+import { fixtureTags, latestReleases, releaseRepos, reportFailures } from './app/lib/latest-releases.mjs';
 import { pageDates } from './app/lib/page-dates.mjs';
 import { pagePaths } from './app/lib/page-paths.mjs';
 import { pageSettings } from './app/lib/page-settings.mjs';
@@ -50,17 +50,29 @@ const settings = pageSettings(process.env);
 // The lookup sends GITHUB_TOKEN when the workflow gives one (authenticated, so the hosted runner's shared rate limit
 // does not apply); a local build without it asks unauthenticated. GITHUB_TOKEN is read here only and is never put in
 // `env` below, so it is not inlined into the bundle. A failed lookup stops a deploy build (RELEASE_LOOKUP_REQUIRED=1);
-// in any other build it leaves that product on "Coming soon" and says so in the build log.
+// in any other build it leaves that product on "Coming soon" and says so in the build log. RELEASE_FIXTURE names a
+// file of versions to use instead, for local pictures; a deploy build refuses it.
 // `next build` evaluates this file in several processes (four in Next 15). The first one asks GitHub and hands the
 // answer to the processes it starts through EFOLUSI_RELEASES_READ, so one build asks once per repository: eleven
 // calls of the sixty an hour GitHub allows without a token, not forty-four.
 // Tests import this file, so they skip the network (VITEST) and see no versions.
 async function readReleases() {
   if (process.env.VITEST) return {};
-  if (process.env.EFOLUSI_RELEASES_READ) return JSON.parse(process.env.EFOLUSI_RELEASES_READ);
-  const result = await latestReleases(releaseRepos, fetch, { token: process.env.GITHUB_TOKEN });
-  reportFailures(result, { required: process.env.RELEASE_LOOKUP_REQUIRED === '1' });
-  const { tags } = result;
+  const required = process.env.RELEASE_LOOKUP_REQUIRED === '1';
+  const fixture = process.env.RELEASE_FIXTURE;
+  if (process.env.EFOLUSI_RELEASES_READ && !(required && fixture)) {
+    const read = JSON.parse(process.env.EFOLUSI_RELEASES_READ);
+    // a deploy build holds an answer it was handed to the same rule as one it asked for
+    if (required) reportFailures({ failed: [], reasons: {}, tags: Object.fromEntries(Object.keys(releaseRepos).map((id) => [id, read[id] ?? null])) }, { required });
+    return read;
+  }
+  let tags;
+  if (fixture) tags = fixtureTags(fixture, { required, read: (path) => readFileSync(path, 'utf8') });
+  else {
+    const result = await latestReleases(releaseRepos, fetch, { token: process.env.GITHUB_TOKEN });
+    reportFailures(result, { required });
+    tags = result.tags;
+  }
   process.env.EFOLUSI_RELEASES_READ = JSON.stringify(tags);
   return tags;
 }

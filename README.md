@@ -211,8 +211,11 @@ is `PRODUCTS` in `site.mjs`. The release tag on each card is read from GitHub at
 source (`app/lib/latest-releases.mjs`). The build sends `GITHUB_TOKEN` with that lookup when it is set (the workflows
 give the run's own token; it goes only to api.github.com and is never inlined into the bundle); a local build without
 it asks unauthenticated. A failed lookup logs each repo with its HTTP status and rate-limit headers or its error. With
-`RELEASE_LOOKUP_REQUIRED=1`, which the deploy sets, it stops the build instead of showing "Coming soon" for a released
-product; elsewhere it only warns. A repo with no published release (drafts do not count) shows "Coming soon". Adding a product takes three steps:
+`RELEASE_LOOKUP_REQUIRED=1`, which the deploy workflow and `pnpm run deploy` set, it stops the build instead of showing
+"Coming soon" for a released product: every repo has a version or is listed in `UNRELEASED`; elsewhere it only warns. A
+repo with no published release (drafts do not count) shows "Coming soon". For local pictures without a token,
+`RELEASE_FIXTURE=test/fixtures/releases.json` supplies versions read from GitHub at the time the file states; the build
+logs it and a deploy build refuses it. Adding a product takes three steps:
 
 1. One row in `PRODUCTS` and its copy under `p` in both languages of `app/dictionaries/site.mjs`.
 2. Its repository in `releaseRepos` in `app/lib/latest-releases.mjs`, once it publishes releases (until then the
