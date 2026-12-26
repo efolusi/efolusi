@@ -898,3 +898,17 @@ describe('a stacked split keeps the section spacing (seen 2026-12-26: the contac
   });
 });
 
+
+describe('the icon tile of a group heading is centred on the first line of its title', () => {
+  const site = readFileSync(new URL('../app/site.css', import.meta.url), 'utf8');
+
+  it('is 40 px with a 20 px icon, starts at the top and is centred on the title line box', () => {
+    expect(site).toContain('.group-title{display:flex;align-items:flex-start;');
+    expect(site).toContain('.group-title .disc{width:40px;height:40px;border-radius:12px;margin-top:calc(var(--text-4xl) * 1.1 / 2 - 20px)}');
+    expect(site).toContain('.group-title .disc svg{width:var(--icon-lg);height:var(--icon-lg)}');
+  });
+
+  it.each(['en', 'id'])('uses that heading on the products page, the tile before the title (%s)', (lang) => {
+    expect(html[`/${lang}/products`]).toMatch(/<div class="group-title"><span class="disc">[\s\S]*?<\/span><div><h2 /);
+  });
+});

@@ -191,7 +191,7 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
    line-height 1.1), so it rides up beside the title and the line under the title starts under the title */
 .group-title{display:flex;align-items:flex-start;gap:16px;margin:56px 0 24px}
 .group-title:first-child{margin-top:0}
-.group-title .disc{width:48px;height:48px;border-radius:14px;margin-top:calc(var(--text-4xl) * 1.1 / 2 - 24px)}.group-title .disc svg{width:var(--icon-xl);height:var(--icon-xl)}
+.group-title .disc{width:40px;height:40px;border-radius:12px;margin-top:calc(var(--text-4xl) * 1.1 / 2 - 20px)}.group-title .disc svg{width:var(--icon-lg);height:var(--icon-lg)}
 
 /* statement moment: word-highlight mapped to Meridian tokens */
 .mo-wh__text{font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--t-h2);line-height:1.16;letter-spacing:var(--display-tracking);max-width:960px;text-wrap:pretty}

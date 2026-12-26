@@ -18,7 +18,7 @@ const SPAN = { security: 4, content: 4, experiments: 6, app: 4, blocks: 3 };
 function Head({ id, icon, name, who }) {
   return (
     <div className="group-title">
-      <span className="disc"><Icon name={icon} size={24} /></span>
+      <span className="disc"><Icon name={icon} size={20} /></span>
       <div><h2 id={id} className="t-h2 t-h2-s">{name}</h2><p className="t-body mt-4">{who}</p></div>
     </div>
   );
