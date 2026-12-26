@@ -126,7 +126,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       # The release is live only when the site serves it: four pages answer 200 themselves with this
-      # commit's release marker, and /en/products shows a version, not "Coming soon", on Komando and cops. It reads public pages only (no secret) and tries again for two minutes.
+      # commit's release marker, /healthz names the same commit, and /en/products shows a version, not "Coming soon", on Komando and cops. It reads public pages only (no secret) and tries again for two minutes.
       # The runner reaches one Cloudflare edge, so a pass proves the release on that one edge.
       - name: Check that the live site serves this release
         timeout-minutes: 5
