@@ -52,9 +52,10 @@ svg.i{flex-shrink:0;display:block}
 .mnav nav{display:flex;flex-direction:column}
 .mnav nav a{min-height:48px;display:flex;align-items:center;font:600 var(--text-xl)/1 var(--font-display);border-bottom:1px solid var(--border-default)}
 .mnav-actions{display:flex;flex-direction:column;gap:12px;margin-top:24px}
-svg.theme-dark-only{display:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) svg.theme-dark-only{display:block}:root:not([data-theme="light"]) svg.theme-light-only{display:none}}
-:root[data-theme="dark"] svg.theme-dark-only{display:block}:root[data-theme="dark"] svg.theme-light-only{display:none}
+/* The theme button's icon and name by theme. :is(svg,span) keeps each rule as strong as svg.i, which sets display. */
+:is(svg,span).theme-dark-only{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(svg,span).theme-dark-only{display:block}:root:not([data-theme="light"]) :is(svg,span).theme-light-only{display:none}}
+:root[data-theme="dark"] :is(svg,span).theme-dark-only{display:block}:root[data-theme="dark"] :is(svg,span).theme-light-only{display:none}
 
 /* footer */
 /* Base rules first, every media override after them (a test checks the order). */

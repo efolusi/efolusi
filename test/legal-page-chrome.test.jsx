@@ -36,7 +36,7 @@ describe.each(locales)('legal pages carry the site chrome (%s)', (lang) => {
     });
 
     it('has the theme buttons, in the page language', () => {
-      expect(html).toContain(`aria-label="${LOCALES[lang].theme}"`);
+      for (const name of [LOCALES[lang].themeToDark, LOCALES[lang].themeToLight]) expect(html).toContain(`>${name}</span>`);
     });
 
     it('has the language switch to the same page, with hreflang and lang', () => {

@@ -137,11 +137,35 @@ describe('the theme buttons', () => {
     expect(localStorage.getItem('efolusi-theme')).toBe('light');
   });
 
+  /* The design system's header standard: the name says what a press does, and is right before any script. So both names
+     are drawn, each with the class of its icon, and no aria-label stands over them. */
+  it.each([['en', 'Switch to dark theme', 'Switch to light theme'], ['id', 'Ganti ke tema gelap', 'Ganti ke tema terang']])('draw both names in %s: the light page\'s beside the moon, the dark page\'s beside the sun', async (lang, onLight, onDark) => {
+    await mount(lang);
+    const buttons = [...host.querySelectorAll('.theme-btn')];
+    expect(buttons).toHaveLength(2);
+    for (const b of buttons) {
+      expect(b.hasAttribute('aria-label')).toBe(false);
+      expect([...b.querySelectorAll('span.theme-light-only')].map((s) => s.textContent)).toEqual([onLight]);
+      expect([...b.querySelectorAll('span.theme-dark-only')].map((s) => s.textContent)).toEqual([onDark]);
+    }
+    // the icon button hides its names from the eye only; the menu button shows them
+    const [headerButton, menuButton] = buttons;
+    expect(headerButton.querySelectorAll('span.sr-only')).toHaveLength(2);
+    expect(menuButton.querySelectorAll('span.sr-only')).toHaveLength(0);
+  });
+
+  it('show the sun and its name, and hide the moon and its name, by the same rules', () => {
+    const css = readFileSync(join(process.cwd(), 'app/chrome.css'), 'utf8');
+    for (const rule of [
+      ':is(svg,span).theme-dark-only{display:none}',
+      '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(svg,span).theme-dark-only{display:block}:root:not([data-theme="light"]) :is(svg,span).theme-light-only{display:none}}',
+      ':root[data-theme="dark"] :is(svg,span).theme-dark-only{display:block}:root[data-theme="dark"] :is(svg,span).theme-light-only{display:none}'
+    ]) expect(css).toContain(rule);
+  });
+
   it('offer two themes only: the moon in light, the sun in dark, no system choice', async () => {
     await mount('id');
     const [headerButton, menuButton] = host.querySelectorAll('.theme-btn');
-    expect(headerButton.getAttribute('aria-label')).toBe(LOCALES.id.theme);
-    expect(menuButton.textContent.trim()).toBe(LOCALES.id.theme);
     for (const b of [headerButton, menuButton]) {
       expect(b.querySelector('svg.theme-light-only')).not.toBeNull();
       expect(b.querySelector('svg.theme-dark-only')).not.toBeNull();
