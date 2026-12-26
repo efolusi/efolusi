@@ -939,3 +939,34 @@ describe('the icon tile of a group heading is centred on the first line of its t
     expect(html[`/${lang}/products`]).toMatch(/<div class="group-title"><span class="disc">[\s\S]*?<\/span><div><h2 /);
   });
 });
+
+describe('detail rules of the design system', () => {
+  it('a header has at most one download control, none in its nav beside it, and a GitHub control is the icon alone', () => {
+    const headers = Object.values(html).map((page) => /<header[\s\S]*?<\/header>/.exec(page)?.[0]).filter(Boolean);
+    expect(headers.length).toBeGreaterThan(0);
+    const downloads = (part) => (part.match(/<a\b[\s\S]*?<\/a>/g) ?? []).filter((link) => /download|unduh/i.test(link));
+    for (const header of headers) {
+      const nav = (header.match(/<nav\b[\s\S]*?<\/nav>/g) ?? []).join('');
+      const actions = /<div class="head-actions">[\s\S]*?<\/div>/.exec(header)[0];
+      expect(downloads(actions).length).toBeLessThanOrEqual(1);
+      if (downloads(actions).length) expect(downloads(nav)).toEqual([]);
+      expect(header).not.toMatch(/>\s*(Install|Pasang)\b/);
+      for (const link of header.match(/<a\b[\s\S]*?<\/a>/g) ?? []) {
+        if (link.includes('github.com')) expect(link.replace(/<[^>]*>/g, '').trim()).toBe('');
+      }
+    }
+  });
+
+  it('no strip of words moves on its own', () => {
+    for (const page of Object.values(html)) expect(page).not.toMatch(/<marquee|class="[^"]*(marquee|ticker)/);
+    const css = ['app/site.css', 'app/rest.css', 'app/chrome.css'].map((f) => readFileSync(f, 'utf8')).join('\n');
+    expect(css).not.toMatch(/marquee|ticker|@keyframes[^{]*\{(?:[^{}]*\{[^{}]*translate(X|3d)\()/);
+  });
+
+  it('a field draws no ring of its own, so focus shows the one ring of base.css', () => {
+    const css = ['app/site.css', 'app/rest.css', 'app/chrome.css'].map((f) => readFileSync(f, 'utf8')).join('\n');
+    const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*\}/g);
+    const focused = rules.filter((r) => /(\.field|\.news|input|textarea)[^{]*:focus/.test(r.split('{')[0]));
+    expect(focused).toEqual([]);
+  });
+});
