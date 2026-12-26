@@ -69,6 +69,14 @@ describe.each(['en', 'id'])('Backed by God (%s)', (lang) => {
     expect(html.match(/Backed by God/g)).toHaveLength(2);
   });
 
+  it('hero: from 1240 px the fact row is wider than the text column by the column gap, and may still wrap', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync(`${process.cwd()}/app/site.css`, 'utf8');
+    const gap = css.match(/\.hero \.wrap\{[^}]*column-gap:(\d+px)/)[1];
+    expect(css).toContain(`@media (min-width:1240px){.hero-fact{column-gap:16px;margin-inline-end:-${gap}}}`);
+    expect(css).toMatch(/\.hero-fact\{[^}]*flex-wrap:wrap/);
+  });
+
   it('an unknown value shows nowhere', async () => {
     expect((await render(lang, 'everywhere')).html).not.toContain('Backed by');
   });
@@ -79,7 +87,7 @@ describe('its look', async () => {
   it('in the hero takes the facts\' own look; in the footer it is muted', () => {
     const site = readFileSync('app/site.css', 'utf8');
     expect(site).not.toContain('.hero-fact .backed');
-    expect(site).toContain('@media (min-width:1240px){.hero-fact{column-gap:16px}}');
+    expect(site).toContain('@media (min-width:1240px){.hero-fact{column-gap:16px;margin-inline-end:-24px}}');
     expect(readFileSync('app/chrome.css', 'utf8')).toContain('.foot-brand .backed{margin-top:-8px;color:var(--text-muted)}');
   });
 });
