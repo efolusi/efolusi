@@ -160,13 +160,17 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .line-head{display:flex;gap:16px;align-items:flex-start}
 .line-head .t-small{margin-top:4px}
 .plist{display:flex;flex-direction:column;border-top:1px solid var(--border-default)}
-.prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding-block:16px;border-bottom:1px solid var(--border-default);border-radius:12px;transition:background-color var(--dur-fast)}
+/* a product row: the same space on all four sides inside its hover ground, at rest too, so nothing moves on hover. The
+   ground bleeds into the card's padding by that space, so the logo stays on the card's text edge; the rule under the
+   row is drawn inside it, on the same edges as the rule above the list. */
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;position:relative;padding:var(--space-4);margin-inline:calc(-1 * var(--space-4));border-radius:12px;transition:background-color var(--dur-fast)}
+.prow::after{content:"";position:absolute;inset:auto var(--space-4) 0;border-bottom:1px solid var(--border-default)}
 .prow .name{font:600 var(--text-xl)/1.2 var(--font-display);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .prow .name svg{width:16px;height:16px;color:var(--text-muted);transition:transform var(--dur-base) var(--ease-enter)}
 .prow .t-small{margin-top:2px}
 @media (hover:hover){a.prow:hover{background:var(--surface-sunken)}a.prow:hover .name svg{transform:translate(2px,-2px);color:var(--text-primary)}}
 /* with the chains hidden the list ends the card: its last row drops the rule the chain used to sit under */
-.line>.plist:last-child>.prow:last-child{border-bottom:0}
+.line>.plist:last-child>.prow:last-child::after{content:none}
 .chain{display:flex;align-items:stretch;gap:40px;border-radius:var(--radius-md);background:var(--surface-sunken);padding:16px;position:relative}
 .node{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:12px;background:var(--surface-card);border:1px solid var(--border-default)}
 .node .mark{width:36px;height:36px;border-radius:10px}.node .mark svg{width:22px;height:22px}
