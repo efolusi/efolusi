@@ -436,6 +436,19 @@ describe('the product facts on the products page', () => {
     expect(text(card('id', id))).toContain(idText);
   });
 
+  /* Zoyya CLI v0.4.0 blocks on Linux, and its own site says so (v0.2.11). Asking the person, macOS and Windows are
+     not built yet. */
+  it.each([
+    ['en', 'See and block which program connects where, on Linux.', 'Ask mode, which asks you, is coming soon, and so are macOS, Windows,'],
+    ['id', 'Lihat dan blokir program mana tersambung ke mana, di Linux.', 'Mode ask, yang bertanya kepada Anda, segera hadir, begitu pula macOS, Windows,'],
+  ])('zoyya says it blocks on Linux, with Ask mode, macOS and Windows coming soon (%s)', (lang, short, soon) => {
+    expect(text(html[`/${lang}`])).toContain(short);
+    const products = text(html[`/${lang}/products`]);
+    expect(products).toContain('silent-deny');
+    expect(products).toContain('block-all');
+    expect(products).toContain(soon);
+  });
+
   it('zoyya names Linux alone as its platform, as its release ships only for Linux', () => {
     for (const lang of ['en', 'id']) expect(card(lang, 'zoyya'), lang).toMatch(/<p class="t-label row-8"><svg[^>]*>[\s\S]*?<\/svg>Linux<\/p>/);
   });
@@ -464,10 +477,7 @@ describe('the product facts on the products page', () => {
     expect(en).toContain('job boards, your feed and your DMs are coming soon.');
     expect(en).toContain('hash files and check TLS, HTTP, DNS and email records');
     expect(en).toContain('More everyday internet tools are coming soon.');
-    expect(en).toContain('proves which program it really is. macOS and Windows are coming soon, and so are file system watch and device management for Windows, Android, iOS, Mac and Linux.');
-    expect(text(html['/en'])).toContain('See which program connects where, on Linux.');
-    expect(en).not.toMatch(/and block|blocks each|blocking per program/i);
-    expect(en).not.toMatch(/allow or deny each one/);
+    expect(en).toContain('proves which program it really is. On Linux, rules in one file you can read decide each connection. Strict modes block: silent-deny, and block-all, which goes back to the mode before after 60 seconds unless you confirm.');
     expect(en).not.toMatch(/turns what you say|every network you use/i);
     expect(text(card('en', 'glamor').replace('<a class="card pcard" id="glamor"', ''))).toContain('Mac, iPhone and iPad');
   });
