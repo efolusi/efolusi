@@ -101,12 +101,12 @@ export default async function TokenPage({ params }) {
       </section>
 
       <section className="sec" id="supply" aria-labelledby="supply-h">
-        <div className="wrap split mid">
-          <div className="s-copy">
+        <div className="wrap">
+          <div className="sec-head" data-align="sec-head">
             <h2 className="t-h2" id="supply-h">{plainHead(d.nomicsTitleA, d.nomicsTitleEm, d.nomicsTitleB)}</h2>
-            <p className="t-lead mt-16">{d.nomicsLede}</p>
+            <p className="t-lead">{d.nomicsLede}</p>
           </div>
-          <div className="card alloc col-7-6">
+          <div className="card alloc sec-body">
             <ul className="meters">
               {d.allocations.map(([label, share, note], i) => (
                 <li className="meter" key={label}>
