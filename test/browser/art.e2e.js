@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { Chrome } from './chrome.js';
 
-// What the browser drew of the labelled pictures on the built site (SITE_URL, a `next start` of the production
-// build). Copied from the cops site's label and margin tests (test/browser/site.e2e.ts) and fitted to this site's
+// What the browser drew of the labelled pictures on the built site (SITE_URL, the OpenNext Worker preview,
+// `pnpm preview`). Copied from the cops site's label and margin tests (test/browser/site.e2e.ts) and fitted to this site's
 // chips: every label of a picture is a chip on a leader, drawn after the parts. Seen: a chip under the old pause button,
 // an end dot on a product logo, words running to the rounded end of their chip, an end dot that did not show on the copper account cube in dark.
 
 const SITE = process.env.SITE_URL;
-if (!SITE) throw new Error('SITE_URL is not set: start the built site (pnpm start) and point SITE_URL at it');
+if (!SITE) throw new Error('SITE_URL is not set: run the OpenNext Worker preview (pnpm preview) and point SITE_URL at the address it prints');
 
 const PAGES = ['', '/about', '/security', '/contact', '/token', '/careers'];
 const VIEWS = ['light', 'dark'].flatMap((theme) => ['en', 'id'].flatMap((lang) => PAGES.map((page) => ({ lang, page, theme }))));

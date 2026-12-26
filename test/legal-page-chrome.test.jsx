@@ -179,3 +179,25 @@ describe.each(locales)('the sub-processor table of /%s/trust on a phone', (lang)
     expect(phone).toMatch(/\.legal-table \.cell-label\{display:block;/);
   });
 });
+
+describe('a page heading on a narrow phone', () => {
+  // "Pemberitahuan", in the Indonesian privacy title, is about 305 px wide at the phone size of a heading (44 px), and
+  // the column of a phone under 340 px is under that. jsdom lays nothing out, so this reads the rules;
+  // test/browser/sideways.e2e.js measures the pages.
+  const site = read('app/site.css');
+
+  it('steps the display size down under 340 px, by one rule', () => {
+    expect(site).toContain('--display-phone:var(--text-5xl)');
+    expect(site.match(/@media \(max-width:339px\)\{:root\{--display-phone:var\(--text-4xl\)\}\}/g)).toHaveLength(1);
+    // Every phone rule of a heading's size takes the token, so no page keeps the larger size.
+    const phone = [site, read('app/rest.css')].flatMap((css) => css.slice(css.indexOf('@media (max-width:760px){')).match(/^\s*[^{}\n]*\.t-(display|hero)\{[^}]*\}/gm));
+    expect(phone).toHaveLength(4);
+    for (const rule of phone) expect(rule).toContain('font-size:var(--display-phone)');
+  });
+
+  it('breaks a word that is still wider than its column, as a last guard', () => {
+    const rules = site.match(/^\.t-display\{[^}]*\}/gm);
+    expect(rules).toHaveLength(1);
+    expect(rules[0]).toContain('overflow-wrap:break-word');
+  });
+});

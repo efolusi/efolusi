@@ -61,16 +61,22 @@ API routes, the middleware, the security settings, the deploy guard and the chan
 
 From v0.5.0 on, the [GitHub release notes](https://github.com/efolusi/efolusi/releases) are the changelog, so `CHANGELOG.md` and the `version` in `package.json` stay at 0.5.0; `pnpm test` fails when the newest entry of the file is not the package version.
 
+The browser tests run against the Worker preview, not `next start`: under the page CSP `next start` blocks the
+inline scripts. Start the preview, then run the tests in a second shell with the address it prints:
+
 ```bash
-pnpm build && pnpm exec next start -p 3000
-SITE_URL=http://localhost:3000 pnpm test:browser
+pnpm preview
+SITE_URL=http://localhost:8787 pnpm test:browser
 ```
 
-Reads the labelled pictures in headless Chrome on the built site: every letter and end dot of a label shows, the
-words stay inside their chip and clear of the links, and on a phone the labels become the legend. It also reads the
+One of them reads the labelled pictures: every letter and end dot of a label shows, the
+words stay inside their chip and clear of the links, and on a phone the labels become the legend. Another reads the
 dotted links of the diagrams at 1440, 900 and 390 px: each runs from an edge centre to another box, crosses no box,
-and every link of a frame moves with one loop, rests within 5 seconds and stands still under reduced motion. It needs
-Google Chrome (or `CHROME_PATH`) and is not part of `pnpm test`.
+and every link of a frame moves with one loop, rests within 5 seconds and stands still under reduced motion. The browser tests need
+Google Chrome (or `CHROME_PATH`) and are not part of `pnpm test`.
+
+Every browser test starts Chrome through `test/browser/chrome.js`, with scrollbars hidden by a launch flag. One of
+them opens every page at 320, 390 and 430 px, with the menu shut and open, and fails on anything wider than the screen, and at 320 and 340 px on a heading word broken over two lines.
 
 ```bash
 pnpm run check:links
