@@ -182,6 +182,12 @@ describe('stylesheet order', () => {
     expect(order.indexOf('base')).toBeLessThan(order.indexOf('meridian'));
   });
 
+  // Stacked splits run a card across the page: the apply and contact forms were 1048 px wide at 1080 (2026-12-26).
+  it('caps a form card at Meridian\'s text width', () => {
+    expect(read('app/site.css')).toContain('.read-col{max-width:var(--container-text)}');
+    expect(read('node_modules/@efolusi/meridian/tokens/spacing.css')).toMatch(/--container-text:\s*720px/);
+  });
+
   it.each(['app/site.css', 'app/rest.css', 'app/chrome.css'])('%s has no unlayered margin or padding reset on every element', (file) => {
     expect(read(file)).not.toMatch(/^\s*\*(,[^{]*)?\{[^}]*(margin|padding)/m);
   });

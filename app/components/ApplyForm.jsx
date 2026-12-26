@@ -189,6 +189,15 @@ export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) 
       </div>
     );
   };
+  /* A value from Efolusi ID is shown, not typed: an input cut a long address off at 390 px (seen 2026-12-26). The
+     server takes both from the session, so the form sends neither. */
+  const fromId = (name, label, value) => (
+    <dl className="field">
+      <dt className="field-label">{label}</dt>
+      <dd className="readout" id={`a-${name}`}>{value}</dd>
+      <dd className="hint">{d.fromId}</dd>
+    </dl>
+  );
   const kb = (size) => Math.max(1, Math.round(size / 1024));
   const cvField = (
     <div className="field">
@@ -217,8 +226,8 @@ export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) 
       <p className="t-small mt-8">{d.next}</p>
       <form className="form mt-24" noValidate onSubmit={onSubmit} aria-busy={sending}>
         <fieldset disabled={sending} className="form-fields">
-          {field('name', d.name, (p) => <input {...p} readOnly value={me.name ?? ''} autoComplete="name" />, d.fromId)}
-          {field('email', d.email, (p) => <input {...p} readOnly type="email" value={me.email ?? ''} autoComplete="email" />, d.fromId)}
+          {fromId('name', d.name, me.name)}
+          {fromId('email', d.email, me.email)}
           {field('phone', d.phone, (p) => <input {...p} type="tel" autoComplete="tel" maxLength={20} />)}
           {field('link', d.link, (p) => <input {...p} type="url" inputMode="url" maxLength={300} />, d.linkHint)}
           {field('answer', d.answer, (p) => <textarea {...p} required maxLength={1000} rows={6} />, d.answerHint)}

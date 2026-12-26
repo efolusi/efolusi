@@ -126,10 +126,18 @@ describe('ApplyForm', () => {
   it('shows name and email from Efolusi ID read-only, phone first', async () => {
     stubFetch(ME);
     await mountForm();
-    expect(form().elements.name.readOnly).toBe(true);
-    expect(form().elements.name.value).toBe('Ana');
-    expect(form().elements.email.readOnly).toBe(true);
-    expect(form().elements.phone.type).toBe('tel');
+    const shown = [...form().querySelectorAll('dl.field')].map((dl) => [...dl.children].map((el) => el.textContent));
+    const { name, email, fromId } = getDictionary('en').careersApply;
+    expect(shown).toEqual([[name, 'Ana', fromId], [email, 'ana@example.com', fromId]]);
+    // shown, not typed: nothing to cut off and nothing to edit
+    expect(form().elements.name).toBeUndefined();
+    expect(form().elements.email).toBeUndefined();
+    expect(form().querySelector('input,textarea').type).toBe('tel');
+  });
+
+  it('a long email address wraps inside its box', () => {
+    const css = readFileSync(join(process.cwd(), 'app/rest.css'), 'utf8');
+    expect(css).toMatch(/\.field \.readout\{[^}]*overflow-wrap:anywhere/);
   });
 
   it('a file over 5 MB is refused in the browser, nothing is sent, the fields are kept', async () => {

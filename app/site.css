@@ -410,6 +410,9 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .col-full{grid-column:1/-1}.col-1-4{grid-column:1/span 4}.col-1-6{grid-column:1/span 6}.col-1-7{grid-column:1/span 7}.col-6-7{grid-column:6/span 7}.col-7-6{grid-column:7/span 6}.col-9-4{grid-column:9/span 4}.col-s3{grid-column:span 3}
 .span-3>.pcard{grid-column:span 3}.span-4>.pcard{grid-column:span 4}.span-6>.pcard{grid-column:span 6}
 .t-h2-s{font-size:var(--text-4xl)}
+/* A form card and what stacks under it keep Meridian's text width: from 761 to 1080 px a stacked split ran them to
+   1048 px (seen 2026-12-26). Side by side they are narrower than this already. */
+.read-col{max-width:var(--container-text)}
 .card-flush{padding:0;overflow:hidden}.label-row{margin-bottom:var(--space-4);display:flex;gap:var(--space-2);align-items:center}
 .step-item{list-style:none}.step-top{display:flex;justify-content:space-between;align-items:center}
 .pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}

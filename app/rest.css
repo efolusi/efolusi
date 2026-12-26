@@ -227,6 +227,7 @@ html.m-enter [data-enter] .brand-art{opacity:1}
 .apps{list-style:none}
 .field .field-label{font:600 var(--text-md)/1.3 var(--font-sans)}
 .cv-drop{min-width:0}
+.field .readout{min-height:48px;min-width:0;padding:12px 16px;border-radius:12px;background:var(--surface-sunken);border:1px solid var(--border-default);font:400 var(--text-lg)/1.5 var(--font-sans);overflow-wrap:anywhere}
 /* The approved privacy text: quiet, at reading width. */
 .privacy-note{max-width:65ch;padding:var(--space-5) var(--space-6);border-radius:12px;background:var(--surface-sunken);color:var(--text-secondary)}
 .privacy-note .t-small{color:var(--text-secondary)}

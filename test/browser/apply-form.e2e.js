@@ -8,7 +8,8 @@ import { Chrome, Tab } from './chrome.js';
 // a script in the page answers /api/careers/me as a signed-in person with a verified email.
 // Rules, from the rendered boxes and text:
 //   1. no element of the form, its errors or the privacy note runs past the form's card;
-//   2. the page does not scroll sideways.
+//   2. the card is at most 720 px (Meridian's text width) and no value from Efolusi ID is cut;
+//   3. the page does not scroll sideways.
 // A failure lists each fault as "<width> <lang> <state> <element>: <what> by <px>".
 
 const SITE = process.env.SITE_URL;
@@ -36,7 +37,7 @@ const MEASURE = `((slack) => {
   const c = card.getBoundingClientRect();
   const name = (el) => (el.id || el.getAttribute('aria-label') || el.className || el.tagName).toString().trim().slice(0, 40);
   const textRect = (el) => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect(); };
-  for (const el of card.querySelectorAll('label, input, textarea, button, .hint, .error, .ef-filedrop, .ef-filedrop__title, .ef-filedrop__hint, .privacy-note, .privacy-note p, .form-status')) {
+  for (const el of card.querySelectorAll('label, dt, .readout, input, textarea, button, .hint, .error, .ef-filedrop, .ef-filedrop__title, .ef-filedrop__hint, .privacy-note, .privacy-note p, .form-status')) {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) continue;
     if (r.right > c.right + slack) out.push(name(el) + ': past the card by ' + (r.right - c.right).toFixed(1));
@@ -44,6 +45,8 @@ const MEASURE = `((slack) => {
     const t = textRect(el);
     if (t.width && t.right > c.right + slack) out.push(name(el) + ': text past the card by ' + (t.right - c.right).toFixed(1));
   }
+  if (c.width > 720 + slack) out.push('card: wider than the text width by ' + (c.width - 720).toFixed(1));
+  for (const el of card.querySelectorAll('.readout')) if (el.scrollWidth > el.clientWidth) out.push(name(el) + ': value cut by ' + (el.scrollWidth - el.clientWidth));
   const sx = document.documentElement.scrollWidth - innerWidth;
   if (sx > slack) out.push('page: scrolls sideways by ' + sx.toFixed(1));
   return [...new Set(out)];

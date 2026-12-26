@@ -878,7 +878,7 @@ describe('a stacked split keeps the section spacing (seen 2026-12-26: the contac
   it.each(['en', 'id'])('the contact page (%s) puts the inbox list in the second column block of its split', (lang) => {
     const page = html[`/${lang}/contact`];
     const at = page.indexOf('id="write"');
-    expect(page.slice(at, page.indexOf('</section>', at))).toMatch(/<div class="wrap split ai-start"><div class="card col-1-7">[\s\S]*<\/div><div class="col-9-4"><h2 class="t-h3">/);
+    expect(page.slice(at, page.indexOf('</section>', at))).toMatch(/<div class="wrap split ai-start"><div class="card col-1-7 read-col">[\s\S]*<\/div><div class="col-9-4 read-col"><h2 class="t-h3">/);
   });
 });
 

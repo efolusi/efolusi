@@ -37,11 +37,11 @@ export default async function ContactPage({ params }) {
 
       <section className="sec" id="write" aria-labelledby="form-h">
         <div className="wrap split ai-start">
-          <div className="card col-1-7">
+          <div className="card col-1-7 read-col">
             <h2 className="t-h3" id="form-h">{d.formH}</h2>
             <ContactForm d={d} lang={lang} siteKey={siteKey} icons={icons} />
           </div>
-          <div className="col-9-4">
+          <div className="col-9-4 read-col">
             <h2 className="t-h3">{d.boxesH}</h2>
             <div className="mt-16">
               {d.boxes.map(([icon, b, s]) => (
