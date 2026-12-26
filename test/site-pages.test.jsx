@@ -699,10 +699,19 @@ describe('the stacked sections run the full content width (2026-12-25, round 2)'
     expect(rest).toMatch(/@media \(min-width:761px\)\{\s*\.card\.bb\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/);
   });
 
-  it.each(['en', 'id'])('gives Kidstream a full-width card with its platforms in a column of their own (%s)', (lang) => {
-    const app = html[`/${lang}/products`].match(/<section class="sec[^"]*" id="app"[\s\S]*?<\/section>/)[0];
-    expect(app).toContain('class="pgrid span-12"');
-    expect(site).toMatch(/\.span-12>\.pcard>\.t-label,\.span-12>\.pcard>\.foot\{grid-column:2/);
+  it.each(['en', 'id'])('draws the one product of the App group as the same box as a card of the other groups (%s)', (lang) => {
+    const section = (id) => html[`/${lang}/products`].match(new RegExp(`<section class="sec[^"]*" id="${id}"[\\s\\S]*?</section>`))[0];
+    expect(PRODUCTS.filter((p) => p.group === 'app').map((p) => p.id)).toEqual(['kidstream']);
+    for (const id of ['security', 'app']) expect(section(id), id).toContain('class="pgrid span-4"');
+    expect(section('app').match(/class="card pcard" id="[^"]+"/g)).toEqual(['class="card pcard" id="kidstream"']);
+  });
+
+  it('gives no product card a full row or a layout of its own above the phone width', () => {
+    const wide = site.replace(/@media \(max-width:760px\)\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+    const rules = [...wide.matchAll(/([^{}]*\.pcard[^{}]*)\{([^{}]*)\}/g)];
+    expect(rules.length).toBeGreaterThan(0);
+    for (const [, selector, body] of rules) expect(body, selector.trim()).not.toMatch(/grid-column:1\/-1|grid-template|grid-row/);
+    expect(site).not.toContain('.span-12');
   });
 });
 

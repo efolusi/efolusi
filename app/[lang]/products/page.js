@@ -12,7 +12,7 @@ export async function generateMetadata({ params }) {
 }
 
 const GROUPS = ['security', 'content', 'experiments', 'app', 'blocks'];
-const SPAN = { security: 4, content: 4, experiments: 6, app: 12, blocks: 3 };
+const SPAN = { security: 4, content: 4, experiments: 6, app: 4, blocks: 3 };
 // One band per group, each its own section; the bands alternate plain and sunken down the page.
 
 function Head({ id, icon, name, who }) {
