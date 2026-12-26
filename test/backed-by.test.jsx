@@ -69,12 +69,12 @@ describe.each(['en', 'id'])('Backed by God (%s)', (lang) => {
     expect(html.match(/Backed by God/g)).toHaveLength(2);
   });
 
-  it('hero: from 1240 px the fact row is wider than the text column by the column gap, and may still wrap', async () => {
-    const { readFileSync } = await import('node:fs');
-    const css = readFileSync(`${process.cwd()}/app/site.css`, 'utf8');
-    const gap = css.match(/\.hero \.wrap\{[^}]*column-gap:(\d+px)/)[1];
-    expect(css).toContain(`@media (min-width:1240px){.hero-fact{column-gap:16px;margin-inline-end:-${gap}}}`);
-    expect(css).toMatch(/\.hero-fact\{[^}]*flex-wrap:wrap/);
+  it('hero: the four facts in reading order, so two columns pair products with command lines, Indonesia with God', async () => {
+    const { hero } = await render(lang, 'hero');
+    const facts = [...hero.matchAll(/<\/svg>([^<]+)<\/span>/g)].map((m) => m[1]);
+    expect(facts).toEqual(lang === 'en'
+      ? ['13 products', 'Open-source command lines', 'Made in Indonesia', 'Backed by God']
+      : ['13 produk', 'Command line open source', 'Dibuat di Indonesia', 'Backed by God']);
   });
 
   it('an unknown value shows nowhere', async () => {
@@ -84,10 +84,22 @@ describe.each(['en', 'id'])('Backed by God (%s)', (lang) => {
 
 describe('its look', async () => {
   const { readFileSync } = await import('node:fs');
+  const site = readFileSync('app/site.css', 'utf8');
+  const rules = (selector) => [...site.matchAll(new RegExp(`${selector.replace(/\./g, '\\.')}\\{([^}]*)\\}`, 'g'))].map((m) => m[1]);
+
+  it('hero: two columns at every width, spaced by the spacing tokens', () => {
+    expect(rules('.hero-fact')).toEqual(['margin-top:var(--space-8);display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:var(--space-2) var(--space-6)']);
+  });
+
+  it('hero: a long label wraps in its cell, and the icon keeps its size on the first line', () => {
+    const [span] = rules('.hero-fact span');
+    expect(span).toContain('display:flex;align-items:flex-start;');
+    expect(span).not.toContain('nowrap');
+    expect(rules('.hero-fact svg')[0]).toContain('flex:none;width:16px;height:16px;margin-top:calc((1lh - 16px)/2);');
+  });
+
   it('in the hero takes the facts\' own look; in the footer it is muted', () => {
-    const site = readFileSync('app/site.css', 'utf8');
     expect(site).not.toContain('.hero-fact .backed');
-    expect(site).toContain('@media (min-width:1240px){.hero-fact{column-gap:16px;margin-inline-end:-24px}}');
     expect(readFileSync('app/chrome.css', 'utf8')).toContain('.foot-brand .backed{margin-top:-8px;color:var(--text-muted)}');
   });
 });

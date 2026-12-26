@@ -95,12 +95,11 @@ a.card,.lift{transition:transform var(--dur-base) var(--ease-enter),box-shadow v
 .hero-copy{grid-column:1/span 6}
 .hero-copy .t-lead{margin-top:24px}
 .hero-copy .actions{margin-top:40px}
-.hero-fact{margin-top:32px;display:flex;flex-wrap:wrap;gap:8px 24px}
-.hero-fact span{display:inline-flex;align-items:center;gap:8px;font-size:var(--text-md);color:var(--text-secondary)}
-.hero-fact svg{width:16px;height:16px;color:var(--accent-edge)}
-/* Four facts (with "Backed by God") stand on one row at desktop width: from 1240 px a tighter gap, and the row runs
-   past the text column into the 24 px column gap before the picture (606 px of facts in a 588 px column). */
-@media (min-width:1240px){.hero-fact{column-gap:16px;margin-inline-end:-24px}}
+/* The facts stand two by two at every width, in two columns, so the icons line up. A long label wraps inside its cell,
+   and its icon stays on the first line. */
+.hero-fact{margin-top:var(--space-8);display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:var(--space-2) var(--space-6)}
+.hero-fact span{display:flex;align-items:flex-start;gap:var(--space-2);font-size:var(--text-md);color:var(--text-secondary)}
+.hero-fact svg{flex:none;width:16px;height:16px;margin-top:calc((1lh - 16px)/2);color:var(--accent-edge)}
 .hero-art{grid-column:7/span 6;position:relative}
 .stage{position:relative;border-radius:var(--radius-xl);background:var(--surface-stage);border:1px solid var(--accent-subtle-border);padding:16px;box-shadow:var(--shadow-lg)}
 .stage-plain{background:transparent;border:0;box-shadow:none;padding:0}
