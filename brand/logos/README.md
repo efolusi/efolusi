@@ -60,7 +60,7 @@ komando and trady use the same box in both themes; their two box files are the s
 | Mark on the box | the one-colour path scaled 0.7 about 32, 32 (cops 0.78); the holes of an `evenodd` mark show the box |
 | zoyya | its mark is a tile already, so the box form is the mark scaled 64 / 52 to fill the artboard, with no second tile; its corners are its own, radius 16 (25%) |
 
-Contrast, computed with the WCAG formula on the Meridian page colour `surface.page` of the installed package (2.18.0): `sand.25` `#FCFBF9` light, `#1C1814` dark. Logos are exempt from the WCAG text contrast minimum (1.4.3); these are the numbers, and the test holds the first four columns at 4.5:1 or more. komando on the light page passes by a thin margin (4.54).
+Contrast, computed with the WCAG formula on the Meridian page colour `surface.page` of the installed package (2.20.0): `sand.25` `#FCFBF9` light, `#1C1814` dark. Logos are exempt from the WCAG text contrast minimum (1.4.3); these are the numbers, and the test holds the first four columns at 4.5:1 or more. komando on the light page passes by a thin margin (4.54).
 
 | Product | Mark on light page | Mark on dark page | Ink on box, light | Ink on box, dark | Box on light page | Box on dark page |
 |---|---|---|---|---|---|---|

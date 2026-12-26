@@ -1,4 +1,4 @@
-/* efolusi.com, the five redesigned pages (home, products, about, security, contact), on Meridian 2.18.0 tokens.
+/* efolusi.com, the five redesigned pages (home, products, about, security, contact), on Meridian 2.20.0 tokens.
    The header, footer, buttons and links are in chrome.css, which every page loads.
    Grid: 1200px container, 12 columns of 78px, 24px gutters (120px margins at 1440). Phone: 16px margins, one column.
    Rhythm: multiples of 8px (4px only inside small controls). Type: the Meridian scale (--text-*), unitless line heights.
@@ -191,7 +191,7 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
    line-height 1.1), so it rides up beside the title and the line under the title starts under the title */
 .group-title{display:flex;align-items:flex-start;gap:16px;margin:56px 0 24px}
 .group-title:first-child{margin-top:0}
-.group-title .disc{width:48px;height:48px;border-radius:14px;margin-top:calc(var(--text-4xl) * 1.1 / 2 - 24px)}.group-title .disc svg{width:var(--icon-xl);height:var(--icon-xl)}
+.group-title .disc{width:40px;height:40px;border-radius:12px;margin-top:calc(var(--text-4xl) * 1.1 / 2 - 20px)}.group-title .disc svg{width:var(--icon-lg);height:var(--icon-lg)}
 
 /* statement moment: word-highlight mapped to Meridian tokens */
 .mo-wh__text{font-family:var(--font-display);font-weight:var(--display-weight);font-size:var(--t-h2);line-height:1.16;letter-spacing:var(--display-tracking);max-width:960px;text-wrap:pretty}
@@ -322,17 +322,6 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 /* a title-led list: the title above, the list under it on the same left edge and across the content width; the
    answer and value text keep a reading measure (the FAQ answer has its own max-width below) */
 .facts dd{padding-inline-end:max(0px,calc(100% - 72ch))}
-/* the one-card App group: the card runs the full width, the name and sentence on the left, the platforms and the
-   site state in a column of their own on the right; at 760 px and under it is the usual stacked card */
-.span-12>.pcard{grid-column:1/-1}
-@media (min-width:761px){
-  .span-12>.pcard{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);column-gap:48px;row-gap:16px;align-items:start}
-  .span-12>.pcard>.top{grid-column:1;grid-row:1}.span-12>.pcard>div:not(.top){grid-column:1;grid-row:2}
-  .span-12>.pcard>.t-label,.span-12>.pcard>.foot{grid-column:2;grid-row:1}
-  .span-12>.pcard>.foot{grid-row:2;margin-top:0;align-self:end}
-  .span-12>.pcard>.t-label{align-self:end;padding-bottom:16px;border-bottom:1px solid var(--border-default)}
-  .span-12>.pcard>.foot{border-top:0;padding-top:0}
-}
 .faq{display:flex;flex-direction:column;border-top:1px solid var(--border-default)}
 .faq details{border-bottom:1px solid var(--border-default)}
 .faq summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;cursor:pointer;font:600 var(--text-xl)/1.3 var(--font-display)}
@@ -468,7 +457,7 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
   .person{grid-column:span 12}
   .split>[class*="col-"]{grid-column:1/-1!important}
   /* A stacked split keeps the section spacing between its blocks: the contact page's inbox list under the form card,
-     the careers and token cards under their copy (seen 2026-12-26: the heading touched the card at 1024). */
+     the careers card under its copy (seen 2026-12-26: the heading touched the card at 1024). */
   .split>*+[class*="col-"]{margin-top:var(--head-gap)}
   /* the approved breakpoint rule "product cards two a row" (761 to 1080 px), which the group and column classes above
      overrode in the approved HTML: at 768 the cards stood three and four across; the about page's four rules

@@ -54,6 +54,20 @@ const fill = async (form, email = 'ada@example.com') => {
   await type(form, 'message', 'Hello');
 };
 
+/* What a screen reader can read at the instant a field takes focus. A later render is too late. */
+const atFocus = (form) => {
+  const seen = [];
+  form.addEventListener('focusin', ({ target }) => {
+    const ids = (target.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
+    seen.push({
+      name: target.name,
+      invalid: target.getAttribute('aria-invalid'),
+      description: ids.map((id) => form.querySelector(`#${id}`)?.textContent).join(' ')
+    });
+  });
+  return seen;
+};
+
 describe.each(locales)('the contact form (%s)', (lang) => {
   const d = LOCALES[lang].contact;
 
@@ -81,6 +95,45 @@ describe.each(locales)('the contact form (%s)', (lang) => {
       expect(form.querySelector(`#f-${name}-e`).textContent).toBe(d.forms.need[name]);
     }
     expect(document.activeElement).toBe(form.elements.name);
+  });
+
+  it('has the invalid state and the visible message in place at the moment focus moves', async () => {
+    const form = await mount(lang);
+    const seen = atFocus(form);
+    await submit(form);
+    await fill(form, 'not-an-address');
+    await submit(form);
+    // Typing in `fill` moves no focus, so these are the two focus moves of the two refused submits.
+    expect(seen).toEqual([
+      { name: 'name', invalid: 'true', description: d.forms.need.name },
+      { name: 'email', invalid: 'true', description: `${d.emailHint} ${d.forms.badEmail}` }
+    ]);
+  });
+
+  it('Enter inside the invalid field: focus stays, and the status line says how many need attention', async () => {
+    const form = await mount(lang);
+    const status = form.querySelector('[role="status"]');
+    const { email } = form.elements;
+    await fill(form, 'not-an-address');
+    email.focus();
+    await submit(form);
+    expect(document.activeElement).toBe(email);
+    expect(form.querySelector('[role="status"]')).toBe(status);
+    expect(status.textContent).toBe(d.forms.fixOne);
+    await type(form, 'name', '');
+    await submit(form);
+    expect(status.textContent).toBe(d.forms.fixMany.replace('{n}', '2'));
+  });
+
+  it('a second refused submit puts the same words in a new node, so they are announced again', async () => {
+    const form = await mount(lang);
+    const status = form.querySelector('[role="status"]');
+    await submit(form);
+    const first = status.querySelector('span');
+    await submit(form);
+    expect(status.querySelector('span')).not.toBe(first);
+    expect(status.textContent).toBe(first.textContent);
+    expect(status.textContent).toBe(d.forms.fixMany.replace('{n}', '3'));
   });
 
   it('says an email that is not one does not look right, and clears the mark once it is fixed', async () => {
