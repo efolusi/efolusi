@@ -291,11 +291,18 @@ describe('the form at phone width and for screen readers', () => {
     const live = host.querySelector('[data-live]');
     expect(live.getAttribute('role')).toBe('status');
     expect(live.textContent).toBe('');
+    expect(live.classList.contains('sr-only')).toBe(false);
     await fill();
     await submit();
     expect(text()).not.toContain(d.lede);
     expect(host.querySelector('[data-live]')).toBe(live);
     expect(live.textContent).toContain('We received your application for Go engineer.');
+    // shown once: the heading is visible, the live region is for screen readers only
+    expect(live.classList.contains('sr-only')).toBe(true);
+    const heading = host.querySelector('h2');
+    expect(heading.textContent).toBe('We received your application for Go engineer.');
+    // the section's normal gap below the h1, now that the lead is hidden
+    expect(heading.parentElement.classList.contains('mt-24')).toBe(true);
   });
 
   it('moves focus to the success heading, which takes focus by script only', async () => {

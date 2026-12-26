@@ -46,7 +46,8 @@ export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) 
     <>
       {sent ? null : <p className="t-lead mt-8">{d.lede}</p>}
       {body}
-      <p data-live="" className={`form-status status mt-16${status.type === 'err' ? ' err' : status.type === 'ok' ? ' ok' : ''}`} role="status">
+      {/* Once sent, the heading shows the result; the region stays for screen readers only. */}
+      <p data-live="" className={sent ? 'sr-only' : `form-status status mt-16${status.type === 'err' ? ' err' : ''}`} role="status">
         {status.text}
         {status.closed ? <> <a href={`/${lang}/careers#roles`}>{d.openRoles}</a></> : null}
       </p>
@@ -79,7 +80,7 @@ export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) 
   const received = ofRole.find((a) => a.state === 'received');
   if (sent) {
     return frame(
-      <div>
+      <div className="mt-24">
         <h2 className="t-h3" tabIndex={-1} ref={sentHeading}>{fill(d.sentTitle, { role: roleTitle })}</h2>
         <p className="t-body mt-8">{d.sentBody}</p>
         <div className="actions mt-16"><a className="btn btn-primary" href={mine}>{d.mineCta}</a></div>

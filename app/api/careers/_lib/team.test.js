@@ -187,6 +187,12 @@ describe('the review page looks like the site', () => {
     const html = await (await handleTeamPage(req('/api/team/careers', { cookie: await teamCookie() }), s.deps)).text();
     expect(html).toContain('<table');
     expect(html).toContain('>Go engineer, command lines</a>');
+    // at phone width each row stacks as a small card, its cells labelled
+    expect(html).toContain('<td data-label="Sent">');
+    expect(html).toContain('<td data-label="State">');
+    const { TEAM_CSS } = await import('../../../lib/team-css.generated.js');
+    expect(TEAM_CSS).toMatch(/@media \(max-width:599px\)\{[^}]*thead\{/);
+    expect(TEAM_CSS).toContain('td::before{content:attr(data-label)');
     expect(html).toContain('20 December 2026');
     expect(html).not.toContain('>go-engineer<');
   });

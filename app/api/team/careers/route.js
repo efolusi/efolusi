@@ -43,7 +43,7 @@ export async function handleTeamPage(req, deps) {
 
   if (!id) {
     const rows = await deps.store.teamList();
-    const list = rows.map((a) => `<tr><td><a href="/api/team/careers?id=${encodeURIComponent(a.id)}">${e(roleTitle(a.role_slug))}</a></td><td>${e(day(a.created_at))}</td><td>${stateBadge(a.state)}</td></tr>`).join('');
+    const list = rows.map((a) => `<tr><td><a href="/api/team/careers?id=${encodeURIComponent(a.id)}">${e(roleTitle(a.role_slug))}</a></td><td data-label="Sent">${e(day(a.created_at))}</td><td data-label="State">${stateBadge(a.state)}</td></tr>`).join('');
     return page('Applications · Efolusi', `<p class="crumb">Efolusi · Careers</p><h1>Applications</h1><div class="card scroll"><table><thead><tr><th scope="col">Role</th><th scope="col">Sent</th><th scope="col">State</th></tr></thead><tbody>${list || '<tr><td colspan="3">No applications.</td></tr>'}</tbody></table></div>`, nonce);
   }
 
