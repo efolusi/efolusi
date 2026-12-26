@@ -16,6 +16,12 @@ function ThemeIcons() {
   return <><Icon name="moon" size={18} className="i theme-light-only" /><Icon name="sun" size={18} className="i theme-dark-only" /></>;
 }
 
+/* The button's name, both in the markup: app/chrome.css shows the one that fits the theme, as it does the icons, so it
+   is right in the first frame and without script. The hidden one is out of the accessible name. */
+function ThemeNames({ t, className = '' }) {
+  return <><span className={`${className}theme-light-only`}>{t.themeToDark}</span><span className={`${className}theme-dark-only`}>{t.themeToLight}</span></>;
+}
+
 export default function SiteHeader({ lang, skipTo = '#main' }) {
   const t = LOCALES[lang];
   const signIn = `${my.web}/sign-in?lang=${lang}`;
@@ -37,7 +43,7 @@ export default function SiteHeader({ lang, skipTo = '#main' }) {
           <NavLinks className="nav-links" label={lang === 'id' ? 'Utama' : 'Main'} items={items} />
           <div className="head-actions">
             <LangLink className="icon-btn lang hide-s" lang={t.other} label={t.otherName}><Icon name="globe" size={16} />{t.otherLabel}</LangLink>
-            <ThemeButton className="icon-btn theme-btn hide-s" label={t.theme}><ThemeIcons /></ThemeButton>
+            <ThemeButton className="icon-btn theme-btn hide-s"><ThemeIcons /><ThemeNames t={t} className="sr-only " /></ThemeButton>
             <a className="btn btn-m btn-secondary hide-s" href={signIn} rel="noopener"><Icon name="log-in" size={16} />{t.signIn}</a>
             <a className="btn btn-m btn-primary hide-s" href={contact}><Icon name="mail" size={16} />{t.contactCta}</a>
             <MenuButton label={t.menu} panelId={MENU_ID} icon={<Icon name="menu" size={20} />} openIcon={<Icon name="x" size={20} />} />
@@ -51,7 +57,7 @@ export default function SiteHeader({ lang, skipTo = '#main' }) {
             <div className="mnav-actions">
               <a className="btn btn-primary" href={contact}><Icon name="mail" size={18} />{t.contactCta}</a>
               <a className="btn btn-secondary" href={signIn} rel="noopener"><Icon name="log-in" size={18} />{t.signIn}</a>
-              <ThemeButton className="btn btn-secondary theme-btn"><ThemeIcons />{t.theme}</ThemeButton>
+              <ThemeButton className="btn btn-secondary theme-btn"><ThemeIcons /><ThemeNames t={t} /></ThemeButton>
             </div>
           </div>
         </MenuPanel>

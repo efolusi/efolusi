@@ -275,6 +275,23 @@ describe('detail rules', () => {
     }
   });
 
+  // The header standard: the theme button is right in the first frame and without script.
+  it.each([['en', 'dark', 'Switch to light theme', 'theme-dark-only'], ['en', 'light', 'Switch to dark theme', 'theme-light-only'], ['id', 'dark', 'Ganti ke tema terang', 'theme-dark-only'], ['id', 'light', 'Ganti ke tema gelap', 'theme-light-only']])('theme: /%s on a %s system, without script, is named "%s"', async (lang, theme, name, icon) => {
+    const tab = await chrome.open(`${SITE}/${lang}`, { width: 1440, theme, script: false });
+    try {
+      // no data-theme: the script did not run, so the media query alone chose
+      expect(await tab.ev(`document.documentElement.getAttribute('data-theme')`)).toBeNull();
+      const { root } = await tab.send('DOM.getDocument');
+      const { nodeId } = await tab.send('DOM.querySelector', { nodeId: root.nodeId, selector: '.head-actions .theme-btn' });
+      const { nodes } = await tab.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
+      expect(nodes[0].name.value).toBe(name);
+      const icons = await tab.ev(`[...document.querySelectorAll('.head-actions .theme-btn svg')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.getAttribute('class'))`);
+      expect(icons).toEqual([`i ${icon}`]);
+    } finally {
+      await tab.close();
+    }
+  });
+
   it('holds on every page at 1440 and 390 px, light and dark', async () => {
     const faults = [];
     const total = {};
