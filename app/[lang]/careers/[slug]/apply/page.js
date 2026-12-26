@@ -32,7 +32,7 @@ export default async function ApplyPage({ params }) {
   const d = dict.careersApply;
   const title = dict.careers.openings[slug].title;
   return (
-    <SitePage lang={lang}>
+    <SitePage lang={lang} account>
       <Crumbs lang={lang} path={`${openingPath(slug)}/apply`} name={d.crumb} parent={{ name: title, path: openingPath(slug) }} />
       <section className="sec">
         <div className="wrap">

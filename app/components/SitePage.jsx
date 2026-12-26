@@ -11,11 +11,11 @@ import SiteHeader from './SiteHeader.jsx';
    Without script, and under reduced motion, it is there at once. */
 export const ENTRANCE = "(function(d){d.classList.add('m-enter');var done=function(){d.classList.add('m-enter-done')};requestAnimationFrame(function(){requestAnimationFrame(done)});setTimeout(done,1000)})(document.documentElement)";
 
-export default function SitePage({ lang, children }) {
+export default function SitePage({ lang, children, account = false }) {
   return (
     <>
       <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: ENTRANCE }} />
-      <SiteHeader lang={lang} />
+      <SiteHeader lang={lang} account={account} />
       {/* The pages name both mailboxes in text and links: Cloudflare must not rewrite them (see NoEmailObfuscation). */}
       <NoEmailObfuscation><main id="main">{children}</main></NoEmailObfuscation>
       <SiteFooter lang={lang} />

@@ -7,6 +7,7 @@ import LangLink from './LangLink.jsx';
 import NavLinks from './NavLinks.jsx';
 import ThemeButton from './ThemeButton.jsx';
 import { Icon, to } from './SiteParts.jsx';
+import HeaderAccount from './HeaderAccount.jsx';
 
 /* The landing reads no session: my.efolusi.com sends a signed-in visitor on to their account. */
 const my = { web: 'https://my.efolusi.com' };
@@ -16,7 +17,8 @@ function ThemeIcons() {
   return <><Icon name="moon" size={18} className="i theme-light-only" /><Icon name="sun" size={18} className="i theme-dark-only" /></>;
 }
 
-export default function SiteHeader({ lang, skipTo = '#main' }) {
+/* `account`: the careers apply pages show the visitor's account (HeaderAccount) instead of Sign in. */
+export default function SiteHeader({ lang, skipTo = '#main', account = false }) {
   const t = LOCALES[lang];
   const signIn = `${my.web}/sign-in?lang=${lang}`;
   const contact = to(lang, 'contact.html');
@@ -38,7 +40,9 @@ export default function SiteHeader({ lang, skipTo = '#main' }) {
           <div className="head-actions">
             <LangLink className="icon-btn lang hide-s" lang={t.other} label={t.otherName}><Icon name="globe" size={16} />{t.otherLabel}</LangLink>
             <ThemeButton className="icon-btn theme-btn hide-s" label={t.theme}><ThemeIcons /></ThemeButton>
-            <a className="btn btn-m btn-secondary hide-s" href={signIn} rel="noopener"><Icon name="log-in" size={16} />{t.signIn}</a>
+            {account
+              ? <HeaderAccount lang={lang} href={signIn} signInLabel={t.signIn} className="btn btn-m btn-secondary hide-s" icon={<Icon name="log-in" size={16} />} />
+              : <a className="btn btn-m btn-secondary hide-s" href={signIn} rel="noopener"><Icon name="log-in" size={16} />{t.signIn}</a>}
             <a className="btn btn-m btn-primary hide-s" href={contact}><Icon name="mail" size={16} />{t.contactCta}</a>
             <MenuButton label={t.menu} panelId={MENU_ID} icon={<Icon name="menu" size={20} />} openIcon={<Icon name="x" size={20} />} />
           </div>
@@ -50,7 +54,9 @@ export default function SiteHeader({ lang, skipTo = '#main' }) {
             </NavLinks>
             <div className="mnav-actions">
               <a className="btn btn-primary" href={contact}><Icon name="mail" size={18} />{t.contactCta}</a>
-              <a className="btn btn-secondary" href={signIn} rel="noopener"><Icon name="log-in" size={18} />{t.signIn}</a>
+              {account
+                ? <HeaderAccount lang={lang} href={signIn} signInLabel={t.signIn} className="btn btn-secondary" icon={<Icon name="log-in" size={18} />} />
+                : <a className="btn btn-secondary" href={signIn} rel="noopener"><Icon name="log-in" size={18} />{t.signIn}</a>}
               <ThemeButton className="btn btn-secondary theme-btn"><ThemeIcons />{t.theme}</ThemeButton>
             </div>
           </div>

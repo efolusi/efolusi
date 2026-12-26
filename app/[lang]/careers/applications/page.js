@@ -24,7 +24,7 @@ export default async function ApplicationsPage({ params }) {
   const d = dict.careersApply;
   const roleTitles = Object.fromEntries(OPENINGS.map(({ slug }) => [slug, dict.careers.openings[slug].title]));
   return (
-    <SitePage lang={lang}>
+    <SitePage lang={lang} account>
       <Crumbs lang={lang} path="/careers/applications" name={d.mineTitle} parent={{ name: siteCopy(lang).nav.careers, path: '/careers' }} />
       <section className="sec">
         <div className="wrap">
