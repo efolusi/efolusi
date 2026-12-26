@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { getDictionary } from '../app/dictionaries/config.js';
@@ -402,6 +403,29 @@ describe('the form parts and the wording', () => {
   });
 });
 
+/* The lead must not say "fill in the form" to someone who may be signed out: before /api/careers/me answers, and
+   in the page as served, which is all a browser without JavaScript ever shows. */
+describe.each(['en', 'id'])('the lead before the session is known (%s)', (lang) => {
+  const d = getDictionary(lang).careersApply;
+  const props = { d, lang, role: 'go-engineer', roleTitle: 'Go engineer', siteKey: null };
+
+  it('asks to sign in, in the served page', () => {
+    const served = renderToStaticMarkup(createElement(ApplyForm, props));
+    expect(served).toContain(d.lede);
+    expect(served).not.toContain(d.ledeSignedIn);
+  });
+
+  it('asks to sign in while loading, and changes once a signed-in session answers', async () => {
+    let answer;
+    vi.stubGlobal('fetch', vi.fn(() => new Promise((done) => { answer = done; })));
+    await mountForm(lang);
+    expect(host.querySelector('.t-lead').textContent).toBe(d.lede);
+    await act(async () => { answer(reply(200, ME)); });
+    await act(async () => {});
+    expect(host.querySelector('.t-lead').textContent).toBe(d.ledeSignedIn);
+  });
+});
+
 describe('the header on the apply pages', () => {
   const mountAccount = async (me, replies) => {
     const HeaderAccount = (await import('../app/components/HeaderAccount.jsx')).default;
@@ -472,6 +496,36 @@ describe('the header on the apply pages', () => {
     expect(menuButton.getAttribute('aria-expanded')).toBe('true');
     await key(trigger(), 'Escape');
     expect(menuButton.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  /* After a deploy the menu's chunk can be gone. The header must not take the page, and the answers typed in it,
+     down with it. */
+  it('keeps the page and offers a plain Sign out when the menu fails to load', async () => {
+    vi.resetModules();
+    vi.doMock('../app/components/AccountMenu.jsx', () => { throw new Error('ChunkLoadError'); });
+    // the failure is the point here: keep React's and jsdom's reports of the caught error out of the output
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const expected = (event) => event.preventDefault();
+    window.addEventListener('error', expected);
+    const HeaderAccount = (await import('../app/components/HeaderAccount.jsx')).default;
+    const calls = stubFetch(ME, { '/api/auth/logout': () => new Response(null, { status: 204 }) });
+    const page = (header) => createElement('div', null, header, createElement('textarea', { name: 'answer' }));
+    await act(async () => { root.render(page(null)); });
+    host.querySelector('textarea').value = 'typed before the header failed';
+    await act(async () => {
+      root.render(page(createElement(HeaderAccount, { lang: 'en', href: '#', signInLabel: 'Sign in', className: 'btn hide-s' })));
+    });
+    const button = () => [...host.querySelectorAll('button')].find((b) => b.textContent === getDictionary('en').careersApply.signOut);
+    await vi.waitFor(async () => { await act(async () => {}); expect(button()).toBeDefined(); });
+    expect(button().className).toBe('btn hide-s');
+    expect(button().disabled).toBe(false);
+    expect(host.querySelector('textarea').value).toBe('typed before the header failed');
+    vi.stubGlobal('location', { ...window.location, reload: vi.fn() });
+    await act(async () => { button().click(); });
+    expect(calls.find((c) => c.url === '/api/auth/logout').init.method).toBe('POST');
+    window.removeEventListener('error', expected);
+    vi.doUnmock('../app/components/AccountMenu.jsx');
+    vi.resetModules();
   });
 
   it('keeps Sign in for a signed-out visitor, and says Akun when the name is empty', async () => {

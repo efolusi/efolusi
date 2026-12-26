@@ -188,7 +188,14 @@ describe('stylesheet order', () => {
     expect(read('node_modules/@efolusi/meridian/tokens/spacing.css')).toMatch(/--container-text:\s*720px/);
   });
 
+  const UNLAYERED_RESET = /^\s*(html\s+)?\*(::?[\w-]+)?\s*(,[^{]*)?\{[^}]*(margin|padding)/m;
+
+  it.each(['*{margin:0}', '*,*::after{padding:0}', '*::before{margin:0}', '*:after {padding:0}', 'html *{box-sizing:border-box;margin:0}'])(
+    'counts %s as a reset on every element', (rule) => {
+      expect(rule).toMatch(UNLAYERED_RESET);
+    });
+
   it.each(['app/site.css', 'app/rest.css', 'app/chrome.css'])('%s has no unlayered margin or padding reset on every element', (file) => {
-    expect(read(file)).not.toMatch(/^\s*\*(,[^{]*)?\{[^}]*(margin|padding)/m);
+    expect(read(file)).not.toMatch(UNLAYERED_RESET);
   });
 });

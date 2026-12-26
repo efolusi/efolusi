@@ -59,7 +59,8 @@ export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) 
      start and only gets its text later, so screen readers announce it, then the privacy text. */
   const frame = (body) => (
     <>
-      {sent ? null : <p className="t-lead mt-8">{me && !me.signedIn ? d.lede : d.ledeSignedIn}</p>}
+      {/* Until the session is known, and without JavaScript, the lead is the one that asks to sign in. */}
+      {sent ? null : <p className="t-lead mt-8">{me?.signedIn ? d.ledeSignedIn : d.lede}</p>}
       {body}
       {/* Once sent, the heading shows the result; the region stays for screen readers only. */}
       <p data-live="" className={sent ? 'sr-only' : `form-status status mt-16${status.type === 'err' ? ' err' : ''}`} role="status">
