@@ -221,3 +221,9 @@ html.m-enter [data-enter] .brand-art{opacity:1}
   .op-hero .t-display{font-size:var(--text-4xl)}
   .op-hero .actions .btn,.op-side .btn{width:100%;justify-content:center}
 }
+/* The careers apply form and My applications. A fieldset keeps min-inline-size:min-content by default, which let
+   the fields overflow the card at 390px; it shrinks here, without the browser's border, padding and margin. */
+.form-fields{display:flex;flex-direction:column;gap:20px;min-width:0;margin:0;border:0;padding:0}
+.form-fields input,.form-fields textarea{min-width:0;width:100%;max-width:100%}
+.field .error{overflow-wrap:anywhere;min-width:0}
+.apps{list-style:none}

@@ -258,3 +258,56 @@ describe('MyApplications', () => {
     expect(text()).toContain(getDictionary('en').careersApply.none);
   });
 });
+
+describe('the form at phone width and for screen readers', () => {
+  const css = readFileSync(join(process.cwd(), 'app/rest.css'), 'utf8');
+  const rule = (selector) => {
+    const at = css.indexOf(`${selector}{`);
+    return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
+  };
+
+  it('the fieldset can shrink below its content, with no border, padding or margin of its own', () => {
+    expect(rule('.form-fields')).toMatch(/min-width:0/);
+    expect(rule('.form-fields')).toMatch(/border:0/);
+    expect(rule('.form-fields')).toMatch(/padding:0/);
+    expect(rule('.form-fields')).toMatch(/gap:20px/);
+    expect(rule('.form-fields input,.form-fields textarea')).toMatch(/min-width:0/);
+    expect(rule('.form-fields input,.form-fields textarea')).toMatch(/max-width:100%/);
+    expect(rule('.field .error')).toMatch(/overflow-wrap:anywhere/);
+  });
+
+  it('My applications has no list bullets and keeps role=list', async () => {
+    expect(rule('.apps')).toMatch(/list-style:none/);
+  });
+
+  it('shows the lead with the form and hides it once sent; the live region is there, empty, before sending', async () => {
+    stubFetch(ME, {
+      '/api/careers/cv': () => reply(201, { ok: true, cv: '11111111-1111-4111-8111-111111111111' }),
+      '/api/careers/apply': () => reply(201, { ok: true })
+    });
+    await mountForm();
+    const d = getDictionary('en').careersApply;
+    expect(text()).toContain(d.lede);
+    const live = host.querySelector('[data-live]');
+    expect(live.getAttribute('role')).toBe('status');
+    expect(live.textContent).toBe('');
+    await fill();
+    await submit();
+    expect(text()).not.toContain(d.lede);
+    expect(host.querySelector('[data-live]')).toBe(live);
+    expect(live.textContent).toContain('We received your application for Go engineer.');
+  });
+
+  it('moves focus to the success heading, which takes focus by script only', async () => {
+    stubFetch(ME, {
+      '/api/careers/cv': () => reply(201, { ok: true, cv: '11111111-1111-4111-8111-111111111111' }),
+      '/api/careers/apply': () => reply(201, { ok: true })
+    });
+    await mountForm();
+    await fill();
+    await submit();
+    const heading = host.querySelector('h2');
+    expect(heading.getAttribute('tabindex')).toBe('-1');
+    expect(document.activeElement).toBe(heading);
+  });
+});

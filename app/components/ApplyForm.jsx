@@ -14,6 +14,7 @@ const VERIFY = 'https://my.efolusi.com';
    status line and keeps every field. */
 export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) {
   const widget = useRef(null);
+  const sentHeading = useRef(null);
   const [me, setMe] = useState(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [signinFailed, setSigninFailed] = useState(false);
@@ -27,6 +28,11 @@ export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) 
     readMe().then(setMe, () => setLoadFailed(true));
   }, []);
 
+  // After sending, focus goes to the success heading, so a keyboard or screen reader user lands on the result.
+  useEffect(() => {
+    if (sent) sentHeading.current?.focus();
+  }, [sent]);
+
   const privacy = (
     <section className="mt-32" aria-labelledby="privacy-h">
       <h2 className="t-h4" id="privacy-h">{d.privacyTitle}</h2>
@@ -34,43 +40,56 @@ export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) 
     </section>
   );
 
-  if (loadFailed) return <><p className="form-status status err" role="status">{d.failed}</p>{privacy}</>;
-  if (!me) return <><p className="t-small" role="status">{d.loading}</p>{privacy}</>;
+  /* Every state in one frame: the lead (gone once sent), the state, one live region that is in the page from the
+     start and only gets its text later, so screen readers announce it, then the privacy text. */
+  const frame = (body) => (
+    <>
+      {sent ? null : <p className="t-lead mt-8">{d.lede}</p>}
+      {body}
+      <p data-live="" className={`form-status status mt-16${status.type === 'err' ? ' err' : status.type === 'ok' ? ' ok' : ''}`} role="status">
+        {status.text}
+        {status.closed ? <> <a href={`/${lang}/careers#roles`}>{d.openRoles}</a></> : null}
+      </p>
+      {privacy}
+    </>
+  );
+
+  if (loadFailed) return frame(<p className="form-status status err">{d.failed}</p>);
+  if (!me) return frame(<p className="t-small">{d.loading}</p>);
 
   if (!me.signedIn) {
-    return (
+    return frame(
       <>
         {signinFailed ? (
-          <p className="form-status status err" role="status">{d.signinFailed} <a href={VERIFY}>{d.verifyCta}</a></p>
+          <p className="form-status status err">{d.signinFailed} <a href={VERIFY}>{d.verifyCta}</a></p>
         ) : null}
         <h2 className="t-h3">{d.signinTitle}</h2>
         <p className="t-body mt-8">{d.signinBody}</p>
         <div className="actions mt-16"><a className="btn btn-primary" href={loginHref(lang, { role })}>{d.signinCta}</a></div>
-        {privacy}
       </>
     );
   }
 
   if (!me.emailVerified) {
-    return <><p className="form-status status err" role="status">{d.unverified} <a href={VERIFY}>{d.verifyCta}</a></p>{privacy}</>;
+    return frame(<p className="form-status status err">{d.unverified} <a href={VERIFY}>{d.verifyCta}</a></p>);
   }
 
   const mine = `/${lang}/careers/applications`;
   const ofRole = (me.applications ?? []).filter((a) => a.role === role);
   const received = ofRole.find((a) => a.state === 'received');
   if (sent) {
-    return (
-      <div role="status">
-        <h2 className="t-h3">{fill(d.sentTitle, { role: roleTitle })}</h2>
+    return frame(
+      <div>
+        <h2 className="t-h3" tabIndex={-1} ref={sentHeading}>{fill(d.sentTitle, { role: roleTitle })}</h2>
         <p className="t-body mt-8">{d.sentBody}</p>
         <div className="actions mt-16"><a className="btn btn-primary" href={mine}>{d.mineCta}</a></div>
       </div>
     );
   }
   if (received) {
-    return (
+    return frame(
       <>
-        <p className="t-body" role="status">{fill(d.alreadyApplied, { date: dayOf(lang, received.createdAt) })}</p>
+        <p className="t-body">{fill(d.alreadyApplied, { date: dayOf(lang, received.createdAt) })}</p>
         <div className="actions mt-16"><a className="btn btn-primary" href={mine}>{d.mineCta}</a></div>
       </>
     );
@@ -128,7 +147,7 @@ export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) 
       body: JSON.stringify({ role, lang, phone, link, answer, cv: upload.data.cv })
     });
     if (!applied.ok) return fail(applied);
-    setStatus({ type: '', text: '' });
+    setStatus({ type: 'ok', text: fill(d.sentTitle, { role: roleTitle }) });
     setSent(true);
   };
 
@@ -145,7 +164,7 @@ export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) 
     );
   };
 
-  return (
+  return frame(
     <>
       {ofRole.some((a) => a.state === 'withdrawn') ? <p className="t-body">{d.reapply}</p> : null}
       <p className="t-small mt-8">{d.next}</p>
@@ -166,12 +185,7 @@ export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) 
         <div className="actions">
           <button className="btn btn-primary" type="submit" disabled={sending}>{sending ? d.sending : d.send}</button>
         </div>
-        <p className={`form-status status${status.type === 'err' ? ' err' : ''}`} role="status">
-          {status.text}
-          {status.closed ? <> <a href={`/${lang}/careers#roles`}>{d.openRoles}</a></> : null}
-        </p>
       </form>
-      {privacy}
     </>
   );
 }

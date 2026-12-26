@@ -38,7 +38,6 @@ export default async function ApplyPage({ params }) {
         <div className="wrap">
           <div className="card col-1-7">
             <h1 className="t-h2">{fill(d.title, title)}</h1>
-            <p className="t-lead mt-8">{d.lede}</p>
             <ApplyForm d={d} lang={lang} role={slug} roleTitle={title} siteKey={shownSiteKey()} />
           </div>
         </div>
