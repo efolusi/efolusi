@@ -1,8 +1,7 @@
 /* The footer of every page (approved design of 2026-12-22): since 2026-12-26 it opens with the ways to write to
    Efolusi beside the about picture (the owner chose this over a closing band on each page), then the owl and the
    company line, four columns of links, who holds which rights, the cookie settings (app/consent/) and the status page. */
-import { LOCALES, STATUS } from '../dictionaries/site.mjs';
-import { BACKED_BY, backedBy } from '../lib/backed-by.js';
+import { BACKED_BY, LOCALES, STATUS } from '../dictionaries/site.mjs';
 import { withYear } from '../lib/copyright.js';
 import ConsentSettings from '../consent/ConsentSettings.jsx';
 import NoEmailObfuscation from './NoEmailObfuscation.jsx';
@@ -45,7 +44,7 @@ export default function SiteFooter({ lang }) {
             <div className="foot-brand">
               <a className="logo" href={`/${lang}`}><img src="/efolusi/logo-owl-64.png" width="32" height="32" alt="" />Efolusi</a>
               <p className="t-small foot-tag">{t.footer.tagline}</p>
-              {backedBy('footer') ? <p className="t-small backed" lang="en">{BACKED_BY}</p> : null}
+              <p className="t-small backed" lang="en">{BACKED_BY}</p>
               <div className="socials">
                 {SOCIALS.map(([label, href, icon]) => (
                   <a key={label} className="icon-btn" href={href} rel="noopener" aria-label={label}><Icon name={icon} size={18} /></a>

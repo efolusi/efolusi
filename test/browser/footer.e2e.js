@@ -66,7 +66,7 @@ const MEASURE = `((slack) => {
     if (r.right > list.right + slack) out.push(name(li) + ': route cell past the route grid by ' + (r.right - list.right).toFixed(1));
   }
   for (const col of foot.querySelectorAll('.foot-col')) for (const el of col.querySelectorAll('b, a')) inside(el, col, 'column');
-  for (const el of foot.querySelectorAll('.foot-brand .foot-tag, .foot-bottom p, .foot-end > a, .foot-end > button, #foot-routes-h')) if (shown(el)) inside(el, el.parentElement, 'block');
+  for (const el of foot.querySelectorAll('.foot-brand .foot-tag, .foot-brand .backed, .foot-bottom p, .foot-end > a, .foot-end > button, #foot-routes-h')) if (shown(el)) inside(el, el.parentElement, 'block');
   const art = foot.querySelector('.foot-art');
   if (art && shown(art)) {
     const r = art.getBoundingClientRect();
