@@ -12,7 +12,7 @@ import { Chrome } from './chrome.js';
 //   header    at most one download control, labelled Download, with no Download link in the nav beside it; a GitHub
 //             control is the icon alone
 //   titles    a list stands under its title, on the same left edge
-//   strips    no strip of words moves on its own
+//   strips    no strip of words moves on its own; it counts the elements of more than three words it examined
 //   ground    the sticky header is opaque: with a dark block under it, its pixels are even across the width and equal
 //             --surface-page
 
@@ -31,9 +31,9 @@ afterAll(async () => {
 });
 
 const MEASURE = `((slack) => {
-  const out = [], seen = { dividers: 0, tags: 0, blocks: 0, focus: 0, header: 0, titles: 0 };
+  const out = [], seen = { dividers: 0, tags: 0, blocks: 0, focus: 0, header: 0, titles: 0, strips: 0 };
   // read before the animations are stopped below
-  const moving = [...document.querySelectorAll('marquee'), ...document.getAnimations().filter((a) => a.effect?.getTiming().iterations === Infinity && a.effect.getKeyframes().some((k) => /translate(X|3d)?\\(\\s*-?[1-9]/.test(k.transform ?? ''))).map((a) => a.effect.target)].filter((el) => el && !el.closest('svg') && el.textContent.trim().split(/\\s+/).length > 3);
+  const moving = new Set([...document.querySelectorAll('marquee'), ...document.getAnimations().filter((a) => a.effect?.getTiming().iterations === Infinity && a.effect.getKeyframes().some((k) => /translate(X|3d)?\\(\\s*-?[1-9]/.test(k.transform ?? ''))).map((a) => a.effect.target)]);
   const still = document.createElement('style');
   still.textContent = '*{transition:none!important;animation:none!important}';
   document.head.append(still);
@@ -47,7 +47,12 @@ const MEASURE = `((slack) => {
   const lum = (c) => rgba(c).slice(0, 3).map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
   const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 
-  for (const el of moving) fault('strips', el, 'a moving strip of words');
+  // every element that could be a strip of words is examined, moving or not
+  for (const el of document.querySelectorAll('body, body :not(script, style, template)')) {
+    if (el.closest('svg') || el.textContent.trim().split(/\\s+/).length <= 3) continue;
+    seen.strips++;
+    if (moving.has(el)) fault('strips', el, 'a moving strip of words');
+  }
 
   // what a cell is drawn on: its own fill, else the nearest one behind it
   const ground = (el) => { for (; el; el = el.parentElement) if (rgba(css(el).backgroundColor)[3] === 255) return css(el).backgroundColor; return css(document.body).backgroundColor; };
@@ -283,6 +288,7 @@ describe('detail rules', () => {
         await tab.close();
       }
     }
+    console.log(`detail rules, examined: ${Object.entries(total).map(([rule, n]) => `${rule} ${n}`).join(', ')}`);
     // a rule that measured nothing proves nothing
     for (const [rule, n] of Object.entries(total)) expect(n, `${rule} measured nothing`).toBeGreaterThan(0);
     expect(faults, `${faults.length} faults:\n${faults.join('\n')}`).toEqual([]);
