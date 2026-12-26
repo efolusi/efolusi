@@ -89,7 +89,7 @@ describe('/api/team/careers: the team session and the reviewer list', () => {
     const s = setup();
     const res = await handleTeamPage(req('/api/team/careers', { cookie: await teamCookie() }), s.deps);
     expect(res.status).toBe(200);
-    expect(await res.text()).toContain('go-engineer');
+    expect(await res.text()).toContain('Go engineer, command lines');
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(res.headers.get('content-security-policy')).toMatch(/default-src 'none'/);
     expect(s.limits).toEqual(['team:owner@example.com']);
@@ -165,6 +165,52 @@ describe('/api/team/careers: the team session and the reviewer list', () => {
     expect((await handleTeamPage(req('/api/team/careers', { cookie }), { ...s.deps, store: null })).status).toBe(503);
     s.deps.env.CAREERS_APPLY_ENABLED = 'false';
     expect((await handleTeamPage(req('/api/team/careers', { cookie }), s.deps)).status).toBe(404);
+  });
+});
+
+describe('the review page looks like the site', () => {
+  it('carries the Meridian tokens and its own rules in one style block under the nonce, and nothing inline', async () => {
+    const s = setup();
+    const res = await handleTeamPage(req('/api/team/careers', { cookie: await teamCookie() }), s.deps);
+    const html = await res.text();
+    const nonce = res.headers.get('content-security-policy').match(/style-src 'nonce-([^']+)'/)[1];
+    const styles = [...html.matchAll(/<style([^>]*)>/g)];
+    expect(styles).toHaveLength(1);
+    expect(styles[0][1]).toBe(` nonce="${nonce}"`);
+    expect(html).toContain('--surface-page');
+    expect(html).toContain('--font-sans');
+    expect(html).not.toMatch(/ style="/);
+  });
+
+  it('lists each application by its role title and a readable date, in a table', async () => {
+    const s = setup();
+    const html = await (await handleTeamPage(req('/api/team/careers', { cookie: await teamCookie() }), s.deps)).text();
+    expect(html).toContain('<table');
+    expect(html).toContain('>Go engineer, command lines</a>');
+    expect(html).toContain('20 December 2026');
+    expect(html).not.toContain('>go-engineer<');
+  });
+
+  it('shows one application with its role title, a readable date, the download button and the first-filter button', async () => {
+    const s = setup();
+    const html = await (await handleTeamPage(req('/api/team/careers?id=a1', { cookie: await teamCookie() }), s.deps)).text();
+    expect(html).toContain('<h1>Go engineer, command lines</h1>');
+    expect(html).toContain('20 December 2026');
+    expect(html).toMatch(/<a class="btn btn-primary" href="\/api\/team\/careers\/cv\?id=a1"[^>]*>/);
+    expect(html).toMatch(/<button class="btn btn-secondary" id="scan" type="button"/);
+  });
+
+  it('keeps an unknown role slug as text, escaped', async () => {
+    const s = setup();
+    s.deps.store.teamGet = async () => ({ ...APP, role_slug: 'old-<role>' });
+    const html = await (await handleTeamPage(req('/api/team/careers?id=a1', { cookie: await teamCookie() }), s.deps)).text();
+    expect(html).toContain('<h1>old-&lt;role&gt;</h1>');
+  });
+
+  it('the generated stylesheet is the one the build script writes from the installed Meridian tokens', async () => {
+    const { teamCss } = await import('../../../../scripts/build-team-css.mjs');
+    const { TEAM_CSS } = await import('../../../lib/team-css.generated.js');
+    expect(TEAM_CSS).toBe(teamCss());
   });
 });
 

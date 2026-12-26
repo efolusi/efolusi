@@ -1,0 +1,32 @@
+/* The review pages under /api/team/careers, on the Meridian tokens (scripts/build-team-css.mjs puts them in front).
+   Phone first: 16px margins, one column; the table scrolls on its own when it is wider than the screen. */
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--surface-page);color:var(--text-primary);font:400 var(--text-lg)/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
+main{max-width:960px;margin:0 auto;padding:var(--space-8) var(--space-4) var(--space-16)}
+h1{font:700 var(--text-4xl)/var(--leading-tight) var(--font-display);letter-spacing:var(--tracking-display);margin-bottom:var(--space-6)}
+h2{font:600 var(--text-xl)/var(--leading-snug) var(--font-display);margin:var(--space-8) 0 var(--space-3)}
+a{color:var(--text-link)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.crumb{display:inline-block;margin-bottom:var(--space-4);font:600 var(--text-sm)/1 var(--font-sans);color:var(--text-muted)}
+.card{background:var(--surface-card);border:1px solid var(--border-default);border-radius:var(--radius-lg);padding:var(--space-6)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:var(--text-md)}
+th{text-align:left;font-weight:600;color:var(--text-secondary);border-bottom:1px solid var(--border-strong)}
+th,td{padding:var(--space-3) var(--space-4);white-space:nowrap}
+td{border-bottom:1px solid var(--border-default)}
+tr:last-child td{border-bottom:0}
+.state{display:inline-block;padding:2px var(--space-2-5);border-radius:var(--radius-full);font:600 var(--text-xs)/1.6 var(--font-sans);background:var(--surface-sunken);color:var(--text-secondary)}
+.state-received{background:var(--accent-subtle);color:var(--accent-subtle-fg)}
+dl{display:grid;grid-template-columns:minmax(96px,max-content) 1fr;gap:var(--space-2) var(--space-6)}
+dt{color:var(--text-muted);font-size:var(--text-md)}
+dd{overflow-wrap:anywhere}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 var(--text-lg)/var(--leading-relaxed) var(--font-sans)}
+.actions{display:flex;flex-wrap:wrap;gap:var(--space-3);margin-top:var(--space-6)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--tap-min);padding:0 var(--space-5);border-radius:var(--radius-md);font:600 var(--text-md)/1 var(--font-sans);border:1px solid transparent;text-decoration:none;cursor:pointer}
+.btn-primary{background:var(--accent);color:var(--accent-contrast)}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-secondary{background:var(--surface-card);color:var(--text-primary);border-color:var(--border-control)}
+.btn-secondary:hover{border-color:var(--border-control-hover)}
+.btn:disabled{color:var(--text-disabled);cursor:wait}
+.note{margin-top:var(--space-3);font-size:var(--text-md);color:var(--text-secondary)}
+@media (prefers-reduced-motion:no-preference){.btn{transition:background-color var(--dur-fast),border-color var(--dur-fast)}}

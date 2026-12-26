@@ -1,6 +1,9 @@
 import { escapeHtml as e, plain, teamGate } from '../../careers/_lib/team.js';
 import { careersApplyEnabled } from '../../careers/_lib/switch.js';
 import { configured } from '../../careers/_lib/respond.js';
+import { getDictionary } from '../../../dictionaries/config.js';
+import { OPENINGS } from '../../../lib/careers.mjs';
+import { TEAM_CSS } from '../../../lib/team-css.generated.js';
 
 /* The first filter runs in the reviewer's browser, on the bytes it downloads, and only when asked: on the server
    it costs 9 to 43 ms CPU for 1 to 5 MB (measured 2026-12-26), over the 10 ms of Workers Free. It is a warning,
@@ -11,6 +14,13 @@ try{const r=await fetch(ev.target.dataset.cv);if(!r.ok)throw new Error(String(r.
 const hit=m.filter((x)=>t.includes(x));out.textContent=hit.length?'Found: '+hit.join(', ')+'. Treat this file as hostile.':'Nothing found by the first filter. This does not mean the file is safe.';}
 catch(err){out.textContent='The check failed ('+err.message+').';}finally{ev.target.disabled=false;}});`;
 
+const TITLES = Object.fromEntries(OPENINGS.map(({ slug }) => [slug, getDictionary('en').careers.openings[slug].title]));
+const roleTitle = (slug) => TITLES[slug] ?? slug;
+const day = (iso) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date(iso));
+const stateBadge = (state) => `<span class="state state-${state === 'received' ? 'received' : 'other'}">${e(state === 'received' ? 'Received' : state === 'withdrawn' ? 'Withdrawn' : state)}</span>`;
+
+if (TEAM_CSS.includes('</')) throw new Error('team stylesheet must not hold "</"');
+
 function page(title, body, nonce) {
   const headers = {
     'content-type': 'text/html; charset=utf-8',
@@ -19,10 +29,8 @@ function page(title, body, nonce) {
     'referrer-policy': 'no-referrer',
     'content-security-policy': `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`
   };
-  const css = 'body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ccc;padding:.5rem;text-align:left}pre{white-space:pre-wrap}';
-  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${e(title)}</title><style nonce="${nonce}">${css}</style></head><body>${body}</body></html>`, { status: 200, headers });
+  return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${e(title)}</title><style nonce="${nonce}">${TEAM_CSS}</style></head><body><main>${body}</main></body></html>`, { status: 200, headers });
 }
-
 
 /* GET /api/team/careers (list) and /api/team/careers?id=<id> (one application). */
 export async function handleTeamPage(req, deps) {
@@ -35,8 +43,8 @@ export async function handleTeamPage(req, deps) {
 
   if (!id) {
     const rows = await deps.store.teamList();
-    const list = rows.map((a) => `<tr><td><a href="/api/team/careers?id=${encodeURIComponent(a.id)}">${e(a.role_slug)}</a></td><td>${e(a.created_at.slice(0, 10))}</td><td>${e(a.state)}</td></tr>`).join('');
-    return page('Applications', `<h1>Applications</h1><table><thead><tr><th>Role</th><th>Sent</th><th>State</th></tr></thead><tbody>${list || '<tr><td colspan="3">No applications.</td></tr>'}</tbody></table>`, nonce);
+    const list = rows.map((a) => `<tr><td><a href="/api/team/careers?id=${encodeURIComponent(a.id)}">${e(roleTitle(a.role_slug))}</a></td><td>${e(day(a.created_at))}</td><td>${stateBadge(a.state)}</td></tr>`).join('');
+    return page('Applications · Efolusi', `<p class="crumb">Efolusi · Careers</p><h1>Applications</h1><div class="card scroll"><table><thead><tr><th scope="col">Role</th><th scope="col">Sent</th><th scope="col">State</th></tr></thead><tbody>${list || '<tr><td colspan="3">No applications.</td></tr>'}</tbody></table></div>`, nonce);
   }
 
   const a = await deps.store.teamGet(id);
@@ -44,14 +52,15 @@ export async function handleTeamPage(req, deps) {
   await deps.store.logAccess({ member, applicationId: a.id, action: 'view', at: deps.now().toISOString() });
   const cv = `/api/team/careers/cv?id=${encodeURIComponent(a.id)}`;
   const cvPart = a.state === 'received'
-    ? `<p><a href="${cv}">Download the CV (PDF, ${e(Math.ceil(a.cv_size / 1024))} KB)</a>. Every CV is treated as hostile: open it in an up-to-date viewer, never in the browser.</p>
-<p><button id="scan" type="button" data-cv="${cv}">Run the first filter</button> <span id="scan-out" role="status"></span></p><script nonce="${nonce}">${FILTER}</script>`
-    : '<p>Withdrawn: the CV was deleted.</p>';
-  return page(`Application: ${a.role_slug}`, `<p><a href="/api/team/careers">All applications</a></p><h1>${e(a.role_slug)}</h1>
-<dl><dt>Name</dt><dd>${e(a.name)}</dd><dt>Email</dt><dd>${e(a.email)}</dd><dt>Phone</dt><dd>${e(a.phone ?? '-')}</dd>
+    ? `<div class="actions"><a class="btn btn-primary" href="${cv}" download>Download the CV (PDF, ${e(Math.ceil(a.cv_size / 1024))} KB)</a><button class="btn btn-secondary" id="scan" type="button" data-cv="${cv}">Run the first filter</button></div>
+<p class="note" id="scan-out" role="status"></p>
+<p class="note">Every CV is treated as hostile: open it in an up-to-date PDF viewer, never in the browser.</p><script nonce="${nonce}">${FILTER}</script>`
+    : '<p class="note">Withdrawn: the CV was deleted.</p>';
+  return page(`${roleTitle(a.role_slug)} · Applications`, `<a class="crumb" href="/api/team/careers">All applications</a><h1>${e(roleTitle(a.role_slug))}</h1>
+<div class="card"><dl><dt>Name</dt><dd>${e(a.name)}</dd><dt>Email</dt><dd>${e(a.email)}</dd><dt>Phone</dt><dd>${e(a.phone ?? '-')}</dd>
 <dt>Link</dt><dd>${a.link ? `<a href="${e(a.link)}" rel="noopener noreferrer nofollow" target="_blank">${e(a.link)}</a>` : '-'}</dd>
-<dt>Sent</dt><dd>${e(a.created_at.slice(0, 10))}</dd><dt>State</dt><dd>${e(a.state)}</dd></dl>
-<h2>Why this role?</h2><pre>${e(a.answer)}</pre>${cvPart}`, nonce);
+<dt>Sent</dt><dd>${e(day(a.created_at))}</dd><dt>State</dt><dd>${stateBadge(a.state)}</dd></dl>
+<h2>Why this role?</h2><pre>${e(a.answer)}</pre>${cvPart}</div>`, nonce);
 }
 
 export async function GET(req) {
