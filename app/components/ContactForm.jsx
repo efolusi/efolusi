@@ -10,8 +10,8 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /* The contact form of the contact page. It posts to /api/contact with the Turnstile token, as the form on the old
    home page did. States (app/site.css, drawn on the approved state sheet): a field that is empty or not an email
-   is marked invalid with its message under it and the first one takes focus; then sending, sent and failed in one
-   status line that a screen reader hears. The security check shows only while the server checks: the page passes
+   is marked invalid with its message under it and the first one takes focus. One status line that a screen reader
+   hears says how many fields need attention, then sending, sent or failed. The security check shows only while the server checks: the page passes
    the site key it read on the server, or null while the check is off. `icons` are the server-rendered glyphs. */
 export default function ContactForm({ d, lang, siteKey = null, icons }) {
   const f = d.forms;
@@ -34,7 +34,9 @@ export default function ContactForm({ d, lang, siteKey = null, icons }) {
     // Rendered before focus moves, so a screen reader reads the field with its invalid state and message.
     flushSync(() => setErrors(found));
     if (first) {
-      setStatus({ type: '', text: '' });
+      // The status line says how many, because a field that already has focus gets no new focus to be read by.
+      const count = Object.keys(found).length;
+      setStatus({ type: 'err', text: count === 1 ? f.fixOne : f.fixMany.replace('{n}', count) });
       form.elements[first].focus();
       return;
     }

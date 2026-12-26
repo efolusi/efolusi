@@ -110,6 +110,21 @@ describe.each(locales)('the contact form (%s)', (lang) => {
     ]);
   });
 
+  it('Enter inside the invalid field: focus stays, and the status line says how many need attention', async () => {
+    const form = await mount(lang);
+    const status = form.querySelector('[role="status"]');
+    const { email } = form.elements;
+    await fill(form, 'not-an-address');
+    email.focus();
+    await submit(form);
+    expect(document.activeElement).toBe(email);
+    expect(form.querySelector('[role="status"]')).toBe(status);
+    expect(status.textContent).toBe(d.forms.fixOne);
+    await type(form, 'name', '');
+    await submit(form);
+    expect(status.textContent).toBe(d.forms.fixMany.replace('{n}', '2'));
+  });
+
   it('says an email that is not one does not look right, and clears the mark once it is fixed', async () => {
     vi.stubGlobal('fetch', async () => Response.json({ ok: true }));
     const form = await mount(lang);
