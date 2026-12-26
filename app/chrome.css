@@ -24,8 +24,8 @@ svg.i{flex-shrink:0;display:block}
 .btn-secondary{background:var(--surface-card);color:var(--text-primary);border-color:var(--border-strong)}
 .btn:not(:disabled):active{transform:scale(.96)}
 @media (hover:hover){.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px)}.btn-secondary:hover{border-color:var(--text-muted);transform:translateY(-1px)}}
-/* header */
-.site-header{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--border-default);background:color-mix(in srgb,var(--surface-page) 92%,transparent);backdrop-filter:saturate(1.4) blur(10px)}
+/* header: an even, opaque ground across its width, so nothing that scrolls under it shows through */
+.site-header{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--border-default);background:var(--surface-page)}
 /* the bar only: the menu panel below it has a .wrap of its own (in the approved HTML this rule also laid the open panel out as one 72 px row).
    The menu stands at the left, 32 px after the wordmark (24 px gap and its 8 px margin); the tools stand at the right. */
 .site-header > .wrap{height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}
