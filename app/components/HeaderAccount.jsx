@@ -1,12 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 
 import { getDictionary } from '../dictionaries/config.js';
 
+/* The menu comes with Meridian's DropdownMenu, so only a signed-in visitor loads it. */
+const AccountMenu = lazy(() => import('./AccountMenu.jsx'));
+/* A longer name would push the header's buttons, so the box says "Account" and the menu holds the full name. */
+const NAME_MAX = 20;
+
 /* The header's sign-in button on the careers apply pages. It renders as Sign in (the same link as everywhere else)
-   and, once /api/careers/me says the visitor is signed in, shows the account instead: the name (or "Account") and a
-   sign-out button that ends the efolusi.com session. One request per page, shared by the header and the menu. */
+   and, once /api/careers/me says the visitor is signed in, shows the account instead: a button with the name (or
+   "Account") that opens a menu with Sign out, which ends the efolusi.com session. One request per page, shared by the header and the menu. */
 let me = null;
 const readMe = () => {
   me ??= fetch('/api/careers/me', { headers: { accept: 'application/json' }, credentials: 'same-origin' })
@@ -15,7 +20,7 @@ const readMe = () => {
   return me;
 };
 
-export default function HeaderAccount({ lang, href, signInLabel, className, icon = null }) {
+export default function HeaderAccount({ lang, href, signInLabel, className, icon = null, accountIcons }) {
   const d = getDictionary(lang).careersApply;
   const [account, setAccount] = useState(null);
 
@@ -31,10 +36,11 @@ export default function HeaderAccount({ lang, href, signInLabel, className, icon
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
     window.location.reload();
   };
+  const name = account.name?.trim() ?? '';
+  const label = name && name.length <= NAME_MAX ? name : d.account;
   return (
-    <span className="head-account">
-      <span className="t-small">{account.name?.trim() || d.account}</span>
-      <button className={className} type="button" onClick={signOut}>{d.signOut}</button>
-    </span>
+    <Suspense fallback={<button className={className} type="button" disabled>{label}</button>}>
+      <AccountMenu className={className} label={label} name={name} email={account.email} signOutLabel={d.signOut} onSignOut={signOut} icons={accountIcons} />
+    </Suspense>
   );
 }

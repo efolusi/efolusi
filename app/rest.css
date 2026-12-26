@@ -231,4 +231,5 @@ html.m-enter [data-enter] .brand-art{opacity:1}
 /* The approved privacy text: quiet, at reading width. */
 .privacy-note{max-width:65ch;padding:var(--space-5) var(--space-6);border-radius:12px;background:var(--surface-sunken);color:var(--text-secondary)}
 .privacy-note .t-small{color:var(--text-secondary)}
-.head-account{display:inline-flex;align-items:center;gap:8px}
+.account-menu{min-width:220px;max-width:min(320px,calc(100vw - 32px));overflow-wrap:anywhere}
+.account-menu .ef-dropdown-menu__item{min-height:44px}

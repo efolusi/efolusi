@@ -18,6 +18,8 @@ function ThemeIcons() {
 }
 
 /* `account`: the careers apply pages show the visitor's account (HeaderAccount) instead of Sign in. */
+const accountIcons = (size) => ({ user: <Icon name="user" size={size} />, open: <Icon name="chevron-down" size={size} />, out: <Icon name="log-out" size={16} /> });
+
 export default function SiteHeader({ lang, skipTo = '#main', account = false }) {
   const t = LOCALES[lang];
   const signIn = `${my.web}/sign-in?lang=${lang}`;
@@ -41,7 +43,7 @@ export default function SiteHeader({ lang, skipTo = '#main', account = false }) 
             <LangLink className="icon-btn lang hide-s" lang={t.other} label={t.otherName}><Icon name="globe" size={16} />{t.otherLabel}</LangLink>
             <ThemeButton className="icon-btn theme-btn hide-s" label={t.theme}><ThemeIcons /></ThemeButton>
             {account
-              ? <HeaderAccount lang={lang} href={signIn} signInLabel={t.signIn} className="btn btn-m btn-secondary hide-s" icon={<Icon name="log-in" size={16} />} />
+              ? <HeaderAccount lang={lang} href={signIn} signInLabel={t.signIn} className="btn btn-m btn-secondary hide-s" icon={<Icon name="log-in" size={16} />} accountIcons={accountIcons(16)} />
               : <a className="btn btn-m btn-secondary hide-s" href={signIn} rel="noopener"><Icon name="log-in" size={16} />{t.signIn}</a>}
             <a className="btn btn-m btn-primary hide-s" href={contact}><Icon name="mail" size={16} />{t.contactCta}</a>
             <MenuButton label={t.menu} panelId={MENU_ID} icon={<Icon name="menu" size={20} />} openIcon={<Icon name="x" size={20} />} />
@@ -55,7 +57,7 @@ export default function SiteHeader({ lang, skipTo = '#main', account = false }) 
             <div className="mnav-actions">
               <a className="btn btn-primary" href={contact}><Icon name="mail" size={18} />{t.contactCta}</a>
               {account
-                ? <HeaderAccount lang={lang} href={signIn} signInLabel={t.signIn} className="btn btn-secondary" icon={<Icon name="log-in" size={18} />} />
+                ? <HeaderAccount lang={lang} href={signIn} signInLabel={t.signIn} className="btn btn-secondary" icon={<Icon name="log-in" size={18} />} accountIcons={accountIcons(18)} />
                 : <a className="btn btn-secondary" href={signIn} rel="noopener"><Icon name="log-in" size={18} />{t.signIn}</a>}
               <ThemeButton className="btn btn-secondary theme-btn"><ThemeIcons />{t.theme}</ThemeButton>
             </div>

@@ -300,14 +300,14 @@ describe('the form at phone width and for screen readers', () => {
     });
     await mountForm();
     const d = getDictionary('en').careersApply;
-    expect(text()).toContain(d.lede);
+    expect(text()).toContain(d.ledeSignedIn);
     const live = host.querySelector('[data-live]');
     expect(live.getAttribute('role')).toBe('status');
     expect(live.textContent).toBe('');
     expect(live.classList.contains('sr-only')).toBe(false);
     await fill();
     await submit();
-    expect(text()).not.toContain(d.lede);
+    expect(text()).not.toContain(d.ledeSignedIn);
     expect(host.querySelector('[data-live]')).toBe(live);
     expect(live.textContent).toContain('We received your application for Go engineer.');
     // shown once: the heading is visible, the live region is for screen readers only
@@ -373,6 +373,25 @@ describe('the form parts and the wording', () => {
     expect(getDictionary('id').careersApply.lede).toContain('Kami membaca setiap lamaran.');
   });
 
+  it('shows a signed-in person no sign-in lead, and never promises an answer', async () => {
+    for (const lang of ['en', 'id']) {
+      const d = getDictionary(lang).careersApply;
+      stubFetch(ME);
+      await mountForm(lang);
+      expect(host.querySelector('.t-lead').textContent).toBe(d.ledeSignedIn);
+      expect(d.ledeSignedIn).not.toContain('Efolusi ID');
+      expect([d.ledeSignedIn, d.lede, d.sentBody, d.mailBody].join(' ')).not.toMatch(/answer you|menjawab Anda/i);
+      act(() => root.unmount());
+      root = createRoot(host);
+    }
+  });
+
+  it('keeps the sign-in lead for a signed-out visitor', async () => {
+    stubFetch({ ok: true, signedIn: false });
+    await mountForm();
+    expect(host.querySelector('.t-lead').textContent).toBe(getDictionary('en').careersApply.lede);
+  });
+
   it('sets the privacy text as a quiet block at reading width, with its heading', async () => {
     stubFetch(ME);
     await mountForm();
@@ -384,16 +403,75 @@ describe('the form parts and the wording', () => {
 });
 
 describe('the header on the apply pages', () => {
-  it('shows the account (the name) and a sign-out button when signed in, instead of Sign in', async () => {
+  const mountAccount = async (me, replies) => {
     const HeaderAccount = (await import('../app/components/HeaderAccount.jsx')).default;
-    stubFetch(ME, { '/api/auth/logout': () => new Response(null, { status: 204 }) });
+    await import('../app/components/AccountMenu.jsx');
+    const calls = stubFetch(me, replies);
     await act(async () => {
-      root.render(createElement(HeaderAccount, { lang: 'en', href: 'https://my.efolusi.com/sign-in?lang=en', signInLabel: 'Sign in', className: 'btn btn-m btn-secondary' }));
+      root.render(createElement(HeaderAccount, { lang: 'en', href: 'https://my.efolusi.com/sign-in?lang=en', signInLabel: 'Sign in', className: 'btn btn-m btn-secondary hide-s' }));
     });
     await act(async () => {});
-    expect(text()).toContain('Ana');
+    return calls;
+  };
+  const trigger = () => host.querySelector('button[aria-haspopup="menu"]');
+  const key = async (el, k) => { await act(async () => { el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); }); };
+
+  it('shows the account as a boxed menu button with the name, instead of Sign in', async () => {
+    await mountAccount(ME);
+    expect(trigger().className).toBe('btn btn-m btn-secondary hide-s');
+    expect(trigger().textContent).toBe('Ana');
+    expect(trigger().getAttribute('aria-expanded')).toBe('false');
     expect(text()).not.toContain('Sign in');
-    expect([...host.querySelectorAll('button')].some((b) => b.textContent === getDictionary('en').careersApply.signOut)).toBe(true);
+  });
+
+  it('says Account on the button for a long or missing name, and keeps the full name in the menu', async () => {
+    for (const name of ['', 'Anastasia Wulandari Puspitasari']) {
+      await mountAccount({ ...ME, name });
+      expect(trigger().textContent).toBe(getDictionary('en').careersApply.account);
+      await act(async () => { trigger().click(); });
+      expect(document.querySelector('[role="menu"]').textContent).toContain(`${name}${ME.email}`);
+      act(() => root.unmount());
+      root = createRoot(host);
+    }
+  });
+
+  it('opens the menu, signs out from it, and closes on Escape without reaching the page', async () => {
+    const calls = await mountAccount(ME, { '/api/auth/logout': () => new Response(null, { status: 204 }) });
+    await act(async () => { trigger().click(); });
+    expect(trigger().getAttribute('aria-expanded')).toBe('true');
+    const menu = () => document.querySelector('[role="menu"]');
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    await act(async () => { menu().dispatchEvent(escape); });
+    expect(escape.defaultPrevented).toBe(true);
+    expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    await key(trigger(), 'ArrowDown');
+    const item = document.querySelector('[role="menuitem"]');
+    expect(item.textContent).toBe(getDictionary('en').careersApply.signOut);
+    vi.stubGlobal('location', { ...window.location, reload: vi.fn() });
+    await act(async () => { item.click(); });
+    expect(calls.find((c) => c.url === '/api/auth/logout').init.method).toBe('POST');
+  });
+
+  it('keeps the phone menu open when Escape closes only the account menu', async () => {
+    const { HeaderMenu, MenuButton, MenuPanel } = await import('../app/components/HeaderMenu.jsx');
+    const HeaderAccount = (await import('../app/components/HeaderAccount.jsx')).default;
+    await import('../app/components/AccountMenu.jsx');
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    stubFetch(ME);
+    await act(async () => {
+      root.render(createElement(HeaderMenu, null,
+        createElement(MenuButton, { label: 'Menu', panelId: 'p' }),
+        createElement(MenuPanel, { id: 'p' }, createElement(HeaderAccount, { lang: 'en', href: '#', signInLabel: 'Sign in', className: 'btn' }))));
+    });
+    await act(async () => {});
+    const menuButton = host.querySelector('.menu-btn');
+    await act(async () => { menuButton.click(); });
+    await act(async () => { trigger().click(); });
+    await key(document.querySelector('[role="menu"]'), 'Escape');
+    expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    expect(menuButton.getAttribute('aria-expanded')).toBe('true');
+    await key(trigger(), 'Escape');
+    expect(menuButton.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('keeps Sign in for a signed-out visitor, and says Akun when the name is empty', async () => {

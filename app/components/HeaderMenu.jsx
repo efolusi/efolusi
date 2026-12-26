@@ -19,7 +19,8 @@ export function HeaderMenu({ children }) {
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (event) => {
-      if (event.key === 'Escape') close();
+      // A menu inside the panel (the account menu) takes its own Escape first and marks it handled.
+      if (event.key === 'Escape' && !event.defaultPrevented) close();
     };
     const wide = window.matchMedia(WIDE);
     const onWide = () => {
