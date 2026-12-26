@@ -145,6 +145,6 @@ describe('the deploy fills the hashes', () => {
 
   it('runs it in the local preview and deploy scripts too', () => {
     const { scripts } = JSON.parse(read('package.json'));
-    for (const name of ['preview', 'deploy']) expect(scripts[name]).toMatch(/^opennextjs-cloudflare build && node scripts\/csp-hashes\.mjs && /);
+    for (const name of ['preview', 'deploy']) expect(scripts[name]).toMatch(/^(RELEASE_LOOKUP_REQUIRED=1 )?opennextjs-cloudflare build && node scripts\/csp-hashes\.mjs && /);
   });
 });

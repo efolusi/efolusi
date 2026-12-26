@@ -120,6 +120,8 @@ jobs:
             const out = Object.fromEntries([...names, ...present].map((n) => [n, process.env[n]]));
             require("fs").writeFileSync(process.argv[1], JSON.stringify(out), { mode: 0o600 });
           ' "$RUNNER_TEMP/worker-secrets.json"
+      # A build made from a release fixture (RELEASE_FIXTURE, for local pictures) never goes out.
+      - run: node scripts/deploy-guard.mjs
       - id: deploy
         run: pnpm exec opennextjs-cloudflare deploy --secrets-file "$RUNNER_TEMP/worker-secrets.json"
         env:

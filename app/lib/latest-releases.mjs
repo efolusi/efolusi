@@ -66,13 +66,36 @@ export async function latestReleases(repos, fetchImpl = fetch, { token } = {}) {
   return { tags, failed, reasons };
 }
 
+/* The repositories that may have no published release yet: a required lookup accepts no version from these only. From
+   any other one an empty or drafts-only answer is a failure. A listed one that has a release shows its version. */
+export const UNRELEASED = ['serv'];
+
 /**
- * The build's answer to a failed lookup. In a deploy build (RELEASE_LOOKUP_REQUIRED=1) it throws, so the site never
- * goes out with a false "Coming soon" on a released product; elsewhere it warns and the build goes on.
+ * The build's answer to the lookup. In a deploy build (RELEASE_LOOKUP_REQUIRED=1) every repository in `tags` has a
+ * version or is in UNRELEASED, or it throws, so the site never goes out with a false "Coming soon" on a released
+ * product; elsewhere it warns of the failed lookups and the build goes on.
  */
-export function reportFailures({ failed, reasons }, { required = false, warn = console.warn } = {}) {
-  if (failed.length === 0) return;
-  const detail = failed.map((id) => `${id} (${reasons[id]})`).join(', ');
+export function reportFailures({ failed, reasons, tags = {} }, { required = false, warn = console.warn } = {}) {
+  const without = required ? Object.keys(tags).filter((id) => tags[id] === null && !failed.includes(id) && !UNRELEASED.includes(id)) : [];
+  if (failed.length === 0 && without.length === 0) return;
+  const detail = [...failed.map((id) => `${id} (${reasons[id]})`), ...without.map((id) => `${id} (no published release in the answer)`)].join(', ');
   if (required) throw new Error(`Release lookup failed for ${detail}. A deploy build stops here rather than show "Coming soon" for a released product.`);
   warn(`WARNING: release lookup failed for ${detail}; the site shows "Coming soon" for them.`);
+}
+
+/**
+ * The versions of a capture fixture (RELEASE_FIXTURE), for local pictures only: `{ "readAt": <time>, "tags": { id: tag } }`,
+ * versions read from GitHub at `readAt`, in place of the lookup. A deploy build refuses it, and the build log names the
+ * file and the time. A product the file leaves out has no version.
+ */
+export function fixtureTags(file, { required = false, read, warn = console.warn }) {
+  if (required) throw new Error('RELEASE_FIXTURE is for local pictures only: a deploy build (RELEASE_LOOKUP_REQUIRED=1) refuses it.');
+  const { readAt, tags } = JSON.parse(read(file));
+  if (!readAt || Number.isNaN(Date.parse(readAt))) throw new Error(`${file}: "readAt" must be the time the versions were read`);
+  for (const [id, tag] of Object.entries(tags ?? {})) {
+    if (!Object.hasOwn(releaseRepos, id)) throw new Error(`${file}: no product "${id}"`);
+    if (tag !== null && !TAG.test(tag)) throw new Error(`${file}: "${tag}" is not a version tag (${id})`);
+  }
+  warn(`WARNING: release versions come from the fixture ${file}, read from GitHub at ${readAt}. For local pictures only.`);
+  return { ...Object.fromEntries(Object.keys(releaseRepos).map((id) => [id, null])), ...tags };
 }

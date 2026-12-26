@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { UNRELEASED, releaseRepos } from '../app/lib/latest-releases.mjs';
+
 /* One build asks GitHub once per repository. Next evaluates next.config.mjs in several processes of one build; with
    eleven repositories and four evaluations a build spent 44 of the 60 calls an hour GitHub allows without a token, so
    a second build in the same hour showed every product as "Coming soon". Here the config runs in a child process as
@@ -69,5 +71,60 @@ describe('a failed release lookup in a deploy build', () => {
     expect(code).toBe(0);
     expect(out).toContain('WARNING: release lookup failed for');
     expect(out).not.toContain(TOKEN);
+  });
+});
+
+/* Every way a required build could still reach "Coming soon" without failing, and the fixture's limits. */
+const none = join(dir, 'none.mjs');
+writeFileSync(none, `globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => [] });`);
+
+function config(stubFile, env) {
+  const run = spawnSync(process.execPath, ['--import', stubFile, '-e', "await import('./next.config.mjs'); process.stdout.write(process.env.EFOLUSI_RELEASES_READ)"], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: 'production', GITHUB_SHA: 'a'.repeat(40), ...env }
+  });
+  return { code: run.status, out: run.stdout, err: run.stderr };
+}
+
+describe('a deploy build gets every version or fails', () => {
+  const required = { RELEASE_LOOKUP_REQUIRED: '1', GITHUB_TOKEN: TOKEN };
+
+  it('fails when released products answer an empty list', () => {
+    const { code, err } = config(none, required);
+    expect(code).not.toBe(0);
+    expect(err).toContain('komando (no published release in the answer)');
+    expect(err).not.toContain('serv (no published');
+  });
+
+  it('fails on a handed-over answer that lacks a version', () => {
+    const { code, err } = config(failing, { ...required, EFOLUSI_RELEASES_READ: JSON.stringify({ komando: 'v9.9.9' }) });
+    expect(code).not.toBe(0);
+    expect(err).toContain('cops (no published release in the answer)');
+  });
+
+  it('fails on a handed-over answer with an empty version', () => {
+    const tags = Object.fromEntries(Object.keys(releaseRepos).map((id) => [id, UNRELEASED.includes(id) ? null : 'v1.0.0']));
+    const full = config(failing, { ...required, EFOLUSI_RELEASES_READ: JSON.stringify(tags) });
+    expect(full.code).toBe(0);
+    const { code, err } = config(failing, { ...required, EFOLUSI_RELEASES_READ: JSON.stringify({ ...tags, cops: '' }) });
+    expect(code).not.toBe(0);
+    expect(err).toContain('cops (no published release in the answer)');
+  });
+
+  it('refuses the capture fixture, even beside a handed-over answer', () => {
+    for (const handed of [{}, { EFOLUSI_RELEASES_READ: '{}' }]) {
+      const { code, err } = config(failing, { ...required, ...handed, RELEASE_FIXTURE: 'test/fixtures/releases.json' });
+      expect(code).not.toBe(0);
+      expect(err).toContain('RELEASE_FIXTURE is for local pictures only');
+    }
+  });
+
+  it('any other build takes the fixture, asks GitHub nothing and logs it', () => {
+    const { code, out, err } = config(failing, { RELEASE_FIXTURE: 'test/fixtures/releases.json' });
+    expect(code).toBe(0);
+    expect(JSON.parse(out).komando).toMatch(/^v/);
+    expect(err).toContain('release versions come from the fixture test/fixtures/releases.json');
+    expect(err).not.toContain('release lookup failed');
   });
 });
