@@ -1,4 +1,4 @@
-import { escapeHtml as e, reviewerOf } from '../../careers/_lib/team.js';
+import { escapeHtml as e, plain, teamGate } from '../../careers/_lib/team.js';
 import { careersApplyEnabled } from '../../careers/_lib/switch.js';
 import { configured } from '../../careers/_lib/respond.js';
 
@@ -23,13 +23,12 @@ function page(title, body, nonce) {
   return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${e(title)}</title><style nonce="${nonce}">${css}</style></head><body>${body}</body></html>`, { status: 200, headers });
 }
 
-const plain = (status, text) => new Response(text, { status, headers: { 'cache-control': 'no-store', 'content-type': 'text/plain; charset=utf-8' } });
 
 /* GET /api/team/careers (list) and /api/team/careers?id=<id> (one application). */
 export async function handleTeamPage(req, deps) {
   if (!careersApplyEnabled(deps.env)) return plain(404, 'Not Found');
-  const member = await reviewerOf(req, deps);
-  if (!member) return plain(403, 'Forbidden');
+  const { response, member } = await teamGate(req, deps);
+  if (response) return response;
   if (!configured(deps)) return plain(503, 'Not configured');
   const nonce = crypto.randomUUID().replace(/-/g, '');
   const id = new URL(req.url).searchParams.get('id');

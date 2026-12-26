@@ -23,6 +23,7 @@ const ROUTES = [
   ['careers/me', 'GET', '/api/careers/me'],
   ['careers/applications', 'POST', '/api/careers/applications'],
   ['careers/webhook', 'POST', '/api/careers/webhook'],
+  ['team/login', 'GET', '/api/team/login'],
   ['team/careers', 'GET', '/api/team/careers'],
   ['team/careers/cv', 'GET', '/api/team/careers/cv?id=a1']
 ];
@@ -35,6 +36,7 @@ const MODULES = {
   'careers/me': () => import('../app/api/careers/me/route.js'),
   'careers/applications': () => import('../app/api/careers/applications/route.js'),
   'careers/webhook': () => import('../app/api/careers/webhook/route.js'),
+  'team/login': () => import('../app/api/team/login/route.js'),
   'team/careers': () => import('../app/api/team/careers/route.js'),
   'team/careers/cv': () => import('../app/api/team/careers/cv/route.js')
 };
