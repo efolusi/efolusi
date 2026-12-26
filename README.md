@@ -212,7 +212,7 @@ source (`app/lib/latest-releases.mjs`). The build sends `GITHUB_TOKEN` with that
 give the run's own token; it goes only to api.github.com and is never inlined into the bundle); a local build without
 it asks unauthenticated. A failed lookup logs each repo with its HTTP status and rate-limit headers or its error. With
 `RELEASE_LOOKUP_REQUIRED=1`, which the deploy workflow and `pnpm run deploy` set, it stops the build instead of showing
-"Coming soon" for a released product: every repo has a version or is listed in `UNRELEASED`, and a listed one that has a release stops it too; elsewhere it only warns. A
+"Coming soon" for a released product: every repo has a version or is listed in `UNRELEASED` (the products that may have none yet; one that has a release shows it); elsewhere it only warns. A
 repo with no published release (drafts do not count) shows "Coming soon". For local pictures without a token,
 `RELEASE_FIXTURE=test/fixtures/releases.json` supplies versions read from GitHub at the time the file states; the build
 logs it and a deploy build refuses it. `scripts/deploy-guard.mjs` also refuses
