@@ -36,7 +36,9 @@ export default function ContactForm({ d, lang, siteKey = null, icons }) {
     if (first) {
       // The status line says how many, because a field that already has focus gets no new focus to be read by.
       const count = Object.keys(found).length;
-      setStatus({ type: 'err', text: count === 1 ? f.fixOne : f.fixMany.replace('{n}', count) });
+      const text = count === 1 ? f.fixOne : f.fixMany.replace('{n}', count);
+      // A new `attempt` replaces the text node, so the same words are announced again.
+      setStatus((last) => ({ type: 'err', text, attempt: (last.attempt || 0) + 1 }));
       form.elements[first].focus();
       return;
     }
@@ -90,7 +92,7 @@ export default function ContactForm({ d, lang, siteKey = null, icons }) {
       </div>
       <p className={`form-status status${status.type === 'ok' ? ' ok' : status.type === 'err' ? ' err' : ''}`} role="status">
         {status.type === 'sending' ? icons.sending : status.type === 'ok' ? icons.ok : status.type === 'err' ? icons.alert : null}
-        {status.text}
+        {status.text ? <span key={status.attempt}>{status.text}</span> : null}
       </p>
     </form>
   );

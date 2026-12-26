@@ -122,6 +122,17 @@ describe.each(locales)('an address the newsletter row refuses (%s)', (lang) => {
     expect(document.activeElement).toBe(input);
   });
 
+  it('a second refused submit puts the same words in a new node, so they are announced again', async () => {
+    const form = await mount(lang, true);
+    const status = form.querySelector('[role="status"]');
+    await send(form, 'not-an-address');
+    const first = status.querySelector('span');
+    await send(form, 'not-an-address');
+    expect(status.querySelector('span')).not.toBe(first);
+    expect(status.textContent).toBe(first.textContent);
+    expect(status.textContent).toBe(d.forms.badEmail);
+  });
+
   it('clears the mark once the address is fixed, and a failed send does not mark the field', async () => {
     vi.stubGlobal('fetch', async () => Response.json({ ok: false }, { status: 502 }));
     const form = await mount(lang, true);

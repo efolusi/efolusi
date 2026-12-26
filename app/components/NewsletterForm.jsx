@@ -32,7 +32,8 @@ export default function NewsletterForm({ d, lang, open = false, siteKey = null, 
     const email = String(new FormData(form).get('email') || '').trim();
     if (!EMAIL.test(email)) {
       // Rendered before focus moves, so a screen reader reads the field with its invalid state and message.
-      flushSync(() => setStatus({ type: 'err', text: f.badEmail, invalid: true }));
+      // A new `attempt` replaces the text node, so the same words are announced again.
+      flushSync(() => setStatus((last) => ({ type: 'err', text: f.badEmail, invalid: true, attempt: (last.attempt || 0) + 1 })));
       form.elements.email.focus();
       return;
     }
@@ -62,7 +63,7 @@ export default function NewsletterForm({ d, lang, open = false, siteKey = null, 
       <button type="submit" className="btn btn-secondary news-btn" disabled={status.type === 'sending'}>{d.subscribe}</button>
       <p id="f-news-status" className={`form-status status${status.type === 'ok' ? ' ok' : status.type === 'err' ? ' err' : ''}`} role="status">
         {status.type === 'sending' ? icons.sending : status.type === 'ok' ? icons.ok : status.type === 'err' ? icons.alert : null}
-        {status.text}
+        {status.text ? <span key={status.attempt}>{status.text}</span> : null}
       </p>
     </form>
   );

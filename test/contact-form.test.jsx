@@ -125,6 +125,17 @@ describe.each(locales)('the contact form (%s)', (lang) => {
     expect(status.textContent).toBe(d.forms.fixMany.replace('{n}', '2'));
   });
 
+  it('a second refused submit puts the same words in a new node, so they are announced again', async () => {
+    const form = await mount(lang);
+    const status = form.querySelector('[role="status"]');
+    await submit(form);
+    const first = status.querySelector('span');
+    await submit(form);
+    expect(status.querySelector('span')).not.toBe(first);
+    expect(status.textContent).toBe(first.textContent);
+    expect(status.textContent).toBe(d.forms.fixMany.replace('{n}', '3'));
+  });
+
   it('says an email that is not one does not look right, and clears the mark once it is fixed', async () => {
     vi.stubGlobal('fetch', async () => Response.json({ ok: true }));
     const form = await mount(lang);
