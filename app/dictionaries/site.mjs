@@ -240,6 +240,7 @@ const en = {
     forms: {
       sending: 'Sending\u2026', sent: 'Thanks. We\u2019ll be in touch soon.', failed: 'We couldn\u2019t send your message. Please try again in a moment.',
       need: { name: 'Enter your name.', email: 'Enter your email.', message: 'Write your message.' }, badEmail: 'That email doesn\u2019t look right.',
+      fixOne: '1 field needs attention.', fixMany: '{n} fields need attention.',
       checkLabel: 'Security check for your message', checkMissing: 'Please complete the security check first. If you can\u2019t see it, reload the page.',
       checkFailed: 'The security check did not pass. Please try again.', checkDown: 'The security check isn\u2019t available right now. Please try again in a moment.',
       newsCheckLabel: 'Security check for subscribing', newsSent: 'Check your inbox. We sent you a link to confirm your subscription.',
@@ -421,6 +422,7 @@ const id = {
     forms: {
       sending: 'Mengirim\u2026', sent: 'Terima kasih. Kami segera menghubungi Anda.', failed: 'Pesannya belum bisa terkirim. Coba lagi sebentar lagi.',
       need: { name: 'Nama wajib diisi.', email: 'Email wajib diisi.', message: 'Pesan wajib diisi.' }, badEmail: 'Alamat emailnya sepertinya kurang tepat.',
+      fixOne: '1 isian perlu diperbaiki.', fixMany: '{n} isian perlu diperbaiki.',
       checkLabel: 'Pemeriksaan keamanan untuk pesan Anda', checkMissing: 'Selesaikan pemeriksaan keamanan terlebih dahulu. Jika tidak tampil, muat ulang halaman.',
       checkFailed: 'Pemeriksaan keamanan belum lolos. Coba lagi.', checkDown: 'Pemeriksaan keamanan belum bisa dijalankan. Coba lagi sebentar lagi.',
       newsCheckLabel: 'Pemeriksaan keamanan untuk berlangganan', newsSent: 'Periksa kotak masuk email. Kami mengirim tautan untuk mengonfirmasi langganan.',

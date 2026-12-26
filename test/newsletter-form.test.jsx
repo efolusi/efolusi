@@ -96,6 +96,55 @@ describe.each(locales)('the newsletter row of the contact page (%s)', (lang) => 
   });
 });
 
+describe.each(locales)('an address the newsletter row refuses (%s)', (lang) => {
+  const d = LOCALES[lang].contact;
+  const send = async (form, value) => {
+    const input = form.elements.email;
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => {
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+  };
+
+  it('has the invalid state and the visible message in place at the moment focus moves', async () => {
+    const form = await mount(lang, true);
+    const input = form.elements.email;
+    const seen = [];
+    input.addEventListener('focus', () => {
+      const message = form.querySelector(`#${input.getAttribute('aria-describedby')}`);
+      seen.push({ invalid: input.getAttribute('aria-invalid'), message: message?.textContent });
+    });
+    await send(form, 'not-an-address');
+    expect(seen).toEqual([{ invalid: 'true', message: d.forms.badEmail }]);
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('a second refused submit puts the same words in a new node, so they are announced again', async () => {
+    const form = await mount(lang, true);
+    const status = form.querySelector('[role="status"]');
+    await send(form, 'not-an-address');
+    const first = status.querySelector('span');
+    await send(form, 'not-an-address');
+    expect(status.querySelector('span')).not.toBe(first);
+    expect(status.textContent).toBe(first.textContent);
+    expect(status.textContent).toBe(d.forms.badEmail);
+  });
+
+  it('clears the mark once the address is fixed, and a failed send does not mark the field', async () => {
+    vi.stubGlobal('fetch', async () => Response.json({ ok: false }, { status: 502 }));
+    const form = await mount(lang, true);
+    const input = form.elements.email;
+    await send(form, 'not-an-address');
+    await send(form, 'ada@example.com');
+    await vi.waitFor(() => expect(form.querySelector('[role="status"]').textContent).toBe(d.forms.newsFailed));
+    expect(input.hasAttribute('aria-invalid')).toBe(false);
+    expect(input.hasAttribute('aria-describedby')).toBe(false);
+  });
+});
+
 describe('the page and the route agree', () => {
   const cases = [
     ['the key, the list, both templates and the redirect address', FULL, true],

@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 import TurnstileWidget from './TurnstileWidget.jsx';
 import { postWithTurnstile, turnstileMessage } from '../lib/turnstile-client.js';
@@ -9,8 +10,8 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /* The contact form of the contact page. It posts to /api/contact with the Turnstile token, as the form on the old
    home page did. States (app/site.css, drawn on the approved state sheet): a field that is empty or not an email
-   is marked invalid with its message under it and the first one takes focus; then sending, sent and failed in one
-   status line that a screen reader hears. The security check shows only while the server checks: the page passes
+   is marked invalid with its message under it and the first one takes focus. One status line that a screen reader
+   hears says how many fields need attention, then sending, sent or failed. The security check shows only while the server checks: the page passes
    the site key it read on the server, or null while the check is off. `icons` are the server-rendered glyphs. */
 export default function ContactForm({ d, lang, siteKey = null, icons }) {
   const f = d.forms;
@@ -29,10 +30,15 @@ export default function ContactForm({ d, lang, siteKey = null, icons }) {
     if (!value('email')) found.email = f.need.email;
     else if (!EMAIL.test(value('email'))) found.email = f.badEmail;
     if (!value('message')) found.message = f.need.message;
-    setErrors(found);
     const first = ['name', 'email', 'message'].find((name) => found[name]);
+    // Rendered before focus moves, so a screen reader reads the field with its invalid state and message.
+    flushSync(() => setErrors(found));
     if (first) {
-      setStatus({ type: '', text: '' });
+      // The status line says how many, because a field that already has focus gets no new focus to be read by.
+      const count = Object.keys(found).length;
+      const text = count === 1 ? f.fixOne : f.fixMany.replace('{n}', count);
+      // A new `attempt` replaces the text node, so the same words are announced again.
+      setStatus((last) => ({ type: 'err', text, attempt: (last.attempt || 0) + 1 }));
       form.elements[first].focus();
       return;
     }
@@ -86,7 +92,7 @@ export default function ContactForm({ d, lang, siteKey = null, icons }) {
       </div>
       <p className={`form-status status${status.type === 'ok' ? ' ok' : status.type === 'err' ? ' err' : ''}`} role="status">
         {status.type === 'sending' ? icons.sending : status.type === 'ok' ? icons.ok : status.type === 'err' ? icons.alert : null}
-        {status.text}
+        {status.text ? <span key={status.attempt}>{status.text}</span> : null}
       </p>
     </form>
   );
