@@ -699,10 +699,19 @@ describe('the stacked sections run the full content width (2026-12-25, round 2)'
     expect(rest).toMatch(/@media \(min-width:761px\)\{\s*\.card\.bb\{display:grid;grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/);
   });
 
-  it.each(['en', 'id'])('gives Kidstream a full-width card with its platforms in a column of their own (%s)', (lang) => {
-    const app = html[`/${lang}/products`].match(/<section class="sec[^"]*" id="app"[\s\S]*?<\/section>/)[0];
-    expect(app).toContain('class="pgrid span-12"');
-    expect(site).toMatch(/\.span-12>\.pcard>\.t-label,\.span-12>\.pcard>\.foot\{grid-column:2/);
+  it.each(['en', 'id'])('draws the one product of the App group as the same box as a card of the other groups (%s)', (lang) => {
+    const section = (id) => html[`/${lang}/products`].match(new RegExp(`<section class="sec[^"]*" id="${id}"[\\s\\S]*?</section>`))[0];
+    expect(PRODUCTS.filter((p) => p.group === 'app').map((p) => p.id)).toEqual(['kidstream']);
+    for (const id of ['security', 'app']) expect(section(id), id).toContain('class="pgrid span-4"');
+    expect(section('app').match(/class="card pcard" id="[^"]+"/g)).toEqual(['class="card pcard" id="kidstream"']);
+  });
+
+  it('gives no product card a full row or a layout of its own above the phone width', () => {
+    const wide = site.replace(/@media \(max-width:760px\)\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
+    const rules = [...wide.matchAll(/([^{}]*\.pcard[^{}]*)\{([^{}]*)\}/g)];
+    expect(rules.length).toBeGreaterThan(0);
+    for (const [, selector, body] of rules) expect(body, selector.trim()).not.toMatch(/grid-column:1\/-1|grid-template|grid-row/);
+    expect(site).not.toContain('.span-12');
   });
 });
 
@@ -906,5 +915,19 @@ describe('a button that follows running text stands at least --space-4 below its
 
   it('the profile links under a person\'s role', () => {
     expect(px('.person .socials', 'margin-top')).toBeGreaterThanOrEqual(token('--space-4'));
+  });
+});
+
+describe('the icon tile of a group heading is centred on the first line of its title', () => {
+  const site = readFileSync(new URL('../app/site.css', import.meta.url), 'utf8');
+
+  it('is 40 px with a 20 px icon, starts at the top and is centred on the title line box', () => {
+    expect(site).toContain('.group-title{display:flex;align-items:flex-start;');
+    expect(site).toContain('.group-title .disc{width:40px;height:40px;border-radius:12px;margin-top:calc(var(--text-4xl) * 1.1 / 2 - 20px)}');
+    expect(site).toContain('.group-title .disc svg{width:var(--icon-lg);height:var(--icon-lg)}');
+  });
+
+  it.each(['en', 'id'])('uses that heading on the products page, the tile before the title (%s)', (lang) => {
+    expect(html[`/${lang}/products`]).toMatch(/<div class="group-title"><span class="disc">[\s\S]*?<\/span><div><h2 /);
   });
 });
