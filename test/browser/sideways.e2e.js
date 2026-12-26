@@ -62,7 +62,8 @@ describe('no page scrolls sideways on a phone', () => {
     const tab = await chrome.open(`${SITE}/en`, { width: 320, theme: 'light' });
     try {
       await tab.ev(`(() => { const wide = document.createElement('div'); wide.style.width = '600px'; wide.style.height = '1px'; document.querySelector('main').append(wide); return 1; })()`);
-      expect(await faultsAt(tab, 320, '/en')).not.toEqual([]);
+      // The clip hides the part from the drawn reading, so the fault has to come from the reading with the clip lifted.
+      expect(await faultsAt(tab, 320, '/en')).toEqual(expect.arrayContaining([expect.stringContaining('/en unclipped:')]));
     } finally {
       await tab.close();
     }

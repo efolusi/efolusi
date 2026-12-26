@@ -1,11 +1,15 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { userInfo } from 'node:os';
+import { dirname, join, relative, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { chromeLaunch } from './browser/chrome.js';
 
 const FOLDER = 'test/browser';
-const browserTests = readdirSync(FOLDER).filter((name) => name.endsWith('.e2e.js'));
+// Subfolders too, as vitest.browser.config.mjs reads them.
+const browserFiles = readdirSync(FOLDER, { recursive: true }).map((name) => name.split(sep).join('/')).filter((name) => /\.[cm]?[jt]sx?$/.test(name));
+const browserTests = browserFiles.filter((name) => name.endsWith('.e2e.js'));
+const OTHER_LAUNCHER = /(?:\bfrom|\bimport|\brequire)\s*\(?\s*['"](?:puppeteer|puppeteer-core|playwright|playwright-core|@playwright\/test|chrome-launcher)(?:\/[^'"]*)?['"]/;
 
 /* A scripted Chrome on macOS can show a "Keychain Not Found" window on the screen. The browser tests start it with a
    mock keychain and plain password storage, the real home folder, and only the profile in the run's own folder. */
@@ -37,10 +41,16 @@ describe('every browser test', () => {
 
   it.each(browserTests)('%s starts Chrome through chrome.js, with no flags of its own', (name) => {
     const source = readFileSync(`${FOLDER}/${name}`, 'utf8');
-    expect(source).toMatch(/^import \{[^}]*\bChrome\b[^}]*\} from '\.\/chrome\.js';$/m);
+    const helper = relative(dirname(join(FOLDER, name)), join(FOLDER, 'chrome.js')).split(sep).join('/');
+    const from = /^import \{[^}]*\bChrome\b[^}]*\} from '([^']+)';$/m.exec(source)?.[1];
+    expect(from).toBe(helper.startsWith('.') ? helper : `./${helper}`);
     const starts = source.match(/Chrome\.start\([^)]*\)/g) ?? [];
     expect(starts.length).toBeGreaterThan(0);
     expect(starts.filter((call) => call !== 'Chrome.start()')).toEqual([]);
-    expect(source).not.toMatch(/child_process|puppeteer|playwright/);
+    expect(source).not.toMatch(/child_process/);
+  });
+
+  it.each(browserFiles.filter((name) => name !== 'chrome.js'))('%s imports no other browser launcher', (name) => {
+    expect(readFileSync(`${FOLDER}/${name}`, 'utf8')).not.toMatch(OTHER_LAUNCHER);
   });
 });
