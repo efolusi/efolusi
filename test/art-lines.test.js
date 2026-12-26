@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { PICTURES, LANGS, draw } from '../scripts/art/pictures.mjs';
 import { ART } from '../app/lib/site-art.generated.js';
+import { layerLinks, treeLinks } from '../app/lib/links.js';
 
 /* How a link joins two parts in the isometric pictures, read from the scene data scripts/art/iso.mjs records while it
    draws (every box, link, label and glyph, in drawing order). Seen: links that ended in the air or on a hidden face,
@@ -213,5 +214,75 @@ describe.each(scenes)('the %s picture (%s)', (name, lang) => {
       }
     }
     expect(bad).toEqual([]);
+  });
+});
+
+/* Where the dotted lines of the four diagrams stop (app/lib/links.js; the products tree, the product chains, the
+   building blocks, the lanes of the about page). Every line starts on the edge of one part and stops on the edge of
+   another: no stub past the first or the last part. The boxes follow app/site.css at each side of its two
+   breakpoints (1080 and 760 px); the theme changes colours only, so one geometry stands for both. */
+
+const box = (left, top, width, height) => ({ left, top, right: left + width, bottom: top + height });
+const columns = (n, width, gap, x, y, height) => Array.from({ length: n }, (_, i) => box(x + i * ((width - gap * (n - 1)) / n + gap), y, (width - gap * (n - 1)) / n, height));
+const stacked = (heights, width, gap, x, y) => heights.map((h, i) => box(x, y + heights.slice(0, i).reduce((s, v) => s + v + gap, 0), width, h));
+
+// the products tree: the pill and the five column heads; five columns, then three, then one
+function tree(width) {
+  const phone = width <= 760, pad = phone ? 16 : 32, inner = Math.min(width, 1200) - 2 * pad - (phone ? 32 : 64);
+  const root = box(pad + inner / 2 - 68, pad, 136, 56);
+  const y = root.bottom + (phone ? 40 : 56);
+  if (phone) return { root, gutter: 40, leaves: stacked([19, 19, 19, 19, 19], inner - 40, 190, pad + 40, y) };
+  if (width > 1080) return { root, gutter: 16, leaves: columns(5, inner, 16, pad, y, 19) };
+  return { root, gutter: 16, leaves: [...columns(3, inner, 16, pad, y, 19), ...columns(3, inner, 16, pad, y + 220, 19).slice(0, 2)] };
+}
+// three boxes in a row that stands as one column on a phone (the chains and the lanes)
+const row = (pad, heights) => (width) => {
+  const inner = Math.min(width, 1200) - 2 * pad - 32;
+  if (width <= 760) return stacked(heights, inner, 40, pad, pad).map((b) => [b]);
+  return columns(3, inner, 40, pad, pad, Math.max(...heights)).map((b) => [b]);
+};
+// the building blocks: one, two, one, at every width
+const blocks = (width) => {
+  const inner = Math.min(width > 1080 ? width / 2 : width, 600) - 80;
+  return [[box(24, 24, inner, 96)], columns(2, inner, 16, 24, 160, 60), [box(24, 260, inner, 60)]];
+};
+
+const WIDTHS = [1440, 1081, 1080, 761, 760, 390, 320];
+const corners = (d) => [...d.matchAll(/[ML]([-\d.]+) ([-\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+const onEdge = ([x, y], b) => x >= b.left - 1 && x <= b.right + 1 && y >= b.top - 1 && y <= b.bottom + 1
+  && Math.min(Math.abs(x - b.left), Math.abs(x - b.right), Math.abs(y - b.top), Math.abs(y - b.bottom)) <= 1;
+const between = (v, a, b) => v >= Math.min(a, b) - 1 && v <= Math.max(a, b) + 1;
+
+describe.each(WIDTHS)('where the diagram lines stop at %i px', (width) => {
+  it('the products tree: from the foot of the pill to the edge of each column head', () => {
+    const { root, leaves, gutter } = tree(width);
+    const { paths } = treeLinks(root, leaves, { gutter });
+    expect(paths).toHaveLength(leaves.length);
+    paths.forEach((p, i) => {
+      const pts = corners(p.d), first = pts[0], last = pts.at(-1);
+      expect(onEdge(first, root), `line ${i} starts at ${first}`).toBe(true);
+      expect(onEdge(last, leaves[i]), `line ${i} stops at ${last}`).toBe(true);
+      // no corner above the pill's foot or below the end of its own line, such as a spine that runs on
+      expect(pts.filter(([, y]) => !between(y, first[1], last[1])), `line ${i} runs past an end`).toEqual([]);
+      expect(pts.filter(([x]) => x < Math.min(...leaves.map((b) => b.left)) - gutter), `line ${i} leaves the frame`).toEqual([]);
+    });
+  });
+
+  it.each([
+    ['the product chains', row(16, [150, 150, 150])],
+    ['the about lanes', row(16, [190, 210, 170])],
+    ['the building blocks', blocks]
+  ])('%s: from edge to edge of the two parts each line joins', (_, layout) => {
+    const layers = layout(width);
+    const pairs = layers.slice(1).flatMap((next, i) => layers[i].flatMap((a) => next.map((b) => [a, b])));
+    const { paths } = layerLinks(layers);
+    expect(paths).toHaveLength(pairs.length);
+    paths.forEach((p, i) => {
+      const [a, b] = pairs[i];
+      const pts = corners(p.d), first = pts[0], last = pts.at(-1);
+      expect(onEdge(first, a), `line ${i} starts at ${first}`).toBe(true);
+      expect(onEdge(last, b), `line ${i} stops at ${last}`).toBe(true);
+      expect(pts.filter(([x, y]) => !between(x, first[0], last[0]) || !between(y, first[1], last[1])), `line ${i} runs past an end`).toEqual([]);
+    });
   });
 });
