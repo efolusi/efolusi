@@ -56,7 +56,7 @@ export async function readTeamSession(req, env, now = Math.floor(Date.now() / 10
   if (!config || !value) return null;
   const s = await unseal(value, await sealKey(config.sessionSecret, 'team'));
   if (!s || typeof s.sub !== 'string' || typeof s.email !== 'string' || typeof s.exp !== 'number' || s.exp < now) return null;
-  return { sub: s.sub, email: s.email.toLowerCase(), emailVerified: s.emailVerified === true };
+  return { sub: s.sub, email: s.email, emailVerified: s.emailVerified === true };
 }
 
 /* The signed-in person from the session cookie, or null. */

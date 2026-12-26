@@ -254,6 +254,7 @@ describe('POST /api/auth/logout', () => {
     const ok = await handleLogout(new Request('https://efolusi.com/api/auth/logout', { method: 'POST', headers: { origin: 'https://efolusi.com' } }), { env: ENV });
     expect(ok.status).toBe(204);
     expect(cookieOf(ok, SESSION_COOKIE).line).toMatch(/Max-Age=0/);
+    expect(cookieOf(ok, '__Host-efolusi_team').line).toMatch(/Max-Age=0/);
     const bad = await handleLogout(new Request('https://efolusi.com/api/auth/logout', { method: 'POST', headers: { origin: 'https://evil.example' } }), { env: ENV });
     expect(bad.status).toBe(403);
   });

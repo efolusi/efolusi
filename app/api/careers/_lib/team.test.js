@@ -67,6 +67,16 @@ function setup(over = {}) {
 }
 const req = (path, headers = {}) => new Request(`https://efolusi.com${path}`, { headers });
 
+describe('plainEmail', () => {
+  it('lower-cases a plain ASCII address and refuses anything else', async () => {
+    const { plainEmail } = await import('./team.js');
+    expect(plainEmail('Owner@Example.com')).toBe('owner@example.com');
+    for (const bad of ['owner@exampl\u212A.com', 'own\u0130r@example.com', 'owner@example.com ', 'a b@x.com', '', 42, null, `${'a'.repeat(250)}@x.com`]) {
+      expect(plainEmail(bad)).toBeNull();
+    }
+  });
+});
+
 describe('readReviewers', () => {
   it('reads a comma or newline list, lower case, and nothing from a blank value', () => {
     expect(readReviewers({ CAREERS_REVIEWERS: ' A@x.com,\nb@y.com ,' })).toEqual(new Set(['a@x.com', 'b@y.com']));
@@ -108,6 +118,7 @@ describe('/api/team/careers: the team session and the reviewer list', () => {
 
   it('refuses a session whose email is not on the list, or is not verified, and refuses everyone while the list is empty', async () => {
     for (const [cookie, env] of [
+      [await teamCookie({ email: '\u212Aim@example.com' }), { CAREERS_REVIEWERS: 'kim@example.com' }],
       [await teamCookie({ email: 'mallory@example.com' }), {}],
       [await teamCookie({ emailVerified: false }), {}],
       [await teamCookie(), { CAREERS_REVIEWERS: '' }],
@@ -273,5 +284,13 @@ describe('the callback for a team sign-in', () => {
       expect(res.status).toBe(403);
       expect(teamSet(res)).toBeUndefined();
     }
+  });
+  it('refuses an email that is not plain ASCII, even when lower-casing would put it on the list (Kelvin sign to k)', async () => {
+    const env = { ...BASE_ENV, CAREERS_REVIEWERS: 'kim@example.com' };
+    expect('\u212Aim@example.com'.toLowerCase()).toBe('kim@example.com');
+    const res = await run({ email: '\u212Aim@example.com' }, env);
+    expect(res.status).toBe(403);
+    expect(teamSet(res)).toBeUndefined();
+    expect(teamSet(await run({ email: 'Kim@Example.com' }, env))).toBeDefined();
   });
 });

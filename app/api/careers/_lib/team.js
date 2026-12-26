@@ -7,7 +7,15 @@ import { jwksFromUrl, jwksKeys, verifyJwt } from './jwt.js';
    missing list refuses everyone. Cloudflare Access is an optional second lock: off while ACCESS_TEAM_DOMAIN and
    ACCESS_AUD are both unset, required when both are set, and refusing everyone when only one is. */
 export function readReviewers(env) {
-  return new Set(String(env?.CAREERS_REVIEWERS ?? '').split(/[,\n]/).map((e) => e.trim().toLowerCase()).filter(Boolean));
+  return new Set(String(env?.CAREERS_REVIEWERS ?? '').split(/[,\n]/).map((e) => plainEmail(e.trim())).filter(Boolean));
+}
+
+/* An address as plain ASCII, lower case, or null. Checked before any compare: lower-casing maps some other
+   characters onto plain letters (the Kelvin sign becomes k), so a look-alike address could match the list. */
+export function plainEmail(value) {
+  if (typeof value !== 'string' || value.length > 254) return null;
+  if (!/^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+$/.test(value)) return null;
+  return value.toLowerCase();
 }
 
 const keysByTeam = new Map();
@@ -36,8 +44,9 @@ export async function teamMemberOf(req, deps) {
   if (reviewers.size === 0 || !(await accessLockOpen(req, deps))) return { forbidden: true };
   const session = await readTeamSession(req, deps.env, Math.floor(deps.now().getTime() / 1000));
   if (!session) return { login: true };
-  if (!session.emailVerified || !reviewers.has(session.email)) return { forbidden: true };
-  return { email: session.email };
+  const email = plainEmail(session.email);
+  if (!session.emailVerified || !email || !reviewers.has(email)) return { forbidden: true };
+  return { email };
 }
 
 export function escapeHtml(value) {

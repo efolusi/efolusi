@@ -1,5 +1,5 @@
 import { FLOW_COOKIE, ISSUER, JWKS_URL, SESSION_COOKIE, SESSION_SECONDS, TEAM_COOKIE, TEAM_SECONDS, TOKEN_URL, cookie, readAuthConfig, readCookie } from '../../careers/_lib/auth.js';
-import { readReviewers } from '../../careers/_lib/team.js';
+import { plainEmail, readReviewers } from '../../careers/_lib/team.js';
 import { jwksFromUrl, jwksKeys, verifyJwt } from '../../careers/_lib/jwt.js';
 import { seal, sealKey, unseal } from '../../careers/_lib/seal.js';
 import { careersApplyEnabled } from '../../careers/_lib/switch.js';
@@ -33,8 +33,8 @@ async function teamSignedIn(claims, flow, config, env, now, clearFlow) {
   if (typeof claims.auth_time !== 'number' || typeof flow.startedAt !== 'number' || claims.auth_time < flow.startedAt - 5) {
     return done(400, null, [clearFlow]);
   }
-  const email = typeof claims.email === 'string' ? claims.email.toLowerCase() : '';
-  if (claims.email_verified !== true || !readReviewers(env).has(email)) return done(403, null, [clearFlow]);
+  const email = plainEmail(claims.email);
+  if (claims.email_verified !== true || !email || !readReviewers(env).has(email)) return done(403, null, [clearFlow]);
   const team = await seal({ sub: claims.sub, email, emailVerified: true, exp: now() + TEAM_SECONDS }, await sealKey(config.sessionSecret, 'team'));
   const headers = new Headers({
     'content-type': 'text/html; charset=utf-8',
