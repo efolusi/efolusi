@@ -13,6 +13,8 @@ import { Chrome } from './chrome.js';
 //             control is the icon alone
 //   titles    a list stands under its title, on the same left edge
 //   strips    no strip of words moves on its own
+//   ground    the sticky header is opaque: with a dark block under it, its pixels are even across the width and equal
+//             --surface-page
 
 const SITE = process.env.SITE_URL;
 if (!SITE) throw new Error('SITE_URL is not set: run the OpenNext Worker preview (pnpm preview) and point SITE_URL at the address it prints');
@@ -151,6 +153,38 @@ const MEASURE = `((slack) => {
   return { out: [...new Set(out)], seen };
 })(${SLACK})`;
 
+// Puts a block of hard black and white stripes under the header, then returns --surface-page as sRGB. A ground that
+// lets anything through differs from it, and differs between the stripes, in light and in dark.
+const UNDER = `(() => {
+  const block = document.createElement('div');
+  block.style.cssText = 'height:100vh;background:linear-gradient(90deg,#000 0 35%,#fff 35% 65%,#000 65%)';
+  document.querySelector('main').prepend(block);
+  window.scrollTo({ top: block.getBoundingClientRect().top + window.scrollY + 100, behavior: 'instant' });
+  const probe = document.body.appendChild(document.createElement('i'));
+  probe.style.background = 'var(--surface-page)';
+  const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  canvas.fillStyle = getComputedStyle(probe).backgroundColor;
+  canvas.fillRect(0, 0, 1, 1);
+  probe.remove();
+  return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done([...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3)))));
+})()`;
+
+// The screen's pixels at five x positions, 4 px from the top: inside the header, above its controls.
+async function headerGround(tab) {
+  const want = await tab.ev(UNDER);
+  const { data } = await tab.send('Page.captureScreenshot', { format: 'png' });
+  const got = await tab.ev(`(async () => {
+    const image = await createImageBitmap(new Blob([Uint8Array.from(atob('${data}'), (c) => c.charCodeAt(0))], { type: 'image/png' }));
+    const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d');
+    canvas.drawImage(image, 0, 0);
+    const width = document.documentElement.clientWidth;
+    return [2, width * 0.25, width * 0.5, width * 0.75, width - 3].map((x) => [...canvas.getImageData(Math.round(x), 4, 1, 1).data].slice(0, 3));
+  })()`);
+  const far = (a, b) => a.some((v, i) => Math.abs(v - b[i]) > 2);
+  const uneven = got.some((a) => got.some((b) => far(a, b)));
+  return { faulty: uneven || got.some((a) => far(a, want)), what: `samples ${JSON.stringify(got)}, --surface-page ${JSON.stringify(want)}` };
+}
+
 describe('detail rules', () => {
   it('self-check: a second ring and a line at another height are reported', async () => {
     for (const [path, style, rule] of [
@@ -162,6 +196,20 @@ describe('detail rules', () => {
         await tab.ev(`(() => { const s = document.createElement('style'); s.textContent = ${JSON.stringify(style)}; document.head.append(s); return 1; })()`);
         const { out } = await tab.ev(MEASURE);
         expect(out.some((f) => f.startsWith(rule)), `${rule} ${out.join('; ')}`).toBe(true);
+      } finally {
+        await tab.close();
+      }
+    }
+  });
+
+  it.each([[1440, 'light'], [1440, 'dark'], [390, 'light'], [390, 'dark']])('ground: the header at %i px, %s, shows nothing of a dark block under it', async (width, theme) => {
+    for (const translucent of [false, true]) {
+      const tab = await chrome.open(`${SITE}/en`, { width, theme });
+      try {
+        // the self-check: a ground that lets 8% through is reported
+        if (translucent) await tab.ev(`(() => { document.querySelector('.site-header').style.background = 'color-mix(in srgb, var(--surface-page) 92%, transparent)'; return 1; })()`);
+        const { faulty, what } = await headerGround(tab);
+        expect(faulty, what).toBe(translucent);
       } finally {
         await tab.close();
       }

@@ -969,4 +969,12 @@ describe('detail rules of the design system', () => {
     const focused = rules.filter((r) => /(\.field|\.news|input|textarea)[^{]*:focus/.test(r.split('{')[0]));
     expect(focused).toEqual([]);
   });
+
+  it('the sticky header has an opaque ground of the page surface, with no blur', () => {
+    const css = ['app/site.css', 'app/rest.css', 'app/chrome.css'].map((f) => readFileSync(f, 'utf8')).join('\n');
+    const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*\}/g);
+    const header = rules.filter((r) => /\.site-header(?![-\w])/.test(r.split('{')[0]));
+    expect(header.join('\n')).toContain('background:var(--surface-page)');
+    for (const rule of header) expect(rule).not.toMatch(/backdrop-filter|color-mix\([^;}]*transparent|background[^;}]*(transparent|rgba|hsla)/);
+  });
 });
