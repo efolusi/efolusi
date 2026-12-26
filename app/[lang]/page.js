@@ -35,7 +35,7 @@ export default async function HomePage({ params }) {
             </div>
             <div className="hero-fact enter">
               {h.facts.map(([icon, s]) => <span key={s}><Icon name={icon} size={16} />{s}</span>)}
-              {backedBy('hero') ? <span className="backed" lang="en">{BACKED_BY}</span> : null}
+              {backedBy('hero') ? <span lang="en"><Icon name="sun" size={16} />{BACKED_BY}</span> : null}
             </div>
           </div>
           <div className="hero-art enter enter-art" data-align="hero-art"><ArtFrame t={t} art="hero" labels={h.art} /></div>

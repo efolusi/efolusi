@@ -2,7 +2,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /* "Backed by God" (owner, 2026-12-26): BACKED_BY_PLACEMENT=hero|footer|both chooses where it shows; unset shows none.
-   The line is exactly the words, in English on both languages, muted, with no icon or mark beside it.
+   The line is exactly the words, in English on both languages: in the hero the fourth fact with Meridian's sun icon,
+   in the footer a muted line.
    Render plan: /en and /id at 1440 and 390 px, light and dark, once per placement (hero, footer, both). */
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/en' }));
@@ -20,7 +21,7 @@ const render = async (lang, placement) => {
   const foot = html.slice(html.indexOf('<footer'));
   return { html, hero, foot };
 };
-const HERO = '<span class="backed" lang="en">Backed by God</span>';
+const HERO_FACT = /<span lang="en"><svg class="i" width="16" height="16"[^>]*>[\s\S]*?<\/svg>Backed by God<\/span>/;
 const FOOT = '<p class="t-small backed" lang="en">Backed by God</p>';
 
 afterEach(() => {
@@ -33,10 +34,24 @@ describe.each(['en', 'id'])('Backed by God (%s)', (lang) => {
     expect(html).not.toContain('Backed by');
   });
 
+  it('hero: a sibling of the other facts, the same markup: a span holding a 16 px icon and its text, no class of its own', async () => {
+    const { hero } = await render(lang, 'hero');
+    const facts = [...hero.matchAll(/<span( lang="en")?><svg class="i" width="16" height="16"[^>]*>[\s\S]*?<\/svg>([^<]+)<\/span>/g)].map((m) => m[2]);
+    expect(facts).toHaveLength(4);
+    expect(facts[3]).toBe('Backed by God');
+  });
+
+  it('hero: its icon is Meridian\'s sun', async () => {
+    const { renderToStaticMarkup: r } = await import('react-dom/server');
+    const { Icon } = await import('../app/components/SiteParts.jsx');
+    const sun = r(<Icon name="sun" size={16} />);
+    expect((await render(lang, 'hero')).hero).toContain(`${sun}Backed by God`);
+  });
+
   it('hero: last in the hero fact row, after "Made in Indonesia", and not in the footer', async () => {
     const { hero, foot, html } = await render(lang, 'hero');
-    expect(hero).toContain(HERO);
-    expect(hero.indexOf(HERO)).toBeGreaterThan(hero.indexOf(lang === 'en' ? 'Made in Indonesia' : 'Dibuat di Indonesia'));
+    expect(hero).toMatch(HERO_FACT);
+    expect(hero.search(HERO_FACT)).toBeGreaterThan(hero.indexOf(lang === 'en' ? 'Made in Indonesia' : 'Dibuat di Indonesia'));
     expect(foot).not.toContain('Backed by');
     expect(html.match(/Backed by God/g)).toHaveLength(1);
   });
@@ -49,7 +64,7 @@ describe.each(['en', 'id'])('Backed by God (%s)', (lang) => {
 
   it('both: once in the hero and once in the footer', async () => {
     const { hero, foot, html } = await render(lang, 'both');
-    expect(hero).toContain(HERO);
+    expect(hero).toMatch(HERO_FACT);
     expect(foot).toContain(FOOT);
     expect(html.match(/Backed by God/g)).toHaveLength(2);
   });
@@ -61,8 +76,10 @@ describe.each(['en', 'id'])('Backed by God (%s)', (lang) => {
 
 describe('its look', async () => {
   const { readFileSync } = await import('node:fs');
-  it('is muted and carries no icon or mark', () => {
-    expect(readFileSync('app/site.css', 'utf8')).toContain('.hero-fact .backed{color:var(--text-muted)}');
+  it('in the hero takes the facts\' own look; in the footer it is muted', () => {
+    const site = readFileSync('app/site.css', 'utf8');
+    expect(site).not.toContain('.hero-fact .backed');
+    expect(site).toContain('@media (min-width:1240px){.hero-fact{column-gap:16px}}');
     expect(readFileSync('app/chrome.css', 'utf8')).toContain('.foot-brand .backed{margin-top:-8px;color:var(--text-muted)}');
   });
 });
