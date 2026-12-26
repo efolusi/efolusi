@@ -38,10 +38,5 @@ export const careersClosed = {
     ['code', 'Apa yang sudah Anda bangun'],
     ['rocket', 'Apa yang ingin Anda bangun berikutnya'],
     ['github', 'Tempat kami bisa melihatnya: portofolio atau repo, bukan CV panjang']
-  ],
-  closerA: 'Punya karya yang',
-  closerEm: 'layak ditunjukkan',
-  closerB: '?',
-  closerBody: 'Tulis kepada kami. Kalau Anda peduli pada perangkat lunak yang berguna dan bisa menunjukkan sesuatu yang Anda buat, kami ingin mendengarnya.',
-  closerCta: 'Sapa kami'
+  ]
 };

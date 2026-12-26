@@ -14,10 +14,10 @@ const CHROME_PATHS = {
   linux: '/usr/bin/google-chrome'
 };
 
-/** The arguments and environment of a headless Chrome whose profile is the folder `profile`. */
-export function chromeLaunch(profile, environment = process.env) {
+/** The arguments and environment of a headless Chrome whose profile is the folder `profile`; `extra` adds flags. */
+export function chromeLaunch(profile, environment = process.env, extra = []) {
   return {
-    args: ['--headless=new', '--use-mock-keychain', '--password-store=basic', `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', 'about:blank'],
+    args: ['--headless=new', '--use-mock-keychain', '--password-store=basic', `--user-data-dir=${profile}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--mute-audio', ...extra, 'about:blank'],
     env: { ...environment, HOME: userInfo().homedir }
   };
 }
@@ -59,11 +59,12 @@ export class Chrome {
     });
   }
 
-  static async start() {
+  /** Starts Chrome; `extra` adds launch flags (the footer sweep's classic-scrollbar pass). */
+  static async start(extra = []) {
     const path = process.env.CHROME_PATH ?? CHROME_PATHS[process.platform];
     if (!path) throw new Error(`no Chrome for ${process.platform}: set CHROME_PATH`);
     const profile = mkdtempSync(join(tmpdir(), 'efolusi-site-browser-'));
-    const { args, env } = chromeLaunch(profile);
+    const { args, env } = chromeLaunch(profile, process.env, extra);
     const child = spawn(path, args, { stdio: 'ignore', env });
     let port = 0;
     for (let i = 0; i < 300 && !port; i++) {

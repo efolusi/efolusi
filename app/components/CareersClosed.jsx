@@ -1,9 +1,9 @@
-import { ArtFrame, Close, Crumbs, Icon, plainHead, to } from './SiteParts.jsx';
+import { ArtFrame, Crumbs, Icon, plainHead, to } from './SiteParts.jsx';
 
 // The copy names a perk icon; `sparkles` is a generic-AI glyph, so the real-review perk shows a checked badge.
 const PERK_ICONS = { key: 'key-round', sparkles: 'badge-check' };
 
-/* The careers page while no role is open: the page as it is live on origin/main (2026-12-26), kept unchanged while
+/* The careers page while no role is open: the page as it is live on origin/main (c017ef8, 2026-12-26), kept unchanged while
    the apply switch is off (APPLY_FORM_ON in app/lib/careers.mjs). Its words are dictionaries/careers-closed-*.js. */
 export default function CareersClosed({ lang, t, d }) {
   const contact = to(lang, 'contact.html');
@@ -56,7 +56,6 @@ export default function CareersClosed({ lang, t, d }) {
         </div>
       </section>
 
-      <Close t={t} lang={lang} h={plainHead(d.closerA, d.closerEm, d.closerB)} lead={d.closerBody} cta={d.closerCta} href="contact.html" />
     </>
   );
 }

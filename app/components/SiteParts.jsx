@@ -200,27 +200,6 @@ export function SecurityTxt({ title, lines = SECURITY_TXT }) {
   );
 }
 
-/* The last section of a page: the one action, both inboxes and the owl. */
-export function Close({ t, lang, h, lead, cta, href }) {
-  const target = to(lang, href);
-  return (
-    <section className="close" aria-labelledby="close-h">
-      <div className="wrap split ai-start">
-        <div className="s-copy col-1-6">
-          <h2 className="t-h2" id="close-h">{h}</h2>
-          <p className="t-lead">{lead}</p>
-          <div className="actions"><a className="btn btn-primary" href={target} {...ext(target)}><Icon name="mail" size={18} />{cta}</a></div>
-          <div className="mails">
-            <a href="mailto:hi@efolusi.com"><Icon name="mail" size={16} />hi@efolusi.com</a>
-            <a href="mailto:security@efolusi.com"><Icon name="shield" size={16} />security@efolusi.com</a>
-          </div>
-        </div>
-        <div className="s-art col-7-6 owl-stage"><img className="owl" src="/efolusi/logo-owl-480.webp" width="240" height="240" alt="Efolusi" loading="lazy" decoding="async" /></div>
-      </div>
-    </section>
-  );
-}
-
 /* The hero of an inner page: crumb, heading, lead, its actions and its picture. */
 export function PageHero({ d, crumbIcon = 'house', art, actions = null }) {
   return (

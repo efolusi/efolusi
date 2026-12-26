@@ -5,7 +5,7 @@ import SitePage from '../../components/SitePage.jsx';
 import '../../rest.css';
 import { PRODUCTS } from '../../dictionaries/site.mjs';
 import { BOXES } from '../../lib/site-art.generated.js';
-import { Close, Crumbs, Icon, Soon, Tile, plainHead } from '../../components/SiteParts.jsx';
+import { Crumbs, Icon, Soon, Tile, plainHead } from '../../components/SiteParts.jsx';
 import { siteCopy } from '../../lib/site-copy.js';
 
 /* Every product with a mark, in the order of the products page. Each logo of brand/logos/ is offered in its four
@@ -115,8 +115,6 @@ export default async function BrandPage({ params }) {
           </div>
         </div>
       </section>
-
-      <Close t={t} lang={lang} h={plainHead(d.closerA, d.closerEm, d.closerB)} lead={d.closerBody} cta={d.closerCta} href="mailto:hi@efolusi.com" />
     </SitePage>
   );
 }

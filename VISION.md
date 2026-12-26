@@ -8,15 +8,15 @@ A company shipping many products under one identity needs one place that tells t
 
 ## What it is
 
-The open-source marketing site for Efolusi: product portfolio, the $EFO ecosystem token, company, careers, brand assets, and the contact and newsletter forms. Built entirely on the [Meridian design system](https://github.com/efolusi/meridian), so it is also the design system's public showcase.
+The marketing site for Efolusi: product portfolio, the $EFO ecosystem token, company, careers, brand assets, and the contact and newsletter forms. Built entirely on the [Meridian design system](https://github.com/efolusi/meridian), so it is also the design system's public showcase.
 
-## Why open-source
+## Why the source is public
 
-The site carries no secrets and no moat; opening it demonstrates the company's build quality, showcases Meridian in production, and lets anyone study how a multi-product brand site is assembled.
+The site carries no secrets and no moat; publishing its source demonstrates the company's build quality, showcases Meridian in production, and lets anyone study how a multi-product brand site is assembled.
 
 ## Where this fits in Efolusi
 
-Open-source, the portfolio's front door. Every product links back here; here is where a visitor learns the products belong to one company with one thesis: open where it helps, closed where it counts, solving problems the giants overlook. See the company docs in `company/` (`FACTS.md`, `FLYWHEEL.md`) in the Efolusi monorepo.
+The portfolio's front door. Every product links back here; here is where a visitor learns the products belong to one company with one thesis: open where it helps, closed where it counts, solving problems the giants overlook.
 
 ## What success looks like
 

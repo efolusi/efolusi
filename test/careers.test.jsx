@@ -156,10 +156,9 @@ describe('the other pages follow the openings', () => {
     }
   });
 
-  it.each(['en', 'id'])('(%s) the home card and the about close count the openings', (lang) => {
+  it.each(['en', 'id'])('(%s) the home card counts the openings', (lang) => {
     const t = LOCALES[lang];
     expect(t.home.jobsH).toContain(String(OPENINGS.length));
-    expect(t.about.closeLead).toContain(String(OPENINGS.length));
   });
 
   it.each([['en', 'Are you hiring?'], ['id', 'Apakah sedang merekrut?']])('(%s) the contact FAQ answer counts the openings and links the careers page', async (lang, q) => {

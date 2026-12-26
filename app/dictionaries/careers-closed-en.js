@@ -38,10 +38,5 @@ export const careersClosed = {
     ['code', "What you've built"],
     ['rocket', 'What you want to build next'],
     ['github', 'Where we can see it: a portfolio or a repo, not a long CV']
-  ],
-  closerA: 'Made something',
-  closerEm: 'worth showing',
-  closerB: '?',
-  closerBody: 'Write to us. If you care about software that helps and can show us something you made, we want to hear from you.',
-  closerCta: 'Say hello'
+  ]
 };

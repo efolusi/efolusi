@@ -96,7 +96,7 @@ describe('touch targets on a phone (760 px and down)', () => {
   });
 
   it('the links of the pages are at least 44 px tall', () => {
-    expect(phone(site)).toContain('.close .mails a,p > a.link,.tier .link,.table td a,.mailbox a{min-height:44px;display:inline-flex;align-items:center}');
+    expect(phone(site)).toContain('p > a.link,.tier .link,.table td a,.mailbox a{min-height:44px;display:inline-flex;align-items:center}');
   });
 });
 

@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { copyFileSync, cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -44,21 +44,69 @@ const ratio = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 
-/* Runs brand/logos/check.mjs on a folder. The run is asynchronous: a synchronous child (execFileSync, spawnSync) held
-   the test worker's event loop for the whole run, so neither the test timeout nor Vitest could act, and the deploy job
-   of v0.7.1 sat in this file for 41 minutes until it was cancelled. A run that passes CHILD_TIMEOUT is killed, and the
-   test fails with what the check printed so far. */
-const CHILD_TIMEOUT = 20000;
+/* Runs brand/logos/check.mjs on folders, in one process. The run is asynchronous: a synchronous child (execFileSync,
+   spawnSync) held the test worker's event loop for the whole run, so neither the test timeout nor Vitest could act, and
+   the deploy job of v0.7.1 sat in this file for 41 minutes until it was cancelled. A run that passes CHILD_TIMEOUT is
+   killed, and the tests fail with what the check printed so far. A run takes about a second; the limit leaves room for a
+   machine that runs other builds and test suites at the same time. */
+const CHILD_TIMEOUT = 60000;
 const root = new URL('..', import.meta.url);
-const check = (dir) =>
+const check = (dirs) =>
   new Promise((resolve) => {
-    execFile('node', ['brand/logos/check.mjs', dir], { cwd: root, encoding: 'utf8', timeout: CHILD_TIMEOUT, killSignal: 'SIGKILL' }, (error, stdout, stderr) =>
+    execFile('node', ['brand/logos/check.mjs', ...dirs], { cwd: root, encoding: 'utf8', timeout: CHILD_TIMEOUT, killSignal: 'SIGKILL' }, (error, stdout, stderr) =>
       resolve({ status: error ? (typeof error.code === 'number' ? error.code : null) : 0, signal: error?.signal ?? null, stdout, stderr })
     );
   });
 
-// Several tests start brand/logos/check.mjs, which decodes every mark and favicon (PNG and ICO); a busy CI runner needs more than the 5 s default.
-describe('product marks (EF21, EF24)', { timeout: 30000 }, () => {
+/* Folders with faults on purpose: a copy of brand/logos that each entry breaks. */
+const BROKEN = {
+  drift: (dir) => {
+    const box = join(dir, 'cops-box-light.svg');
+    writeFileSync(box, readFileSync(box, 'utf8').replace('#1F5FA8', '#1F5FA9'));
+    const mark = join(dir, 'trady-dark.svg');
+    writeFileSync(mark, readFileSync(mark, 'utf8').replace(/ d="M\d+/, ' d="M1'));
+  },
+  noPath: (dir) => {
+    const plain = join(dir, 'cuwan.svg');
+    writeFileSync(plain, readFileSync(plain, 'utf8').replace('<path fill=', '<path stroke="#000" fill='));
+  },
+  favicons: (dir) => {
+    cpSync(path('../brand/logos/favicons/'), join(dir, 'favicons'), { recursive: true });
+    const f = (id, file) => join(dir, 'favicons', id, file);
+    copyFileSync(f('cops', 'icon-512.png'), f('cops', 'icon-maskable-512.png'));
+    copyFileSync(f('toolips', 'apple-touch-icon.png'), f('trady', 'apple-touch-icon.png'));
+    copyFileSync(f('kongkow', 'icon-192.png'), f('kongkow', 'icon-512.png'));
+  },
+};
+
+/* The one run of the check for this file: the sources, the public marks and every broken folder. The first test that
+   asks starts it, the others share its result. section(name) is what the check printed about one folder. */
+let shared;
+const checked = () =>
+  (shared ??= (async () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'logos-'));
+    try {
+      const dirs = { 'brand/logos': 'brand/logos', public: 'public' };
+      for (const [name, damage] of Object.entries(BROKEN)) {
+        dirs[name] = join(tmp, name);
+        mkdirSync(dirs[name]);
+        for (const file of FILES) copyFileSync(path(`../brand/logos/${file}`), join(dirs[name], file));
+        damage(dirs[name]);
+      }
+      const run = await check(Object.values(dirs));
+      // The last line is the total of the whole run; it belongs to no folder.
+      const parts = run.stdout.replace(/^CHECK: .*\n/m, '').split(/^== (.*)\n/m);
+      const section = (name) => parts[parts.indexOf(dirs[name]) + 1] ?? '';
+      const said = (name) => `${name}: status ${run.status} ${run.signal ?? ''}\n${section(name)}\n${run.stderr}`;
+      const fails = (name) => [...section(name).matchAll(/^FAIL (\S+)/gm)].map((m) => m[1]).sort();
+      return { ...run, section, said, fails };
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  })());
+
+// The limit is above CHILD_TIMEOUT, so a slow run fails with the check's own output and not with the runner's bare timeout.
+describe('product marks', { timeout: CHILD_TIMEOUT + 5000 }, () => {
   it('every logo is at /<id>.svg', () => {
     for (const id of LOGOS) expect(existsSync(path(`../public/${id}.svg`)), id).toBe(true);
     expect(existsSync(path('../public/meridian-mark.svg'))).toBe(false);
@@ -102,13 +150,20 @@ describe('product marks (EF21, EF24)', { timeout: 30000 }, () => {
   });
 
   it('the sources and the public marks pass the logo system check', async () => {
-    for (const dir of ['brand/logos', 'public']) {
-      const run = await check(dir);
-      expect(run.status, `${dir}: ${run.signal ?? ''}\n${run.stdout}\n${run.stderr}`).toBe(0);
-      expect(run.stdout, dir).toContain('CHECK: PASS');
+    const run = await checked();
+    // The run as a whole fails, on the broken folders; that it got to its total line shows it did not stop half way.
+    const all = `status ${run.status} ${run.signal ?? ''}\n${run.stdout}\n${run.stderr}`;
+    expect(run.status, all).toBe(1);
+    // The check counts what it prints: a failure it prints without counting would leave a folder passing on its own.
+    const total = run.stdout.match(/^CHECK: FAIL \((\d+)\)$/m);
+    expect(total, all).not.toBeNull();
+    expect(run.stdout.match(/^FAIL /gm), all).toHaveLength(Number(total[1]));
+    for (const name of ['brand/logos', 'public']) {
+      for (const file of FILES) expect(run.section(name), run.said(name)).toContain(`PASS ${file}`);
+      expect(run.section(name), run.said(name)).not.toMatch(/^FAIL /m);
     }
-    // Two runs of up to CHILD_TIMEOUT each: the test allows both, so a slow run fails with the check's own output.
-  }, 2 * CHILD_TIMEOUT + 5000);
+    for (const id of LOGOS) expect(run.section('brand/logos'), run.said('brand/logos')).toContain(`PASS favicons/${id}/icon.svg`);
+  });
 
   it('the coloured forms carry the approved colours', () => {
     for (const [id, [light, dark, boxLight, boxDark]] of Object.entries(APPROVED)) {
@@ -134,20 +189,8 @@ describe('product marks (EF21, EF24)', { timeout: 30000 }, () => {
   });
 
   it('the check fails a form whose colour or shape drifts from its source', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'logos-'));
-    try {
-      for (const file of FILES) copyFileSync(path(`../brand/logos/${file}`), join(dir, file));
-      const box = join(dir, 'cops-box-light.svg');
-      writeFileSync(box, readFileSync(box, 'utf8').replace('#1F5FA8', '#1F5FA9'));
-      const mark = join(dir, 'trady-dark.svg');
-      writeFileSync(mark, readFileSync(mark, 'utf8').replace(/ d="M\d+/, ' d="M1'));
-      const run = await check(dir);
-      expect(run.status).toBe(1);
-      expect(run.stdout).toContain('FAIL cops-box-light.svg');
-      expect(run.stdout).toContain('FAIL trady-dark.svg');
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    const run = await checked();
+    expect(run.fails('drift'), run.said('drift')).toEqual(['cops-box-light.svg', 'trady-dark.svg']);
   });
 
   it('every logo has its favicon set, with the light box in the icon and the dark box for a dark browser', () => {
@@ -160,39 +203,16 @@ describe('product marks (EF21, EF24)', { timeout: 30000 }, () => {
   });
 
   it('the check prints FAIL, and does not crash, when a one-colour mark has no path of the right form', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'logos-'));
-    try {
-      for (const file of FILES) copyFileSync(path(`../brand/logos/${file}`), join(dir, file));
-      const plain = join(dir, 'cuwan.svg');
-      writeFileSync(plain, readFileSync(plain, 'utf8').replace('<path fill=', '<path stroke="#000" fill='));
-      const run = await check(dir);
-      expect(run.status).toBe(1);
-      expect(run.stderr).not.toContain('TypeError');
-      expect(run.stdout).toContain('FAIL cuwan.svg');
-      expect(run.stdout).toContain('FAIL cuwan-box-dark.svg');
-      expect(run.stdout).toContain('no path of the right form');
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    const run = await checked();
+    expect(run.stderr).not.toContain('TypeError');
+    expect(run.fails('noPath'), run.said('noPath')).toEqual(FORMS.map((f) => `cuwan${f}.svg`).sort());
+    expect(run.section('noPath'), run.said('noPath')).toContain('no path of the right form');
   });
 
   it('the check fails a favicon of the wrong kind, size or colour', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'logos-'));
-    try {
-      for (const file of FILES) copyFileSync(path(`../brand/logos/${file}`), join(dir, file));
-      cpSync(path('../brand/logos/favicons/'), join(dir, 'favicons'), { recursive: true });
-      const f = (id, file) => join(dir, 'favicons', id, file);
-      copyFileSync(f('cops', 'icon-512.png'), f('cops', 'icon-maskable-512.png'));
-      copyFileSync(f('toolips', 'apple-touch-icon.png'), f('trady', 'apple-touch-icon.png'));
-      copyFileSync(f('kongkow', 'icon-192.png'), f('kongkow', 'icon-512.png'));
-      const run = await check(dir);
-      expect(run.status).toBe(1);
-      expect(run.stdout).toContain('FAIL favicons/cops/icon-maskable-512.png');
-      expect(run.stdout).toContain('FAIL favicons/trady/apple-touch-icon.png');
-      expect(run.stdout).toContain('FAIL favicons/kongkow/icon-512.png');
-      expect(run.stdout).not.toContain('FAIL favicons/zoyya');
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
+    const run = await checked();
+    expect(run.fails('favicons'), run.said('favicons')).toEqual(
+      ['cops/icon-maskable-512.png', 'kongkow/icon-512.png', 'trady/apple-touch-icon.png'].map((f) => `favicons/${f}`)
+    );
   });
 });

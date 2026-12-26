@@ -214,12 +214,7 @@ const id = {
           'Header keamanan dan pemeriksaan bot di Cloudflare.'
         ]
       }
-    },
-    closerA: 'Punya karya yang',
-    closerEm: 'layak ditunjukkan',
-    closerB: '?',
-    closerBody: 'Tulis kepada kami. Kalau Anda peduli pada perangkat lunak yang berguna dan bisa menunjukkan sesuatu yang Anda buat, kami ingin mendengarnya.',
-    closerCta: 'Sapa kami'
+    }
   },
 
   token: {
@@ -312,12 +307,7 @@ const id = {
         'Bagaimana cara menghindari penipuan?',
         'Periksa alamat kontrak di sini, karakter demi karakter, sebelum berinteraksi dengan apa pun. Dan ingat: kami tidak pernah menghubungi Anda duluan, tidak akan pernah meminta seed phrase Anda, dan kami tidak menjalankan airdrop atau presale dadakan di mana pun selain situs ini.'
       ]
-    ],
-    closerA: 'Ada pertanyaan soal',
-    closerEm: '$EFO',
-    closerB: '?',
-    closerBody: 'Kerja sama, integrasi, atau apa pun soal token. Tulis kepada kami. Tim kami membaca setiap pesan.',
-    closerCta: 'Hubungi kami'
+    ]
   },
 
   brand: {
@@ -360,12 +350,7 @@ const id = {
       'Memakai nama atau logo burung hantu kami untuk brand produk atau token Anda',
       'Memberi kesan kami mendukung atau bermitra dengan Anda padahal tidak',
       'Menyebut alamat kontrak mana pun sebagai milik kami selain yang ada di halaman token'
-    ],
-    closerA: 'Butuh sesuatu yang',
-    closerEm: 'lain',
-    closerB: '?',
-    closerBody: 'Butuh file lebih besar, logo produk, atau kutipan untuk sebuah liputan? Email kami, kami cepat kok.',
-    closerCta: 'Email kami'
+    ]
   },
 
   careersApply,

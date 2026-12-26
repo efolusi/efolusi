@@ -188,7 +188,6 @@ html.m-enter [data-enter] .brand-art{opacity:1}
   .marks-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .feats .feat.col-s3{grid-column:span 6}
 }
-@media (max-width:1080px) and (min-width:761px){.split > .card{margin-top:40px}}
 /* phone */
 @media (max-width:760px){
   .legal-hero{padding-block:40px 40px}
@@ -211,7 +210,6 @@ html.m-enter [data-enter] .brand-art{opacity:1}
   .mtile .dl-pair .btn svg{display:none}
   .asset .btn{align-self:stretch;height:44px}
   .mtile .btn{height:44px}
-  .split > .card{margin-top:32px}
   .dd-addr{align-items:flex-start}
   .wallets dd a{min-height:44px}
   .doc-meta{margin-top:24px}
