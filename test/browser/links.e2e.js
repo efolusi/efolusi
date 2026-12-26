@@ -9,7 +9,7 @@ import { Chrome } from './chrome.js';
 // every path moves with one loop and rests with its frame.
 
 const SITE = process.env.SITE_URL;
-if (!SITE) throw new Error('SITE_URL is not set: start the built site (pnpm start) and point SITE_URL at it');
+if (!SITE) throw new Error('SITE_URL is not set: run the OpenNext Worker preview (pnpm preview) and point SITE_URL at the address it prints');
 
 const PAGES = ['', '/products', '/about'];
 const WIDTHS = [1440, 900, 390];
