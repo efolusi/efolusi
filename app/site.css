@@ -265,7 +265,7 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .people{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px}
 .person{grid-column:span 6;display:flex;gap:24px;align-items:center}
 .avatar{width:96px;height:96px;border-radius:999px;background:var(--accent-subtle);color:var(--accent-subtle-fg);display:flex;align-items:center;justify-content:center;font:650 var(--text-3xl)/1 var(--font-display);flex-shrink:0;border:4px solid var(--surface-card);box-shadow:0 0 0 1px var(--accent-subtle-border)}
-.person .socials{margin-top:12px}
+.person .socials{margin-top:var(--space-4)}
 .facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);border-top:1px solid var(--border-default)}
 .facts dt,.facts dd{padding:16px 0;border-bottom:1px solid var(--border-default);font-size:var(--text-md);line-height:1.5}
 .facts dt{color:var(--text-muted);font-weight:600;display:flex;align-items:center;gap:8px}
@@ -314,6 +314,8 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .plat2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
 .step3,.plat-card{display:flex;flex-direction:column;gap:12px;height:100%}
 .step3 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+/* a button after running text stands at least --space-4 below it: the card's 12 px gap and this --space-1 */
+.plat-card>p{margin-bottom:var(--space-1)}
 .plat-card .btn{margin-top:auto;align-self:flex-start;min-height:44px}
 .band .plat-card,.band .step3{background:color-mix(in srgb,var(--tone-cocoa-on-fill) 8%,transparent);border-color:color-mix(in srgb,var(--tone-cocoa-on-fill) 18%,transparent)}
 @media (max-width:760px){.steps3,.plat2{grid-template-columns:minmax(0,1fr)}}

@@ -889,3 +889,22 @@ describe('a stacked split keeps the section spacing (seen 2026-12-26: the contac
   });
 });
 
+describe('a button that follows running text stands at least --space-4 below its last line (Meridian spacing rule)', () => {
+  const site = readFileSync('app/site.css', 'utf8');
+  const spacing = readFileSync('node_modules/@efolusi/meridian/tokens/spacing.css', 'utf8');
+  const token = (name) => Number(spacing.match(new RegExp(`${name}:\\s*(\\d+)px`))?.[1]);
+  // The px of one declaration in the rule with exactly this selector: a length, or a spacing token.
+  const px = (selector, property) => {
+    const rule = site.match(new RegExp(`(?:^|\\n)${selector.replace(/[.>]/g, '\\$&')}\\{([^}]*)\\}`))?.[1];
+    const value = rule?.match(new RegExp(`(?:^|;)${property}:([^;]+)`))?.[1];
+    return value?.startsWith('var(') ? token(value.slice(4, -1)) : Number(value?.match(/^(\d+)px$/)?.[1]);
+  };
+
+  it('the platform cards: the card gap plus the margin under the text', () => {
+    expect(px('.step3,.plat-card', 'gap') + px('.plat-card>p', 'margin-bottom')).toBeGreaterThanOrEqual(token('--space-4'));
+  });
+
+  it('the profile links under a person\'s role', () => {
+    expect(px('.person .socials', 'margin-top')).toBeGreaterThanOrEqual(token('--space-4'));
+  });
+});
