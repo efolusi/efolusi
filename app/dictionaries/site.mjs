@@ -4,6 +4,10 @@
 // Product data is shared; each product's copy sits in the locale objects under the same id.
 export const LIVE = 'https://efolusi.com';
 export const STATUS = 'https://stats.uptimerobot.com/SrVLCmD6V7';
+
+/* The line startups use for their backer, in English on both languages because it answers an English idiom. It is the
+   home hero's fourth fact and a muted line under the company line in the footer. */
+export const BACKED_BY = 'Backed by God';
 export const TOKEN = '0xb61a09e93b4f14585e9afbac3adaea626f25fb07';
 
 // The release tag of each product is read from GitHub at build time (app/lib/latest-releases.mjs); none shows "Coming soon".

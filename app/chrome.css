@@ -88,6 +88,7 @@ svg.theme-dark-only{display:none}
 .foot-bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-top:48px;padding-top:24px;border-top:1px solid var(--border-default)}
 .foot-bottom p{max-width:720px}
 .foot-tag{max-width:340px}
+.foot-brand .backed{margin-top:-8px;color:var(--text-muted)}
 .foot-end{display:flex;gap:24px;align-items:baseline;flex-wrap:wrap}
 @media (hover:hover){.foot-col a:hover{color:var(--text-primary)}}
 /* Balance: in one row (1240 px and up) the drawing is capped at 104 px, near the 106 px of text beside it; it keeps
