@@ -25,9 +25,12 @@ afterAll(async () => {
 const measure = (wrap) => `((wrap) => [...document.querySelectorAll('.group-title')].map((head) => {
   const h2 = head.querySelector('h2');
   const tile = head.querySelector('.disc');
-  if (wrap) h2.textContent = (h2.textContent + ' ').repeat(12).trim();
-  const title = h2.getBoundingClientRect(), box = tile.getBoundingClientRect();
   const line = parseFloat(getComputedStyle(h2).lineHeight);
+  if (wrap) {
+    const word = h2.textContent;
+    for (let n = 0; n < 200 && h2.getBoundingClientRect().height <= line * 1.5; n++) h2.textContent += ' ' + word;
+  }
+  const title = h2.getBoundingClientRect(), box = tile.getBoundingClientRect();
   return { id: h2.id, width: box.width, height: box.height, off: box.top + box.height / 2 - (title.top + line / 2), lines: Math.round(title.height / line) };
 }))(${wrap})`;
 
