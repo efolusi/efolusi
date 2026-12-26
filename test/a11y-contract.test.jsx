@@ -135,6 +135,26 @@ describe('layout rules found by the overflow walk', () => {
   });
 });
 
+describe('a product row keeps the same space inside its hover ground', () => {
+  /* Seen: the row had padding above and below only, so on hover its logo sat flush against the left edge of the
+     tinted ground. */
+  const rules = [...site.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .flatMap(([, selectors, body]) => selectors.split(',').map((selector) => [selector.trim(), body.split(';')]));
+  /* the rules that style the row itself: not its children and not its divider */
+  const row = rules.filter(([selector]) => /\.prow(?![\w-])(:(?!:)[\w-]+(\([^)]*\))?)*$/.test(selector));
+  const spacing = (declarations) => declarations.filter((d) => /^\s*(padding|margin)(-[\w-]+)?\s*:/.test(d));
+
+  it('pads all four sides alike at rest, and bleeds by that much so the logo stays on the card edge', () => {
+    const rest = row.filter(([selector]) => selector === '.prow').flatMap(([, declarations]) => spacing(declarations));
+    expect(rest).toEqual(['padding:var(--space-4)', 'margin-inline:calc(-1 * var(--space-4))']);
+  });
+
+  it('no hover, focus or width rule changes that space, so the logo never moves', () => {
+    expect(row.map(([selector]) => selector)).toContain('a.prow:hover');
+    expect(row.filter(([selector]) => selector !== '.prow').flatMap(([, declarations]) => spacing(declarations))).toEqual([]);
+  });
+});
+
 describe('a touch never leaves a hover look behind', () => {
   it.each([['app/chrome.css', chrome], ['app/site.css', site]])('every :hover rule of %s sits inside @media (hover:hover)', (_name, css) => {
     let depth = 0;
