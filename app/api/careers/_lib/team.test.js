@@ -204,6 +204,9 @@ describe('the review page looks like the site', () => {
     expect(html).toContain('20 December 2026');
     expect(html).toMatch(/<a class="btn btn-primary" href="\/api\/team\/careers\/cv\?id=a1"[^>]*>/);
     expect(html).toMatch(/<button class="btn btn-secondary" id="scan" type="button"/);
+    // the state in words, and the first filter explained in one line
+    expect(html).toContain('Received: the applicant is waiting for an answer.');
+    expect(html).toContain('The first filter searches the PDF for markers of active content (JavaScript, launch actions, embedded files). A warning only: it cannot see inside compressed parts.');
   });
 
   it('keeps an unknown role slug as text, escaped', async () => {

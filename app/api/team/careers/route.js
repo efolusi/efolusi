@@ -17,6 +17,10 @@ catch(err){out.textContent='The check failed ('+err.message+').';}finally{ev.tar
 const TITLES = Object.fromEntries(OPENINGS.map(({ slug }) => [slug, getDictionary('en').careers.openings[slug].title]));
 const roleTitle = (slug) => TITLES[slug] ?? slug;
 const day = (iso) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }).format(new Date(iso));
+const STATE_NOTE = {
+  received: 'Received: the applicant is waiting for an answer.',
+  withdrawn: 'Withdrawn: the applicant took it back; the CV is deleted and the record goes after 30 days.'
+};
 const stateBadge = (state) => `<span class="state state-${state === 'received' ? 'received' : 'other'}">${e(state === 'received' ? 'Received' : state === 'withdrawn' ? 'Withdrawn' : state)}</span>`;
 
 if (TEAM_CSS.includes('</')) throw new Error('team stylesheet must not hold "</"');
@@ -53,13 +57,14 @@ export async function handleTeamPage(req, deps) {
   const cv = `/api/team/careers/cv?id=${encodeURIComponent(a.id)}`;
   const cvPart = a.state === 'received'
     ? `<div class="actions"><a class="btn btn-primary" href="${cv}" download>Download the CV (PDF, ${e(Math.ceil(a.cv_size / 1024))} KB)</a><button class="btn btn-secondary" id="scan" type="button" data-cv="${cv}">Run the first filter</button></div>
+<p class="note">The first filter searches the PDF for markers of active content (JavaScript, launch actions, embedded files). A warning only: it cannot see inside compressed parts.</p>
 <p class="note" id="scan-out" role="status"></p>
 <p class="note">Every CV is treated as hostile: open it in an up-to-date PDF viewer, never in the browser.</p><script nonce="${nonce}">${FILTER}</script>`
     : '<p class="note">Withdrawn: the CV was deleted.</p>';
   return page(`${roleTitle(a.role_slug)} · Applications`, `<a class="crumb" href="/api/team/careers">All applications</a><h1>${e(roleTitle(a.role_slug))}</h1>
 <div class="card"><dl><dt>Name</dt><dd>${e(a.name)}</dd><dt>Email</dt><dd>${e(a.email)}</dd><dt>Phone</dt><dd>${e(a.phone ?? '-')}</dd>
 <dt>Link</dt><dd>${a.link ? `<a href="${e(a.link)}" rel="noopener noreferrer nofollow" target="_blank">${e(a.link)}</a>` : '-'}</dd>
-<dt>Sent</dt><dd>${e(day(a.created_at))}</dd><dt>State</dt><dd>${stateBadge(a.state)}</dd></dl>
+<dt>Sent</dt><dd>${e(day(a.created_at))}</dd><dt>State</dt><dd>${stateBadge(a.state)} <span class="note-inline">${e(STATE_NOTE[a.state] ?? '')}</span></dd></dl>
 <h2>Why this role?</h2><pre>${e(a.answer)}</pre>${cvPart}</div>`, nonce);
 }
 
