@@ -63,7 +63,7 @@ async function readReleases() {
   if (process.env.EFOLUSI_RELEASES_READ && !(required && fixture)) {
     const read = JSON.parse(process.env.EFOLUSI_RELEASES_READ);
     // a deploy build holds an answer it was handed to the same rule as one it asked for
-    if (required) reportFailures({ failed: [], reasons: {}, tags: Object.fromEntries(Object.keys(releaseRepos).map((id) => [id, read[id] ?? null])) }, { required });
+    if (required) reportFailures({ failed: [], reasons: {}, tags: Object.fromEntries(Object.keys(releaseRepos).map((id) => [id, read[id] || null])) }, { required });
     return read;
   }
   let tags;

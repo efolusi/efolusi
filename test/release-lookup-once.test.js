@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { UNRELEASED, releaseRepos } from '../app/lib/latest-releases.mjs';
+
 /* One build asks GitHub once per repository. Next evaluates next.config.mjs in several processes of one build; with
    eleven repositories and four evaluations a build spent 44 of the 60 calls an hour GitHub allows without a token, so
    a second build in the same hour showed every product as "Coming soon". Here the config runs in a child process as
@@ -97,6 +99,15 @@ describe('a deploy build gets every version or fails', () => {
 
   it('fails on a handed-over answer that lacks a version', () => {
     const { code, err } = config(failing, { ...required, EFOLUSI_RELEASES_READ: JSON.stringify({ komando: 'v9.9.9' }) });
+    expect(code).not.toBe(0);
+    expect(err).toContain('cops (no published release in the answer)');
+  });
+
+  it('fails on a handed-over answer with an empty version', () => {
+    const tags = Object.fromEntries(Object.keys(releaseRepos).map((id) => [id, UNRELEASED.includes(id) ? null : 'v1.0.0']));
+    const full = config(failing, { ...required, EFOLUSI_RELEASES_READ: JSON.stringify(tags) });
+    expect(full.code).toBe(0);
+    const { code, err } = config(failing, { ...required, EFOLUSI_RELEASES_READ: JSON.stringify({ ...tags, cops: '' }) });
     expect(code).not.toBe(0);
     expect(err).toContain('cops (no published release in the answer)');
   });

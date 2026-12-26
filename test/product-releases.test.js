@@ -134,6 +134,14 @@ describe('the token and the failure log', () => {
     expect(warn).not.toHaveBeenCalled();
   });
 
+  it('a deploy build throws when a product listed as unreleased has a release, so it leaves the list', async () => {
+    const result = await latestReleases({ serv: 'sgnd/serv' }, async () => list('v0.1.0'), { token: TOKEN });
+    expect(() => reportFailures(result, { required: true })).toThrow('serv has a published release but is still in UNRELEASED');
+    const warn = vi.fn();
+    reportFailures(result, { warn });
+    expect(warn).not.toHaveBeenCalled();
+  });
+
   it('a deploy build throws on a failed lookup, naming the repo and the status, never the token', async () => {
     const result = await latestReleases({ komando: 'sgnd/komando', cops: 'sgnd/cops' }, async (url) =>
       url.includes('komando') ? answer(429, {}, { 'x-ratelimit-remaining': '0' }) : list('v1.0.0'), { token: TOKEN });

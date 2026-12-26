@@ -67,16 +67,19 @@ export async function latestReleases(repos, fetchImpl = fetch, { token } = {}) {
 }
 
 /* The repositories with no published release. A required lookup accepts no version from these only: from any other
-   one an empty or drafts-only answer is a failure. Take a product off this list with its first release. */
+   one an empty or drafts-only answer is a failure. A required lookup that finds a version for a listed one fails too,
+   so a product leaves this list with its first release. */
 export const UNRELEASED = ['serv'];
 
 /**
  * The build's answer to the lookup. In a deploy build (RELEASE_LOOKUP_REQUIRED=1) every repository in `tags` has a
- * version or is in UNRELEASED, or it throws, so the site never goes out with a false "Coming soon" on a released
+ * version or is in UNRELEASED (and none in UNRELEASED has one), or it throws, so the site never goes out with a false "Coming soon" on a released
  * product; elsewhere it warns of the failed lookups and the build goes on.
  */
 export function reportFailures({ failed, reasons, tags = {} }, { required = false, warn = console.warn } = {}) {
   const without = required ? Object.keys(tags).filter((id) => tags[id] === null && !failed.includes(id) && !UNRELEASED.includes(id)) : [];
+  const listed = required ? UNRELEASED.filter((id) => tags[id]) : [];
+  if (listed.length > 0) throw new Error(`${listed.join(', ')} has a published release but is still in UNRELEASED (app/lib/latest-releases.mjs): take it off the list.`);
   if (failed.length === 0 && without.length === 0) return;
   const detail = [...failed.map((id) => `${id} (${reasons[id]})`), ...without.map((id) => `${id} (no published release in the answer)`)].join(', ');
   if (required) throw new Error(`Release lookup failed for ${detail}. A deploy build stops here rather than show "Coming soon" for a released product.`);
