@@ -8,7 +8,7 @@ import { Chrome } from './chrome.js';
 //             at least as much as on a plain one
 //   tags      a tag of a list row sits inside the row's hover ground
 //   blocks    a code or address block inside a card keeps the card's padding on all four sides
-//   focus     a focused field shows one ring
+//   focus     a focused field shows one line, its ring: in the styles, and in the screen's pixels across its left edge
 //   header    at most one download control, labelled Download, with no Download link in the nav beside it; a GitHub
 //             control is the icon alone
 //   titles    a list stands under its title, on the same left edge
@@ -99,7 +99,8 @@ const MEASURE = `((slack) => {
     }
   }
 
-  // focus: the ring is the outline, with the shadow on the same band in the same colour; nothing else changes
+  // focus: the ring is the outline, with the shadow on the same band in the same colour; the field's own border is
+  // transparent, and nothing around it changes
   const look = (el) => [css(el).outlineStyle, css(el).boxShadow, css(el).borderTopColor].join('|');
   for (const field of document.querySelectorAll('input:not([type="hidden"]):not([tabindex="-1"]):not(:disabled), textarea')) {
     if (!shown(field)) continue;
@@ -107,11 +108,10 @@ const MEASURE = `((slack) => {
     document.activeElement?.blur();
     const around = [];
     for (let el = field.parentElement; el && el !== document.body; el = el.parentElement) around.push([el, look(el)]);
-    const border = css(field).borderTopColor;
     field.focus({ focusVisible: true });
     const s = css(field), width = parseFloat(s.outlineWidth), offset = parseFloat(s.outlineOffset);
     if (s.outlineStyle === 'none' || !width) fault('focus', field, 'no ring');
-    if (s.borderTopColor !== border) fault('focus', field, 'the border is a second ring');
+    if (parseFloat(s.borderTopWidth) && rgba(s.borderTopColor)[3]) fault('focus', field, 'the border is a second line');
     for (const layer of s.boxShadow === 'none' ? [] : s.boxShadow.split(/,(?![^(]*\\))/)) {
       const colour = /(rgba?|color|oklch|oklab)\\([^)]*\\)/.exec(layer)?.[0];
       const spread = parseFloat(layer.replace(colour, '').trim().split(/\\s+/)[3] || '0');
@@ -185,6 +185,41 @@ async function headerGround(tab) {
   return { faulty: uneven || got.some((a) => far(a, want)), what: `samples ${JSON.stringify(got)}, --surface-page ${JSON.stringify(want)}` };
 }
 
+// Focuses the nth text field of the page and reads the screen along its mid height, from 10 px left of it to 8 px inside
+// (its text starts at 17 px). A line is a run of pixels that differ from both the ground around the field and the
+// field's own ground. A disabled field (the newsletter one without its key) is enabled first, so that it is read too.
+// Returns null when the page has no nth field.
+async function edgeLines(tab, n) {
+  const at = await tab.ev(`(() => {
+    const field = [...document.querySelectorAll('.field input, .field textarea, .field select')].filter((el) => el.tabIndex >= 0 || el.disabled)[${n}];
+    if (!field) return null;
+    const still = document.createElement('style');
+    still.textContent = '*{transition:none!important;animation:none!important;caret-color:transparent!important}';
+    document.head.append(still);
+    field.disabled = false;
+    field.scrollIntoView({ block: 'center', behavior: 'instant' });
+    field.focus({ focusVisible: true, preventScroll: true });
+    const r = field.getBoundingClientRect();
+    return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done({ name: field.name || field.type, x: Math.round(r.left), y: Math.round(r.top + r.height / 2) }))));
+  })()`);
+  if (!at) return null;
+  const { data } = await tab.send('Page.captureScreenshot', { format: 'png' });
+  const row = await tab.ev(`(async () => {
+    const image = await createImageBitmap(new Blob([Uint8Array.from(atob('${data}'), (c) => c.charCodeAt(0))], { type: 'image/png' }));
+    const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d');
+    canvas.drawImage(image, 0, 0);
+    return Array.from({ length: 19 }, (_, i) => [...canvas.getImageData(${at.x} - 10 + i, ${at.y}, 1, 1).data].slice(0, 3));
+  })()`);
+  const lum = (c) => c.map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const contrast = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const far = (a, b) => a.some((v, i) => Math.abs(v - b[i]) > 8);
+  const [around, inside] = [row[0], row.at(-1)];
+  const line = row.map((p) => far(p, around) && far(p, inside));
+  const runs = line.filter((on, i) => on && !line[i - 1]).length;
+  const faintest = Math.min(...row.filter((_, i) => line[i]).map((p) => contrast(p, around)));
+  return { runs, faintest, what: `${at.name}: ${JSON.stringify(row)}` };
+}
+
 describe('detail rules', () => {
   it('self-check: a second ring and a line at another height are reported', async () => {
     for (const [path, style, rule] of [
@@ -210,6 +245,25 @@ describe('detail rules', () => {
         if (translucent) await tab.ev(`(() => { document.querySelector('.site-header').style.background = 'color-mix(in srgb, var(--surface-page) 92%, transparent)'; return 1; })()`);
         const { faulty, what } = await headerGround(tab);
         expect(faulty, what).toBe(translucent);
+      } finally {
+        await tab.close();
+      }
+    }
+  });
+
+  it.each([[1440, 'light'], [1440, 'dark'], [390, 'light'], [390, 'dark']])('focus: at %i px, %s, one line crosses the left edge of each focused field', async (width, theme) => {
+    for (const bordered of [false, true]) {
+      const tab = await chrome.open(`${SITE}/en/contact`, { width, theme });
+      try {
+        // the self-check: the field's grey border beside the ring is counted as a second line
+        if (bordered) await tab.ev(`(() => { const s = document.createElement('style'); s.textContent = '.field input:focus,.field textarea:focus{border-color:var(--border-control)!important}'; document.head.append(s); return 1; })()`);
+        let n = 0;
+        for (let edge = await edgeLines(tab, n); edge; edge = await edgeLines(tab, ++n)) {
+          expect(edge.runs, edge.what).toBe(bordered ? 2 : 1);
+          expect(edge.faintest, edge.what).toBeGreaterThanOrEqual(3);
+        }
+        // name, email and message of the contact form, and the newsletter's email
+        expect(n).toBe(4);
       } finally {
         await tab.close();
       }

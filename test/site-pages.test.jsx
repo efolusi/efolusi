@@ -963,11 +963,14 @@ describe('detail rules of the design system', () => {
     expect(css).not.toMatch(/marquee|ticker|@keyframes[^{]*\{(?:[^{}]*\{[^{}]*translate(X|3d)\()/);
   });
 
-  it('a field draws no ring of its own, so focus shows the one ring of base.css', () => {
-    const css = ['app/site.css', 'app/rest.css', 'app/chrome.css'].map((f) => readFileSync(f, 'utf8')).join('\n');
-    const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*\}/g);
-    const focused = rules.filter((r) => /(\.field|\.news|input|textarea)[^{]*:focus/.test(r.split('{')[0]));
-    expect(focused).toEqual([]);
+  it('a focused field shows one line: the ring of base.css, with the field\'s own border transparent', () => {
+    const css = ['app/site.css', 'app/rest.css', 'app/chrome.css'].map((f) => readFileSync(f, 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = css.match(/[^{}]+\{[^{}]*\}/g).map((r) => r.trim());
+    const focused = rules.filter((r) => /(\.field|\.news|input|textarea|select)[^{]*:focus/.test(r.split('{')[0]));
+    const only = '.field input:focus-visible,.field textarea:focus-visible{border-color:transparent}';
+    expect(focused).toEqual([only]);
+    // the same specificity as the error border, so it has to come later to win
+    expect(css.indexOf(only)).toBeGreaterThan(css.indexOf('.field input[aria-invalid="true"]'));
   });
 
   it('the sticky header has an opaque ground of the page surface, with no blur', () => {
