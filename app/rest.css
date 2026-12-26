@@ -225,3 +225,9 @@ html.m-enter [data-enter] .brand-art{opacity:1}
 .form-fields input,.form-fields textarea{min-width:0;width:100%;max-width:100%}
 .field .error{overflow-wrap:anywhere;min-width:0}
 .apps{list-style:none}
+.field .field-label{font:600 var(--text-md)/1.3 var(--font-sans)}
+.cv-drop{min-width:0}
+/* The approved privacy text: quiet, at reading width. */
+.privacy-note{max-width:65ch;padding:var(--space-5) var(--space-6);border-radius:12px;background:var(--surface-sunken);color:var(--text-secondary)}
+.privacy-note .t-small{color:var(--text-secondary)}
+.head-account{display:inline-flex;align-items:center;gap:8px}

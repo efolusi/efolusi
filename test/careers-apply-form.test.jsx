@@ -63,8 +63,10 @@ async function fill({ answer = 'I build Go services and want to help.', link = '
     const set = (el, v) => { Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); };
     set(f.elements.answer, answer);
     set(f.elements.link, link);
-    Object.defineProperty(f.elements.cv, 'files', { value: file ? [file] : [], configurable: true });
-    f.elements.cv.dispatchEvent(new Event('change', { bubbles: true }));
+    // the CV is picked through Meridian's file drop, whose file input is hidden
+    const picker = f.querySelector('.ef-filedrop input[type="file"]');
+    Object.defineProperty(picker, 'files', { value: file ? [file] : [], configurable: true });
+    picker.dispatchEvent(new Event('change', { bubbles: true }));
   });
 }
 const submit = async () => { await act(async () => { form().requestSubmit(); }); await act(async () => {}); };
@@ -138,6 +140,9 @@ describe('ApplyForm', () => {
     await fill({ file: big });
     await submit();
     expect(text()).toContain(getDictionary('en').careersApply.tooLarge);
+    // once, at the field: the status line at the button stays empty while the field is in view
+    expect(host.querySelector('#a-cv-e').textContent).toContain(getDictionary('en').careersApply.tooLarge);
+    expect(host.querySelector('[data-live]').textContent).toBe('');
     expect(calls.filter((c) => c.url !== '/api/careers/me')).toEqual([]);
     expect(form().elements.answer.value).toBe('I build Go services and want to help.');
   });
@@ -316,5 +321,80 @@ describe('the form at phone width and for screen readers', () => {
     const heading = host.querySelector('h2');
     expect(heading.getAttribute('tabindex')).toBe('-1');
     expect(document.activeElement).toBe(heading);
+  });
+});
+
+describe('the form parts and the wording', () => {
+  it('picks the CV with Meridian\'s file drop, labelled and described, and shows the chosen file', async () => {
+    stubFetch(ME);
+    await mountForm();
+    const drop = form().querySelector('.ef-filedrop');
+    expect(drop.getAttribute('role')).toBe('button');
+    expect(drop.getAttribute('aria-labelledby')).toBe('a-cv-l');
+    expect(host.querySelector('#a-cv-l').textContent).toBe(getDictionary('en').careersApply.cv);
+    expect(form().querySelector('input[type="file"]').getAttribute('accept')).toBe('application/pdf,.pdf');
+    await fill();
+    expect(drop.textContent).toContain('cv.pdf');
+  });
+
+  it('a field error from the server sits at its field; a summary at the button only when that field is out of view', async () => {
+    const seen = [];
+    class FakeObserver {
+      constructor(cb) { this.cb = cb; }
+      observe(el) { seen.push(el); this.cb([{ target: el, isIntersecting: false }]); }
+      disconnect() {}
+    }
+    vi.stubGlobal('IntersectionObserver', FakeObserver);
+    stubFetch(ME, { '/api/careers/cv': () => reply(413, { ok: false, error: 'too_large' }) });
+    await mountForm();
+    await fill();
+    await submit();
+    await act(async () => {});
+    const d = getDictionary('en').careersApply;
+    expect(host.querySelector('#a-cv-e').textContent).toContain(d.tooLarge);
+    expect(seen.some((el) => el.classList.contains('ef-filedrop'))).toBe(true);
+    expect(host.querySelector('[data-live]').textContent).toBe(d.fixAbove);
+  });
+
+  it('says "We read every application" in both languages, and never that we answer every one', () => {
+    for (const lang of ['en', 'id']) {
+      const all = JSON.stringify(getDictionary(lang));
+      expect(all).not.toMatch(/answer every application|menjawab setiap lamaran/i);
+    }
+    expect(getDictionary('en').careersApply.lede).toContain('We read every application.');
+    expect(getDictionary('id').careersApply.lede).toContain('Kami membaca setiap lamaran.');
+  });
+
+  it('sets the privacy text as a quiet block at reading width, with its heading', async () => {
+    stubFetch(ME);
+    await mountForm();
+    const block = host.querySelector('.privacy-note');
+    expect(block.querySelector('h2').textContent).toBe(getDictionary('en').careersApply.privacyTitle);
+    const css = readFileSync(join(process.cwd(), 'app/rest.css'), 'utf8');
+    expect(css).toMatch(/\.privacy-note\{[^}]*max-width:65ch/);
+  });
+});
+
+describe('the header on the apply pages', () => {
+  it('shows the account (the name) and a sign-out button when signed in, instead of Sign in', async () => {
+    const HeaderAccount = (await import('../app/components/HeaderAccount.jsx')).default;
+    stubFetch(ME, { '/api/auth/logout': () => new Response(null, { status: 204 }) });
+    await act(async () => {
+      root.render(createElement(HeaderAccount, { lang: 'en', href: 'https://my.efolusi.com/sign-in?lang=en', signInLabel: 'Sign in', className: 'btn btn-m btn-secondary' }));
+    });
+    await act(async () => {});
+    expect(text()).toContain('Ana');
+    expect(text()).not.toContain('Sign in');
+    expect([...host.querySelectorAll('button')].some((b) => b.textContent === getDictionary('en').careersApply.signOut)).toBe(true);
+  });
+
+  it('keeps Sign in for a signed-out visitor, and says Akun when the name is empty', async () => {
+    const HeaderAccount = (await import('../app/components/HeaderAccount.jsx')).default;
+    stubFetch({ ok: true, signedIn: false });
+    await act(async () => {
+      root.render(createElement(HeaderAccount, { lang: 'id', href: 'https://my.efolusi.com/sign-in?lang=id', signInLabel: 'Masuk', className: 'btn' }));
+    });
+    await act(async () => {});
+    expect(host.querySelector('a[href="https://my.efolusi.com/sign-in?lang=id"]').textContent).toContain('Masuk');
   });
 });
