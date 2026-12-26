@@ -76,7 +76,7 @@ and every link of a frame moves with one loop, rests within 5 seconds and stands
 Google Chrome (or `CHROME_PATH`) and are not part of `pnpm test`.
 
 Every browser test starts Chrome through `test/browser/chrome.js`, with scrollbars hidden by a launch flag. One of
-them opens every page at 320, 390 and 430 px, with the menu shut and open, and fails on anything wider than the screen.
+them opens every page at 320, 390 and 430 px, with the menu shut and open, and fails on anything wider than the screen, and at 320 and 340 px on a heading word broken over two lines.
 
 ```bash
 pnpm run check:links

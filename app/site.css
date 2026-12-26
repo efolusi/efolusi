@@ -5,6 +5,8 @@
    No colour is defined here except the illustration ramps, which are built from Meridian palette values. */
 :root{
   --sec:128px;--head-gap:48px;--card-pad:32px;--gap:24px;
+  /* the size of a display heading on a phone (.t-display and the hero titles) */
+  --display-phone:var(--text-5xl);
   /* illustration ramps: top, left and right face of each tone (light) */
   --iso-cocoa-t:#5C3A1F;--iso-cocoa-l:#3A2418;--iso-cocoa-r:#2C1709;--iso-cocoa-ink:#EFCFAC;
   --iso-copper-t:#E7B496;--iso-copper-l:#CD8F69;--iso-copper-r:#BD805A;
@@ -38,6 +40,9 @@
   --iso-screen-lo:#786E59;--iso-key:#DFB585;--iso-slot:#786E59;
   --iso-flow:#DBA582;--iso-chip:#26201B;--iso-chip-ink:#F3EFE7;--iso-chip-line:#453C31;
 }
+/* Under 340 px a heading steps down one size, so a long word stays whole: "Pemberitahuan" is about 305 px wide at
+   44 px and 239 px at 34 px, and the column of a 320 px phone is 288 px. */
+@media (max-width:339px){:root{--display-phone:var(--text-4xl)}}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%;scroll-padding-block-start:88px}
 html,body{overflow-x:clip}
@@ -50,7 +55,7 @@ img{display:block;max-width:100%}
 
 
 /* type roles */
-/* A heading word wider than the screen breaks: "Pemberitahuan" at 44 px is 17 px wider than a 320 px phone's column. */
+/* overflow-wrap is the last guard only: a word still wider than its column breaks and the page does not scroll. */
 .t-display{font:700 var(--text-7xl)/1.05 var(--font-display);letter-spacing:-.025em;text-wrap:balance;overflow-wrap:break-word}
 .t-h2{font:700 var(--text-5xl)/1.1 var(--font-display);letter-spacing:-.025em;text-wrap:balance}
 .t-h3{font:600 var(--text-2xl)/1.25 var(--font-display);letter-spacing:-.01em}
@@ -354,8 +359,8 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
   .split.rev .s-copy{order:1}.split.rev .s-art{order:2}
   /* the same section spacing on a phone: the row gap (16 px) plus this makes --head-gap (32 px) */
   .split>*+[class*="col-"]{margin-top:calc(var(--head-gap) - 16px)}
-  .t-display{font-size:var(--text-5xl);line-height:1.1}
-  .page-hero .t-display{font-size:var(--text-5xl)}
+  .t-display{font-size:var(--display-phone);line-height:1.1}
+  .page-hero .t-display{font-size:var(--display-phone)}
   .t-h2{font-size:var(--text-4xl);line-height:1.12}
   .t-h3{font-size:var(--text-xl)}
   .t-lead{font-size:var(--text-lg)}
@@ -363,7 +368,7 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
   .actions .btn{width:100%}
   .hero{min-height:auto;padding-block:40px 64px}
   .hero-art,.ph-art{margin-top:32px}
-  .t-hero{font-size:var(--text-5xl)}
+  .t-hero{font-size:var(--display-phone)}
   .art .iso-label{display:none}
   .legend{display:flex;flex-direction:column;gap:8px;margin:8px 8px 4px;padding:0;list-style:none;counter-reset:l}
   .legend li{display:flex;align-items:center;gap:8px;font:600 var(--text-sm)/1.4 var(--font-sans);color:var(--text-primary)}

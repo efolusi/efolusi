@@ -8,12 +8,15 @@ import { Chrome } from './chrome.js';
 // the screen: scrollWidth and clientWidth of the document are both the screen's width. app/site.css clips html and
 // body sideways, which would hide a part that is too wide from that reading, so it is taken a second time with the
 // clip lifted for the moment of the reading.
+// At 320 and 340 px no word of a display heading is broken over two lines: a word wider than its column would break
+// (overflow-wrap in app/site.css) instead of scrolling the page, so the readings above cannot see it.
 
 const SITE = process.env.SITE_URL;
 if (!SITE) throw new Error('SITE_URL is not set: run the OpenNext Worker preview (pnpm preview) and point SITE_URL at the address it prints');
 
 const PAGES = pagePaths(fileURLToPath(new URL('../../app', import.meta.url)));
 const WIDTHS = [320, 390, 430];
+const HEADING_WIDTHS = [320, 340];
 
 const MEASURE = `(() => {
   const root = document.documentElement;
@@ -24,6 +27,38 @@ const MEASURE = `(() => {
   for (const el of [root, document.body]) el.style.removeProperty('overflow-x');
   return { drawn, unclipped };
 })()`;
+
+// The words of every display heading that sit on more than one line. A word may end at a space or after a hyphen; its
+// Range is read across the heading's text nodes, and more than one line top in it is a broken word.
+const BROKEN = `(() => {
+  const headings = [...document.querySelectorAll('.t-display')];
+  const broken = headings.flatMap((heading) => {
+    const nodes = [], walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+    let text = '';
+    while (walker.nextNode()) {
+      nodes.push({ node: walker.currentNode, start: text.length });
+      text += walker.currentNode.data;
+    }
+    const at = (offset) => {
+      const { node, start } = nodes.findLast((n) => n.start <= offset);
+      return [node, offset - start];
+    };
+    return [...text.matchAll(/[^\\s-]+-?|-/g)].filter((word) => {
+      const range = document.createRange();
+      range.setStart(...at(word.index));
+      const [node, last] = at(word.index + word[0].length - 1);
+      range.setEnd(node, last + 1);
+      return new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size > 1;
+    }).map((word) => word[0]);
+  });
+  return { headings: headings.length, broken };
+})()`;
+
+const brokenAt = async (tab, width, where) => {
+  const { headings, broken } = await tab.ev(BROKEN);
+  if (!headings) return [`${where} ${width}: no display heading`];
+  return broken.map((word) => `${where} ${width}: "${word}" is broken over two lines`);
+};
 
 const faultsAt = async (tab, width, where) =>
   Object.entries(await tab.ev(MEASURE))
@@ -69,7 +104,17 @@ describe('no page scrolls sideways on a phone', () => {
     }
   });
 
-  it.each(['en', 'id'].flatMap((lang) => PAGES.map((page) => `/${lang}${page}`)))('%s at 320, 390 and 430 px, menu shut and open', async (path) => {
+  it('self-check: a heading word wider than its column is a fault', async () => {
+    const tab = await chrome.open(`${SITE}/en`, { width: 320, theme: 'light' });
+    try {
+      await tab.ev(`(() => { document.querySelector('.t-display').textContent = 'W'.repeat(30); return 1; })()`);
+      expect(await brokenAt(tab, 320, '/en')).toEqual([`/en 320: "${'W'.repeat(30)}" is broken over two lines`]);
+    } finally {
+      await tab.close();
+    }
+  });
+
+  it.each(['en', 'id'].flatMap((lang) => PAGES.map((page) => `/${lang}${page}`)))('%s at 320, 390 and 430 px, menu shut and open; heading words whole at 320 and 340 px', async (path) => {
     const tab = await chrome.open(`${SITE}${path}`, { width: WIDTHS[0], theme: 'light' });
     const faults = [];
     try {
@@ -79,6 +124,10 @@ describe('no page scrolls sideways on a phone', () => {
         await menu(tab, true);
         faults.push(...await faultsAt(tab, width, `${width} menu open`));
         await menu(tab, false);
+      }
+      for (const width of HEADING_WIDTHS) {
+        await resize(tab, width);
+        faults.push(...await brokenAt(tab, width, path));
       }
     } finally {
       await tab.close();
