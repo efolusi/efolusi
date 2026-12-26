@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 import TurnstileWidget from './TurnstileWidget.jsx';
 import { postWithTurnstile, turnstileMessage } from '../lib/turnstile-client.js';
@@ -29,8 +30,9 @@ export default function ContactForm({ d, lang, siteKey = null, icons }) {
     if (!value('email')) found.email = f.need.email;
     else if (!EMAIL.test(value('email'))) found.email = f.badEmail;
     if (!value('message')) found.message = f.need.message;
-    setErrors(found);
     const first = ['name', 'email', 'message'].find((name) => found[name]);
+    // Rendered before focus moves, so a screen reader reads the field with its invalid state and message.
+    flushSync(() => setErrors(found));
     if (first) {
       setStatus({ type: '', text: '' });
       form.elements[first].focus();
