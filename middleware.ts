@@ -220,7 +220,7 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Every page and every 404 need the CSP; built assets and API routes do not (app/global-not-found.js answers an
-  // unknown path under them).
-  matcher: ['/((?!_next/static|_next/image|api/).*)'],
+  // Every page and every 404 need the CSP; built assets, API routes and /healthz do not (app/global-not-found.js answers
+  // an unknown path under the first two). /healthz takes no language: without this it would get the 404 page.
+  matcher: ['/((?!_next/static|_next/image|api/|healthz$).*)'],
 };

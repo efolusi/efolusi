@@ -18,12 +18,15 @@ const cards = (badge) => ['komando', 'cops', 'kidstream'].map((id) => card(id, i
 const page = (sha, badge = VER) => `<!DOCTYPE html><html><head><meta charSet="utf-8"/><meta name="release" content="${sha}"/></head><body>${cards(badge)}</body></html>`;
 const answer = (status, body = '') => ({ status, text: async () => body });
 
-/* A fake fetch: `serve(url, call)` gives the answer for each request; every request is recorded. */
-function fakeFetch(serve) {
+const health = (release, ok = true) => answer(200, JSON.stringify({ ok, release }));
+
+/* A fake fetch: `serve(url, call)` gives the answer for each page and `healthz()` the one for /healthz; every request
+   is recorded. */
+function fakeFetch(serve, healthz = () => health(SHA)) {
   const calls = [];
   const fetch = vi.fn(async (url, init) => {
     calls.push({ url, init });
-    return serve(url, calls.filter((c) => c.url === url).length);
+    return url === `${ORIGIN}/healthz` ? healthz() : serve(url, calls.filter((c) => c.url === url).length);
   });
   return { fetch, calls };
 }
@@ -56,7 +59,7 @@ describe('liveCheck', () => {
     const { fetch, calls } = fakeFetch(() => answer(200, page(SHA)));
     const result = await run(fetch);
     expect(result).toEqual({ ok: true, attempts: 1, problems: [] });
-    expect(calls.map((c) => c.url)).toEqual(PAGES.map((path) => `${ORIGIN}${path}`));
+    expect(calls.map((c) => c.url)).toEqual([...PAGES, '/healthz'].map((path) => `${ORIGIN}${path}`));
   });
 
   it('asks without following redirects and without a cached copy', async () => {
@@ -100,6 +103,23 @@ describe('liveCheck', () => {
     const result = await run(fetch, { attempts: 1 });
     expect(result.ok).toBe(false);
     expect(result.problems).toEqual(['/en: status 307', '/id: no release marker', '/en/token: fetch failed', '/en/products: fetch failed']);
+  });
+});
+
+describe('/healthz', () => {
+  it.each([
+    ['the release before', health(OLD), `/healthz: release ${OLD}, expected ${SHA}`],
+    ['an answer that is not ok', health(SHA, false), '/healthz: not ok'],
+    ['a status other than 200', answer(404), '/healthz: status 404']
+  ])('fails the check on %s, while every page passes', async (_, reply, problem) => {
+    const { fetch } = fakeFetch(() => answer(200, page(SHA)), () => reply);
+    expect((await run(fetch, { attempts: 1 })).problems).toEqual([problem]);
+  });
+
+  it('fails the check when it answers a page instead of JSON', async () => {
+    const { fetch } = fakeFetch(() => answer(200, page(SHA)), () => answer(200, page(SHA)));
+    const result = await run(fetch, { attempts: 1 });
+    expect(result.problems).toEqual([expect.stringMatching(/^\/healthz: .*JSON/)]);
   });
 });
 
