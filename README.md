@@ -295,7 +295,8 @@ Every change lands through a pull request into the protected `main` branch.
    the rule allows, not an error. A tag pushed with a workflow token would not start the deploy.
 3. The tag push starts `deploy.yml`. After the deploy, `scripts/live-check.mjs` reads `/en`,
    `/id`, `/en/token` and `/en/products` until each answers 200 with the tagged commit in
-   `<meta name="release">` and the products page shows a version, not "Coming soon", on Komando and Cops, for up to two minutes; `scripts/check-csp.mjs` reads every live
+   `<meta name="release">`, the products page shows a version, not "Coming soon", on Komando and Cops, and `/healthz`
+   answers `{"ok":true,"release":"<commit>"}` with that commit, for up to two minutes; `scripts/check-csp.mjs` reads every live
    page; `scripts/check-forms.mjs` checks that the contact page and its form routes agree.
    When one of them fails, or the run is cancelled once the deploy step has started, the job runs
    `wrangler rollback` to the version that served before the deploy, then fails. Cancel once: a

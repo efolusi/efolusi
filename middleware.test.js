@@ -6,9 +6,10 @@ import { describe, expect, it } from 'vitest';
 
 import nextConfig from './next.config.mjs';
 
+import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
 import { NextRequest } from 'next/server';
 
-import { apexRedirectUrl, languageRedirectUrl, middleware } from './middleware';
+import { apexRedirectUrl, config, languageRedirectUrl, middleware } from './middleware';
 
 // next.config.mjs lists public/ and the pages at build time and hands both lists to middleware through env.
 process.env.EFOLUSI_PUBLIC_FILES = nextConfig.env.EFOLUSI_PUBLIC_FILES;
@@ -27,6 +28,18 @@ describe('www to apex redirect', () => {
   it('leaves the apex and other hosts alone', () => {
     expect(apexRedirectUrl(new URL('https://efolusi.com/en'))).toBeNull();
     expect(apexRedirectUrl(new URL('http://localhost:3000/en'))).toBeNull();
+  });
+});
+
+describe('what middleware runs on', () => {
+  const runs = (path) => unstable_doesMiddlewareMatch({ config, url: `https://efolusi.com${path}` });
+
+  it('leaves /healthz to its route, so no language rewrite turns it into a page', () => {
+    expect(runs('/healthz')).toBe(false);
+  });
+
+  it.each(['/', '/en', '/healthzz', '/en/healthz', '/nope'])('still runs on %s', (path) => {
+    expect(runs(path)).toBe(true);
   });
 });
 
