@@ -166,8 +166,6 @@ describe('the theme buttons', () => {
   it('offer two themes only: the moon in light, the sun in dark, no system choice', async () => {
     await mount('id');
     const [headerButton, menuButton] = host.querySelectorAll('.theme-btn');
-    expect(headerButton).toBeDefined();
-    expect(menuButton).toBeDefined();
     for (const b of [headerButton, menuButton]) {
       expect(b.querySelector('svg.theme-light-only')).not.toBeNull();
       expect(b.querySelector('svg.theme-dark-only')).not.toBeNull();
