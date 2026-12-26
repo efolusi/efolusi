@@ -172,4 +172,17 @@ describe('stylesheet order', () => {
     expect(sitePage).toBeGreaterThan(-1);
     expect(rest).toBeGreaterThan(sitePage);
   });
+
+  /* A reset outside every layer beats each rule in Meridian's `@layer meridian`, whatever its specificity: the CV
+     drop zone lost its padding (seen 2026-12-26). site.css keeps the reset in `base`, ordered before `meridian`. */
+  it('keeps the site reset in a layer ordered before meridian, so a Meridian part keeps its padding', () => {
+    expect(read('app/site.css')).toContain('@layer base{*{box-sizing:border-box;margin:0;padding:0}}');
+    const order = read('node_modules/@efolusi/meridian/tokens/layers.css').match(/^@layer ([\w,-]+);/m)[1].split(',');
+    expect(order.indexOf('base')).toBeGreaterThan(-1);
+    expect(order.indexOf('base')).toBeLessThan(order.indexOf('meridian'));
+  });
+
+  it.each(['app/site.css', 'app/rest.css', 'app/chrome.css'])('%s has no unlayered margin or padding reset on every element', (file) => {
+    expect(read(file)).not.toMatch(/^\s*\*(,[^{]*)?\{[^}]*(margin|padding)/m);
+  });
 });

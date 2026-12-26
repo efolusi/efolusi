@@ -38,7 +38,9 @@
   --iso-screen-lo:#786E59;--iso-key:#DFB585;--iso-slot:#786E59;
   --iso-flow:#DBA582;--iso-chip:#26201B;--iso-chip-ink:#F3EFE7;--iso-chip-line:#453C31;
 }
-*{box-sizing:border-box;margin:0;padding:0}
+/* The reset stays in `base`, a layer Meridian orders before `meridian` (tokens/layers.css): outside every layer it
+   beat the padding of every Meridian component. */
+@layer base{*{box-sizing:border-box;margin:0;padding:0}}
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%;scroll-padding-block-start:88px}
 html,body{overflow-x:clip}
 body{background:var(--surface-page);color:var(--text-primary);font:400 var(--text-lg)/1.5 var(--font-sans)}

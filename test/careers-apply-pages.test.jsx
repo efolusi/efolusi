@@ -34,6 +34,8 @@ describe('switch on', () => {
     expect(Apply.generateStaticParams().map((p) => p.slug)).toContain('go-engineer');
     const apply = renderToStaticMarkup(await Apply.default(params({ lang: 'id', slug: 'go-engineer' })));
     expect(apply).toContain('Melamar');
+    // col-1-7 places the card only inside a grid: without one it ran the full 1200 px (seen 2026-12-26).
+    expect(apply).toContain('<div class="wrap split"><div class="card col-1-7">');
     expect(renderToStaticMarkup(await Mine.default(params({ lang: 'en' })))).toContain('My applications');
     const role = renderToStaticMarkup(await Role.default(params({ lang: 'en', slug: 'go-engineer' })));
     expect(role).toContain('href="/en/careers/go-engineer/apply"');

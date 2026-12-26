@@ -35,7 +35,7 @@ export default async function ApplyPage({ params }) {
     <SitePage lang={lang} account>
       <Crumbs lang={lang} path={`${openingPath(slug)}/apply`} name={d.crumb} parent={{ name: title, path: openingPath(slug) }} />
       <section className="sec">
-        <div className="wrap">
+        <div className="wrap split">
           <div className="card col-1-7">
             <h1 className="t-h2">{fill(d.title, title)}</h1>
             <ApplyForm d={d} lang={lang} role={slug} roleTitle={title} siteKey={shownSiteKey()} />
