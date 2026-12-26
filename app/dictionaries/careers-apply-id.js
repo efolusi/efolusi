@@ -15,6 +15,7 @@ export const careersApply = {
   verifyCta: 'Buka my.efolusi.com',
   unverified: 'Verifikasi alamat email Anda di my.efolusi.com terlebih dahulu, lalu kembali untuk melamar.',
   loading: 'Memuat...',
+  noScript: 'Formulir ini memerlukan JavaScript. Anda juga dapat menulis kepada kami di',
   name: 'Nama',
   email: 'Email',
   fromId: 'Dari Efolusi ID Anda.',

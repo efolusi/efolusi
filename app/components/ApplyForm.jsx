@@ -10,6 +10,7 @@ import { TURNSTILE_HEADER } from '../lib/turnstile-client.js';
 import { CV_MAX_BYTES, call, dayOf, fill, loginHref, readMe } from '../lib/careers-apply-client.js';
 
 const VERIFY = 'https://my.efolusi.com';
+const EMAIL = 'hi@efolusi.com';
 
 /* Calls `then` once if `el` is not on screen. Without IntersectionObserver the field counts as in view. */
 function whenOutOfView(el, then) {
@@ -31,6 +32,7 @@ export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) 
   const cvDrop = useRef(null);
   const [file, setFile] = useState(null);
   const [me, setMe] = useState(null);
+  const [mounted, setMounted] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [signinFailed, setSigninFailed] = useState(false);
   const [errors, setErrors] = useState({});
@@ -39,6 +41,7 @@ export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) 
   const key = typeof siteKey === 'string' && siteKey ? siteKey : null;
 
   useEffect(() => {
+    setMounted(true);
     setSigninFailed(new URLSearchParams(window.location.search).get('signin') === 'failed');
     readMe().then(setMe, () => setLoadFailed(true));
   }, []);
@@ -72,7 +75,12 @@ export default function ApplyForm({ d, lang, role, roleTitle, siteKey = null }) 
   );
 
   if (loadFailed) return frame(<p className="form-status status err">{d.failed}</p>);
-  if (!me) return frame(<p className="t-small">{d.loading}</p>);
+  // The served page has no loading line: without JavaScript nothing would ever replace it.
+  if (!me) {
+    return frame(mounted ? <p className="t-small">{d.loading}</p> : (
+      <noscript><p className="t-small">{d.noScript} <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p></noscript>
+    ));
+  }
 
   if (!me.signedIn) {
     return frame(

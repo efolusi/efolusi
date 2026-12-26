@@ -415,10 +415,18 @@ describe.each(['en', 'id'])('the lead before the session is known (%s)', (lang) 
     expect(served).not.toContain(d.ledeSignedIn);
   });
 
+  it('tells a visitor without JavaScript where to write, with no loading line', () => {
+    const served = renderToStaticMarkup(createElement(ApplyForm, props));
+    expect(served).toContain(`<noscript><p class="t-small">${d.noScript} <a href="mailto:hi@efolusi.com">hi@efolusi.com</a></p></noscript>`);
+    expect(served).not.toContain(d.loading);
+  });
+
   it('asks to sign in while loading, and changes once a signed-in session answers', async () => {
     let answer;
     vi.stubGlobal('fetch', vi.fn(() => new Promise((done) => { answer = done; })));
     await mountForm(lang);
+    expect(text()).toContain(d.loading);
+    expect(text()).not.toContain(d.noScript);
     expect(host.querySelector('.t-lead').textContent).toBe(d.lede);
     await act(async () => { answer(reply(200, ME)); });
     await act(async () => {});

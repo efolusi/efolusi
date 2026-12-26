@@ -15,6 +15,7 @@ export const careersApply = {
   verifyCta: 'Go to my.efolusi.com',
   unverified: 'Verify your email address on my.efolusi.com first, then come back to apply.',
   loading: 'Loading...',
+  noScript: 'This form needs JavaScript. You can also write to us at',
   name: 'Name',
   email: 'Email',
   fromId: 'From your Efolusi ID.',
