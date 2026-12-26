@@ -939,3 +939,45 @@ describe('the icon tile of a group heading is centred on the first line of its t
     expect(html[`/${lang}/products`]).toMatch(/<div class="group-title"><span class="disc">[\s\S]*?<\/span><div><h2 /);
   });
 });
+
+describe('detail rules of the design system', () => {
+  it('a header has at most one download control, none in its nav beside it, and a GitHub control is the icon alone', () => {
+    const headers = Object.values(html).map((page) => /<header[\s\S]*?<\/header>/.exec(page)?.[0]).filter(Boolean);
+    expect(headers.length).toBeGreaterThan(0);
+    const downloads = (part) => (part.match(/<a\b[\s\S]*?<\/a>/g) ?? []).filter((link) => /download|unduh/i.test(link));
+    for (const header of headers) {
+      const nav = (header.match(/<nav\b[\s\S]*?<\/nav>/g) ?? []).join('');
+      const actions = /<div class="head-actions">[\s\S]*?<\/div>/.exec(header)[0];
+      expect(downloads(actions).length).toBeLessThanOrEqual(1);
+      if (downloads(actions).length) expect(downloads(nav)).toEqual([]);
+      expect(header).not.toMatch(/>\s*(Install|Pasang)\b/);
+      for (const link of header.match(/<a\b[\s\S]*?<\/a>/g) ?? []) {
+        if (link.includes('github.com')) expect(link.replace(/<[^>]*>/g, '').trim()).toBe('');
+      }
+    }
+  });
+
+  it('no strip of words moves on its own', () => {
+    for (const page of Object.values(html)) expect(page).not.toMatch(/<marquee|class="[^"]*(marquee|ticker)/);
+    const css = ['app/site.css', 'app/rest.css', 'app/chrome.css'].map((f) => readFileSync(f, 'utf8')).join('\n');
+    expect(css).not.toMatch(/marquee|ticker|@keyframes[^{]*\{(?:[^{}]*\{[^{}]*translate(X|3d)\()/);
+  });
+
+  it('a focused field shows one line: the ring of base.css, with the field\'s own border transparent', () => {
+    const css = ['app/site.css', 'app/rest.css', 'app/chrome.css'].map((f) => readFileSync(f, 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = css.match(/[^{}]+\{[^{}]*\}/g).map((r) => r.trim());
+    const focused = rules.filter((r) => /(\.field|\.news|input|textarea|select)[^{]*:focus/.test(r.split('{')[0]));
+    const only = '.field input:focus-visible,.field textarea:focus-visible{border-color:transparent}';
+    expect(focused).toEqual([only]);
+    // the same specificity as the error border, so it has to come later to win
+    expect(css.indexOf(only)).toBeGreaterThan(css.indexOf('.field input[aria-invalid="true"]'));
+  });
+
+  it('the sticky header has an opaque ground of the page surface, with no blur', () => {
+    const css = ['app/site.css', 'app/rest.css', 'app/chrome.css'].map((f) => readFileSync(f, 'utf8')).join('\n');
+    const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*\}/g);
+    const header = rules.filter((r) => /\.site-header(?![-\w])/.test(r.split('{')[0]));
+    expect(header.join('\n')).toContain('background:var(--surface-page)');
+    for (const rule of header) expect(rule).not.toMatch(/backdrop-filter|color-mix\([^;}]*transparent|background[^;}]*(transparent|rgba|hsla)/);
+  });
+});
