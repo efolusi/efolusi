@@ -61,6 +61,7 @@ export const careersApply = {
   mineTitle: 'My applications',
   mineLede: 'The applications you sent with your Efolusi ID.',
   mineSignin: 'Sign in to see your applications.',
+  mineNoScript: 'This page needs JavaScript. You can also write to us at',
   none: 'You have no applications.',
   role: 'Role',
   sent: 'Sent',

@@ -232,6 +232,17 @@ describe('ApplyForm', () => {
 });
 
 describe('MyApplications', () => {
+  it.each(['en', 'id'])('without JavaScript says where to write, with no loading line; with it, loads (%s)', async (lang) => {
+    const d = getDictionary(lang).careersApply;
+    const props = { d, lang, roleTitles: {} };
+    const served = renderToStaticMarkup(createElement(MyApplications, props));
+    expect(served).toBe(`<noscript><p class="t-small">${d.mineNoScript} <a href="mailto:hi@efolusi.com">hi@efolusi.com</a></p></noscript>`);
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+    await act(async () => { root.render(createElement(MyApplications, props)); });
+    expect(host.querySelector('[role="status"]').textContent).toBe(d.loading);
+    expect(text()).not.toContain(d.mineNoScript);
+  });
+
   const mountMine = async (lang = 'en') => {
     await act(async () => {
       root.render(createElement(MyApplications, { d: getDictionary(lang).careersApply, lang, roleTitles: { 'go-engineer': 'Go engineer' } }));

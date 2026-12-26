@@ -1,5 +1,7 @@
 /* What the apply form and My applications share in the browser. */
 export const CV_MAX_BYTES = 5 * 1024 * 1024;
+/* Where a visitor writes when the page cannot run: the company's general address. */
+export const EMAIL = 'hi@efolusi.com';
 
 export const fill = (text, values) => text.replace(/\{(\w+)\}/g, (m, k) => (k in values ? values[k] : m));
 

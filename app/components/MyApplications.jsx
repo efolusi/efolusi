@@ -2,22 +2,29 @@
 
 import { useEffect, useState } from 'react';
 
-import { call, dayOf, loginHref, readMe } from '../lib/careers-apply-client.js';
+import { EMAIL, call, dayOf, loginHref, readMe } from '../lib/careers-apply-client.js';
 
 /* My applications (plan point 3): role, date and state of each application of the signed-in account, with withdraw
    (the CV is deleted at once, the row kept 30 days) and delete (after a confirm, the row and the CV removed). */
 export default function MyApplications({ d, lang, roleTitles }) {
   const [me, setMe] = useState(null);
+  const [mounted, setMounted] = useState(false);
   const [failed, setFailed] = useState(false);
   const [status, setStatus] = useState({ type: '', text: '' });
   const [busy, setBusy] = useState(null);
 
   useEffect(() => {
+    setMounted(true);
     readMe().then(setMe, () => setFailed(true));
   }, []);
 
   if (failed) return <p className="form-status status err" role="status">{d.failed}</p>;
-  if (!me) return <p className="t-small" role="status">{d.loading}</p>;
+  // As on the apply page: the served page has no loading line, which nothing would replace without JavaScript.
+  if (!me) {
+    return mounted ? <p className="t-small" role="status">{d.loading}</p> : (
+      <noscript><p className="t-small">{d.mineNoScript} <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p></noscript>
+    );
+  }
   if (!me.signedIn) {
     return (
       <>

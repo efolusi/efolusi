@@ -7,10 +7,9 @@ import '@efolusi/meridian/files/FileDrop.css';
 
 import TurnstileWidget from './TurnstileWidget.jsx';
 import { TURNSTILE_HEADER } from '../lib/turnstile-client.js';
-import { CV_MAX_BYTES, call, dayOf, fill, loginHref, readMe } from '../lib/careers-apply-client.js';
+import { CV_MAX_BYTES, EMAIL, call, dayOf, fill, loginHref, readMe } from '../lib/careers-apply-client.js';
 
 const VERIFY = 'https://my.efolusi.com';
-const EMAIL = 'hi@efolusi.com';
 
 /* Calls `then` once if `el` is not on screen. Without IntersectionObserver the field counts as in view. */
 function whenOutOfView(el, then) {

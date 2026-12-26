@@ -61,6 +61,7 @@ export const careersApply = {
   mineTitle: 'Lamaran saya',
   mineLede: 'Lamaran yang Anda kirim dengan Efolusi ID Anda.',
   mineSignin: 'Masuk untuk melihat lamaran Anda.',
+  mineNoScript: 'Halaman ini memerlukan JavaScript. Anda juga dapat menulis kepada kami di',
   none: 'Anda belum punya lamaran.',
   role: 'Posisi',
   sent: 'Dikirim',
