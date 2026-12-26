@@ -1,4 +1,4 @@
-import { PRODUCTS, SHOW_CHAINS, TOKEN } from '../dictionaries/site.mjs';
+import { BACKED_BY, PRODUCTS, SHOW_CHAINS, TOKEN } from '../dictionaries/site.mjs';
 import { pageMetadata } from '../lib/page-meta.js';
 import CopyButton from '../components/CopyButton.jsx';
 import SitePage from '../components/SitePage.jsx';
@@ -34,6 +34,7 @@ export default async function HomePage({ params }) {
             </div>
             <div className="hero-fact enter">
               {h.facts.map(([icon, s]) => <span key={s}><Icon name={icon} size={16} />{s}</span>)}
+              <span lang="en"><Icon name="sun" size={16} />{BACKED_BY}</span>
             </div>
           </div>
           <div className="hero-art enter enter-art" data-align="hero-art"><ArtFrame t={t} art="hero" labels={h.art} /></div>
