@@ -1,4 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
@@ -7,6 +10,7 @@ import { answers, wranglerVars } from '../scripts/page-settings.mjs';
 import { rollbackTarget } from '../scripts/rollback-target.mjs';
 import { pageSettings } from '../app/lib/page-settings.mjs';
 import { pagesToCheck } from '../scripts/check-csp.mjs';
+import { deployProblem } from '../scripts/deploy-guard.mjs';
 
 /* The deploy (deploy.yml): the public page settings before the build, the CSP of the build checked before any traffic
    moves, and a rollback to the version that served before when a check after the deploy fails. */
@@ -236,5 +240,56 @@ describe('the test step: the same in ci.yml and deploy.yml, and capped', () => {
 
   it('checks out the full history in both', () => {
     for (const path of ['.github/workflows/ci.yml', '.github/workflows/deploy.yml']) expect(checkout(path), path).toContain('fetch-depth: 0');
+  });
+});
+
+describe('scripts/deploy-guard.mjs: a build made from a release fixture never deploys', () => {
+  const root = new URL('..', import.meta.url).pathname;
+  /* A build folder as OpenNext leaves it, holding `env` as next.config recorded it. */
+  const built = (env) => {
+    const dir = mkdtempSync(join(tmpdir(), 'deploy-guard-'));
+    mkdirSync(join(dir, 'server-functions/default/.next'), { recursive: true });
+    writeFileSync(join(dir, 'server-functions/default/.next/required-server-files.json'), JSON.stringify({ config: { env } }));
+    return dir;
+  };
+  const guard = (dir) => spawnSync(process.execPath, ['scripts/deploy-guard.mjs', dir], { cwd: root, encoding: 'utf8' });
+
+  it.each([
+    ['a fixture build', { EFOLUSI_RELEASE_FIXTURE: 'test/fixtures/releases.json' }, 'from the fixture test/fixtures/releases.json'],
+    ['a build that does not say', {}, 'does not say']
+  ])('refuses %s', (_, env, reason) => {
+    const dir = built(env);
+    const run = guard(dir);
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain('Deploy refused: ');
+    expect(run.stderr).toContain(reason);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('refuses when there is no build', () => {
+    expect(deployProblem(join(tmpdir(), 'no-such-build'))).toContain('cannot be read (ENOENT)');
+  });
+
+  it('lets a build that asked GitHub through', () => {
+    const dir = built({ EFOLUSI_RELEASE_FIXTURE: '' });
+    expect(guard(dir).status).toBe(0);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it.each([['test/fixtures/releases.json'], ['']])('next.config records the fixture "%s" for the build output', (fixture) => {
+    const run = spawnSync(process.execPath, ['--import', 'data:text/javascript,globalThis.fetch=async()=>({ok:true,json:async()=>[]})', '-e', "const c = await import('./next.config.mjs'); process.stdout.write(c.default.env.EFOLUSI_RELEASE_FIXTURE)"], {
+      cwd: root,
+      encoding: 'utf8',
+      env: { PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: 'production', GITHUB_SHA: 'a'.repeat(40), ...(fixture ? { RELEASE_FIXTURE: fixture } : {}) }
+    });
+    expect(run.status).toBe(0);
+    expect(run.stdout).toBe(fixture);
+  });
+
+  it('runs right before the deploy, in the package script and in the workflow', () => {
+    expect(JSON.parse(read('package.json')).scripts.deploy).toContain('&& node scripts/deploy-guard.mjs && opennextjs-cloudflare deploy');
+    const steps = read('.github/workflows/deploy.yml').split(/\n(?= {6}- )/);
+    const deploy = steps.findIndex((step) => /opennextjs-cloudflare deploy --/.test(step));
+    expect(steps[deploy - 1]).toMatch(/- run: node scripts\/deploy-guard\.mjs\s*$/);
   });
 });

@@ -77,11 +77,13 @@ async function readReleases() {
   return tags;
 }
 const releases = await readReleases();
+// Recorded in the build output, so that scripts/deploy-guard.mjs can refuse to deploy a build made from a fixture.
+const releaseFixture = process.env.RELEASE_FIXTURE ?? '';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
-  env: { NEXT_PUBLIC_RELEASE_SHA: releaseSha, EFOLUSI_PUBLIC_FILES: JSON.stringify(publicFiles), EFOLUSI_PAGE_PATHS: JSON.stringify(pages), ...settings, EFOLUSI_RELEASES: JSON.stringify(releases), EFOLUSI_SECURITY_TXT: JSON.stringify(securityTxt), EFOLUSI_PAGE_DATES: JSON.stringify(dates) },
+  env: { NEXT_PUBLIC_RELEASE_SHA: releaseSha, EFOLUSI_PUBLIC_FILES: JSON.stringify(publicFiles), EFOLUSI_PAGE_PATHS: JSON.stringify(pages), ...settings, EFOLUSI_RELEASES: JSON.stringify(releases), EFOLUSI_RELEASE_FIXTURE: releaseFixture, EFOLUSI_SECURITY_TXT: JSON.stringify(securityTxt), EFOLUSI_PAGE_DATES: JSON.stringify(dates) },
   // app/global-not-found.js renders every unknown URL. The root layout sits
   // under [lang], so without it unknown URLs got an empty error shell.
   experimental: { globalNotFound: true },

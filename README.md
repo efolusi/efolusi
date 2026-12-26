@@ -215,7 +215,8 @@ it asks unauthenticated. A failed lookup logs each repo with its HTTP status and
 "Coming soon" for a released product: every repo has a version or is listed in `UNRELEASED`; elsewhere it only warns. A
 repo with no published release (drafts do not count) shows "Coming soon". For local pictures without a token,
 `RELEASE_FIXTURE=test/fixtures/releases.json` supplies versions read from GitHub at the time the file states; the build
-logs it and a deploy build refuses it. Adding a product takes three steps:
+logs it and a deploy build refuses it. `scripts/deploy-guard.mjs` also refuses
+to deploy any output built from a fixture; `pnpm run deploy` and the deploy workflow run it. Adding a product takes three steps:
 
 1. One row in `PRODUCTS` and its copy under `p` in both languages of `app/dictionaries/site.mjs`.
 2. Its repository in `releaseRepos` in `app/lib/latest-releases.mjs`, once it publishes releases (until then the
