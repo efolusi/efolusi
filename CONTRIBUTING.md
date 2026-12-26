@@ -21,4 +21,4 @@ CI runs `pnpm build` and the OpenNext Cloudflare build on every pull request; bo
 
 ## License
 
-By contributing you agree that your contributions are licensed under the MIT license. The Efolusi name and the owl mark are not covered by the MIT grant.
+By contributing you agree that your contributions are licensed under this repository's own licence, the Efolusi Reference License in [LICENSE](LICENSE). The Efolusi name and the owl mark are not covered by that licence.
