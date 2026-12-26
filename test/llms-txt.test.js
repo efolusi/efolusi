@@ -20,6 +20,14 @@ describe('llms.txt', () => {
     expect(body).not.toMatch(/secret scans/);
   });
 
+  it('says Zoyya blocks on Linux, and that Ask mode, macOS and Windows are coming soon', () => {
+    const line = body.split('\n').find((l) => l.startsWith('- Zoyya ('));
+    expect(line).toContain('see and block which program connects where, on Linux');
+    expect(line).toContain('silent-deny');
+    expect(line).toContain('block-all');
+    expect(line).toContain('Ask mode, which asks you, is coming soon, and so are macOS, Windows,');
+  });
+
   it('speaks as the company: no "studio", no hedge about the status of its products', () => {
     expect(body).toContain('is a software company in Indonesia. Every\n> tool we build makes heavy work light');
     expect(body).not.toMatch(/software studio|status varies|validate software/i);

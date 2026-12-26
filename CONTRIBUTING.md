@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in the Efolusi site. This repository holds the marketing site of PT Efolusi Dunia Teknologi; it is open source so people can learn from it and reuse pieces of it, and we welcome fixes.
+Thanks for your interest in the Efolusi site. This repository holds the marketing site of PT Efolusi Dunia Teknologi; its source is public so people can read it and run it on their own machine, and we welcome fixes. What you may do with the code is in [LICENSE](LICENSE).
 
 ## Ground rules
 
@@ -21,4 +21,4 @@ CI runs `pnpm build` and the OpenNext Cloudflare build on every pull request; bo
 
 ## License
 
-By contributing you agree that your contributions are licensed under the MIT license. The Efolusi name and the owl mark are not covered by the MIT grant.
+By contributing you agree that your contributions are licensed under this repository's own licence, the Efolusi Reference License in [LICENSE](LICENSE). The Efolusi name and the owl mark are not covered by that licence.
