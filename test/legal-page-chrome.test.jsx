@@ -179,3 +179,13 @@ describe.each(locales)('the sub-processor table of /%s/trust on a phone', (lang)
     expect(phone).toMatch(/\.legal-table \.cell-label\{display:block;/);
   });
 });
+
+describe('a page heading on a narrow phone', () => {
+  // "Pemberitahuan", in the Indonesian privacy title, is wider than a 320 px phone's column at the heading's size.
+  // jsdom lays nothing out, so this reads the rule; test/browser/sideways.e2e.js measures the page.
+  it('breaks a word that is wider than its column, in every display heading', () => {
+    const rules = read('app/site.css').match(/^\.t-display\{[^}]*\}/gm);
+    expect(rules).toHaveLength(1);
+    expect(rules[0]).toContain('overflow-wrap:break-word');
+  });
+});

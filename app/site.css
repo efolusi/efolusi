@@ -50,7 +50,8 @@ img{display:block;max-width:100%}
 
 
 /* type roles */
-.t-display{font:700 var(--text-7xl)/1.05 var(--font-display);letter-spacing:-.025em;text-wrap:balance}
+/* A heading word wider than the screen breaks: "Pemberitahuan" at 44 px is 17 px wider than a 320 px phone's column. */
+.t-display{font:700 var(--text-7xl)/1.05 var(--font-display);letter-spacing:-.025em;text-wrap:balance;overflow-wrap:break-word}
 .t-h2{font:700 var(--text-5xl)/1.1 var(--font-display);letter-spacing:-.025em;text-wrap:balance}
 .t-h3{font:600 var(--text-2xl)/1.25 var(--font-display);letter-spacing:-.01em}
 .t-h4{font:600 var(--text-xl)/1.3 var(--font-display);letter-spacing:-.01em}
