@@ -210,6 +210,21 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
     expect(allText([en.terms, id.terms]).join('\n')).not.toMatch(/in testing|sedang diuji/);
   });
 
+  it('has a Zoyya part in terms and privacy, in both languages, named in the scope and the description', () => {
+    for (const docs of [en, id]) {
+      for (const kind of ['terms', 'privacy']) {
+        expect(ids(docs[kind])).toContain('zoyya');
+        expect(docs[kind].meta.description).toContain('Zoyya');
+        const order = ids(docs[kind]);
+        expect(order.indexOf('zoyya')).toBe(order.indexOf('komando') + 1);
+      }
+    }
+    expect(section(en.privacy, 'zoyya')).toContain('The only call Zoyya makes over the network is a DNS lookup');
+    expect(section(id.privacy, 'zoyya')).toContain('Satu-satunya panggilan Zoyya lewat jaringan adalah pencarian DNS');
+    expect(section(en.terms, 'zoyya')).toContain('Use Zoyya only on computers that you own or may manage');
+    expect(section(id.terms, 'zoyya')).toContain('Pakai Zoyya hanya pada komputer milik Anda');
+  });
+
   it('links no draft document from the text of terms, privacy and trust: its name stays, as plain words', () => {
     for (const [lang, docs] of Object.entries(DOCS)) {
       for (const kind of ['terms', 'privacy', 'trust']) {
@@ -239,8 +254,8 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
       for (const kind of ['terms', 'privacy']) {
         expect(docs[kind].metaLine, `${lang} ${kind}`).toBe(
           lang === 'en'
-            ? 'PT Efolusi Dunia Teknologi · Version 2026-12-25 · Last updated 26 December 2026'
-            : 'PT Efolusi Dunia Teknologi · Versi 2026-12-25 · Terakhir diperbarui 26 Desember 2026'
+            ? 'PT Efolusi Dunia Teknologi · Version 2026-12-25 · Last updated 28 December 2026'
+            : 'PT Efolusi Dunia Teknologi · Versi 2026-12-25 · Terakhir diperbarui 28 Desember 2026'
         );
       }
     }
@@ -390,11 +405,12 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
     // Periods are matched in lower case, so "Nomor 27 Tahun 2022" is a law, not a period.
     // Sees: digits, periods ("30 days" against "30 hari", number words one to seven), link targets, cookie and
     // provider names. Does not see: what a sentence says around them, or a number written as a word in another place.
-    const words = { one: 1, two: 2, three: 3, five: 5, seven: 7, satu: 1, dua: 2, tiga: 3, lima: 5, tujuh: 7 };
+    // "at least a year" is one year (Zoyya's "sedikitnya satu tahun"); other uses of "a year" are not periods here.
+    const words = { a: 1, one: 1, two: 2, three: 3, five: 5, seven: 7, satu: 1, dua: 2, tiga: 3, lima: 5, tujuh: 7 };
     const units = { minute: 'min', minutes: 'min', menit: 'min', hour: 'h', hours: 'h', jam: 'h', day: 'd', days: 'd', hari: 'd', month: 'mo', months: 'mo', bulan: 'mo', year: 'y', years: 'y', tahun: 'y' };
     const NAMES = /efolusi[_-][a-z-]+|(?<![{\w])lang(?![}\w])|Cloudflare|Turnstile|Web Analytics|Brevo|Resend|Have I Been Pwned|Google|GitHub|BNB Smart Chain|Efolusi Pay|GDPR|AGPL-3\.0|Apache License 2\.0|Efolusi Reference License|JSON/g;
     const facts = (lang, text) => {
-      const periods = [...text.matchAll(/\b(\d+|one|two|three|five|seven|satu|dua|tiga|lima|tujuh)[ -](minutes?|hours?|days?|months?|years?|menit|jam|hari|bulan|tahun)/g)].map(
+      const periods = [...text.matchAll(/\b(\d+|one|two|three|five|seven|satu|dua|tiga|lima|tujuh|(?<=at least )a(?= year))[ -](minutes?|hours?|days?|months?|years?|menit|jam|hari|bulan|tahun)/g)].map(
         (m) => `${words[m[1].toLowerCase()] ?? m[1]}${units[m[2].toLowerCase()]}`
       );
       return {
@@ -435,7 +451,8 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
   it('has no unresolved drafting markers, em dashes or double hyphens', () => {
     for (const docs of Object.values(DOCS)) {
       for (const text of allText(KINDS.map((kind) => docs[kind]))) {
-        expect(text).not.toMatch(/\[(PLACEHOLDER|DECISION|FIX)|TODO|—|–|--/);
+        /* One double hyphen is a real command flag, Zoyya's "--keep-data" in its removal paragraph. */
+        expect(text).not.toMatch(/\[(PLACEHOLDER|DECISION|FIX)|TODO|—|–|--(?!keep-data\b)/);
       }
     }
     for (const base of Object.values(BASES)) {
