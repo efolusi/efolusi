@@ -405,12 +405,12 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
     // Periods are matched in lower case, so "Nomor 27 Tahun 2022" is a law, not a period.
     // Sees: digits, periods ("30 days" against "30 hari", number words one to seven), link targets, cookie and
     // provider names. Does not see: what a sentence says around them, or a number written as a word in another place.
-    // "a year" is one year, as in Zoyya's "at least a year" against "sedikitnya satu tahun".
+    // "at least a year" is one year (Zoyya's "sedikitnya satu tahun"); other uses of "a year" are not periods here.
     const words = { a: 1, one: 1, two: 2, three: 3, five: 5, seven: 7, satu: 1, dua: 2, tiga: 3, lima: 5, tujuh: 7 };
     const units = { minute: 'min', minutes: 'min', menit: 'min', hour: 'h', hours: 'h', jam: 'h', day: 'd', days: 'd', hari: 'd', month: 'mo', months: 'mo', bulan: 'mo', year: 'y', years: 'y', tahun: 'y' };
     const NAMES = /efolusi[_-][a-z-]+|(?<![{\w])lang(?![}\w])|Cloudflare|Turnstile|Web Analytics|Brevo|Resend|Have I Been Pwned|Google|GitHub|BNB Smart Chain|Efolusi Pay|GDPR|AGPL-3\.0|Apache License 2\.0|Efolusi Reference License|JSON/g;
     const facts = (lang, text) => {
-      const periods = [...text.matchAll(/\b(\d+|one|two|three|five|seven|satu|dua|tiga|lima|tujuh|a(?= year))[ -](minutes?|hours?|days?|months?|years?|menit|jam|hari|bulan|tahun)/g)].map(
+      const periods = [...text.matchAll(/\b(\d+|one|two|three|five|seven|satu|dua|tiga|lima|tujuh|(?<=at least )a(?= year))[ -](minutes?|hours?|days?|months?|years?|menit|jam|hari|bulan|tahun)/g)].map(
         (m) => `${words[m[1].toLowerCase()] ?? m[1]}${units[m[2].toLowerCase()]}`
       );
       return {
