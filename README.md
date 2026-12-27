@@ -279,7 +279,9 @@ settings (`scripts/page-settings.mjs`), builds, writes the CSP hashes, serves th
 the runner and runs `scripts/check-csp.mjs` on it before any traffic moves, notes the
 version that serves now (`scripts/rollback-target.mjs`), and deploys with
 the `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable of the
-`production` environment, which only `v*` tags may deploy to. The same environment holds
+`production` environment, which only `v*` tags may deploy to. `wrangler.jsonc` names that
+account too (`account_id`), and wrangler takes it before the variable, so no wrangler command
+has to ask which account to use. The same environment holds
 the Worker secrets `BREVO_API_KEY`, `EMAIL_FROM` and `EMAIL_TO`; the deploy
 stops when one is missing. `TURNSTILE_SECRET_KEY` and the four `BREVO_NEWSLETTER_*` secrets are optional and are uploaded only when set
 (see [Security check](#security-check-cloudflare-turnstile) and [Newsletter](#newsletter)); removing it from GitHub does not remove it from the Worker.

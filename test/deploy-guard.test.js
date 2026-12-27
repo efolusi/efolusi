@@ -220,6 +220,14 @@ describe('deploy.yml: settings before the build, a check before traffic moves, a
   });
 });
 
+describe('wrangler.jsonc: the Cloudflare account', () => {
+  /* The login sees more than one account, and wrangler cannot ask which one when its input is piped (a secret on
+     stdin). wrangler takes this value before CLOUDFLARE_ACCOUNT_ID, so deploy.yml's variable must name the same one. */
+  it('names the account at the top level', () => {
+    expect(read('wrangler.jsonc')).toMatch(/\n {2}"account_id": "cdb162e82ea2e0bdacc7b92103c82495",\n/);
+  });
+});
+
 describe('the test step: the same in ci.yml and deploy.yml, and capped', () => {
   /* The deploy job of v0.7.1 hung in `pnpm test` for 41 minutes while CI on the same commit passed. CI runs the step the
      deploy runs, on the same checkout (full history, which the sitemap dates read), and the cap fails the step in
