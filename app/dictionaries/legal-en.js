@@ -1,6 +1,6 @@
 /*
  * The Terms of service and Privacy notice of efolusi.com, English: the base text (legal-base-en.js) and the
- * parts of this site: efolusi.com itself, Efolusi ID at my.efolusi.com, Komando and Efolusi Pay.
+ * parts of this site: efolusi.com itself, Efolusi ID at my.efolusi.com, Komando, Zoyya and Efolusi Pay.
  * See docs/legal-base.md. Keep legal-id.js in step: the same section ids, the same facts.
  */
 
@@ -14,10 +14,10 @@ const DRAFT = '**Draft: pending legal review and not yet in effect.**';
 
 export const terms = composeLegal(baseTerms, {
   links: LINKS,
-  updated: '2026-12-26',
+  updated: '2026-12-28',
   meta: {
     title: 'Terms of service · Efolusi',
-    description: 'The terms for the Efolusi products: the base text for every product, and the parts for efolusi.com, Efolusi ID, Komando and Efolusi Pay.'
+    description: 'The terms for the Efolusi products: the base text for every product, and the parts for efolusi.com, Efolusi ID, Komando, Zoyya and Efolusi Pay.'
   },
   title: 'Efolusi terms of service',
   scope: [
@@ -26,6 +26,7 @@ export const terms = composeLegal(baseTerms, {
         '**efolusi.com**, this website. See [efolusi.com](#site) and [The $EFO token](#token).',
         '**Efolusi ID** at my.efolusi.com. See [Efolusi ID](#account).',
         '**Komando.** See [Komando](#komando).',
+        '**Zoyya.** See [Zoyya](#zoyya).',
         '**Efolusi Pay**, the payment service for Efolusi products. See [Efolusi Pay](#pay).'
       ]
     },
@@ -61,6 +62,16 @@ export const terms = composeLegal(baseTerms, {
         "Passwords stay in an encrypted vault, and no Komando command shows one to an AI agent; a program that runs as your own user can still read the vault's key (Komando's docs, Settings, Limits).",
         'The Komando apps for Mac, iPhone and iPad are coming soon; these terms will cover them when they are released. There is no web app.',
         'Use Komando only on servers and services that you own or may manage. Its site is [komando.efolusi.com](https://komando.efolusi.com).'
+      ]
+    },
+    {
+      id: 'zoyya',
+      head: 'Zoyya',
+      blocks: [
+        'Zoyya is an open-source command line that shows which program on your computer talks to which host, and blocks connections by your rules. Its licence is the GNU Affero General Public License, version 3 (AGPL-3.0); its kernel programs are under the GNU General Public License, version 2 only (GPL-2.0-only). You and your AI agent run it on your own computer, so the section [Software that runs on your device](#device) applies to it.',
+        'Zoyya runs as root on Linux and does not hold back every connection: at boot the network is open until its service, zoyyad, runs, and it stays open if zoyyad fails to start. Connections of a container with its own network namespace are not held for a decision.',
+        'Zoyya runs on Linux (amd64 and arm64). Support for macOS and Windows, the mode that asks before a connection, and the Zoyya apps are coming soon. These terms will cover the apps when they are released.',
+        'Use Zoyya only on computers that you own or may manage, and tell the other people who use such a computer that their connections are recorded. Its site is [zoyya.efolusi.com](https://zoyya.efolusi.com).'
       ]
     },
     {
@@ -126,10 +137,10 @@ export const terms = composeLegal(baseTerms, {
 
 export const privacy = composeLegal(basePrivacy, {
   links: LINKS,
-  updated: '2026-12-26',
+  updated: '2026-12-28',
   meta: {
     title: 'Privacy notice · Efolusi',
-    description: 'How PT Efolusi Dunia Teknologi handles personal data: the base text for every product, and the parts for efolusi.com, Efolusi ID, Komando and Efolusi Pay.'
+    description: 'How PT Efolusi Dunia Teknologi handles personal data: the base text for every product, and the parts for efolusi.com, Efolusi ID, Komando, Zoyya and Efolusi Pay.'
   },
   title: 'Efolusi privacy notice',
   /* The three places the newsletter changes the notice. `withNewsletter` in app/lib/legal-newsletter.js picks
@@ -152,6 +163,7 @@ export const privacy = composeLegal(basePrivacy, {
         '**efolusi.com**, this website. See [efolusi.com](#website).',
         '**Efolusi ID** at my.efolusi.com. See [Efolusi ID](#account).',
         '**Komando.** See [Komando](#komando).',
+        '**Zoyya.** See [Zoyya](#zoyya).',
         '**Efolusi Pay.** See [Efolusi Pay](#pay).'
       ]
     },
@@ -213,6 +225,19 @@ export const privacy = composeLegal(basePrivacy, {
       head: 'Komando',
       blocks: [
         'Komando runs on your own computer, so the section [Software on your device](#device) applies to it. The servers, credentials and other data you manage with it stay on your computer and with the services you connect it to.'
+      ]
+    },
+    {
+      id: 'zoyya',
+      head: 'Zoyya',
+      blocks: [
+        "Zoyya runs on your own computer, so the section [Software on your device](#device) applies to it. The records and rules it keeps stay on your computer. The only call Zoyya makes over the network is a DNS lookup through your computer's resolvers, for a host name it has not yet confirmed and that a rule allowing that host would match. It makes no HTTP request, sends no usage data and no crash report, and does not check for updates.",
+        'Zoyya copies the DNS queries and answers that programs on the computer send and receive on port 53, so it sees the names that all accounts look up there. It reads the names from them and does not store the DNS messages.',
+        "For each outgoing connection it records the account, the program and its parent programs, a SHA-256 of the program's file, the address, the port, the protocol, the host name and where that name came from, when the connection was first and last seen and how many times, the decision, the rule or mode that made it, and the mode in force. It also keeps a list of programs with their path, SHA-256 and first time seen. It does not record what a connection carries, and records no country or city.",
+        'It also keeps a record of changes: the time, who made the change, the account, the process and program, the name of the AI agent, the command and its arguments, the result, and the state before and after. Each read of connections or of this record by an AI agent is recorded too, without what it read or searched for.',
+        "Root can read the records of every account on the computer. Another account reads only its own, unless the setting show-other-users is on, which lets it read the connections of every account. An AI agent can read only while the setting agent-read is on, which is the default, and only its own account's records unless it runs as root.",
+        'Connections are kept for 30 days unless you change the setting retention, which allows up to 366 days, and the oldest go sooner when the log passes 1 GiB. Changes are kept for at least a year; past 200,000 rows, rows of reads by AI agents can go sooner.',
+        'Removing the package with apt remove or dnf remove keeps the rules, settings and log. apt purge deletes them. dnf has no purge: run zoyya service uninstall before you remove the package, or delete /etc/zoyya and /var/lib/zoyya yourself. zoyya service uninstall deletes the rules, settings and log unless you add --keep-data.'
       ]
     },
     {

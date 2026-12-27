@@ -14,10 +14,10 @@ const DRAFT = '**Draf: belum ditinjau hukum dan belum berlaku.**';
 
 export const terms = composeLegal(baseTerms, {
   links: LINKS,
-  updated: '2026-12-26',
+  updated: '2026-12-28',
   meta: {
     title: 'Ketentuan layanan · Efolusi',
-    description: 'Ketentuan untuk produk Efolusi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, Efolusi ID, Komando, dan Efolusi Pay.'
+    description: 'Ketentuan untuk produk Efolusi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, Efolusi ID, Komando, Zoyya, dan Efolusi Pay.'
   },
   title: 'Ketentuan layanan Efolusi',
   scope: [
@@ -26,6 +26,7 @@ export const terms = composeLegal(baseTerms, {
         '**efolusi.com**, situs ini. Lihat [efolusi.com](#site) dan [Token $EFO](#token).',
         '**Efolusi ID** di my.efolusi.com. Lihat [Efolusi ID](#account).',
         '**Komando.** Lihat [Komando](#komando).',
+        '**Zoyya.** Lihat [Zoyya](#zoyya).',
         '**Efolusi Pay**, layanan pembayaran untuk produk Efolusi. Lihat [Efolusi Pay](#pay).'
       ]
     },
@@ -61,6 +62,16 @@ export const terms = composeLegal(baseTerms, {
         'Kata sandi tersimpan di vault terenkripsi, dan tidak ada perintah Komando yang menampilkannya kepada agen AI; program yang berjalan sebagai pengguna Anda sendiri tetap bisa membaca kunci vault itu (dokumentasi Komando, Settings, Limits).',
         'Aplikasi Komando untuk Mac, iPhone, dan iPad segera hadir; ketentuan ini akan berlaku untuknya saat aplikasi itu dirilis. Tidak ada aplikasi web.',
         'Pakai Komando hanya pada server dan layanan milik Anda atau yang boleh Anda kelola. Situsnya adalah [komando.efolusi.com](https://komando.efolusi.com).'
+      ]
+    },
+    {
+      id: 'zoyya',
+      head: 'Zoyya',
+      blocks: [
+        'Zoyya adalah command line open source yang menunjukkan program mana di komputer Anda berbicara dengan host mana, dan memblokir sambungan menurut aturan Anda. Lisensinya GNU Affero General Public License versi 3 (AGPL-3.0); program kernelnya di bawah GNU General Public License hanya versi 2 (GPL-2.0-only). Anda dan agen AI Anda menjalankannya di komputer Anda sendiri, jadi bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya.',
+        'Zoyya berjalan sebagai root di Linux dan tidak menahan setiap sambungan: saat boot, jaringan terbuka sampai layanannya, zoyyad, berjalan, dan tetap terbuka jika zoyyad gagal dimulai. Sambungan dari container yang punya network namespace sendiri tidak ditahan untuk diputuskan.',
+        'Zoyya berjalan di Linux (amd64 dan arm64). Dukungan untuk macOS dan Windows, mode yang bertanya sebelum sebuah sambungan, dan aplikasi Zoyya segera hadir. Ketentuan ini akan berlaku untuk aplikasi itu saat dirilis.',
+        'Pakai Zoyya hanya pada komputer milik Anda atau yang boleh Anda kelola, dan beri tahu orang lain yang memakai komputer itu bahwa sambungan mereka dicatat. Situsnya adalah [zoyya.efolusi.com](https://zoyya.efolusi.com).'
       ]
     },
     {
@@ -126,10 +137,10 @@ export const terms = composeLegal(baseTerms, {
 
 export const privacy = composeLegal(basePrivacy, {
   links: LINKS,
-  updated: '2026-12-26',
+  updated: '2026-12-28',
   meta: {
     title: 'Pemberitahuan privasi · Efolusi',
-    description: 'Cara PT Efolusi Dunia Teknologi menangani data pribadi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, Efolusi ID, Komando, dan Efolusi Pay.'
+    description: 'Cara PT Efolusi Dunia Teknologi menangani data pribadi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, Efolusi ID, Komando, Zoyya, dan Efolusi Pay.'
   },
   title: 'Pemberitahuan privasi Efolusi',
   /* Tiga tempat yang berubah menurut status langganan. Lihat legal-en.js. */
@@ -151,6 +162,7 @@ export const privacy = composeLegal(basePrivacy, {
         '**efolusi.com**, situs ini. Lihat [efolusi.com](#website).',
         '**Efolusi ID** di my.efolusi.com. Lihat [Efolusi ID](#account).',
         '**Komando.** Lihat [Komando](#komando).',
+        '**Zoyya.** Lihat [Zoyya](#zoyya).',
         '**Efolusi Pay.** Lihat [Efolusi Pay](#pay).'
       ]
     },
@@ -212,6 +224,19 @@ export const privacy = composeLegal(basePrivacy, {
       head: 'Komando',
       blocks: [
         'Komando berjalan di komputer Anda sendiri, jadi bagian [Perangkat lunak di perangkat Anda](#device) berlaku untuknya. Server, kredensial, dan data lain yang Anda kelola dengannya tetap berada di komputer Anda dan di layanan yang Anda hubungkan.'
+      ]
+    },
+    {
+      id: 'zoyya',
+      head: 'Zoyya',
+      blocks: [
+        'Zoyya berjalan di komputer Anda sendiri, jadi bagian [Perangkat lunak di perangkat Anda](#device) berlaku untuknya. Catatan dan aturan yang disimpannya tetap berada di komputer Anda. Satu-satunya panggilan Zoyya lewat jaringan adalah pencarian DNS lewat resolver komputer Anda, untuk nama host yang belum dipastikannya dan yang cocok dengan aturan yang mengizinkan host itu. Zoyya tidak membuat permintaan HTTP, tidak mengirim data pemakaian maupun laporan crash, dan tidak memeriksa pembaruan.',
+        'Zoyya menyalin pertanyaan dan jawaban DNS yang dikirim dan diterima program di komputer itu lewat port 53, sehingga Zoyya melihat nama yang dicari semua akun di sana. Zoyya membaca nama dari salinan itu dan tidak menyimpan pesan DNS-nya.',
+        'Untuk setiap sambungan keluar, Zoyya mencatat akun, program beserta program induknya, SHA-256 dari file program, alamat, port, protokol, nama host dan asal nama itu, kapan sambungan pertama dan terakhir terlihat serta berapa kali, keputusannya, aturan atau mode yang memutuskan, dan mode yang berlaku. Zoyya juga menyimpan daftar program berisi path, SHA-256, dan waktu pertama terlihat. Zoyya tidak mencatat isi sambungan, dan tidak mencatat negara atau kota.',
+        'Zoyya juga menyimpan catatan perubahan: waktu, siapa yang mengubah, akun, proses dan program, nama agen AI, perintah beserta argumennya, hasilnya, dan keadaan sebelum serta sesudahnya. Setiap kali agen AI membaca sambungan atau catatan ini, hal itu juga dicatat, tanpa isi yang dibaca atau dicarinya.',
+        'Root bisa membaca catatan semua akun di komputer itu. Akun lain hanya membaca catatannya sendiri, kecuali pengaturan show-other-users aktif, yang membuatnya bisa membaca sambungan semua akun. Agen AI hanya bisa membaca selama pengaturan agent-read aktif, yaitu pengaturan bawaannya, dan hanya catatan akunnya sendiri kecuali agen itu berjalan sebagai root.',
+        'Sambungan disimpan 30 hari kecuali Anda mengubah pengaturan retention, paling lama 366 hari, dan yang paling lama dihapus lebih cepat bila log melewati 1 GiB. Perubahan disimpan sedikitnya satu tahun; setelah lebih dari 200.000 baris, baris pembacaan oleh agen AI bisa dihapus lebih cepat.',
+        'Menghapus paket dengan apt remove atau dnf remove tidak menghapus aturan, pengaturan, dan log. apt purge menghapusnya. dnf tidak punya purge: jalankan zoyya service uninstall sebelum menghapus paket, atau hapus sendiri /etc/zoyya dan /var/lib/zoyya. zoyya service uninstall menghapus aturan, pengaturan, dan log kecuali Anda menambahkan --keep-data.'
       ]
     },
     {

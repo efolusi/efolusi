@@ -210,6 +210,19 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
     expect(allText([en.terms, id.terms]).join('\n')).not.toMatch(/in testing|sedang diuji/);
   });
 
+  it('has a Zoyya part in terms and privacy, in both languages, named in the scope and the description', () => {
+    for (const docs of [en, id]) {
+      for (const kind of ['terms', 'privacy']) {
+        expect(ids(docs[kind])).toContain('zoyya');
+        expect(docs[kind].meta.description).toContain('Zoyya');
+      }
+    }
+    expect(section(en.privacy, 'zoyya')).toContain('The only call Zoyya makes over the network is a DNS lookup');
+    expect(section(id.privacy, 'zoyya')).toContain('Satu-satunya panggilan Zoyya lewat jaringan adalah pencarian DNS');
+    expect(section(en.terms, 'zoyya')).toContain('Use Zoyya only on computers that you own or may manage');
+    expect(section(id.terms, 'zoyya')).toContain('Pakai Zoyya hanya pada komputer milik Anda');
+  });
+
   it('links no draft document from the text of terms, privacy and trust: its name stays, as plain words', () => {
     for (const [lang, docs] of Object.entries(DOCS)) {
       for (const kind of ['terms', 'privacy', 'trust']) {
