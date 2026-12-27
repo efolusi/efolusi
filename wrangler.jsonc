@@ -1,6 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "efolusi",
+  // The account every wrangler command and the deploy use, so none has to ask. An identifier, not a secret.
+  "account_id": "cdb162e82ea2e0bdacc7b92103c82495",
   // OpenNext's worker behind one step of ours (worker.js).
   "main": "worker.js",
   "compatibility_date": "2026-11-01",
