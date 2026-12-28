@@ -17,7 +17,7 @@ export const terms = composeLegal(baseTerms, {
   updated: '2026-12-28',
   meta: {
     title: 'Ketentuan layanan · Efolusi',
-    description: 'Ketentuan untuk produk Efolusi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, Efolusi ID, Komando, Zoyya, dan Efolusi Pay.'
+    description: 'Ketentuan untuk produk Efolusi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, Efolusi ID, Komando, Zoyya, Serv, dan Efolusi Pay.'
   },
   title: 'Ketentuan layanan Efolusi',
   scope: [
@@ -27,6 +27,7 @@ export const terms = composeLegal(baseTerms, {
         '**Efolusi ID** di my.efolusi.com. Lihat [Efolusi ID](#account).',
         '**Komando.** Lihat [Komando](#komando).',
         '**Zoyya.** Lihat [Zoyya](#zoyya).',
+        '**Serv.** Lihat [Serv](#serv).',
         '**Efolusi Pay**, layanan pembayaran untuk produk Efolusi. Lihat [Efolusi Pay](#pay).'
       ]
     },
@@ -72,6 +73,16 @@ export const terms = composeLegal(baseTerms, {
         'Zoyya berjalan sebagai root di Linux dan tidak menahan setiap sambungan: saat boot, jaringan terbuka sampai layanannya, zoyyad, berjalan, dan tetap terbuka jika zoyyad gagal dimulai. Sambungan dari container yang punya network namespace sendiri tidak ditahan untuk diputuskan.',
         'Zoyya berjalan di Linux (amd64 dan arm64). Dukungan untuk macOS dan Windows, mode yang bertanya sebelum sebuah sambungan, dan aplikasi Zoyya segera hadir. Ketentuan ini akan berlaku untuk aplikasi itu saat dirilis.',
         'Pakai Zoyya hanya pada komputer milik Anda atau yang boleh Anda kelola, dan beri tahu orang lain yang memakai komputer itu bahwa sambungan mereka dicatat. Situsnya adalah [zoyya.efolusi.com](https://zoyya.efolusi.com).'
+      ]
+    },
+    {
+      id: 'serv',
+      head: 'Serv',
+      blocks: [
+        'Serv adalah command line open source yang menjalankan aplikasi dengan blockchain sebagai rumahnya: sebuah node memutar ulang log penulisan aplikasi dari sebuah chain dan menyajikan aplikasinya. Lisensinya GNU Affero General Public License versi 3 (AGPL-3.0). Anda menjalankannya di komputer Anda sendiri, jadi bagian [Perangkat lunak yang berjalan di perangkat Anda](#device) berlaku untuknya.',
+        'Anda memilih dan menjalankan setiap node dan chain yang dipakai Serv. Kami tidak menjalankan node atau chain apa pun untuk Serv, dan Serv tidak memuat alamat milik kami.',
+        'Apa yang ditulis ke sebuah chain tetap ada di sana selamanya; Serv tidak bisa menghapusnya. Jika Anda kehilangan kunci baca dan tidak ada node yang masih bisa membaca sebuah aplikasi, datanya hilang selamanya. Serv dibangun dari source dan baru dicek pada chain lokal.',
+        'Rilis dengan installer, jaringan uji publik, jaringan operator, dan dasbor Serv untuk web, iPhone, dan iPad segera hadir; ketentuan ini akan berlaku untuknya saat dirilis. Situsnya adalah [serv.efolusi.com](https://serv.efolusi.com).'
       ]
     },
     {
@@ -140,7 +151,7 @@ export const privacy = composeLegal(basePrivacy, {
   updated: '2026-12-28',
   meta: {
     title: 'Pemberitahuan privasi · Efolusi',
-    description: 'Cara PT Efolusi Dunia Teknologi menangani data pribadi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, Efolusi ID, Komando, Zoyya, dan Efolusi Pay.'
+    description: 'Cara PT Efolusi Dunia Teknologi menangani data pribadi: teks dasar untuk setiap produk, serta bagian untuk efolusi.com, Efolusi ID, Komando, Zoyya, Serv, dan Efolusi Pay.'
   },
   title: 'Pemberitahuan privasi Efolusi',
   /* Tiga tempat yang berubah menurut status langganan. Lihat legal-en.js. */
@@ -163,6 +174,7 @@ export const privacy = composeLegal(basePrivacy, {
         '**Efolusi ID** di my.efolusi.com. Lihat [Efolusi ID](#account).',
         '**Komando.** Lihat [Komando](#komando).',
         '**Zoyya.** Lihat [Zoyya](#zoyya).',
+        '**Serv.** Lihat [Serv](#serv).',
         '**Efolusi Pay.** Lihat [Efolusi Pay](#pay).'
       ]
     },
@@ -237,6 +249,17 @@ export const privacy = composeLegal(basePrivacy, {
         'Root bisa membaca catatan semua akun di komputer itu. Akun lain hanya membaca catatannya sendiri, kecuali pengaturan show-other-users aktif, yang membuatnya bisa membaca sambungan semua akun. Agen AI hanya bisa membaca selama pengaturan agent-read aktif, yaitu pengaturan bawaannya, dan hanya catatan akunnya sendiri kecuali agen itu berjalan sebagai root.',
         'Sambungan disimpan 30 hari kecuali Anda mengubah pengaturan retention, paling lama 366 hari, dan yang paling lama dihapus lebih cepat bila log melewati 1 GiB. Perubahan disimpan sedikitnya satu tahun; setelah lebih dari 200.000 baris, baris pembacaan oleh agen AI bisa dihapus lebih cepat.',
         'Menghapus paket dengan apt remove atau dnf remove tidak menghapus aturan, pengaturan, dan log. apt purge menghapusnya. dnf tidak punya purge: jalankan zoyya service uninstall sebelum menghapus paket, atau hapus sendiri /etc/zoyya dan /var/lib/zoyya. zoyya service uninstall menghapus aturan, pengaturan, dan log kecuali Anda menambahkan --keep-data.'
+      ]
+    },
+    {
+      id: 'serv',
+      head: 'Serv',
+      blocks: [
+        'Serv berjalan di komputer Anda sendiri, jadi bagian [Perangkat lunak di perangkat Anda](#device) berlaku untuknya. Serv mengirim data hanya ke alamat chain dan node yang Anda atur: pembacaan dan penulisan ke chain, dengan penulisan ditandatangani kunci Anda, dan kode aplikasi saat Anda men-deploy-nya. Saat Anda men-deploy file compose, Serv menjalankan Docker di komputer Anda, yang bisa mengambil image dari registry yang disebut file itu. Serv tidak mengirim data pemakaian, tidak memeriksa pembaruan, dan tidak mengirim apa pun kepada kami. Tanpa chain yang diatur, chain disimpan di memori dan hilang saat Serv berhenti.',
+        'Kode, file, dan variabel sebuah aplikasi, serta setiap permintaan kepadanya yang mengubah sesuatu beserta cookie-nya, ditulis ke chain, termasuk permintaan orang-orang yang memakai aplikasi Anda. Permintaan yang hanya membaca dijawab oleh node dan tidak ditulis. Data yang ditulis disegel sehingga hanya Anda dan pembaca yang Anda sebut yang bisa membacanya. Aplikasi yang ditandai publik bisa dibaca semua orang, termasuk variabelnya.',
+        'Node yang menjalankan sebuah aplikasi melihat apa yang dilihat aplikasi itu. Pembaca yang Anda hapus tetap menyimpan apa yang sudah dibacanya.',
+        'Kunci baca Anda disimpan di pengaturan SERV_READ_KEY atau di file serv/read.key di folder konfigurasi Anda, tempat program lain yang berjalan sebagai pengguna Anda bisa membacanya.',
+        'Apa yang ditulis ke sebuah chain tidak bisa dihapus, baik oleh Anda, oleh Serv, maupun oleh kami. Jika semua kunci baca hilang, data yang disegel tidak bisa dibaca lagi, tetapi tetap ada di chain. Jangan pakai Serv untuk data pribadi yang mungkin nanti diminta untuk dihapus.'
       ]
     },
     {

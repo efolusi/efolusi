@@ -225,6 +225,20 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
     expect(section(id.terms, 'zoyya')).toContain('Pakai Zoyya hanya pada komputer milik Anda');
   });
 
+  it('has a Serv part in terms and privacy, in both languages, right after Zoyya', () => {
+    for (const docs of [en, id]) {
+      for (const kind of ['terms', 'privacy']) {
+        const order = ids(docs[kind]);
+        expect(order.indexOf('serv')).toBe(order.indexOf('zoyya') + 1);
+        expect(docs[kind].meta.description).toContain('Serv');
+      }
+    }
+    expect(section(en.privacy, 'serv')).toContain('What is written to a chain cannot be deleted, by you, by Serv or by us.');
+    expect(section(id.privacy, 'serv')).toContain('Apa yang ditulis ke sebuah chain tidak bisa dihapus, baik oleh Anda, oleh Serv, maupun oleh kami.');
+    expect(section(en.terms, 'serv')).toContain('We run no node and no chain for Serv');
+    expect(section(id.terms, 'serv')).toContain('Kami tidak menjalankan node atau chain apa pun untuk Serv');
+  });
+
   it('links no draft document from the text of terms, privacy and trust: its name stays, as plain words', () => {
     for (const [lang, docs] of Object.entries(DOCS)) {
       for (const kind of ['terms', 'privacy', 'trust']) {

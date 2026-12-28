@@ -20,15 +20,15 @@ const { default: LegalDocument, LEGAL } = await import('../app/components/LegalD
       version (product names with a capital: "Komando command", "Komando's docs"; the footer's sentence on the Efolusi
       name and the owl moved into the terms, section licences), and once more on 2026-12-26 with no new version
       (a name change only: "the Efolusi account" is now "Efolusi ID" in terms and privacy, approved 2026-12-26),
-      and on 2026-12-28 with a new part in terms and privacy (the Zoyya part, approved 2026-12-28).
+      and on 2026-12-28 with two new parts in terms and privacy (Zoyya, then Serv, each approved 2026-12-28).
       A change that edits legal text on purpose updates the fingerprint of that document here and says so in its
       description; any other change leaves them alone.
    2. Every string of every document (title, meta line, contents heading, intro, headings, paragraphs, lists, tables)
       is on the rendered page word for word, and every section and subsection keeps its anchor. */
 const LOCKED = {
-  'en/terms': 'da95229114da08c3', 'en/privacy': '841047a8a42f073d', 'en/dpa': '429895d4d87d50f4', 'en/sla': '92cff6dcad1d20fb',
+  'en/terms': '8ec82243d6332656', 'en/privacy': '598dde23beb0c3b4', 'en/dpa': '429895d4d87d50f4', 'en/sla': '92cff6dcad1d20fb',
   'en/aup': '0918a1478fa8207c', 'en/cookie': '598808030d6dc53f', 'en/trust': '72e01bd8e162c168',
-  'id/terms': 'baf4f5c67afe92c4', 'id/privacy': 'c07544f62d59ddfa', 'id/dpa': '92a1af8989b7f363', 'id/sla': '52ff61263b5524bc',
+  'id/terms': '9bf71dde8f9e3a90', 'id/privacy': '47c1c375648f1032', 'id/dpa': '92a1af8989b7f363', 'id/sla': '52ff61263b5524bc',
   'id/aup': '84fe0a32a3e016e7', 'id/cookie': 'cfaa21c9167a4061', 'id/trust': '6d44cba76455e166'
 };
 const fingerprint = (doc) => createHash('sha256').update(JSON.stringify(doc)).digest('hex').slice(0, 16);

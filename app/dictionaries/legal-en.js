@@ -1,6 +1,6 @@
 /*
  * The Terms of service and Privacy notice of efolusi.com, English: the base text (legal-base-en.js) and the
- * parts of this site: efolusi.com itself, Efolusi ID at my.efolusi.com, Komando, Zoyya and Efolusi Pay.
+ * parts of this site: efolusi.com itself, Efolusi ID at my.efolusi.com, Komando, Zoyya, Serv and Efolusi Pay.
  * See docs/legal-base.md. Keep legal-id.js in step: the same section ids, the same facts.
  */
 
@@ -17,7 +17,7 @@ export const terms = composeLegal(baseTerms, {
   updated: '2026-12-28',
   meta: {
     title: 'Terms of service · Efolusi',
-    description: 'The terms for the Efolusi products: the base text for every product, and the parts for efolusi.com, Efolusi ID, Komando, Zoyya and Efolusi Pay.'
+    description: 'The terms for the Efolusi products: the base text for every product, and the parts for efolusi.com, Efolusi ID, Komando, Zoyya, Serv and Efolusi Pay.'
   },
   title: 'Efolusi terms of service',
   scope: [
@@ -27,6 +27,7 @@ export const terms = composeLegal(baseTerms, {
         '**Efolusi ID** at my.efolusi.com. See [Efolusi ID](#account).',
         '**Komando.** See [Komando](#komando).',
         '**Zoyya.** See [Zoyya](#zoyya).',
+        '**Serv.** See [Serv](#serv).',
         '**Efolusi Pay**, the payment service for Efolusi products. See [Efolusi Pay](#pay).'
       ]
     },
@@ -72,6 +73,16 @@ export const terms = composeLegal(baseTerms, {
         'Zoyya runs as root on Linux and does not hold back every connection: at boot the network is open until its service, zoyyad, runs, and it stays open if zoyyad fails to start. Connections of a container with its own network namespace are not held for a decision.',
         'Zoyya runs on Linux (amd64 and arm64). Support for macOS and Windows, the mode that asks before a connection, and the Zoyya apps are coming soon. These terms will cover the apps when they are released.',
         'Use Zoyya only on computers that you own or may manage, and tell the other people who use such a computer that their connections are recorded. Its site is [zoyya.efolusi.com](https://zoyya.efolusi.com).'
+      ]
+    },
+    {
+      id: 'serv',
+      head: 'Serv',
+      blocks: [
+        "Serv is an open-source command line that runs apps with a blockchain as their home: a node replays the app's log of writes from a chain and serves the app. Its licence is the GNU Affero General Public License, version 3 (AGPL-3.0). You run it on your own computer, so the section [Software that runs on your device](#device) applies to it.",
+        'You choose and run every node and chain that Serv uses. We run no node and no chain for Serv, and Serv has no address of ours built in.',
+        'What is written to a chain stays there for good; Serv cannot delete it. If you lose your reading key and no node can still read an app, its data is lost for good. Serv is built from source and has so far been checked on a local chain only.',
+        'A release with an installer, a public test network, a network of operators and the Serv dashboard for the web, iPhone and iPad are coming soon; these terms will cover them when they are released. Its site is [serv.efolusi.com](https://serv.efolusi.com).'
       ]
     },
     {
@@ -140,7 +151,7 @@ export const privacy = composeLegal(basePrivacy, {
   updated: '2026-12-28',
   meta: {
     title: 'Privacy notice · Efolusi',
-    description: 'How PT Efolusi Dunia Teknologi handles personal data: the base text for every product, and the parts for efolusi.com, Efolusi ID, Komando, Zoyya and Efolusi Pay.'
+    description: 'How PT Efolusi Dunia Teknologi handles personal data: the base text for every product, and the parts for efolusi.com, Efolusi ID, Komando, Zoyya, Serv and Efolusi Pay.'
   },
   title: 'Efolusi privacy notice',
   /* The three places the newsletter changes the notice. `withNewsletter` in app/lib/legal-newsletter.js picks
@@ -164,6 +175,7 @@ export const privacy = composeLegal(basePrivacy, {
         '**Efolusi ID** at my.efolusi.com. See [Efolusi ID](#account).',
         '**Komando.** See [Komando](#komando).',
         '**Zoyya.** See [Zoyya](#zoyya).',
+        '**Serv.** See [Serv](#serv).',
         '**Efolusi Pay.** See [Efolusi Pay](#pay).'
       ]
     },
@@ -238,6 +250,17 @@ export const privacy = composeLegal(basePrivacy, {
         "Root can read the records of every account on the computer. Another account reads only its own, unless the setting show-other-users is on, which lets it read the connections of every account. An AI agent can read only while the setting agent-read is on, which is the default, and only its own account's records unless it runs as root.",
         'Connections are kept for 30 days unless you change the setting retention, which allows up to 366 days, and the oldest go sooner when the log passes 1 GiB. Changes are kept for at least a year; past 200,000 rows, rows of reads by AI agents can go sooner.',
         'Removing the package with apt remove or dnf remove keeps the rules, settings and log. apt purge deletes them. dnf has no purge: run zoyya service uninstall before you remove the package, or delete /etc/zoyya and /var/lib/zoyya yourself. zoyya service uninstall deletes the rules, settings and log unless you add --keep-data.'
+      ]
+    },
+    {
+      id: 'serv',
+      head: 'Serv',
+      blocks: [
+        "Serv runs on your own computer, so the section [Software on your device](#device) applies to it. It sends data only to the chain and node addresses you set: reads and writes to the chain, the writes signed with your key, and the app's code when you deploy it. When you deploy a compose file, Serv runs Docker on your computer, which may fetch images from the registries the file names. It sends no usage data, does not check for updates, and sends nothing to us. Without a chain set, the chain is held in memory and lost when Serv stops.",
+        "An app's code, files and variables, and every request to it that changes something, with its cookies, are written to the chain, including those of the people who use your app. A request that only reads is answered by a node and not written. Written data is sealed so that only you and the readers you name can read it. An app marked public is readable by everybody, its variables included.",
+        'A node that runs an app sees what the app sees. A reader you remove keeps what it has already read.',
+        'Your reading key is kept in the setting SERV_READ_KEY or in the file serv/read.key in your configuration folder, where other programs that run as your user can read it.',
+        'What is written to a chain cannot be deleted, by you, by Serv or by us. If every reading key is lost, the sealed data can no longer be read, but it stays on the chain. Do not use Serv for personal data that someone may later ask you to delete.'
       ]
     },
     {
