@@ -5,6 +5,10 @@
  * and adds a part of its own: what the product is, what data it handles, any rule that applies only to it
  * (docs/legal-base.md). Keep legal-base-id.js in step: the same section ids, the same facts.
  *
+ * `optional` in each document holds sentences true only where a product has accounts with us, a newsletter or
+ * trading. {?name} in a string marks the place of one; a part takes it by listing the name in `uses`
+ * (composeLegal, docs/legal-base.md "Optional blocks"). Keep the names and marks the same in legal-base-id.js.
+ *
  * LEGAL_VERSION is the version efolusi.com shows. It must equal LEGAL_TERMS_VERSION and LEGAL_PRIVACY_VERSION
  * of the my.efolusi.com API once this text is live, or accounts are not asked to accept it.
  *
@@ -44,6 +48,16 @@ export const googleAnalytics =
 
 export const terms = {
   updated: LEGAL_UPDATED,
+  optional: {
+    serviceExamples:
+      ', such as an exchange, a social network or a cloud provider',
+    lawExamples:
+      ', including rules on tax, trading and automated posting',
+    tradingLoss:
+      'for losses from trading or other financial decisions, ',
+    accountChanges:
+      'If you have an account with us and a new version changes your rights or duties, we ask you on your account page to read and accept it. Until you accept it, the version you accepted before keeps applying to your account.'
+  },
   metaLine,
   contentsHead: 'Contents',
   intro: [
@@ -81,7 +95,7 @@ export const terms = {
       id: 'third-party',
       head: 'Services of other companies',
       blocks: [
-        'A product can connect, on your instructions, to services that other companies run, such as an exchange, a social network or a cloud provider. You use those services under their own terms, with your own accounts, keys and tokens. We are not a party to your agreement with them, we do not control them, and we are not responsible for what they do.',
+        'A product can connect, on your instructions, to services that other companies run{?serviceExamples}. You use those services under their own terms, with your own accounts, keys and tokens. We are not a party to your agreement with them, we do not control them, and we are not responsible for what they do.',
         'Follow the rules of each of those services for what you do there, including their rules on automated use.'
       ]
     },
@@ -101,7 +115,7 @@ export const terms = {
             'store or spread malware.'
           ]
         },
-        'You are responsible for following the laws that apply to you where you use a product, including rules on tax, trading and automated posting.',
+        'You are responsible for following the laws that apply to you where you use a product{?lawExamples}.',
         'If you break these rules, we may stop you using an online service we run, and we may report illegal activity to the authorities. Where it is reasonable, we tell you why first and give you a chance to respond.'
       ]
     },
@@ -150,7 +164,7 @@ export const terms = {
       id: 'liability',
       head: 'Limits on our liability',
       blocks: [
-        'As far as the law allows, we are not liable for indirect or consequential loss, for lost profits, revenue, savings or data, for losses from trading or other financial decisions, or for losses caused by services of other companies that a product contacts for you.',
+        'As far as the law allows, we are not liable for indirect or consequential loss, for lost profits, revenue, savings or data, {?tradingLoss}or for losses caused by services of other companies that a product contacts for you.',
         'As far as the law allows, our total liability for all claims in any 12-month period is limited to the greater of the amount you paid us for the product concerned in the 12 months before the claim and USD 100.',
         'Nothing in these terms limits liability that the law does not allow us to limit, such as liability for fraud, wilful misconduct or gross negligence, or takes away rights you have as a consumer under the law that applies to you.'
       ]
@@ -179,7 +193,7 @@ export const terms = {
       head: 'Changes to these terms',
       blocks: [
         'We update these terms as the products change. Each version has the version and date shown at the top of the page, and takes effect on the day it is published on this page.',
-        'If you have an account with us and a new version changes your rights or duties, we ask you on your account page to read and accept it. Until you accept it, the version you accepted before keeps applying to your account.',
+        '{?accountChanges}',
         language
       ]
     },
@@ -193,6 +207,16 @@ export const terms = {
 
 export const privacy = {
   updated: LEGAL_UPDATED,
+  optional: {
+    newsletterConsent:
+      ', for example to receive our newsletter',
+    signInProvider:
+      'a sign-in provider or ',
+    accountRights:
+      'If you have an account with us, write from the email address on it. ',
+    accountChanges:
+      ' If you have an account with us and a change matters to you, we ask you on your account page to read and accept it.'
+  },
   metaLine,
   contentsHead: 'Contents',
   intro: [
@@ -224,7 +248,7 @@ export const privacy = {
           ul: [
             '**Contract:** to provide a service you asked for, or to take steps you asked for before you use it.',
             '**Legitimate interests:** to run, secure and improve our websites and services, where our interest is not overridden by your rights. You can object to this processing.',
-            '**Consent:** where you agreed to it, for example to receive our newsletter. You can withdraw consent at any time. Withdrawing does not affect what we did before.',
+            '**Consent:** where you agreed to it{?newsletterConsent}. You can withdraw consent at any time. Withdrawing does not affect what we did before.',
             '**Legal obligation:** to meet a duty the law places on us, such as keeping financial records.'
           ]
         },
@@ -241,7 +265,7 @@ export const privacy = {
         {
           ul: [
             '**Service providers** that process data for us, on our instructions. The product parts name them.',
-            '**Services you choose to use**, such as a sign-in provider or a service you point a product at. They receive what is needed for what you asked, and handle it under their own privacy policy.',
+            '**Services you choose to use**, such as {?signInProvider}a service you point a product at. They receive what is needed for what you asked, and handle it under their own privacy policy.',
             '**Authorities**, when the law requires it, and others where we need to establish, exercise or defend a legal claim.',
             '**A buyer or successor**, if all or part of our business is sold or merged. This notice keeps applying to your data.'
           ]
@@ -281,7 +305,7 @@ export const privacy = {
         },
         'Where we rely on your consent, you can withdraw it at any time.',
         'If you are in the EEA or the United Kingdom, these rights come from the GDPR. If you are in Indonesia, they come from Law No. 27 of 2022. Some rights have limits set by law.',
-        `To use a right, write to ${EMAIL}. If you have an account with us, write from the email address on it. We may ask you to confirm it is you, and we reply within the time the law requires.`,
+        `To use a right, write to ${EMAIL}. {?accountRights}We may ask you to confirm it is you, and we reply within the time the law requires.`,
         'If you think we have not handled your data properly, tell us first so we can put it right. You can also complain to a data protection authority: in the EEA or the United Kingdom, the authority where you live or work; in Indonesia, the authority responsible for personal data protection.'
       ]
     },
@@ -304,7 +328,7 @@ export const privacy = {
       id: 'changes',
       head: 'Changes to this notice',
       blocks: [
-        'When we change this notice, we publish the new version on this page with a new version and date, and it takes effect on that day. If you have an account with us and a change matters to you, we ask you on your account page to read and accept it.',
+        'When we change this notice, we publish the new version on this page with a new version and date, and it takes effect on that day.{?accountChanges}',
         language
       ]
     },

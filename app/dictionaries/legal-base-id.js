@@ -21,6 +21,16 @@ export const googleAnalytics =
 
 export const terms = {
   updated: LEGAL_UPDATED,
+  optional: {
+    serviceExamples:
+      ', misalnya bursa, jejaring sosial, atau penyedia cloud',
+    lawExamples:
+      ', termasuk aturan tentang pajak, perdagangan, dan posting otomatis',
+    tradingLoss:
+      'atas kerugian dari perdagangan atau keputusan keuangan lain, ',
+    accountChanges:
+      'Bila Anda punya akun pada kami dan versi baru mengubah hak atau kewajiban Anda, kami meminta Anda membaca dan menyetujuinya di halaman akun Anda. Sampai Anda menyetujuinya, versi yang sudah Anda setujui sebelumnya tetap berlaku untuk akun Anda.'
+  },
   metaLine,
   contentsHead: 'Daftar isi',
   intro: [
@@ -58,7 +68,7 @@ export const terms = {
       id: 'third-party',
       head: 'Layanan perusahaan lain',
       blocks: [
-        'Atas perintah Anda, sebuah produk bisa terhubung ke layanan yang dijalankan perusahaan lain, misalnya bursa, jejaring sosial, atau penyedia cloud. Anda memakai layanan itu berdasarkan ketentuannya sendiri, dengan akun, kunci, dan token Anda sendiri. Kami bukan pihak dalam perjanjian Anda dengan mereka, kami tidak mengendalikan mereka, dan kami tidak bertanggung jawab atas apa yang mereka lakukan.',
+        'Atas perintah Anda, sebuah produk bisa terhubung ke layanan yang dijalankan perusahaan lain{?serviceExamples}. Anda memakai layanan itu berdasarkan ketentuannya sendiri, dengan akun, kunci, dan token Anda sendiri. Kami bukan pihak dalam perjanjian Anda dengan mereka, kami tidak mengendalikan mereka, dan kami tidak bertanggung jawab atas apa yang mereka lakukan.',
         'Patuhi aturan setiap layanan itu untuk apa yang Anda lakukan di sana, termasuk aturannya tentang pemakaian otomatis.'
       ]
     },
@@ -78,7 +88,7 @@ export const terms = {
             'menyimpan atau menyebarkan malware.'
           ]
         },
-        'Anda bertanggung jawab mematuhi hukum yang berlaku bagi Anda di tempat Anda memakai produk, termasuk aturan tentang pajak, perdagangan, dan posting otomatis.',
+        'Anda bertanggung jawab mematuhi hukum yang berlaku bagi Anda di tempat Anda memakai produk{?lawExamples}.',
         'Bila Anda melanggar aturan ini, kami bisa menghentikan pemakaian Anda atas layanan daring yang kami jalankan dan kami bisa melaporkan kegiatan yang melanggar hukum kepada pihak berwenang. Bila wajar, kami menjelaskan alasannya lebih dulu dan memberi Anda kesempatan menanggapi.'
       ]
     },
@@ -127,7 +137,7 @@ export const terms = {
       id: 'liability',
       head: 'Batas tanggung jawab kami',
       blocks: [
-        'Sejauh diizinkan hukum, kami tidak bertanggung jawab atas kerugian tidak langsung atau kerugian lanjutan, atas hilangnya laba, pendapatan, penghematan, atau data, atas kerugian dari perdagangan atau keputusan keuangan lain, maupun atas kerugian akibat layanan perusahaan lain yang dihubungi produk untuk Anda.',
+        'Sejauh diizinkan hukum, kami tidak bertanggung jawab atas kerugian tidak langsung atau kerugian lanjutan, atas hilangnya laba, pendapatan, penghematan, atau data, {?tradingLoss}maupun atas kerugian akibat layanan perusahaan lain yang dihubungi produk untuk Anda.',
         'Sejauh diizinkan hukum, total tanggung jawab kami atas semua klaim dalam periode 12 bulan mana pun dibatasi sebesar jumlah yang Anda bayarkan kepada kami untuk produk terkait dalam 12 bulan sebelum klaim atau USD 100, mana yang lebih besar.',
         'Tidak ada isi ketentuan ini yang membatasi tanggung jawab yang menurut hukum tidak boleh dibatasi, seperti tanggung jawab atas penipuan, kesengajaan, atau kelalaian berat, ataupun menghilangkan hak Anda sebagai konsumen menurut hukum yang berlaku bagi Anda.'
       ]
@@ -156,7 +166,7 @@ export const terms = {
       head: 'Perubahan ketentuan ini',
       blocks: [
         'Kami memperbarui ketentuan ini seiring perubahan produk. Tiap versi memuat nomor versi dan tanggal yang tertera di bagian atas halaman. Tiap versi berlaku sejak hari versi itu diterbitkan di halaman ini.',
-        'Bila Anda punya akun pada kami dan versi baru mengubah hak atau kewajiban Anda, kami meminta Anda membaca dan menyetujuinya di halaman akun Anda. Sampai Anda menyetujuinya, versi yang sudah Anda setujui sebelumnya tetap berlaku untuk akun Anda.',
+        '{?accountChanges}',
         language
       ]
     },
@@ -170,6 +180,16 @@ export const terms = {
 
 export const privacy = {
   updated: LEGAL_UPDATED,
+  optional: {
+    newsletterConsent:
+      ', misalnya untuk menerima email langganan kami',
+    signInProvider:
+      'penyedia masuk atau ',
+    accountRights:
+      'Bila Anda punya akun pada kami, tulislah dari alamat email akun itu. ',
+    accountChanges:
+      ' Bila Anda punya akun pada kami dan sebuah perubahan penting bagi Anda, kami meminta Anda membaca dan menyetujuinya di halaman akun Anda.'
+  },
   metaLine,
   contentsHead: 'Daftar isi',
   intro: [
@@ -201,7 +221,7 @@ export const privacy = {
           ul: [
             '**Kontrak:** untuk menyediakan layanan yang Anda minta, atau untuk menjalankan langkah yang Anda minta sebelum Anda memakainya.',
             '**Kepentingan yang sah:** untuk menjalankan, mengamankan, dan memperbaiki situs web dan layanan kami, selama kepentingan kami tidak dikalahkan oleh hak Anda. Anda bisa menolak pemrosesan ini.',
-            '**Persetujuan:** bila Anda menyetujuinya, misalnya untuk menerima email langganan kami. Anda bisa menarik persetujuan kapan saja. Penarikan itu tidak memengaruhi apa yang sudah kami lakukan sebelumnya.',
+            '**Persetujuan:** bila Anda menyetujuinya{?newsletterConsent}. Anda bisa menarik persetujuan kapan saja. Penarikan itu tidak memengaruhi apa yang sudah kami lakukan sebelumnya.',
             '**Kewajiban hukum:** untuk memenuhi kewajiban yang dibebankan hukum kepada kami, seperti menyimpan catatan keuangan.'
           ]
         },
@@ -218,7 +238,7 @@ export const privacy = {
         {
           ul: [
             '**Penyedia layanan** yang memproses data untuk kami, atas perintah kami. Bagian produk menyebut nama mereka.',
-            '**Layanan yang Anda pilih sendiri**, seperti penyedia masuk atau layanan yang Anda tuju lewat produk. Mereka menerima apa yang diperlukan untuk permintaan Anda. Mereka menanganinya berdasarkan kebijakan privasi mereka sendiri.',
+            '**Layanan yang Anda pilih sendiri**, seperti {?signInProvider}layanan yang Anda tuju lewat produk. Mereka menerima apa yang diperlukan untuk permintaan Anda. Mereka menanganinya berdasarkan kebijakan privasi mereka sendiri.',
             '**Pihak berwenang**, bila diwajibkan hukum, dan pihak lain bila kami perlu menetapkan, menjalankan, atau membela klaim hukum.',
             '**Pembeli atau penerus**, bila seluruh atau sebagian usaha kami dijual atau digabungkan. Pemberitahuan ini tetap berlaku untuk data Anda.'
           ]
@@ -258,7 +278,7 @@ export const privacy = {
         },
         'Bila kami bersandar pada persetujuan Anda, Anda bisa menariknya kapan saja.',
         'Bila Anda berada di EEA atau Britania Raya, hak-hak ini berasal dari GDPR. Bila Anda berada di Indonesia, hak-hak ini berasal dari Undang-Undang Nomor 27 Tahun 2022. Sebagian hak punya batas yang ditetapkan hukum.',
-        `Untuk memakai sebuah hak, tulis ke ${EMAIL}. Bila Anda punya akun pada kami, tulislah dari alamat email akun itu. Kami mungkin meminta Anda membuktikan bahwa itu memang Anda. Kami membalas dalam jangka waktu yang diwajibkan hukum.`,
+        `Untuk memakai sebuah hak, tulis ke ${EMAIL}. {?accountRights}Kami mungkin meminta Anda membuktikan bahwa itu memang Anda. Kami membalas dalam jangka waktu yang diwajibkan hukum.`,
         'Bila menurut Anda kami belum menangani data Anda dengan benar, beri tahu kami lebih dulu supaya bisa kami perbaiki. Anda juga bisa mengadu ke otoritas pelindungan data: di EEA atau Britania Raya, otoritas di tempat Anda tinggal atau bekerja; di Indonesia, lembaga yang berwenang di bidang pelindungan data pribadi.'
       ]
     },
@@ -281,7 +301,7 @@ export const privacy = {
       id: 'changes',
       head: 'Perubahan pemberitahuan ini',
       blocks: [
-        'Saat kami mengubah pemberitahuan ini, versi barunya kami terbitkan di halaman ini dengan nomor versi dan tanggal baru. Versi itu berlaku sejak hari tersebut. Bila Anda punya akun pada kami dan sebuah perubahan penting bagi Anda, kami meminta Anda membaca dan menyetujuinya di halaman akun Anda.',
+        'Saat kami mengubah pemberitahuan ini, versi barunya kami terbitkan di halaman ini dengan nomor versi dan tanggal baru. Versi itu berlaku sejak hari tersebut.{?accountChanges}',
         language
       ]
     },

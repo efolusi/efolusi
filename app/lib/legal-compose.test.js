@@ -87,4 +87,39 @@ describe('composeLegal', () => {
   it('refuses a link token the part gives no address for', () => {
     expect(() => composeLegal(base, { ...part, links: { terms: '/terms' } })).toThrow(/privacy/);
   });
+
+  describe('optional blocks of the base', () => {
+    const withOptional = {
+      ...base,
+      optional: { example: ', for example a newsletter', account: 'Accounts are asked again.' },
+      before: [...base.before, { id: 'bases', head: 'Bases', blocks: ['Consent, where you agreed{?example}.', '{?account}', 'Last.'] }]
+    };
+    const bases = (doc) => doc.sections.find((s) => s.id === 'bases').blocks;
+
+    it('puts the text of each block the part lists in its place', () => {
+      expect(bases(composeLegal(withOptional, { ...part, uses: ['example', 'account'] }))).toEqual(['Consent, where you agreed, for example a newsletter.', 'Accounts are asked again.', 'Last.']);
+    });
+
+    it('leaves out a block the part does not list, and drops a paragraph that was only that block', () => {
+      expect(bases(composeLegal(withOptional, part))).toEqual(['Consent, where you agreed.', 'Last.']);
+      expect(bases(composeLegal(withOptional, { ...part, uses: ['example'] }))).toEqual(['Consent, where you agreed, for example a newsletter.', 'Last.']);
+    });
+
+    it('refuses a block name the base does not have, and names the ones it has', () => {
+      expect(() => composeLegal(withOptional, { ...part, uses: ['newsleter'] })).toThrow(/newsleter.*example, account/);
+    });
+
+    it('refuses uses that is not a list', () => {
+      expect(() => composeLegal(withOptional, { ...part, uses: 'example' })).toThrow(/not a list/);
+    });
+
+    it('refuses a base that marks a block it does not hold', () => {
+      expect(() => composeLegal({ ...withOptional, optional: {} }, part)).toThrow(/\{\?example\}/);
+    });
+
+    it('keeps no optional or uses key on the page', () => {
+      const doc = composeLegal(withOptional, { ...part, uses: ['example'] });
+      expect('optional' in doc || 'uses' in doc).toBe(false);
+    });
+  });
 });
