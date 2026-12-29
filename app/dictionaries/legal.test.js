@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { composeLegal } from '../lib/legal-compose.js';
 import { legalLinks, parseInline } from '../lib/legal-inline.js';
 import * as baseEn from './legal-base-en.js';
 import * as baseId from './legal-base-id.js';
@@ -61,6 +62,32 @@ describe('the base text every product uses', () => {
       const text = allText([base.terms, base.privacy]).join('\n');
       // hi@efolusi.com and security@efolusi.com are the company's addresses and may stand in the base; a site address may not.
       expect(text.match(/\b(Komando|Kongkow|Trady|Cuwan|Toolips|Meridian|Glamor)\b|(?<!@)\b[\w.]*efolusi\.com/gi) ?? [], lang).toEqual([]);
+    }
+  });
+
+  /* Sentences about our accounts, a newsletter or trading are optional blocks a part takes with `uses`
+     (docs/legal-base.md, "Optional blocks"). "accounts" and "akun" alone stay: the base says people use other
+     companies' services with their own accounts. */
+  const FEATURE_WORDS = {
+    en: /account with us|account page|newsletter|exchange|trading|sign-in/gi,
+    id: /akun pada kami|halaman akun|email langganan|newsletter|buletin|bursa|perdagangan|trading|penyedia masuk/gi
+  };
+  const ALL_OPTIONAL = { terms: ['serviceExamples', 'lawExamples', 'tradingLoss', 'accountChanges'], privacy: ['newsletterConsent', 'signInProvider', 'accountRights', 'accountChanges'] };
+  const bare = { links: { terms: '/terms', privacy: '/privacy' }, updated: '2026-12-30', scope: [], sections: [] };
+
+  it.each(['en', 'id'])('says nothing of accounts with us, a newsletter or trading on a page that takes no optional block (%s)', (lang) => {
+    for (const kind of ['terms', 'privacy']) {
+      const text = allText(composeLegal(BASES[lang][kind], bare)).join('\n');
+      expect(text.match(FEATURE_WORDS[lang]) ?? [], `${lang} ${kind}`).toEqual([]);
+      expect(text, `${lang} ${kind}`).not.toMatch(/\{\?/);
+    }
+  });
+
+  it.each(['en', 'id'])('says them once a page takes every optional block (%s)', (lang) => {
+    for (const kind of ['terms', 'privacy']) {
+      expect(Object.keys(BASES[lang][kind].optional).sort(), `${lang} ${kind}`).toEqual([...new Set(ALL_OPTIONAL[kind])].sort());
+      const text = allText(composeLegal(BASES[lang][kind], { ...bare, uses: ALL_OPTIONAL[kind] })).join('\n');
+      expect(text.match(FEATURE_WORDS[lang])?.length, `${lang} ${kind}`).toBeGreaterThan(0);
     }
   });
 

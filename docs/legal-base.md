@@ -6,7 +6,7 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
 
 | File | What it holds |
 |---|---|
-| `app/dictionaries/legal-base-en.js`, `legal-base-id.js` | The base: `LEGAL_VERSION`, `LEGAL_UPDATED`, the company's name, address, contact email and security email, the `webAnalytics` and `googleAnalytics` paragraphs, and `terms` and `privacy`. Each document has `intro`, `before` (sections placed before the product part), `after` (sections placed after it), `updated` and `metaLine`. The two files import nothing but each other |
+| `app/dictionaries/legal-base-en.js`, `legal-base-id.js` | The base: `LEGAL_VERSION`, `LEGAL_UPDATED`, the company's name, address, contact email and security email, the `webAnalytics` and `googleAnalytics` paragraphs, and `terms` and `privacy`. Each document has `intro`, `before` (sections placed before the product part), `after` (sections placed after it), `optional` (the optional blocks, see "Optional blocks" below), `updated` and `metaLine`. The two files import nothing but each other |
 | `app/lib/legal-compose.js` | `composeLegal(base, part)`: builds one page from the base and a part |
 | `app/lib/legal-inline.js` | The markup inside the text: `[label](href)` and `**strong**`; `{lang}` in a link becomes the page language |
 | `app/dictionaries/legal-en.js`, `legal-id.js` | The part of efolusi.com (this site, Efolusi ID, Komando, Efolusi Pay) and the Efolusi Pay documents. Read them as a worked example |
@@ -38,6 +38,7 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
    export const privacy = composeLegal(base, {
      links: { terms: '/{lang}/terms', privacy: '/{lang}/privacy' }, // where this site serves the two pages
      updated: '2026-12-23', // the day this part last changed, YYYY-MM-DD
+     uses: [], // the optional blocks this product needs, see "Optional blocks"; may be left out
      meta: { title: 'Privacy notice · Example', description: '...' },
      title: 'Example privacy notice',
      scope: [{ ul: ['**Example**, a command line that runs on your device. See [Example](#example).'] }], // required, may be []
@@ -46,7 +47,7 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
    ```
 
 3. Render each page. A section is `{ id, head, blocks }`; a block is a paragraph string, `{ h3, id }`, `{ ul: [...] }` or `{ table: { head, rows } }`. `app/components/LegalDocument.jsx` shows one way.
-4. Test that both languages have the same section ids and the same facts. `composeLegal` refuses a part without `scope` or `sections` (both are required; give `[]` when the page adds none), a part without an `updated` date in the form YYYY-MM-DD, a part section whose id the base already uses, and a `{terms}` or `{privacy}` link the part gives no address for.
+4. Test that both languages have the same section ids and the same facts. `composeLegal` refuses a part without `scope` or `sections` (both are required; give `[]` when the page adds none), a part without an `updated` date in the form YYYY-MM-DD, a part section whose id the base already uses, a name in `uses` that the base document has no optional block for, and a `{terms}` or `{privacy}` link the part gives no address for.
 
 ## What a part says
 
@@ -56,7 +57,25 @@ The Terms of service and the Privacy notice of PT Efolusi Dunia Teknologi have o
 - A risk notice, or a link to the product's own risk page, where the product needs one.
 - Visit statistics, when the site runs Cloudflare Web Analytics: put the base's `webAnalytics` in the list of what the site processes, as it is, and write no paragraph of your own (see "Cloudflare Web Analytics" below). Name Cloudflare among the site's service providers. A site that does not run it leaves the paragraph out.
 - Google Analytics, when the site runs it behind the consent bar (`docs/consent.md`): put the base's `googleAnalytics` in the same list, right after `webAnalytics`, as it is (see "Google Analytics" below). Name Google among the site's service providers, and say how long the consent choice and the Google Analytics cookies and data are kept. A site without the consent bar leaves the paragraph out.
+- Which optional blocks of the base it takes, in `uses` (see "Optional blocks" below).
 - Nothing that is not built yet. A part grows when the product does: a paid plan or an Efolusi sign-in is added to the part on the day it exists.
+
+## Optional blocks
+
+Some base sentences are true only where a product has a feature: accounts with us, a newsletter, or trading. They are optional blocks in the base document's `optional`. A base string marks the place of each with `{?name}`. A part lists the names it needs in `uses`; `composeLegal` puts the text of each listed block in its place, and leaves the others out. A paragraph that is only a mark is dropped when its block is left out. A part that lists nothing gets a page that says nothing of accounts with us, a newsletter or trading (`app/dictionaries/legal.test.js` checks this in both languages).
+
+| Document | Name | Take it when the product | Where it goes |
+|---|---|---|---|
+| Terms | `serviceExamples` | connects to an exchange, a social network or a cloud provider | the examples in section `third-party` |
+| Terms | `lawExamples` | touches tax, trading or automated posting | the examples in section `use` |
+| Terms | `tradingLoss` | trades or makes other financial decisions for people | the clause in section `liability` |
+| Terms | `accountChanges` | has accounts that are asked to accept a new version | a paragraph in section `changes` |
+| Privacy | `newsletterConsent` | sends a newsletter people subscribe to | the example in section `bases` |
+| Privacy | `signInProvider` | lets people sign in with another provider | the example in section `sharing` |
+| Privacy | `accountRights` | has accounts | the sentence in section `rights` |
+| Privacy | `accountChanges` | has accounts that are asked to accept a new version | the last sentence in section `changes` |
+
+efolusi.com takes all of them (`app/dictionaries/legal-en.js`, `legal-id.js`). A product takes a block on the day it has the feature, as with any part text ("What a part says" above). A new optional block is added to both base files, with the same name and mark, and to this table.
 
 ## Ids the base uses
 

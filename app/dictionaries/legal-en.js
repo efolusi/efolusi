@@ -15,6 +15,7 @@ const DRAFT = '**Draft: pending legal review and not yet in effect.**';
 export const terms = composeLegal(baseTerms, {
   links: LINKS,
   updated: '2026-12-28',
+  uses: ['serviceExamples', 'lawExamples', 'tradingLoss', 'accountChanges'], // efolusi.com has Efolusi ID accounts, a newsletter, a token and Pay
   meta: {
     title: 'Terms of service · Efolusi',
     description: 'The terms for the Efolusi products: the base text for every product, and the parts for efolusi.com, Efolusi ID, Komando, Zoyya, Serv and Efolusi Pay.'
@@ -149,6 +150,7 @@ export const terms = composeLegal(baseTerms, {
 export const privacy = composeLegal(basePrivacy, {
   links: LINKS,
   updated: '2026-12-28',
+  uses: ['newsletterConsent', 'signInProvider', 'accountRights', 'accountChanges'],
   meta: {
     title: 'Privacy notice · Efolusi',
     description: 'How PT Efolusi Dunia Teknologi handles personal data: the base text for every product, and the parts for efolusi.com, Efolusi ID, Komando, Zoyya, Serv and Efolusi Pay.'
