@@ -305,7 +305,7 @@ export const privacy = composeLegal(basePrivacy, {
 });
 
 /*
- * Dokumen Efolusi Pay. Dipindahkan dari pay.efolusi.com pada 2026-11-28 (PY87, PY109): teksnya milik
+ * Dokumen Efolusi Pay. Dipindahkan dari pay.efolusi.com pada 2026-11-28: teksnya milik
  * pemilik dan dibawa apa adanya, kecuali nama host dan produk, judul bagian (huruf kapital kalimat,
  * tanpa nomor), dan id bagian. Id bagian sama dengan legal-en.js. Tiap dokumen ditutup dengan bagian kontak.
  */
