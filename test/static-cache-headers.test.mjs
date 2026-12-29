@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-describe('static asset cache headers (EF07)', () => {
+describe('static asset cache headers', () => {
   const headers = readFileSync(new URL('../public/_headers', import.meta.url), 'utf8');
 
   it('serves the content-hashed build files as immutable for a year', () => {

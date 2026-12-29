@@ -18,7 +18,7 @@ vi.mock('../app/components/SitePage.jsx', async () => {
 // social-icons.js holds JSX in a .js file, which Vitest does not transform; the icons are not under test.
 vi.mock('../app/lib/social-icons.js', () => ({ SocialIcon: () => null }));
 
-/* EF114: the privacy notice is true in both states of the newsletter. The page asks the function the form and the
+/* The privacy notice is true in both states of the newsletter. The page asks the function the form and the
    route read, so a notice that says "open" for a closed newsletter fails here. */
 
 const read = (path) => readFileSync(path, 'utf8');

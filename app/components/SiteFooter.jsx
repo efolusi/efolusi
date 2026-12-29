@@ -1,5 +1,5 @@
 /* The footer of every page (approved design of 2026-12-22): since 2026-12-26 it opens with the ways to write to
-   Efolusi beside the about picture (the owner chose this over a closing band on each page), then the owl and the
+   Efolusi beside the about picture (chosen over a closing band on each page), then the owl and the
    company line, four columns of links, who holds which rights, the cookie settings (app/consent/) and the status page. */
 import { BACKED_BY, LOCALES, STATUS } from '../dictionaries/site.mjs';
 import { withYear } from '../lib/copyright.js';

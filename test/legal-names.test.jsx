@@ -16,10 +16,9 @@ vi.mock('../app/components/SitePage.jsx', async () => {
 // social-icons.js holds JSX in a .js file, which Vitest does not transform; the icons are not under test.
 vi.mock('../app/lib/social-icons.js', () => ({ SocialIcon: () => null }));
 
-/* Owner, 2026-12-02 (EF100): the legal pages name only products that exist ("ya hapus" for Relay, Loop, Runa and
-   Sanctum), the payment service is "Efolusi Pay" ("efolusi pay"), and the legal name has no dot ("sesuai eyd itu
-   tidak pake titik PT Efolusi Dunia Teknologi"). ZOYYA, the old product archived as zoyya-legacy on 2026-11-25, left the
-   same way (the chief's decision under the owner's ask rule, 2026-12-02). The name came back for a new product, the
+/* Since 2026-12-02 the legal pages name only products that exist (Relay, Loop, Runa and Sanctum were removed),
+   the payment service is "Efolusi Pay", and the legal name has no dot (PT Efolusi Dunia Teknologi, as EYD writes it). ZOYYA, the old product archived as zoyya-legacy on 2026-11-25, left the
+   same way (decided 2026-12-02). The name came back for a new product, the
    host firewall of the security and operations line (portfolio of 2026-12-19), so zoyya is no longer on the list. */
 
 const KINDS = ['terms', 'privacy', 'dpa', 'sla', 'aup', 'cookie', 'trust'];

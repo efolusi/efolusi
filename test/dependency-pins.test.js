@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-describe('Meridian is pinned exactly (EF28: v2.0.0)', () => {
+describe('Meridian is pinned exactly (v2.0.0)', () => {
   const version = JSON.parse(read('package.json')).dependencies['@efolusi/meridian'];
 
   it('package.json names one exact version, no range', () => {
@@ -16,7 +16,7 @@ describe('Meridian is pinned exactly (EF28: v2.0.0)', () => {
   });
 });
 
-describe('the installed Meridian is the pinned one and has the label and icon gap tokens (EF30)', () => {
+describe('the installed Meridian is the pinned one and has the label and icon gap tokens', () => {
   const pkgDir = new URL('../node_modules/@efolusi/meridian/', import.meta.url);
   const css = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? css(new URL(`${e.name}/`, dir)) : e.name.endsWith('.css') ? [readFileSync(new URL(e.name, dir), 'utf8')] : []);

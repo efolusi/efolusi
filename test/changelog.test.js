@@ -7,7 +7,7 @@ const changelog = read('CHANGELOG.md');
 const headings = [...changelog.matchAll(/^## (.*)$/gm)].map(([, heading]) => heading);
 const parse = (heading) => heading.match(/^v(\d+)\.(\d+)\.(\d+) - (\d{4}-\d{2}-\d{2})$/);
 
-/* EF74: the CHANGELOG is in the sibling format (Meridian, Glamor): "## vX.Y.Z - YYYY-MM-DD", newest first, and every
+/* The CHANGELOG is in the sibling format (Meridian, Glamor): "## vX.Y.Z - YYYY-MM-DD", newest first, and every
    version of package.json has its entry. It starts at v0.0.23 and ends at v0.5.0: from then on the GitHub release notes
    are the changelog, and no entry is added per release. */
 describe('CHANGELOG.md is in step with package.json', () => {
@@ -74,7 +74,7 @@ describe('CHANGELOG.md entries from v0.0.27 are release notes', () => {
   });
 
   it('the private-id check knows any prefix of letters', () => {
-    for (const id of ['EF121', 'SO417', 'PY285', 'MD312', 'DT12', 'KOM7']) expect(id).toMatch(PRIVATE_ID);
+    for (const id of ['AB121', 'QX417', 'ZZ285', 'KOM7']) expect(id).toMatch(PRIVATE_ID);
     for (const text of ['v0.0.34', 'RFC 9116', 'a 200 answer', 'Meridian 2.12.0']) expect(text).not.toMatch(PRIVATE_ID);
   });
 

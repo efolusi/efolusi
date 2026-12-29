@@ -166,18 +166,18 @@ describe('the Worker secrets the deploy uploads', () => {
     expect(secretsFile({ EMAIL_FROM: 'from@example.test', EMAIL_TO: 'to@example.test' })).toBeNull();
   });
 
-  it('writes no Turnstile secret into the secrets file while it is not set (EF94)', () => {
+  it('writes no Turnstile secret into the secrets file while it is not set', () => {
     expect(secretsFile(required)).toEqual(required);
     expect(secretsFile({ ...required, TURNSTILE_SECRET_KEY: '' })).toEqual(required);
   });
 
-  it('writes the Turnstile secret into the secrets file once it is set (EF94)', () => {
+  it('writes the Turnstile secret into the secrets file once it is set', () => {
     const testSecret = '1x0000000000000000000000000000000AA';
     expect(secretsFile({ ...required, TURNSTILE_SECRET_KEY: testSecret })).toEqual({ ...required, TURNSTILE_SECRET_KEY: testSecret });
     expect(deploy).toContain('TURNSTILE_SECRET_KEY: ${{ secrets.TURNSTILE_SECRET_KEY }}');
   });
 
-  it('writes the four newsletter secrets only when they are set, and a missing one never stops the deploy (EF79, EF118)', () => {
+  it('writes the four newsletter secrets only when they are set, and a missing one never stops the deploy', () => {
     const newsletter = {
       BREVO_NEWSLETTER_LIST_ID: '7',
       BREVO_NEWSLETTER_TEMPLATE_ID_ID: '21',

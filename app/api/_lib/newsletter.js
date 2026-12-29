@@ -1,12 +1,12 @@
 import { defaultLocale, isLocale } from '../../dictionaries/config.js';
 
-/* The newsletter, subscribed through Brevo's double opt-in endpoint (EF79, EF118).
+/* The newsletter, subscribed through Brevo's double opt-in endpoint.
 
    POST https://api.brevo.com/v3/contacts/doubleOptinConfirmation
    Body: email, includeListIds (list ids), templateId (the double opt-in template),
    redirectionUrl (where the person lands after the link in the mail). All four are required.
    The call takes one template and has no language field, so the site keeps one template per language (id and en)
-   and sends the one that matches the language of the page the person subscribed from (EF118).
+   and sends the one that matches the language of the page the person subscribed from.
    Source: https://developers.brevo.com/reference/createdoicontact (read 2026-12-03).
    Answer: 201 with `{}` when the confirmation mail is on its way, 400 with `{ code, message }` otherwise.
    Each template must hold the tag {{ params.DOIurl }}: it is the confirmation link and it ends at redirectionUrl.
@@ -100,7 +100,7 @@ function safeCode(value) {
 
 /* Brevo answers 400 for an address that is already a contact. The documentation does not say which code it uses,
    so both the code `duplicate_parameter` and a message that says "already exist" count as "known". This is the
-   one assumption in the flow: the first real subscription of a known address confirms it (gaps row EF111). */
+   one assumption in the flow: the first real subscription of a known address confirms it. */
 function isKnownContact(status, data) {
   if (status !== 400 || data === null || typeof data !== 'object') return false;
   return data.code === 'duplicate_parameter' || (typeof data.message === 'string' && /already\s+exist/i.test(data.message));

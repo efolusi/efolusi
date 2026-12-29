@@ -3,8 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { PRODUCTS } from '../app/dictionaries/site.mjs';
 
-/* Owner, 2026-11-29: "banyak informasi ke link yang lama, kita sekarang pakai subdomain dari efolusi.com".
-   Every address of an Efolusi product is https://<id>.efolusi.com. The old domains (toolips.xyz, cuwan.xyz,
+/* Since 2026-11-29: every address of an Efolusi product is https://<id>.efolusi.com. The old domains (toolips.xyz, cuwan.xyz,
    kongkow.xyz, zoyya.xyz) answer 526 and must not appear in a link, a legal line or any other text of the site. */
 
 /* serv.efolusi.com is live (2026-12-28) and the Serv legal part names it; the product card still links GitHub until its data moves. */

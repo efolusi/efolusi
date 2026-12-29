@@ -724,7 +724,7 @@ describe('the status table on a phone', () => {
   });
 });
 
-describe('the ways to write to Efolusi, in the footer (owner, 2026-12-26: variant B)', () => {
+describe('the ways to write to Efolusi, in the footer (variant B)', () => {
   const ROUTES = {
     en: [['Partnership', 'mailto:hi@efolusi.com?subject=Partnership', 'hi@efolusi.com'], ['Press', '/en/about#press', 'Open the press kit'], ['A product question', '/en/products', 'Find your product'], ['A security report', 'mailto:security@efolusi.com', 'security@efolusi.com']],
     id: [['Kemitraan', 'mailto:hi@efolusi.com?subject=Kemitraan', 'hi@efolusi.com'], ['Pers', '/id/about#press', 'Buka kit pers'], ['Pertanyaan soal produk', '/id/products', 'Cari produk Anda'], ['Laporan keamanan', 'mailto:security@efolusi.com', 'security@efolusi.com']]

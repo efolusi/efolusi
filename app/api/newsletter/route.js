@@ -8,7 +8,7 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
    link in it is opened. The answer is the same for a new address and one that is already a contact, so the
    route tells nobody who is subscribed. Order: same origin, rate limit, open or closed, security check, body.
    The body carries the language of the page the form was shown in (`id` or `en`); it picks the Indonesian or the
-   English confirmation mail and confirmed page, and anything else means the default language (EF118).
+   English confirmation mail and confirmed page, and anything else means the default language.
    Closed (a setting is missing) answers 503 with the code `newsletter_closed` and reads no body: the home page
    shows no form in that state. Log lines name a kind and a status or a setting name, never an address. */
 export async function POST(req) {

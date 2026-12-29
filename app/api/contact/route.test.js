@@ -188,7 +188,7 @@ describe('POST /api/contact behind the Turnstile gate', () => {
   });
 });
 
-/* A failed send tells the person the same friendly thing, and tells the log which kind it was (EF79). */
+/* A failed send tells the person the same friendly thing, and tells the log which kind it was. */
 describe('POST /api/contact failure kinds', () => {
   const ADDRESS = 'ada@example.com';
   let errors;

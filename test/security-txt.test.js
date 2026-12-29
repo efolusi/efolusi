@@ -13,7 +13,7 @@ const file = new URL(`../public${PATH}`, import.meta.url);
 const lines = () => readFileSync(file, 'utf8').trimEnd().split('\n');
 const field = (name) => lines().filter((line) => line.startsWith(`${name}: `)).map((line) => line.slice(name.length + 2));
 
-/* EF76: RFC 9116 security.txt. One Contact (security@efolusi.com, no alias), Expires renewed before it is 60 days out. */
+/* RFC 9116 security.txt. One Contact (security@efolusi.com, no alias), Expires renewed before it is 60 days out. */
 describe('security.txt (RFC 9116)', () => {
   it('is a file in public/, so it is served at /.well-known/security.txt', () => {
     expect(existsSync(file)).toBe(true);
