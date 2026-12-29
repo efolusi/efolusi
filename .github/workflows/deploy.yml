@@ -92,13 +92,13 @@ jobs:
           node scripts/rollback-target.mjs "$RUNNER_TEMP/deployment.json" >> "$GITHUB_OUTPUT"
       # The Worker's own secrets go up with the deploy. A missing required one stops
       # the deploy. TURNSTILE_SECRET_KEY is optional: it goes into the file only when
-      # set, and a set secret turns the Turnstile check on (EF94). The upload is
+      # set, and a set secret turns the Turnstile check on. The upload is
       # additive: wrangler does not delete a secret the file leaves out, so removing
       # the GitHub secret does not turn the check off. That needs
       # `wrangler secret delete TURNSTILE_SECRET_KEY` on the Worker.
       # The four BREVO_NEWSLETTER_* secrets (list, Indonesian template, English template,
       # redirect address) are optional the same way. The newsletter form opens only when
-      # all four are set and valid (EF79, EF118); until then the home page shows one
+      # all four are set and valid; until then the home page shows one
       # sentence and the route answers 503.
       - name: Write the Worker secrets file
         env:

@@ -33,7 +33,7 @@ Every file is the same square, so the site sizes every mark the same way (`size`
 
 ## Forms and colours
 
-Each product has its own colour (owner, 2026-12-23), in two forms: the mark alone, and the mark on a box. The colours are in `forms.json`; a colour that is a Meridian token is written there as the token (`{brand.800}`) and read from the installed package.
+Each product has its own colour (2026-12-23), in two forms: the mark alone, and the mark on a box. The colours are in `forms.json`; a colour that is a Meridian token is written there as the token (`{brand.800}`) and read from the installed package.
 
 | File | Form | Use it for |
 |---|---|---|

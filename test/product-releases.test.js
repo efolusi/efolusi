@@ -10,7 +10,7 @@ const repos = { komando: 'sgnd/komando', cops: 'sgnd/cops', cuwan: 'sgnd/cuwan',
 const answer = (status, body, headers = {}) => ({ ok: status >= 200 && status < 300, status, headers: new Headers(headers), json: async () => body });
 const list = (...tags) => answer(200, tags.map((tag_name) => ({ tag_name })));
 
-describe('release tags come from the repos, never from the source (EF23)', () => {
+describe('release tags come from the repos, never from the source', () => {
   it('asks for the newest release of each repo, a pre-release included', async () => {
     const asked = [];
     await latestReleases({ cops: 'sgnd/cops' }, async (url) => {

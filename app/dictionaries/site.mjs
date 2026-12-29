@@ -32,7 +32,7 @@ export const PRODUCTS = [
   { id: 'studio', name: 'Studio', mark: null, group: 'blocks', href: null, icon: 'layout-dashboard', platIcon: 'layers', holder: 'company' },
 ];
 
-// The two product chains on the home page ("The products working together", Coming soon), hidden on the owner's word
+// The two product chains on the home page ("The products working together", Coming soon), hidden
 // on 2026-12-25 and kept for later: true shows them again under each line's product list.
 export const SHOW_CHAINS = false;
 

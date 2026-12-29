@@ -1,4 +1,4 @@
-/* The privacy notice in the state of the newsletter (EF114).
+/* The privacy notice in the state of the newsletter.
 
    The notice names the newsletter in three places: the efolusi.com list, the service providers and the retention
    list. The strings in the dictionary hold the tokens {newsletter.website}, {newsletter.brevo} and

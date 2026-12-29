@@ -143,7 +143,7 @@ describe('legal titles are sentence case', () => {
   });
 });
 
-describe('the language link (EF38)', () => {
+describe('the language link', () => {
   it.each(locales)('names its language to browsers and assistive technology (%s)', (lang) => {
     const html = render(lang, 'terms');
     const other = LOCALES[lang].other;
