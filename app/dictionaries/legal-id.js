@@ -36,7 +36,7 @@ export const terms = composeLegal(baseTerms, {
     {
       ul: [
         'Trady: [ketentuan](https://trady.efolusi.com/{lang}/terms) dan [pemberitahuan privasi](https://trady.efolusi.com/{lang}/privacy)',
-        'Cuwan: [ketentuan](https://cuwan.efolusi.com/terms), [pemberitahuan privasi](https://cuwan.efolusi.com/privacy), dan [pengungkapan risiko](https://cuwan.efolusi.com/{lang}/risk)',
+        'Cuwan: [ketentuan](https://cuwan.efolusi.com/{lang}/terms), [pemberitahuan privasi](https://cuwan.efolusi.com/{lang}/privacy), dan [pengungkapan risiko](https://cuwan.efolusi.com/{lang}/risk)',
         'Toolips: [ketentuan](https://toolips.efolusi.com/{lang}/terms) dan [pemberitahuan privasi](https://toolips.efolusi.com/{lang}/privacy)',
         'Kongkow: [ketentuan](https://kongkow.efolusi.com/terms) dan [pemberitahuan privasi](https://kongkow.efolusi.com/privacy), dalam bahasa Inggris'
       ]
@@ -180,7 +180,7 @@ export const privacy = composeLegal(basePrivacy, {
         '**Efolusi Pay.** Lihat [Efolusi Pay](#pay).'
       ]
     },
-    'Trady, Cuwan, Toolips, dan Kongkow menerbitkan pemberitahuan privasinya sendiri, yang diutamakan untuk produk tersebut: [Trady](https://trady.efolusi.com/{lang}/privacy), [Cuwan](https://cuwan.efolusi.com/privacy), [Toolips](https://toolips.efolusi.com/{lang}/privacy), dan [Kongkow](https://kongkow.efolusi.com/privacy).'
+    'Trady, Cuwan, Toolips, dan Kongkow menerbitkan pemberitahuan privasinya sendiri, yang diutamakan untuk produk tersebut: [Trady](https://trady.efolusi.com/{lang}/privacy), [Cuwan](https://cuwan.efolusi.com/{lang}/privacy), [Toolips](https://toolips.efolusi.com/{lang}/privacy), dan [Kongkow](https://kongkow.efolusi.com/privacy).'
   ],
   sections: [
     {

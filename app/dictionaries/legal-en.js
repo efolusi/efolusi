@@ -36,7 +36,7 @@ export const terms = composeLegal(baseTerms, {
     {
       ul: [
         'Trady: [terms](https://trady.efolusi.com/{lang}/terms) and [privacy notice](https://trady.efolusi.com/{lang}/privacy)',
-        'Cuwan: [terms](https://cuwan.efolusi.com/terms), [privacy notice](https://cuwan.efolusi.com/privacy) and [risk disclosure](https://cuwan.efolusi.com/{lang}/risk)',
+        'Cuwan: [terms](https://cuwan.efolusi.com/{lang}/terms), [privacy notice](https://cuwan.efolusi.com/{lang}/privacy) and [risk disclosure](https://cuwan.efolusi.com/{lang}/risk)',
         'Toolips: [terms](https://toolips.efolusi.com/{lang}/terms) and [privacy notice](https://toolips.efolusi.com/{lang}/privacy)',
         'Kongkow: [terms](https://kongkow.efolusi.com/terms) and [privacy notice](https://kongkow.efolusi.com/privacy)'
       ]
@@ -181,7 +181,7 @@ export const privacy = composeLegal(basePrivacy, {
         '**Efolusi Pay.** See [Efolusi Pay](#pay).'
       ]
     },
-    'Trady, Cuwan, Toolips and Kongkow publish their own privacy notice, which prevails for that product: [Trady](https://trady.efolusi.com/{lang}/privacy), [Cuwan](https://cuwan.efolusi.com/privacy), [Toolips](https://toolips.efolusi.com/{lang}/privacy) and [Kongkow](https://kongkow.efolusi.com/privacy).'
+    'Trady, Cuwan, Toolips and Kongkow publish their own privacy notice, which prevails for that product: [Trady](https://trady.efolusi.com/{lang}/privacy), [Cuwan](https://cuwan.efolusi.com/{lang}/privacy), [Toolips](https://toolips.efolusi.com/{lang}/privacy) and [Kongkow](https://kongkow.efolusi.com/privacy).'
   ],
   sections: [
     {
