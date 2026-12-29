@@ -20,7 +20,8 @@ const { default: LegalDocument, LEGAL } = await import('../app/components/LegalD
       version (product names with a capital: "Komando command", "Komando's docs"; the footer's sentence on the Efolusi
       name and the owl moved into the terms, section licences), and once more on 2026-12-26 with no new version
       (a name change only: "the Efolusi account" is now "Efolusi ID" in terms and privacy, approved 2026-12-26),
-      and on 2026-12-28 with two new parts in terms and privacy (Zoyya, then Serv, each approved 2026-12-28).
+      and on 2026-12-28 with two new parts in terms and privacy (Zoyya, then Serv, each approved 2026-12-28),
+      and on 2026-12-29 with no new wording (the Cuwan terms and privacy links carry the page language).
       A change that edits legal text on purpose updates the fingerprint of that document here and says so in its
       description; any other change leaves them alone.
    2. Every string of every document (title, meta line, contents heading, intro, headings, paragraphs, lists, tables)

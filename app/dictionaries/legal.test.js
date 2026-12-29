@@ -327,7 +327,7 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
       expect(legalLinks(docs.terms, lang)).toEqual(
         expect.arrayContaining([
           `https://trady.efolusi.com/${lang}/terms`,
-          'https://cuwan.efolusi.com/terms',
+          `https://cuwan.efolusi.com/${lang}/terms`,
           `https://toolips.efolusi.com/${lang}/terms`,
           'https://kongkow.efolusi.com/terms'
         ])
@@ -335,7 +335,7 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
       expect(legalLinks(docs.privacy, lang)).toEqual(
         expect.arrayContaining([
           `https://trady.efolusi.com/${lang}/privacy`,
-          'https://cuwan.efolusi.com/privacy',
+          `https://cuwan.efolusi.com/${lang}/privacy`,
           `https://toolips.efolusi.com/${lang}/privacy`,
           'https://kongkow.efolusi.com/privacy'
         ])
