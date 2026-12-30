@@ -37,6 +37,11 @@ describe('the language a reader opened', () => {
       return new URL(await tab.ev('location.href')).pathname;
     };
     const lang = async () => (await tab.send('Network.getCookies', { urls: [SITE] })).cookies.find((c) => c.name === 'lang');
+    // The page script writes the cookie once the page has hydrated, after the load event: wait for it.
+    const langBecomes = async (value) => {
+      for (let i = 0; i < 100 && (await lang())?.value !== value; i++) await new Promise((r) => setTimeout(r, 100));
+      return lang();
+    };
     try {
       await tab.send('Page.enable');
       await tab.send('Network.enable');
@@ -44,12 +49,11 @@ describe('the language a reader opened', () => {
 
       // with nothing stored, the picker guesses Indonesian
       expect(await go('/')).toBe('/id');
-      expect((await lang())?.value).toBe('id');
+      expect((await langBecomes('id'))?.value).toBe('id');
 
       // the reader opens the English page on purpose; its script stores the choice
       expect(await go('/en')).toBe('/en');
-      for (let i = 0; i < 50 && (await lang())?.value !== 'en'; i++) await new Promise((r) => setTimeout(r, 100));
-      const cookie = await lang();
+      const cookie = await langBecomes('en');
       expect(cookie?.value).toBe('en');
       expect(cookie?.path).toBe('/');
       expect(cookie?.sameSite).toBe('Lax');

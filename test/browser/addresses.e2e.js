@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Chrome } from './chrome.js';
 
 // The answer of each kind of address on the built site (SITE_URL, the OpenNext Worker preview, `pnpm preview`): the
 // same Worker, next.config redirects and middleware matcher as production, so it sees what middleware.test.js cannot
@@ -14,6 +15,14 @@ const where = (res) => {
   const url = new URL(location, SITE);
   return `${url.pathname}${url.search}`;
 };
+
+let chrome;
+beforeAll(async () => {
+  chrome = await Chrome.start();
+});
+afterAll(async () => {
+  await chrome?.stop();
+});
 
 describe('each kind of address', () => {
   it('root: a guessed 307, kept by no shared cache', async () => {
@@ -34,7 +43,11 @@ describe('each kind of address', () => {
   ])('%s: a permanent 308 to /en', async (_, path, target) => {
     const res = await ask(path);
     expect(res.status, path).toBe(308);
-    expect(where(res), path).toBe(target);
+    // The query is compared by its decoded entries: the Worker hands middleware a URL whose query is already
+    // normalised (%20 arrives as +), and both mean a space in a query.
+    const [got, want] = [where(res), target].map((u) => new URL(u, SITE));
+    expect(got.pathname, path).toBe(want.pathname);
+    expect([...got.searchParams], path).toEqual([...want.searchParams]);
   });
 
   it.each(['/en', '/id', '/en/products', '/id/products', '/id/newsletter/confirmed'])('a prefixed address %s: 200, no redirect', async (path) => {
@@ -63,10 +76,12 @@ describe('each kind of address', () => {
     expect(res.headers.get('location')).toBeNull();
   });
 
-  it('hreflang x-default is / on the pages', async () => {
+  it('hreflang x-default is / on the pages, as the browser reads the head', async () => {
     for (const path of ['/en', '/id/products', '/en/privacy']) {
-      const html = await (await ask(path)).text();
-      expect(html, path).toMatch(/<link rel="alternate" hrefLang="x-default" href="https:\/\/efolusi\.com"\/?>|<link rel="alternate" hrefLang="x-default" href="https:\/\/efolusi\.com\/"\/?>/);
+      const tab = await chrome.open(`${SITE}${path}`, { width: 1440, theme: 'light' });
+      const href = await tab.ev(`document.querySelector('link[rel=alternate][hreflang=x-default]')?.getAttribute('href')`);
+      await tab.close();
+      expect(['https://efolusi.com', 'https://efolusi.com/'], path).toContain(href);
     }
   });
 });

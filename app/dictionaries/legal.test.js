@@ -401,10 +401,13 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
 
   it('names every cookie the code of efolusi.com, Meridian and my.efolusi.com sets, in both languages', () => {
     const file = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-    // This site: only the middleware writes a cookie. A new writer anywhere under app/ fails here until it is named.
+    // This site: only the page script that remembers the language writes a cookie; the middleware sets none. A new
+    // writer anywhere under app/ or in the middleware fails here until it is named.
     const writers = ['middleware.ts', ...walk('app')].filter((path) => !/\.test\./.test(path) && /cookies\.set\(|document\.cookie\s*=|Set-Cookie|languageCookie\(/.test(file(path)));
-    expect(writers).toEqual(['middleware.ts']);
-    const own = file('middleware.ts').match(/const COOKIE = '([^']+)'/)[1];
+    expect(writers).toEqual(['app/components/RememberLanguage.jsx']);
+    const own = file('app/components/RememberLanguage.jsx').match(/languageCookie\(lang, \{ cookie: '([^']+)' \}\)/)[1];
+    // The picker on / reads the same cookie.
+    expect(file('middleware.ts')).toContain(`const COOKIE = '${own}';`);
     // Meridian's theme switch, rendered in the header of both sites.
     const theme = file('node_modules/@efolusi/meridian/marketing/ThemeToggle.js').match(/const THEME_COOKIE = '([^']+)'/)[1];
     // my.efolusi.com, read from sso at origin/main e834752: apps/web/middleware.ts:19 and apps/web/lib/rail-state.ts:10.

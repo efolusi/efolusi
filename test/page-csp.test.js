@@ -34,9 +34,10 @@ describe('the CSP of a prerendered page', () => {
   });
 
   it('tells every cache what a page rendered per request does: keep no copy', () => {
+    // The same with or without the cookie: a page answer sets none, and only the root's 307 is `private, no-store`.
     expect(get('/en/about', { cookie: 'lang=en' }).headers.get('cache-control')).toBe('private, no-cache, no-store, max-age=0, must-revalidate');
-    // A response that sets the language cookie keeps its own rule.
-    expect(get('/en/about').headers.get('cache-control')).toBe('private, no-store');
+    expect(get('/en/about').headers.get('cache-control')).toBe('private, no-cache, no-store, max-age=0, must-revalidate');
+    expect(get('/en/about').headers.get('set-cookie')).toBeNull();
     expect(get('/en/contact', { cookie: 'lang=en' }).headers.get('cache-control')).toBeNull();
   });
 
@@ -48,10 +49,12 @@ describe('the CSP of a prerendered page', () => {
     for (const path of ['/en/contact', '/id/privacy', '/en/nope']) expect(scriptSrc(csp(get(path))), path).toMatch(/'nonce-[A-Za-z0-9+/=]{24}'/);
   });
 
-  it('takes the hashes of the page that renders, not of the path typed: /products renders /en/products', () => {
-    const res = get('/products', { cookie: 'lang=en' });
-    expect(res.headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/en/products');
-    expect(scriptSrc(csp(res))).toContain("'sha256-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC='");
+  it('renders no page at an old address: /products moves with a 308 to /en/products, which takes its own hashes', () => {
+    const old = get('/products', { cookie: 'lang=id' });
+    expect(old.status).toBe(308);
+    expect(old.headers.get('location')).toBe('https://efolusi.com/en/products');
+    expect(old.headers.get('x-middleware-rewrite')).toBeNull();
+    expect(scriptSrc(csp(get('/en/products')))).toContain("'sha256-CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC='");
   });
 
   it('gives a path that only names a property every object has (__proto__, constructor) the nonce policy', () => {

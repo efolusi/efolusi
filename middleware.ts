@@ -182,7 +182,9 @@ export function middleware(request: NextRequest) {
   // An old page address without a language (/products, /newsletter/confirmed) moved for good to the same page under
   // /en, with its query. A permanent redirect may be kept by any cache: its target does not depend on who asks.
   if (pathname !== '/' && isPage(pathname)) {
-    const moved = languageRedirectUrl(request.nextUrl, process.env.EFOLUSI_EXTERNAL_ORIGIN);
+    // From request.url, not NextURL, which writes its search back through URLSearchParams. On the Worker the URL that
+    // reaches middleware is already normalised (%20 arrives as +), so the query keeps its meaning, not its bytes.
+    const moved = languageRedirectUrl(new URL(request.url), process.env.EFOLUSI_EXTERNAL_ORIGIN);
     moved.pathname = `/en${pathname}`;
     return NextResponse.redirect(moved, 308);
   }
