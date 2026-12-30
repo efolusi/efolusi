@@ -17,7 +17,7 @@ Run `node check.mjs` here to check the fifty files against this spec (it reads `
 | Minimum gap | 3 units (0.9 px at 20 px) |
 | Minimum feature | 4 units for a solid part (1.2 px at 20 px). A round-capped line detail (the otter's whiskers) is at least 3 units (0.9 px at 20 px); below about 16 px it blurs into the face, and a wider whisker would merge with the muzzle |
 | Curves | a round part is a true circle or a fitted cubic curve, never a polygon; straight parts are lines. No segment is shorter than 0.5 |
-| Node ceiling | per mark, in `check.mjs` (komando 38, trady 115, toolips 42, cuwan 63, kongkow 32, meridian 27, glamor 27, design-tokens 30, cops 41, zoyya 141), about 25% over what each mark needs. 2026-12-31: zoyya replaced (owner-approved new mark); measured 113 segments in spec form; ceiling = N + 25% by the spec's own rule. |
+| Node ceiling | per mark, in `check.mjs` (komando 38, trady 115, toolips 42, cuwan 63, kongkow 32, meridian 27, glamor 27, design-tokens 30, cops 41, zoyya 141), about 25% over what each mark needs. 2026-12-30: zoyya replaced (owner-approved new mark); measured 113 segments in spec form; ceiling = N + 25% by the spec's own rule. |
 | Lean | one slope for the whole family: 0.5 (Meridian's bars); used by Glamor and Design Tokens |
 
 Every file is the same square, so the site sizes every mark the same way (`size` by `size`); there is no per-mark ratio or trim.
@@ -99,6 +99,8 @@ favicons/<product>/
 | zoyya | its traces and pads are holes in the tile; in every raster icon they are filled with `{sand.25}` (`favicon.hole`), so they read on a dark tab too; `icon.svg` keeps the holes |
 
 `check.mjs` reads every PNG and ICO with Node's own zlib. It checks the file set, each size, clear or opaque corners, the box colour at the top edge, the mark colour, the 16, 32 and 48 px images in the ICO, and the safe circle of the maskable icon. It also checks that `icon.svg` is the light box form (the 16 box form, else the small box form, for a product that has one), with the dark colours in its style.
+
+A small form or a 16-form is drawn on its own, so it is not checked against the scaled one-colour path. `check.mjs` holds it to the rules that do not depend on the drawing: the file format and `<title>`, the colours of `forms.json`, the mark's node ceiling, the fit (a form without box fills its box and is centred; a box form's box is the whole artboard), and the minimum feature (4) and gap (3), measured on a raster of the file at 4 samples a unit (a part or gap is too thin when a disc of the minimum, less 0.25, leaves more than 2 units² of it unreached; a sharp corner leaves less).
 
 ## The ten marks
 
