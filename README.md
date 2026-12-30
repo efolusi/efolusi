@@ -73,7 +73,7 @@ One of them reads the labelled pictures: every letter and end dot of a label sho
 words stay inside their chip and clear of the links, and on a phone the labels become the legend. Another reads the
 dotted links of the diagrams at 1440, 900 and 390 px: each runs from an edge centre to another box, crosses no box,
 and every link of a frame moves with one loop, rests within 5 seconds and stands still under reduced motion. The browser tests need
-Google Chrome (or `CHROME_PATH`) and are not part of `pnpm test`.
+Google Chrome (or `CHROME_PATH`) and are not part of `pnpm test`. CI runs all of them on every pull request and on `main`.
 
 Every browser test starts Chrome through `test/browser/chrome.js`, with scrollbars hidden by a launch flag. One of
 them opens every page at 320, 390 and 430 px, with the menu shut and open, and fails on anything wider than the screen, and at 320 and 340 px on a heading word broken over two lines.
@@ -83,6 +83,12 @@ pnpm run check:links
 ```
 
 Requests every product address, the own-product subdomains and the own-product links of the legal text on the live site. It passes on a 200 or a same-host redirect that ends in 200 and fails on anything else; the addresses that do not answer yet are listed in `scripts/check-product-links.mjs` and printed on every run. Run it after a deploy.
+
+```bash
+node scripts/check-search.mjs
+```
+
+Reads the live site as a search engine does: robots.txt, llms.txt, the icons, and every page of the sitemap (200, not noindex, title, description, canonical, hreflang, share picture, one h1, JSON-LD). `.github/workflows/site-checks.yml` runs both live checks once a week, and the deploy runs `check:links` before it builds.
 
 `pnpm deploy` builds and deploys the Worker, see [Deployment](#deployment).
 
@@ -177,6 +183,7 @@ scripts/
   check-csp.mjs           Every page's CSP against its inline scripts, and every status
   rollback-target.mjs     Before the deploy: the version to roll back to
   check-forms.mjs         After the deploy: the contact page and its form routes agree
+  check-search.mjs        Weekly: what search engines get from the live site
 docs/
   legal-base.md           How a product site takes the base Terms and Privacy notice
 public/
@@ -297,7 +304,7 @@ scripts or a status is wrong; run it against a local preview with
 
 Production deploys only from a `v*` tag on `main`. `.github/workflows/deploy.yml` runs on
 the tag push, or by hand on a tag, on a GitHub-hosted runner. It
-refuses a commit that is not on `main`, runs the tests, works out the two public page
+refuses a commit that is not on `main`, runs the tests and the link check, works out the two public page
 settings (`scripts/page-settings.mjs`), builds, writes the CSP hashes, serves the build on
 the runner and runs `scripts/check-csp.mjs` on it before any traffic moves, notes the
 version that serves now (`scripts/rollback-target.mjs`), and deploys with

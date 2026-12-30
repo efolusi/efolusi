@@ -41,6 +41,9 @@ jobs:
       # The suite takes under a minute; a test that never ends must fail the release, not hold it for hours.
       - run: pnpm test
         timeout-minutes: 10
+      # Every product address the site links to answers, before this release goes out. No secret.
+      - run: pnpm run check:links
+        timeout-minutes: 5
       # Contact and privacy are prerendered, so the two public answers they show (the Turnstile site key or none, the
       # newsletter open or closed) are fixed at build time. This works them out with the functions the routes read, over
       # the vars of wrangler.jsonc and the secrets the Worker gets, and hands only the two answers to the build step.
