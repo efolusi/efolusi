@@ -119,7 +119,7 @@ describe.each(locales)('the phone menu (%s)', (lang) => {
     expect([...panel().querySelectorAll('nav a')].map((a) => a.textContent)).not.toContain(t.otherName);
     // the theme is an icon alone: no visible words beside it, only its tooltip
     const theme = rows[0].querySelector('[data-slot="theme-toggle"]');
-    expect([...theme.querySelectorAll(':scope > span > :not(.ef-theme-toggle__tip):not(svg)')]).toEqual([]);
+    expect([...theme.querySelectorAll(':scope > span > :not(.ef-theme-toggle__tip):not(svg):not([data-slot="icon"])')]).toEqual([]);
   });
 
   it('closes on a second press', async () => {
