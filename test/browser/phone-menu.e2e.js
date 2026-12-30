@@ -24,10 +24,15 @@ const READ = `(() => {
   const panel = document.querySelector('.ef-site-header__panel');
   const p = panel.getBoundingClientRect();
   const inner = { left: p.left + parseFloat(getComputedStyle(panel).paddingLeft), right: p.right - parseFloat(getComputedStyle(panel).paddingRight) };
+  // The words a person sees: text whose element is drawn, not a tip kept hidden or clipped to 1 px until hover.
+  const shown = (el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t = '', n;
+    while ((n = w.nextNode())) { const e = n.parentElement, r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+      if (r.width > 1 && r.height > 1 && cs.visibility !== 'hidden' && cs.opacity !== '0') t += n.textContent; }
+    return t.replace(/\s+/g, ' ').trim(); };
   const parts = [...panel.querySelectorAll('a, button')].filter((el) => el.getBoundingClientRect().height > 0).map((el) => {
     const r = el.getBoundingClientRect();
     const kind = el.closest('nav') ? 'link' : el.closest('.ef-site-header__panel-actions') ? (el.href.includes('/sign-in') ? 'account' : 'primary') : el.closest('[data-slot="header-tools"]') ? 'tool' : 'other';
-    return { kind, slot: el.getAttribute('data-slot'), text: el.innerText.trim(), lang: el.getAttribute('hreflang') ?? el.getAttribute('lang'), href: el.getAttribute('href'),
+    return { kind, slot: el.getAttribute('data-slot'), text: shown(el), lang: el.getAttribute('hreflang') ?? el.getAttribute('lang'), href: el.getAttribute('href'),
       top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height };
   });
   return { inner, parts, rows: panel.querySelectorAll('[data-slot="header-tools"]').length };
