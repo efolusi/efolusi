@@ -45,6 +45,8 @@ const PAGES = {
   }
 };
 const { default: nextConfig } = await import('../next.config.mjs');
+const { middleware } = await import('../middleware');
+const { NextRequest } = await import('next/server');
 const { default: sitemap } = await import('../app/sitemap.js');
 
 const html = {};
@@ -199,10 +201,12 @@ describe('the routes that moved', () => {
     expect(existsSync(new URL('../app/[lang]/portfolio', import.meta.url))).toBe(false);
   });
 
-  it('keep the old unprefixed pages on their English page', async () => {
-    const redirects = await nextConfig.redirects();
+  it('keep the old unprefixed pages on their English page: a permanent 308 from middleware', () => {
+    process.env.EFOLUSI_PAGE_PATHS = nextConfig.env.EFOLUSI_PAGE_PATHS;
     for (const path of ['about', 'careers', 'token', 'brand', 'privacy', 'terms']) {
-      expect(redirects).toContainEqual({ source: `/${path}`, destination: `/en/${path}`, permanent: true });
+      const res = middleware(new NextRequest(`https://efolusi.com/${path}`, { headers: { cookie: 'lang=id', 'cf-ipcountry': 'ID' } }));
+      expect(res.status, path).toBe(308);
+      expect(res.headers.get('location'), path).toBe(`https://efolusi.com/en/${path}`);
     }
   });
 
