@@ -307,6 +307,31 @@ describe('detail rules', () => {
     }
   });
 
+  // Seen on the Meridian 2.21.0 move: Sign in rendered as a ~32 px circle with its label spilling out and no icon.
+  it.each(['en', 'id'])('header at 1440 (%s): Sign in fits its label and icon, and every tool is as high as Contact us', async (lang) => {
+    const tab = await chrome.open(`${SITE}/${lang}`, { width: 1440 });
+    try {
+      const m = await tab.ev(`(() => {
+        const bar = document.querySelector('.head-actions');
+        const sign = [...bar.querySelectorAll('a')].find((a) => a.href.includes('/sign-in'));
+        const contact = bar.querySelector('.btn-primary');
+        const text = document.createRange(); text.selectNodeContents(sign.lastChild);
+        const tools = [...bar.querySelectorAll('.ef-header-tools__button')].map((b) => b.getBoundingClientRect().height);
+        return { width: sign.getBoundingClientRect().width, text: text.getBoundingClientRect().width, overflow: sign.scrollWidth - sign.clientWidth,
+          icon: Boolean(sign.querySelector('svg')), height: sign.getBoundingClientRect().height, contact: contact.getBoundingClientRect().height, tools };
+      })()`);
+      expect(m.icon).toBe(true);
+      expect(m.overflow).toBeLessThanOrEqual(0);
+      // the label, its 16 px icon and the gap, inside the side padding
+      expect(m.width).toBeGreaterThanOrEqual(m.text + 16 + 8);
+      expect(m.height).toBe(m.contact);
+      expect(m.tools.length).toBe(2);
+      for (const h of m.tools) expect(h).toBe(m.contact);
+    } finally {
+      await tab.close();
+    }
+  });
+
   it('holds on every page at 1440 and 390 px, light and dark', async () => {
     const faults = [];
     const total = {};

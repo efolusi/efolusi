@@ -1,5 +1,5 @@
 /* The header of every page (approved design of 2026-12-22): the owl, five links, the design system's header tools
-   (the language, the theme, Sign in) and Contact us; up to 1080 px wide the links and buttons move into the menu panel. Every link is a
+   (the language, the theme), Sign in and Contact us; up to 1080 px wide the links and buttons move into the menu panel. Every link is a
    plain <a>, so each page loads its own stylesheets (app/site.css, and app/rest.css where a page needs it). */
 import { LOCALES } from '../dictionaries/site.mjs';
 import { HeaderMenu, MenuButton, MenuPanel } from './HeaderMenu.jsx';
@@ -43,8 +43,10 @@ export default function SiteHeader({ lang, skipTo = '#main' }) {
           <a className="logo" href={`/${lang}`}><img src="/efolusi/logo-owl-64.png" width="32" height="32" alt="" />Efolusi</a>
           <NavLinks className="nav-links" label={lang === 'id' ? 'Utama' : 'Main'} items={items} />
           <div className="head-actions">
-            {/* The design system draws its primary action with a download icon, so Contact us stays the site's own button. */}
-            <HeaderTools className="hide-s" lang={lang} other={t.other} otherName={t.otherName} account={{ label: t.signIn, href: signIn }} />
+            {/* Sign in and Contact us stay the site's own buttons: the design system draws its primary action with a
+                download icon, and its account button needs Button styles the page does not load (it rendered as a circle). */}
+            <HeaderTools className="hide-s" lang={lang} other={t.other} otherName={t.otherName} />
+            <a className="btn btn-m btn-secondary hide-s" href={signIn} rel="noopener"><Icon name="log-in" size={16} />{t.signIn}</a>
             <a className="btn btn-m btn-primary hide-s" href={contact}><Icon name="mail" size={16} />{t.contactCta}</a>
             <MenuButton label={t.menu} panelId={MENU_ID} icon={<Icon name="menu" size={20} />} openIcon={<Icon name="x" size={20} />} />
           </div>
