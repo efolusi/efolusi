@@ -9,6 +9,8 @@ import { Chrome } from './chrome.js';
 // dark, at 390 and 1280 px. A violation with impact serious or critical fails. The consent bar is read as a first visitor
 // gets it; the pages are read after the bar is declined, so it covers no part of them. A rule axe cannot decide
 // ("incomplete") does not fail, and no automated check replaces a walk by keyboard and screen reader.
+// Content that is closed when a page opens is not scanned: the phone menu, a closed details element, and the consent bar
+// opened again from the footer.
 
 const SITE = process.env.SITE_URL;
 if (!SITE) throw new Error('SITE_URL is not set: run the OpenNext Worker preview (pnpm preview) and point SITE_URL at the address it prints');
@@ -37,6 +39,7 @@ const waitFor = async (tab, expression) => {
   throw new Error(`timed out waiting for ${expression}`);
 };
 const BAR = `document.querySelector('section.consent')`;
+const PAGE = `({ theme: document.documentElement.getAttribute('data-theme'), lang: document.documentElement.lang, main: Boolean(document.querySelector('main')?.getClientRects().length) })`;
 
 /** Every fault of `path` in every view, each as "<width> <theme> <fault>"; `ready` waits for what the view must show. */
 const faultsIn = async (chrome, path, ready) => {
@@ -45,6 +48,8 @@ const faultsIn = async (chrome, path, ready) => {
     const tab = await chrome.open(`${SITE}${path}`, view);
     try {
       if (ready) await waitFor(tab, ready);
+      // The view is the one asked for, and the page is there: a scan of anything else would pass for nothing.
+      expect(await tab.ev(PAGE), `${view.width} ${view.theme} ${path}`).toEqual({ theme: view.theme, lang: path.split('/')[1], main: true });
       faults.push(...(await faultsOf(tab)).map((fault) => `${view.width} ${view.theme} ${fault}`));
     } finally {
       await tab.close();
@@ -86,8 +91,13 @@ describe('every page', () => {
   it('self-check: a picture without a text alternative is a fault', async () => {
     const tab = await chrome.open(`${SITE}/en`, { width: 1280 });
     try {
-      await tab.ev(`(() => { const img = document.createElement('img'); img.id = 'no-alt'; img.src = '/efolusi/logo-owl-240.png'; document.querySelector('main').append(img); return 1; })()`);
-      expect(await faultsOf(tab)).toEqual([expect.stringMatching(/^image-alt \(critical\) #no-alt https:/)]);
+      // Planted only once React has taken the page over (the footer comes after <main>), so hydration cannot drop it.
+      await waitFor(tab, `Object.keys(document.querySelector('footer') ?? {}).some((key) => key.startsWith('__reactFiber'))`);
+      await tab.ev(`(async () => { const img = document.createElement('img'); img.id = 'no-alt'; img.src = '/efolusi/logo-owl-240.png'; document.querySelector('main').append(img); await img.decode(); return 1; })()`);
+      expect(await tab.ev(`document.querySelector('main #no-alt')?.getBoundingClientRect().width > 0`)).toBe(true);
+      // Only the planted fault is read here; the page's own faults are for the tests below.
+      const planted = (await faultsOf(tab)).filter((fault) => fault.includes(' #no-alt '));
+      expect(planted).toEqual([expect.stringMatching(/^image-alt \(critical\) #no-alt https:/)]);
     } finally {
       await tab.close();
     }

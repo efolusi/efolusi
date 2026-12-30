@@ -75,7 +75,7 @@ dotted links of the diagrams at 1440, 900 and 390 px: each runs from an edge cen
 and every link of a frame moves with one loop, rests within 5 seconds and stands still under reduced motion. The browser tests need
 Google Chrome (or `CHROME_PATH`) and are not part of `pnpm test`. CI runs all of them on every pull request and on `main`.
 
-Another runs axe-core (WCAG 2.2 A and AA rules) on every page in both languages, light and dark, at 390 and
+Another browser test runs axe-core (WCAG 2.2 A and AA rules) on every page in both languages, light and dark, at 390 and
 1280 px, and fails on a violation of serious or critical impact. It finds only part of the accessibility problems, so
 a walk by keyboard and screen reader is still needed.
 
