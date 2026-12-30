@@ -43,7 +43,11 @@ describe('each kind of address', () => {
   ])('%s: a permanent 308 to /en', async (_, path, target) => {
     const res = await ask(path);
     expect(res.status, path).toBe(308);
-    expect(where(res), path).toBe(target);
+    // The query is compared by its decoded entries: the Worker hands middleware a URL whose query is already
+    // normalised (%20 arrives as +), and both mean a space in a query.
+    const [got, want] = [where(res), target].map((u) => new URL(u, SITE));
+    expect(got.pathname, path).toBe(want.pathname);
+    expect([...got.searchParams], path).toEqual([...want.searchParams]);
   });
 
   it.each(['/en', '/id', '/en/products', '/id/products', '/id/newsletter/confirmed'])('a prefixed address %s: 200, no redirect', async (path) => {

@@ -255,7 +255,8 @@ describe('the addresses of the site, one kind at a time', () => {
     expect(res.headers.get('location')).toBe('https://efolusi.com/en/about?ref=mail&x=1%202');
   });
 
-  it('an old address keeps its query exactly as sent, byte for byte', () => {
+  // Byte for byte as middleware receives it; on the Worker that query is already normalised (%20 arrives as +).
+  it('an old address keeps its query exactly as middleware receives it', () => {
     for (const search of ['?x=1%202', '?a=%2B&b=+&c=%26d', '?q=caf%C3%A9&empty=&flag']) {
       const res = at(`/token${search}`);
       expect(res.status, search).toBe(308);
