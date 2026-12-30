@@ -1,6 +1,4 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,37 +13,46 @@ const { default: SiteHeader } = await import('../app/components/SiteHeader.jsx')
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-/* The header of the approved design (2026-12-22). Up to 1080 px wide one button opens the menu panel under the bar;
-   it shows the five links, the other language, Contact us, Sign in and the theme. jsdom has no layout, so the widths
-   are held by test/site-css.test.js and the renders in the build proof; this file holds the behaviour. */
+/* The header is Meridian's SiteHeader. Up to 1080 px wide one button opens the menu under the bar: the five links as
+   rows, Contact us and Sign in as full-width buttons, then one row of boxed tools, the language, the theme and GitHub
+   (header standard, line 45). jsdom has no layout, so the boxes are held by test/browser/phone-menu.e2e.js; this file holds
+   the order and the behaviour. */
 
 let host;
 let root;
-let wideListeners;
-let wide;
+let phone;
+let foldListeners;
 
 const mount = async (lang = 'en') => {
   await act(async () => {
     root.render(createElement(SiteHeader, { lang }));
   });
 };
-const button = () => host.querySelector('.menu-btn');
-const panel = () => host.querySelector('#mnav');
+const header = () => host.querySelector('[data-slot="site-header"]');
+const button = () => host.querySelector('.ef-site-header__menu');
+const panel = () => host.querySelector('.ef-site-header__panel');
+const isOpen = () => panel().hasAttribute('data-open');
 const click = (el) => act(async () => { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); });
 const press = (key) => act(async () => { document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); });
 const stopNavigation = (event) => event.preventDefault();
+/* The panel's parts, top to bottom: each direct child, named by what it is. */
+const panelOrder = () => [...panel().children].map((el) => {
+  if (el.matches('nav')) return 'links';
+  if (el.matches('.ef-site-header__panel-actions')) return 'actions';
+  if (el.matches('[data-slot="header-tools"]')) return 'tools';
+  return el.className;
+});
 
 beforeEach(() => {
   route.pathname = '/en';
-  wide = false;
-  wideListeners = [];
+  phone = true;
+  foldListeners = [];
   window.matchMedia = (query) => ({
     media: query,
-    get matches() { return query.includes('min-width') ? wide : false; },
-    // Only the menu's width query is counted. The design system's theme button follows the device theme
-    // (prefers-color-scheme) while no theme is chosen; that listener is Meridian's, not the menu's.
-    addEventListener: (_type, fn) => { if (query.includes('min-width')) wideListeners.push(fn); },
-    removeEventListener: (_type, fn) => { wideListeners = wideListeners.filter((f) => f !== fn); }
+    get matches() { return query.includes('max-width') ? phone : false; },
+    // Only the menu's fold query is counted; the theme button's prefers-color-scheme listener is Meridian's.
+    addEventListener: (_type, fn) => { if (query.includes('max-width')) foldListeners.push(fn); },
+    removeEventListener: (_type, fn) => { foldListeners = foldListeners.filter((f) => f !== fn); }
   });
   document.addEventListener('click', stopNavigation);
   host = document.createElement('div');
@@ -58,35 +65,61 @@ afterEach(() => {
   host.remove();
   document.removeEventListener('click', stopNavigation);
   document.documentElement.removeAttribute('data-theme');
-  vi.unstubAllGlobals();
 });
 
-/* jsdom on this Node has no working localStorage; Meridian's theme functions read globalThis.localStorage. */
-const memoryStorage = () => {
-  const items = new Map();
-  return { getItem: (k) => items.get(k) ?? null, setItem: (k, v) => items.set(k, String(v)), removeItem: (k) => items.delete(k) };
-};
+describe('the header is the shared part', () => {
+  it('renders Meridian\'s SiteHeader, folding at 1080 px, with the site\'s class for its wordmark', async () => {
+    await mount();
+    expect(header().getAttribute('data-fold')).toBe('1080');
+    expect(header().classList.contains('site-header')).toBe(true);
+    expect(header().querySelector('.ef-site-header__brand').textContent).toBe('Efolusi');
+  });
+});
 
 describe.each(locales)('the phone menu (%s)', (lang) => {
   const t = LOCALES[lang];
 
-  it('starts closed: the button says so and controls the panel, which is hidden', async () => {
+  it('starts closed: the button says so and controls the panel', async () => {
     await mount(lang);
     expect(button().getAttribute('aria-expanded')).toBe('false');
-    expect(button().getAttribute('aria-controls')).toBe('mnav');
-    expect(button().getAttribute('aria-label')).toBe(t.menu);
-    expect(panel().hidden).toBe(true);
+    expect(button().getAttribute('aria-controls')).toBe(panel().id);
+    expect(button().getAttribute('aria-label')).toBe(lang === 'id' ? 'Buka menu' : 'Open menu');
+    expect(isOpen()).toBe(false);
   });
 
-  it('opens on a press of the button and shows the links, the other language and the actions', async () => {
+  it('opens on a press and names the button for closing', async () => {
     await mount(lang);
     await click(button());
     expect(button().getAttribute('aria-expanded')).toBe('true');
-    expect(panel().hidden).toBe(false);
-    const links = [...panel().querySelectorAll('nav a')].map((a) => a.textContent);
-    expect(links).toEqual([...Object.values(t.nav), t.otherName]);
-    expect(panel().querySelector('.mnav-actions').textContent).toContain(t.contactCta);
-    expect(panel().querySelector('.mnav-actions').textContent).toContain(t.signIn);
+    expect(button().getAttribute('aria-label')).toBe(lang === 'id' ? 'Tutup menu' : 'Close menu');
+    expect(isOpen()).toBe(true);
+  });
+
+  it('holds, top to bottom: the links, Contact us then Sign in, then one row of tools', async () => {
+    await mount(lang);
+    await click(button());
+    expect(panelOrder()).toEqual(['links', 'actions', 'tools']);
+    expect([...panel().querySelectorAll('nav a')].map((a) => a.textContent)).toEqual(Object.values(t.nav));
+    const actions = [...panel().querySelectorAll('.ef-site-header__panel-actions > a')];
+    expect(actions.map((a) => a.textContent)).toEqual([t.contactCta, t.signIn]);
+    expect(actions[0].getAttribute('href')).toBe(`/${lang}/contact`);
+    expect(actions[1].getAttribute('href')).toBe(`https://my.efolusi.com/sign-in?lang=${lang}`);
+  });
+
+  it('puts the language, the theme and GitHub in the one row of tools, and no language among the links', async () => {
+    await mount(lang);
+    await click(button());
+    const rows = panel().querySelectorAll('[data-slot="header-tools"]');
+    expect(rows).toHaveLength(1);
+    const tools = [...rows[0].children].map((el) => el.getAttribute('data-slot') ?? el.getAttribute('aria-label'));
+    expect(tools).toEqual(['header-language', 'theme-toggle', 'GitHub']);
+    const language = rows[0].querySelector('[data-slot="header-language"]');
+    expect(language.textContent.startsWith(t.other.toUpperCase())).toBe(true);
+    expect(panel().querySelector('nav [hreflang], nav [lang]')).toBeNull();
+    expect([...panel().querySelectorAll('nav a')].map((a) => a.textContent)).not.toContain(t.otherName);
+    // the theme is an icon alone: no visible words beside it, only its tooltip
+    const theme = rows[0].querySelector('[data-slot="theme-toggle"]');
+    expect([...theme.querySelectorAll(':scope > span > :not(.ef-theme-toggle__tip):not(svg):not([data-slot="icon"])')]).toEqual([]);
   });
 
   it('closes on a second press', async () => {
@@ -94,130 +127,75 @@ describe.each(locales)('the phone menu (%s)', (lang) => {
     await click(button());
     await click(button());
     expect(button().getAttribute('aria-expanded')).toBe('false');
-    expect(panel().hidden).toBe(true);
+    expect(isOpen()).toBe(false);
   });
 
   it('closes on Escape and puts focus back on the button', async () => {
     await mount(lang);
     await click(button());
-    panel().querySelector('a').focus();
     await press('Escape');
-    expect(panel().hidden).toBe(true);
+    expect(isOpen()).toBe(false);
     expect(document.activeElement).toBe(button());
   });
 
-  it('closes when the window grows past the width of the full header, and leaves focus where it is', async () => {
+  it('closes when the window grows past the fold', async () => {
     await mount(lang);
     await click(button());
-    wide = true;
-    await act(async () => wideListeners.forEach((fn) => fn()));
-    expect(panel().hidden).toBe(true);
-  });
-
-  it('listens to nothing while it is closed', async () => {
-    await mount(lang);
-    expect(wideListeners).toHaveLength(0);
-    await click(button());
-    expect(wideListeners).toHaveLength(1);
-    await click(button());
-    expect(wideListeners).toHaveLength(0);
+    phone = false;
+    await act(async () => foldListeners.forEach((fn) => fn()));
+    expect(isOpen()).toBe(false);
   });
 });
 
-describe('the theme buttons', () => {
-  it('swap light and dark, store the choice where Meridian reads it, and turn transitions off for the swap', async () => {
-    vi.stubGlobal('localStorage', memoryStorage());
-    await mount('en');
-    document.documentElement.setAttribute('data-theme', 'light');
-    const headerButton = host.querySelector('.head-actions [data-slot="theme-toggle"]');
-    await click(headerButton);
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-    expect(document.documentElement.hasAttribute('data-theme-switching')).toBe(true);
-    expect(localStorage.getItem('efolusi-theme')).toBe('dark');
-    await click(headerButton);
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-    expect(localStorage.getItem('efolusi-theme')).toBe('light');
-  });
-
-  /* The design system's header standard: the name says what a press does, and is right before any script. So both names
-     are drawn, each with the class of its icon, and no aria-label stands over them. */
-  it.each([['en', 'Switch to dark theme', 'Switch to light theme'], ['id', 'Ganti ke tema gelap', 'Ganti ke tema terang']])('draw both names in %s: the light page\'s beside the moon, the dark page\'s beside the sun', async (lang, onLight, onDark) => {
+describe.each(locales)('the GitHub tool (%s)', (lang) => {
+  it('is in the bar and in the menu: the icon alone, named GitHub, going to this site\'s repository', async () => {
     await mount(lang);
-    // the bar's button is the design system's: one face per theme, each with its name, and no aria-label over them
-    const headerButton = host.querySelector('.head-actions [data-slot="theme-toggle"]');
-    expect(headerButton.hasAttribute('aria-label')).toBe(false);
-    expect(headerButton.querySelector('[data-theme-for="light"]').textContent).toBe(onLight);
-    expect(headerButton.querySelector('[data-theme-for="dark"]').textContent).toBe(onDark);
-    // the menu panel's button is the site's own and shows both names, each with the class of its icon
-    const menuButton = host.querySelector('.mnav .theme-btn');
-    expect(menuButton.hasAttribute('aria-label')).toBe(false);
-    expect([...menuButton.querySelectorAll('span.theme-light-only')].map((s) => s.textContent)).toEqual([onLight]);
-    expect([...menuButton.querySelectorAll('span.theme-dark-only')].map((s) => s.textContent)).toEqual([onDark]);
+    const found = [...host.querySelectorAll('.ef-header-tools__github')];
+    expect(found).toHaveLength(2);
+    for (const link of found) {
+      expect(link.getAttribute('href')).toBe('https://github.com/efolusi/efolusi');
+      expect(link.getAttribute('aria-label')).toBe('GitHub');
+      expect(link.querySelector('.ef-header-tools__tip').textContent).toBe('GitHub');
+      expect(link.textContent).toBe('GitHub'); // the tooltip is the only text
+    }
+  });
+});
+
+describe('the theme button', () => {
+  it.each([['en', 'Switch to dark theme', 'Switch to light theme'], ['id', 'Ganti ke tema gelap', 'Ganti ke tema terang']])('in %s names what a press does, one face per theme', async (lang, onLight, onDark) => {
+    await mount(lang);
+    for (const toggle of host.querySelectorAll('[data-slot="theme-toggle"]')) {
+      expect(toggle.hasAttribute('aria-label')).toBe(false);
+      expect(toggle.querySelector('[data-theme-for="light"]').textContent).toBe(onLight);
+      expect(toggle.querySelector('[data-theme-for="dark"]').textContent).toBe(onDark);
+    }
   });
 
-  it('show the sun and its name, and hide the moon and its name, by the same rules', () => {
-    const css = readFileSync(join(process.cwd(), 'app/chrome.css'), 'utf8');
-    for (const rule of [
-      ':is(svg,span).theme-dark-only{display:none}',
-      '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(svg,span).theme-dark-only{display:block}:root:not([data-theme="light"]) :is(svg,span).theme-light-only{display:none}}',
-      ':root[data-theme="dark"] :is(svg,span).theme-dark-only{display:block}:root[data-theme="dark"] :is(svg,span).theme-light-only{display:none}'
-    ]) expect(css).toContain(rule);
-  });
-
-  it('offer two themes only: the moon in light, the sun in dark, no system choice', async () => {
+  it('offers two themes only: no system choice', async () => {
     await mount('id');
-    const menuButton = host.querySelector('.mnav .theme-btn');
-    expect(menuButton.querySelector('svg.theme-light-only')).not.toBeNull();
-    expect(menuButton.querySelector('svg.theme-dark-only')).not.toBeNull();
-    const headerButton = host.querySelector('.head-actions [data-slot="theme-toggle"]');
-    expect([...headerButton.querySelectorAll('[data-theme-for]')].map((f) => f.getAttribute('data-theme-for'))).toEqual(['light', 'dark']);
+    const toggle = host.querySelector('[data-slot="theme-toggle"]');
+    expect([...toggle.querySelectorAll('[data-theme-for]')].map((f) => f.getAttribute('data-theme-for'))).toEqual(['light', 'dark']);
     expect(host.innerHTML).not.toMatch(/system|sistem/i);
   });
 });
 
-describe('the language links', () => {
-  it.each([['/en/products', 'en', '/id/products'], ['/id', 'id', '/en'], ['/en/terms', 'en', '/id/terms']])('on %s go to the same page in the other language', async (path, lang, target) => {
+describe('the language button', () => {
+  it.each([['/en/products', 'en', '/id/products'], ['/id', 'id', '/en'], ['/en/terms', 'en', '/id/terms']])('on %s goes to the same page in the other language', async (path, lang, target) => {
     route.pathname = path;
     await mount(lang);
-    const [headerLink, menuLink] = host.querySelectorAll(`a[lang="${LOCALES[lang].other}"]`);
-    expect(headerLink.getAttribute('href')).toBe(target);
-    expect(headerLink.getAttribute('hreflang')).toBe(LOCALES[lang].other);
-    expect(headerLink.getAttribute('aria-label')).toBe(`${LOCALES[lang].otherName} (${LOCALES[lang].other.toUpperCase()})`);
-    expect(menuLink.getAttribute('href')).toBe(target);
+    const languages = host.querySelectorAll('[data-slot="header-language"]');
+    expect(languages).toHaveLength(2);
+    for (const link of languages) {
+      expect(link.getAttribute('href')).toBe(target);
+      expect(link.getAttribute('hreflang')).toBe(LOCALES[lang].other);
+      expect(link.getAttribute('aria-label')).toBe(`${LOCALES[lang].other.toUpperCase()}, ${LOCALES[lang].otherName}`);
+    }
   });
 
-  it('marks the page you are on in both lists, and no other', async () => {
+  it('marks the page you are on in the bar and in the menu, and no other', async () => {
     route.pathname = '/en/security';
     await mount('en');
     const current = [...host.querySelectorAll('[aria-current="page"]')].map((a) => a.getAttribute('href'));
     expect(current).toEqual(['/en/security', '/en/security']);
-  });
-});
-
-describe('the menu button and the skip link look', () => {
-  /* Seen in the sweep at 390 px: with the menu open the button still showed the menu icon, only aria-expanded changed.
-     It now shows a close icon while open. Seen in the v0.4.6 read: the hidden skip link's shadow showed as a smudge
-     above the wordmark in the light theme; the shadow now comes with focus only. */
-  const chrome = () => readFileSync(join(process.cwd(), 'app/chrome.css'), 'utf8');
-
-  it('holds both icons and swaps them by aria-expanded, keeping its name "Menu"', async () => {
-    await mount();
-    expect(button().querySelector('.mi-menu svg')).not.toBeNull();
-    expect(button().querySelector('.mi-x svg')).not.toBeNull();
-    await click(button());
-    expect(button().getAttribute('aria-expanded')).toBe('true');
-    expect(button().getAttribute('aria-label')).toBe(LOCALES.en.menu);
-    const css = chrome();
-    expect(css).toContain('.menu-btn .mi-x{position:absolute;opacity:0;');
-    expect(css).toContain('.menu-btn[aria-expanded="true"] .mi-menu{opacity:0;');
-    expect(css).toContain('.menu-btn[aria-expanded="true"] .mi-x{opacity:1;');
-    expect(css).toMatch(/@media \(prefers-reduced-motion:reduce\)\{\.menu-btn \.mi\{transition:opacity/);
-  });
-
-  it('gives the skip link its shadow only when it has focus', () => {
-    const css = chrome();
-    const rest = css.match(/\n\.skip\{[^}]*\}/)[0];
-    expect(rest).not.toContain('box-shadow');
-    expect(css).toContain('.skip:focus{top:12px;box-shadow:var(--shadow-md)}');
   });
 });

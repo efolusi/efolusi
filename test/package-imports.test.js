@@ -6,7 +6,7 @@ import nextConfig from '../next.config.mjs';
 // Next does not shake a package's root barrel in the client graph: a client component that imported one name from
 // '@efolusi/meridian' shipped every component of the library (669,653 B of first-load JavaScript on /en/token even with
 // optimizePackageImports). The pages take Meridian's tokens, theme script and icon table by their own paths, and draw
-// their parts with the site's own markup.
+// their parts with the site's own markup, apart from the header: Meridian's SiteHeader, imported by its own path.
 const appFiles = (dir) => readdirSync(new URL(`../${dir}/`, import.meta.url), { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? appFiles(`${dir}/${e.name}`) : /\.(jsx?|mjs)$/.test(e.name) && !/\.test\./.test(e.name) ? [`${dir}/${e.name}`] : []);
 
