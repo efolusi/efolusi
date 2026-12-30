@@ -8,7 +8,8 @@
 // - for "after" only: focus-en-390-<theme>.png (opened by keyboard), after-en-390-scrolled.png (a 390 by 560 screen,
 //   scrolled to the end), after-en-390-current.png (on /en/security) and walk-en-390-NN.png (a keyboard walk that
 //   fails when the focus is not where it is expected);
-// - changes-id-390-light.png: the Indonesian phone menu, before and after side by side, with what changed written beside it;
+// - changes-id-390-light.png: the Indonesian phone menu, before and after side by side, each change numbered on "after"
+//   and listed beside it;
 // - changes-id-1280-light.png: the Indonesian desktop page, before above after, with what changed written between them.
 // The two marked sheets are written in Indonesian, with numbers measured on the pages of the same run.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -92,23 +93,36 @@ async function visit(url, view, run) {
   }
 }
 
-// What the marked sheets read, from either header: the box of each part, and the weight of a link row.
+// What the marked sheets read, from either header: the box of each part, its type, and its edge and corner.
 const read = (parts) => `(() => {
   const found = {};
   for (const [name, selector] of Object.entries(${JSON.stringify(parts)})) {
     const el = document.querySelector(selector);
     if (!el) { found[name] = null; continue; }
     const r = el.getBoundingClientRect();
-    found[name] = { x: r.left, y: r.top, width: r.width, height: r.height, weight: getComputedStyle(el).fontWeight };
+    const s = getComputedStyle(el);
+    const rgb = s.borderTopColor.match(/^rgb\\((\\d+), (\\d+), (\\d+)\\)$/);
+    found[name] = { x: r.left, y: r.top, width: r.width, height: r.height, weight: s.fontWeight, font: s.fontFamily.split(',')[0].replace(/["']/g, ''), size: parseFloat(s.fontSize),
+      edge: rgb ? '#' + rgb.slice(1).map((n) => Number(n).toString(16).padStart(2, '0')).join('') : s.borderTopColor, corner: parseFloat(s.borderTopLeftRadius) };
   }
   return found;
 })()`;
 const PHONE = read({
   panel: '.ef-site-header__panel, .mnav', link: '.ef-site-header__panel nav a, .mnav nav a',
-  button: '.ef-site-header__panel-actions > a, .mnav-actions > .btn-primary',
+  primary: '.ef-site-header__panel-actions > a:not([href*="/sign-in"]), .mnav-actions > .btn-primary',
+  account: '.ef-site-header__panel-actions > a[href*="/sign-in"], .mnav-actions > a[href*="/sign-in"]',
+  close: '.ef-site-header__menu, .menu-btn',
   language: '.ef-site-header__panel [data-slot="header-language"]', theme: '.ef-site-header__panel [data-slot="theme-toggle"]',
   github: `.ef-site-header__panel .ef-header-tools__github, .mnav a[href="${REPOSITORY}"]`
 });
+// What the open menu does to the page behind it.
+const BEHIND = `(() => {
+  const scrim = document.querySelector('.ef-site-header__scrim');
+  return {
+    dim: Boolean(scrim) && getComputedStyle(scrim).display !== 'none',
+    lock: [document.documentElement, document.body].some((el) => getComputedStyle(el).overflowY === 'hidden')
+  };
+})()`;
 const DESKTOP = read({
   bar: '.ef-site-header__inner, .site-header > .wrap',
   button: '.ef-site-header__inner .ef-header-tools__primary, .head-actions > .btn-primary',
@@ -193,21 +207,18 @@ ${body}
   }
 }
 
-// The distance from the panel's left edge to the link rows and to the buttons; nothing when neither moved.
-function insets(before, after) {
-  const gap = (boxes, part) => round(boxes[part].x - boxes.panel.x);
-  const moved = [['baris', 'link'], ['tombol', 'button']]
-    .map(([word, part]) => ({ word, from: gap(before, part), to: gap(after, part) }))
-    .filter(({ from, to }) => from !== to);
-  if (!moved.length) return null;
-  const [first, second] = moved;
-  const text = second && first.from === second.from && first.to === second.to
-    ? `baris dan tombol ${first.from}→${first.to} px`
-    : moved.map(({ word, from, to }) => `${word} ${from}→${to} px`).join(', ');
-  return `berubah: jarak tepi ${text} (header bersama)`;
+// What was measured before and after, as "berubah: <name>, <word> X→Y; tetap: <name>, <word> Y".
+function compared(name, values) {
+  const say = (state, list, text) => (list.length ? [`${state}: ${name ? `${name}, ` : ''}${list.map(text).join(', ')}`] : []);
+  return [
+    ...say('berubah', values.filter(([, from, to]) => from !== to), ([word, from, to, unit = '']) => `${word} ${from}→${to}${unit}`),
+    ...say('tetap', values.filter(([, from, to]) => from === to), ([word, , to, unit = '']) => `${word} ${to}${unit}`)
+  ].join('; ');
 }
 
-// The phone menu, before and after side by side; the callouts are an SVG laid over the two pictures.
+const badge = (number, x, y) => `<circle cx="${x}" cy="${y}" r="11" fill="${MARK}" stroke="#fff"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-weight="700" fill="#fff" stroke="none">${number}</text>`;
+
+// The phone menu, before and after side by side; each change is numbered on the "after" picture and listed beside it.
 async function phoneSheet({ before, after }) {
   const left = 24;
   const right = left + 390 + 24;
@@ -216,32 +227,47 @@ async function phoneSheet({ before, after }) {
   const width = column + 420;
   const height = top + 844 + 24;
   const at = (box) => ({ x: right + box.x, y: top + box.y, width: box.width, height: box.height });
-  const { link, button, language, theme, github } = after.boxes;
+  const was = before.boxes;
+  const is = after.boxes;
+  const [link, primary, account, close, language, theme, github, panel] = ['link', 'primary', 'account', 'close', 'language', 'theme', 'github', 'panel'].map((part) => at(is[part]));
+  const both = (part, key) => [round(was[part][key]), round(is[part][key])];
+  const inset = (boxes, part) => round(boxes[part].x - boxes.panel.x);
   const tools = { x: language.x, y: language.y, width: theme.x + theme.width - language.x, height: language.height };
-  const weight = link.weight === before.boxes.link.weight
-    ? 'tetap: bobot baris tautan (header bersama, sama di semua situs)'
-    : 'berubah: baris tautan berbobot biasa (header bersama, sama di semua situs)';
-  const inset = insets(before.boxes, after.boxes);
+  const margin = { x: panel.x, y: link.y + link.height, width: link.x - panel.x, height: link.height };
+  const end = Math.min(panel.y + panel.height, top + 844 - 24);
+  const behind = { x: right, y: end, width: 390, height: top + 844 - end };
+  // each note: the parts outlined, where its number sits, and what it says
   const notes = [
-    [link, weight],
-    ...(inset ? [[button, inset]] : []),
-    [github, `${before.boxes.github ? 'tetap' : 'baru'}: GitHub (standar baris 23)`],
-    [tools, 'dipindah: bahasa dan tema ke satu baris alat berkotak (standar header baris 45)', true]
+    [[link], [link.x + link.width - 14, link.y + link.height / 2], compared('baris tautan', [
+      ['bobot', was.link.weight, is.link.weight], ['huruf', was.link.font, is.link.font],
+      ['ukuran', ...both('link', 'size'), ' px'], ['tinggi', ...both('link', 'height'), ' px']])],
+    [[margin], [margin.x + margin.width / 2, margin.y + margin.height / 2], compared('jarak tepi panel', [
+      ['baris', inset(was, 'link'), inset(is, 'link'), ' px'], ['tombol', inset(was, 'primary'), inset(is, 'primary'), ' px']])],
+    [[primary, account], [primary.x + 14, primary.y + primary.height / 2], compared('tombol lebar', [
+      ['tinggi Hubungi kami', ...both('primary', 'height'), ' px'], ['tinggi Masuk', ...both('account', 'height'), ' px']])],
+    [[tools], [tools.x, tools.y], `${was.language ? 'tetap' : 'dipindah'}: bahasa dan tema ke satu baris alat berkotak (standar header baris 45)`],
+    [[github], [github.x + github.width, github.y], `${was.github ? 'tetap' : 'baru'}: GitHub (standar baris 23)`],
+    [[close], [close.x - 14, close.y + close.height / 2], compared('tombol tutup', [
+      ['warna tepi', was.close.edge, is.close.edge], ['sudut', ...both('close', 'corner'), ' px']])],
+    [[behind], [behind.x + behind.width / 2, behind.y + behind.height / 2], compared('halaman di belakang menu', [
+      ['diredupkan', ...[before, after].map((side) => (side.behind.dim ? 'ya' : 'tidak'))],
+      ['gulir', ...[before, after].map((side) => (side.behind.lock ? 'terkunci' : 'bebas'))]])]
   ];
-  let free = top;
-  const marks = notes.map(([target, text, under]) => {
-    const box = at(target);
+  let free = top + 12;
+  let marks = '';
+  let list = '';
+  notes.forEach(([parts, [x, y], text], i) => {
     const rows = lines(text);
-    // a callout under its part leaves it by the bottom edge, so it does not cross the part beside it
-    const y = Math.max(under ? box.y + box.height + 24 : box.y + box.height / 2, free);
-    free = y + rows.length * 20 + 20;
-    const path = under ? `M${box.x + box.width / 2} ${box.y + box.height} V${y} H${column - 8}` : `M${box.x + box.width} ${box.y + box.height / 2} H${column - 24} V${y} H${column - 8}`;
-    return `${outline(box)}<path d="${path}" fill="none"/>`
-      + `<text x="${column}" y="${y + 5}" stroke="none">${rows.map((row, i) => `<tspan x="${column}" dy="${i ? 20 : 0}">${xml(row)}</tspan>`).join('')}</text>`;
-  }).join('');
+    marks += parts.map(outline).join('') + badge(i + 1, x, y);
+    list += badge(i + 1, column + 11, free)
+      + `<text x="${column + 30}" y="${free + 5}">${rows.map((row, n) => `<tspan x="${column + 30}" dy="${n ? 20 : 0}">${xml(row)}</tspan>`).join('')}</text>`;
+    free += rows.length * 20 + 20;
+  });
+  list += `<text x="${column}" y="${free + 5}">Header bersama, sama di semua situs.</text>`;
   await draw('changes-id-390-light', width, height, `${title('Sebelum (live)', left, 36)}${title('Sesudah (perubahan ini)', right, 36)}
 ${picture(before.data, left, top, 390, 844)}${picture(after.data, right, top, 390, 844)}
-<g stroke="${MARK}" stroke-width="2">${marks}</g>`);
+<g stroke="${MARK}" stroke-width="2">${marks}</g>
+${list}`);
 }
 
 // The desktop page, before above after; the callouts stand in a band above the "after" header.
@@ -256,12 +282,7 @@ async function desktopSheet({ before, after }) {
   const bar = at(after.boxes.bar);
   const button = at(after.boxes.button);
   const github = at(after.boxes.github);
-  const sizes = [['tinggi bar', 'bar'], ['tombol', 'button']].map(([word, part]) => {
-    const [from, to] = [round(before.boxes[part].height), round(after.boxes[part].height)];
-    return from === to ? { state: 'tetap', text: `${word} ${to} px` } : { state: 'berubah', text: `${word} ${from}→${to} px` };
-  });
-  const [first, second] = sizes;
-  const measured = first.state === second.state ? `${first.state}: ${first.text}, ${second.text}` : `${first.state}: ${first.text}; ${second.state}: ${second.text}`;
+  const measured = compared('', [['tinggi bar', 'bar'], ['tombol', 'button']].map(([word, part]) => [word, round(before.boxes[part].height), round(after.boxes[part].height), ' px']));
   const callout = (x, from, y, text) => `<path d="M${x} ${from} V${y + 8}" fill="none"/><text x="${x - 8}" y="${y}" stroke="none">${xml(text)}</text>`;
   const marks = `${outline(bar)}${outline(button)}${outline(github)}`
     + callout(left + 240, bar.y, next - 52, `${measured} (header bersama, sama di semua situs)`)
@@ -287,7 +308,7 @@ try {
           await sleep(tab, 500);
         }
         const data = await shot(tab, `${name}-${lang}-390-${theme}`);
-        if (lang === 'id' && theme === 'light') phone[name] = { data, boxes: await tab.ev(PHONE) };
+        if (lang === 'id' && theme === 'light') phone[name] = { data, boxes: await tab.ev(PHONE), behind: await tab.ev(BEHIND) };
       });
     }
     for (const lang of ['en', 'id']) await visit(`${site}/${lang}`, { width: 1280 }, async (tab) => {
