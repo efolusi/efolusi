@@ -225,7 +225,8 @@ to deploy any output built from a fixture; `pnpm run deploy` and the deploy work
    from `python3 brand/logos/build.py forms` (`brand/logos/README.md`), then `node scripts/build-art.mjs`. The cards,
    rows and the brand page show its box form in its own colours. Serv has no colour form yet: its one-colour mark is
    the one file in `scripts/art/marks/`, shown on a plain tile. A product with no mark shows its Meridian icon and
-   skips this step.
+   skips this step. Optional: a small form for sizes below 32 px, `<id>-small-light.svg`, `-small-dark.svg`,
+   `-box-small-light.svg` and `-box-small-dark.svg`; every tile, chip and picture smaller than 32 px then shows it.
 
 The pictures are isometric drawings made in code: `scripts/art/` holds the drawing kit and the scenes, and
 `node scripts/build-art.mjs` writes them, with the product marks, to `app/lib/site-art.generated.js`. Run it after

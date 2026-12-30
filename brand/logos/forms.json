@@ -4,7 +4,7 @@
  "colours": {
   "komando": {"mark": ["#A8623A", "#E7B496"], "box": [["#CD8F69", "{sand.950}"], ["#CD8F69", "{sand.950}"]]},
   "cops": {"mark": ["#1F5FA8", "#6FA8E6"], "box": [["#1F5FA8", "{sand.25}"], ["#6FA8E6", "#14202C"]]},
-  "zoyya": {"mark": ["#545A2A", "#C3C88A"], "box": [["#545A2A", null], ["#C3C88A", null]]},
+  "zoyya": {"mark": ["#3C4110", "#C3C88A"], "box": [["#3C4110", null], ["#C3C88A", null]]},
   "toolips": {"mark": ["#0A7686", "#4FD1E0"], "box": [["#0A7686", "{sand.25}"], ["#4FD1E0", "#1C1814"]]},
   "kongkow": {"mark": ["#237A42", "#5FD27F"], "box": [["#14120D", "#5FD27F"], ["#5FD27F", "#14120D"]]},
   "trady": {"mark": ["#8A6100", "#FFD400"], "box": [["#FFD400", "{sand.950}"], ["#FFD400", "{sand.950}"]]},

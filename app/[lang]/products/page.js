@@ -68,7 +68,7 @@ export default async function ProductsPage({ params }) {
                   <div className="tcol" key={g}>
                     <b data-link="leaf">{t.groups[g].name}</b>
                     {PRODUCTS.filter((p) => p.group === g).map((p) => (
-                      <a className="tchip" href={`#${p.id}`} key={p.id}><Tile p={p} size={18} />{p.name}</a>
+                      <a className="tchip" href={`#${p.id}`} key={p.id}><Tile p={p} size={18} px={28} />{p.name}</a>
                     ))}
                   </div>
                 ))}

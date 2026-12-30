@@ -4,7 +4,8 @@ import { Fragment } from 'react';
 import { SVGS as MERIDIAN } from '@efolusi/meridian/icons/_svg.js';
 
 import { EXTRA_SVGS } from '../lib/extra-icons.js';
-import { ART, BOXES, MARKS } from '../lib/site-art.generated.js';
+import { ART, BOXES, BOXES_SMALL, MARKS, MARKS_SMALL } from '../lib/site-art.generated.js';
+import { formAt } from '../lib/mark-form.js';
 import { PRODUCTS, LIVE, installLine } from '../dictionaries/site.mjs';
 import { releases } from '../lib/products.js';
 import { breadcrumbLd, ldJson } from '../lib/structured-data.js';
@@ -48,7 +49,7 @@ export function Mark({ p, size = 30 }) {
   if (!p.mark) return <Icon name={p.icon} size={Math.round(size * 0.8)} />;
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
-      {MARKS[p.id].map((d, i) => <path key={i} fill="currentColor" fillRule="evenodd" d={d} />)}
+      {formAt(size, MARKS, MARKS_SMALL, p.id).map((d, i) => <path key={i} fill="currentColor" fillRule="evenodd" d={d} />)}
     </svg>
   );
 }
@@ -56,9 +57,10 @@ export function Mark({ p, size = 30 }) {
 /* The tile of a product: its logo on the box, in its own colours (brand/logos/<id>-box-light.svg and -box-dark.svg).
    The colours of both themes ride on the svg as custom properties; app/site.css picks the pair of the theme. A
    product without a box form (serv) keeps its one-colour mark on the plain tile, one without a mark its icon.
-   `size` is the size of the mark on the plain tile; the box fills the tile. */
-export function Tile({ p, size = 30, className = '' }) {
-  const box = BOXES[p.id];
+   `size` is the size of the mark on the plain tile; the box fills the tile, and `px` is the tile's size in px as its
+   CSS sets it at its smallest layout. Below 32 px a mark or box with a small form shows that form. */
+export function Tile({ p, size = 30, px = 48, className = '' }) {
+  const box = formAt(px, BOXES, BOXES_SMALL, p.id);
   if (!box) return <span className={`mark${className ? ` ${className}` : ''}`}><Mark p={p} size={size} /></span>;
   const style = Object.fromEntries(box.light.flatMap((c, i) => [[`--${'bk'[i]}`, c], [`--${'bk'[i]}d`, box.dark[i]]]));
   return (
@@ -115,7 +117,7 @@ export function ProductCard({ p, t, lang, long = false, id }) {
   const c = t.p[p.id];
   const body = (
     <>
-      <div className="top"><Tile p={p} /><Ver p={p} t={t} /></div>
+      <div className="top"><Tile p={p} px={48} /><Ver p={p} t={t} /></div>
       <div>
         {long ? <h3 className="t-h3">{p.name}</h3> : <h3 className="t-h4">{p.name}</h3>}
         <p className="t-small mt-8">{long ? c.long : c.short}</p>
@@ -135,7 +137,7 @@ export function ProductCard({ p, t, lang, long = false, id }) {
 export function ProductRow({ p, t }) {
   return (
     <a className="prow" href={p.href} rel="noopener">
-      <Tile p={p} size={22} className="mark-s" />
+      <Tile p={p} size={22} px={36} className="mark-s" />
       <div>
         <span className="name">{p.name}<Icon name="arrow-up-right" size={16} /><Ver p={p} t={t} /></span>
         <p className="t-small">{t.p[p.id].short}</p>
@@ -150,7 +152,7 @@ export function Chain({ list, t }) {
     <AnimFrame className="chain" diagram="chain" links="layers">
       {list.map(([id, verb], i) => {
         const p = byId[id];
-        return <div className="node" data-link={i} key={id}><Tile p={p} size={22} /><b>{p.name}</b><span>{verb}</span></div>;
+        return <div className="node" data-link={i} key={id}><Tile p={p} size={22} px={36} /><b>{p.name}</b><span>{verb}</span></div>;
       })}
     </AnimFrame>
   );
@@ -173,14 +175,14 @@ export function Blocks({ labels, t }) {
     <AnimFrame className="blocks" diagram="stack" links="layers">
       <div className="b-row">
         <span className="b-node b-top" data-link="0"><Icon name="package" size={18} />{labels[0]}
-          <span className="b-marks">{family.map((p) => <Tile key={p.id} p={p} size={16} />)}</span>
+          <span className="b-marks">{family.map((p) => <Tile key={p.id} p={p} size={16} px={28} />)}</span>
         </span>
       </div>
       <div className="b-row two">
-        <span className="b-node" data-link="1"><Tile p={byId.meridian} size={20} />{labels[1]}</span>
-        <span className="b-node" data-link="1"><Tile p={byId.glamor} size={20} />{labels[2]}</span>
+        <span className="b-node" data-link="1"><Tile p={byId.meridian} size={20} px={32} />{labels[1]}</span>
+        <span className="b-node" data-link="1"><Tile p={byId.glamor} size={20} px={32} />{labels[2]}</span>
       </div>
-      <div className="b-row"><span className="b-node b-base" data-link="2"><Tile p={byId['design-tokens']} size={20} />{labels[3]}</span></div>
+      <div className="b-row"><span className="b-node b-base" data-link="2"><Tile p={byId['design-tokens']} size={20} px={32} />{labels[3]}</span></div>
     </AnimFrame>
   );
 }

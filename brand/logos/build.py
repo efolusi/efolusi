@@ -738,11 +738,89 @@ def cops():
     return COPS_SHIELD + COPS_CROWN + star + COPS_VISOR, True, "square", "the owner's drawing (cap with a star), kept as drawn: the shield, the crown cut out of it with a five-point star (outer radius 5.6, inner 2.52, centre 32, 25.4) and the visor under a gap of 3; the apex moved from 5.5 to 6 so the shield is 42 by 52.15 and fits the square box"
 
 
-def zoyya():
-    p = P()
-    round_rect(p, 6, 6, 52, 52, 13)
-    return p.s() + "M17 17H47V23.5L35.81 33.31L31.2 28.06L36.4 23.5H17ZM32.8 35.94L27.6 40.5H47V47H17V40.5L28.19 30.69Z", True, "square", "zoyya's own mark: a tile 52 wide with corners of radius 13 and the Z cut out; the four corner arcs became cubic curves (the file had arc commands), the Z is unchanged"
+# zoyya's mark, the owner-approved drawing of 2026-12-30 (a bus of three traces with six end pads, cut out of the tile),
+# as the drawing tool wrote it: true circular arcs and relative commands. arc_to_cubics and spec_d bring it into the
+# spec's form; the shape stays the same.
+ZOYYA_DRAWING = "M 19 6H45A13 13 0 0 1 58 19V45A13 13 0 0 1 45 58H19A13 13 0 0 1 6 45V19A13 13 0 0 1 19 6ZM 17.74 14.443L17.621 14.443A2.261 2.261 0 0 1 19.22 15.105L20.087 15.973L32.537 15.973A9.377 9.377 0 0 1 39.168 31.98L33.229 37.919L43.913 37.919L44.78 37.052A2.261 2.261 0 0 1 46.379 36.389L46.26 36.389A2.394 2.394 0 1 1 46.26 38.916L46.489 38.916L45.622 39.784A2.261 2.261 0 0 1 44.023 40.446L31.463 40.446A1.796 1.796 0 0 1 30.193 37.381L37.381 30.193A6.85 6.85 0 0 0 32.537 18.5L19.977 18.5A2.261 2.261 0 0 1 18.378 17.838L17.511 16.97L17.74 16.97A2.394 2.394 0 1 1 17.74 14.443ZM 14.742 15.707a0.964 0.964 0 1 0 1.929 0a0.964 0.964 0 1 0 -1.929 0ZM 47.329 37.653a0.964 0.964 0 1 0 1.929 0a0.964 0.964 0 1 0 -1.929 0ZM 17.74 19.763L32.537 19.763A5.586 5.586 0 0 1 36.487 29.3L29.3 36.487A3.059 3.059 0 0 0 31.463 41.71L46.26 41.71A2.394 2.394 0 1 1 46.26 44.237L31.463 44.237A5.586 5.586 0 0 1 27.513 34.7L34.7 27.513A3.059 3.059 0 0 0 32.537 22.29L17.74 22.29A2.394 2.394 0 1 1 17.74 19.763ZM 14.742 21.027a0.964 0.964 0 1 0 1.929 0a0.964 0.964 0 1 0 -1.929 0ZM 47.329 42.973a0.964 0.964 0 1 0 1.929 0a0.964 0.964 0 1 0 -1.929 0ZM 17.74 25.084L17.511 25.084L18.378 24.216A2.261 2.261 0 0 1 19.977 23.554L32.537 23.554A1.796 1.796 0 0 1 33.807 26.619L26.619 33.807A6.85 6.85 0 0 0 31.463 45.5L44.023 45.5A2.261 2.261 0 0 1 45.622 46.162L46.489 47.03L46.26 47.03A2.394 2.394 0 1 1 46.26 49.557L46.379 49.557A2.261 2.261 0 0 1 44.78 48.895L43.913 48.027L31.463 48.027A9.377 9.377 0 0 1 24.832 32.02L30.771 26.081L20.087 26.081L19.22 26.948A2.261 2.261 0 0 1 17.621 27.611L17.74 27.611A2.394 2.394 0 1 1 17.74 25.084ZM 14.742 26.347a0.964 0.964 0 1 0 1.929 0a0.964 0.964 0 1 0 -1.929 0ZM 47.329 48.293a0.964 0.964 0 1 0 1.929 0a0.964 0.964 0 1 0 -1.929 0Z"
+# its small form, drawn for sizes below 32 px (two traces, solid pads)
+ZOYYA_SMALL_DRAWING = "M 19 6H45A13 13 0 0 1 58 19V45A13 13 0 0 1 45 58H19A13 13 0 0 1 6 45V19A13 13 0 0 1 19 6ZM 19.812 12.5L20.221 12.5A3.413 3.413 0 0 1 22.634 13.499L23.26 14.125L33.987 14.125A9.912 9.912 0 0 1 40.997 31.047L33.543 38.5L40.74 38.5L41.366 37.874A3.413 3.413 0 0 1 43.779 36.875L44.188 36.875A4.062 4.062 0 1 1 44.188 41.75L44.385 41.75L43.759 42.376A3.413 3.413 0 0 1 41.346 43.375L30.013 43.375A3.413 3.413 0 0 1 27.6 37.549L37.549 27.6A5.037 5.037 0 0 0 33.987 19L22.654 19A3.413 3.413 0 0 1 20.241 18.001L19.615 17.375L19.812 17.375A4.062 4.062 0 1 1 19.812 12.5ZM 19.812 22.25L19.615 22.25L20.241 21.624A3.413 3.413 0 0 1 22.654 20.625L33.987 20.625A3.413 3.413 0 0 1 36.4 26.451L26.451 36.4A5.037 5.037 0 0 0 30.013 45L41.346 45A3.413 3.413 0 0 1 43.759 45.999L44.385 46.625L44.188 46.625A4.062 4.062 0 1 1 44.188 51.5L43.779 51.5A3.413 3.413 0 0 1 41.366 50.501L40.74 49.875L30.013 49.875A9.912 9.912 0 0 1 23.003 32.953L30.457 25.5L23.26 25.5L22.634 26.126A3.413 3.413 0 0 1 20.221 27.125L19.812 27.125A4.062 4.062 0 1 1 19.812 22.25Z"
 
+# its 16-form, drawn for the 16 px frame and icon.svg (the plain Z, two traces, no pads): the approved 16 by 16
+# drawing (tile 0 to 16, corners radius 3.5) scaled by 3.25 onto the tile (6 to 58), so its corners are radius 11.375
+ZOYYA_16_DRAWING = "M 17.375 6H46.625A11.375 11.375 0 0 1 58 17.375V46.625A11.375 11.375 0 0 1 46.625 58H17.375A11.375 11.375 0 0 1 6 46.625V17.375A11.375 11.375 0 0 1 17.375 6ZM 14.125 12.5L37.2097 12.5A8.775 8.775 0 0 1 43.414 27.4793L29.1433 41.75L49.875 41.75A1.625 1.625 0 0 1 49.875 45L26.7903 45A2.275 2.275 0 0 1 25.1815 41.1163L41.1163 25.1815A5.525 5.525 0 0 0 37.2097 15.75L14.125 15.75A1.625 1.625 0 0 1 14.125 12.5ZM 14.125 19L37.2097 19A2.275 2.275 0 0 1 38.8185 22.8837L22.8837 38.8185A5.525 5.525 0 0 0 26.7903 48.25L49.875 48.25A1.625 1.625 0 0 1 49.875 51.5L26.7903 51.5A8.775 8.775 0 0 1 20.586 36.5207L34.8567 22.25L14.125 22.25A1.625 1.625 0 0 1 14.125 19Z"
+
+def arc_to_cubics(x1, y1, rx, ry, phi, fa, fs, x2, y2):
+    # SVG F.6.5 endpoint -> centre, then split into <=90 deg cubics (rx==ry, phi==0 assumed and checked)
+    assert abs(rx - ry) < 1e-6 and phi == 0
+    r = rx
+    dx, dy = (x1 - x2) / 2, (y1 - y2) / 2
+    lam = (dx * dx + dy * dy) / (r * r)
+    if lam > 1: r *= math.sqrt(lam)
+    sq = max(0, (r * r * r * r - r * r * dy * dy - r * r * dx * dx) / (r * r * dy * dy + r * r * dx * dx))
+    co = math.sqrt(sq) * (-1 if fa == fs else 1)
+    cxp, cyp = co * dy, -co * dx
+    cx, cy = cxp + (x1 + x2) / 2, cyp + (y1 + y2) / 2
+    a0 = math.atan2(y1 - cy, x1 - cx); a1 = math.atan2(y2 - cy, x2 - cx)
+    da = a1 - a0
+    if fs and da < 0: da += 2 * math.pi
+    if not fs and da > 0: da -= 2 * math.pi
+    n = max(1, math.ceil(abs(da) / (math.pi / 2) - 1e-9)); step = da / n; k = 4 / 3 * math.tan(step / 4)
+    out = []
+    for i in range(n):
+        t0 = a0 + i * step; t1 = t0 + step
+        p0 = (cx + r * math.cos(t0), cy + r * math.sin(t0)); p3 = (cx + r * math.cos(t1), cy + r * math.sin(t1))
+        out.append(((p0[0] - k * r * math.sin(t0), p0[1] + k * r * math.cos(t0)), (p3[0] + k * r * math.sin(t1), p3[1] - k * r * math.cos(t1)), p3))
+    return out, (cx, cy, r)
+def parse_svg(d):
+    """absolute segments: list of subpaths, each a list of ('L',pt) / ('C',c1,c2,pt), start point; arcs as cubics"""
+    toks = re.findall(r"[A-Za-z]|-?\d*\.?\d+(?:e-?\d+)?", d)
+    i = 0; cur = (0, 0); start = (0, 0); subs = []; cmd = None; circles = []
+    def num():
+        nonlocal i; v = float(toks[i]); i += 1; return v
+    while i < len(toks):
+        if re.match(r"[A-Za-z]", toks[i]): cmd = toks[i]; i += 1
+        rel = cmd.islower(); C = cmd.upper()
+        ox, oy = cur if rel else (0, 0)
+        if C == 'M': cur = start = (ox + num(), oy + num()); subs.append({'start': cur, 'segs': []}); cmd = 'l' if rel else 'L'
+        elif C == 'L': cur = (ox + num(), oy + num()); subs[-1]['segs'].append(('L', cur))
+        elif C == 'H': cur = ((ox if rel else 0) + num(), cur[1]); subs[-1]['segs'].append(('L', cur))
+        elif C == 'V': cur = (cur[0], (oy if rel else 0) + num()); subs[-1]['segs'].append(('L', cur))
+        elif C == 'A':
+            rx, ry, phi, fa, fs, x, y = num(), num(), num(), num(), num(), num(), num()
+            end = (ox + x, oy + y); cs, circ = arc_to_cubics(*cur, rx, ry, phi, int(fa), int(fs), *end)
+            circles.append(circ)
+            for c1, c2, p in cs: subs[-1]['segs'].append(('C', c1, c2, p))
+            cur = end
+        elif C == 'Z': cur = start
+        else: raise ValueError(C)
+    return subs, circles
+
+
+def spec_d(d, minlen=0.5):
+    """an SVG path with arcs and relative commands as absolute M L C Z, two decimals; a line shorter than minlen is
+    dropped (the next part starts from where it began)."""
+    subs, _ = parse_svg(d); out = []; short = 0
+    for s in subs:
+        cur = s['start']; out.append(f"M{r2(cur[0])} {r2(cur[1])}")
+        segs = s['segs']
+        # drop the closing segment if it returns to start (Z closes it)
+        for j, seg in enumerate(segs):
+            end = seg[-1]
+            if math.hypot(end[0]-cur[0], end[1]-cur[1]) < minlen and seg[0] == 'L':
+                short += 1; continue
+            if seg[0] == 'L':
+                if j == len(segs)-1 and math.hypot(end[0]-s['start'][0], end[1]-s['start'][1]) < 1e-6: cur = end; continue
+                out.append(f"L{r2(end[0])} {r2(end[1])}")
+            else:
+                c1, c2 = seg[1], seg[2]; out.append(f"C{r2(c1[0])} {r2(c1[1])} {r2(c2[0])} {r2(c2[1])} {r2(end[0])} {r2(end[1])}")
+            cur = end
+        out.append("Z")
+    return "".join(out), short
+
+
+def zoyya():
+    d, short = spec_d(ZOYYA_DRAWING)
+    return d, True, "square", f"the owner-approved mark of 2026-12-30: a tile 52 wide with corners of radius 13 and a bus of three traces with six end pads cut out; its arcs became cubic curves and {short} lines shorter than 0.5 were dropped"
 
 MARKS = [
     ("komando", komando), ("trady", lambda: traced("trady", True)), ("toolips", toolips),
@@ -799,6 +877,31 @@ def forms():
                 body = f'  <path fill="{box}" d="{p.s()}"/>\n  <path fill="{colour(ink, tokens)}"{fr} d="{scale_d(d, s)}"/>\n'
             open(os.path.join(HERE, f"{name}-box-{theme}.svg"), "w").write(head + body + "</svg>\n")
         print(f"{name:14s} forms: light, dark, box-light, box-dark")
+    small_forms(spec, tokens)
+
+
+# The optional small forms (scripts/build-art.mjs draws them below 32 px): zoyya's, in the colours of its forms, the
+# box form scaled to the artboard as its full box form is.
+SMALL = {"zoyya": lambda: spec_d(ZOYYA_SMALL_DRAWING)[0]}
+# The optional 16-forms (the 16 px frame of the ICO and icon.svg), only for a product that has a small form.
+SIXTEEN = {"zoyya": lambda: spec_d(ZOYYA_16_DRAWING)[0]}
+
+
+def small_forms(spec, tokens):
+    for tag, table in (("small", SMALL), ("16", SIXTEEN)):
+        extra_forms(spec, tokens, tag, table)
+
+
+def extra_forms(spec, tokens, tag, table):
+    for name, fn in table.items():
+        d, cols = fn(), spec["colours"][name]
+        head = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {BOARD} {BOARD}">\n  <title>{TITLES.get(name, name)}</title>\n'
+        for i, theme in enumerate(("light", "dark")):
+            c = colour(cols["mark"][i], tokens)
+            open(os.path.join(HERE, f"{name}-{tag}-{theme}.svg"), "w").write(head + f'  <path fill="{c}" fill-rule="evenodd" d="{d}"/>\n</svg>\n')
+            box = colour(cols["box"][i][0], tokens)
+            open(os.path.join(HERE, f"{name}-box-{tag}-{theme}.svg"), "w").write(head + f'  <path fill="{box}" fill-rule="evenodd" d="{scale_d(d, BOARD / BOXES[KIND[name]][0])}"/>\n</svg>\n')
+        print(f"{name:14s} {tag} forms: {tag}-light, {tag}-dark, box-{tag}-light, box-{tag}-dark")
 
 
 # ---------- favicons ----------
@@ -806,9 +909,10 @@ SAFE = 0.4  # a maskable icon keeps its mark inside a circle of 40% of the side 
 ICO_SIZES = (16, 32, 48)
 
 
-def favicon_layers(name, spec, tokens, opaque, safe=False):
-    """the layers of one icon in artboard units (0 to 64), and the ground colour when it is opaque."""
-    src = open(os.path.join(HERE, name + ".svg")).read()
+def favicon_layers(name, spec, tokens, opaque, safe=False, form=None):
+    """the layers of one icon in artboard units (0 to 64), and the ground colour when it is opaque; form "small" or
+    "16": drawn from the product's small form or 16-form."""
+    src = open(os.path.join(HERE, name + (f"-{form}-light.svg" if form else ".svg"))).read()
     fr, d = re.search(r'<path fill="[^"]+"( fill-rule="evenodd")? d="([^"]+)"/>', src).groups()
     theme = ("light", "dark").index(spec["favicon"]["theme"])
     box, ink = spec["colours"][name]["box"][theme]
@@ -817,7 +921,9 @@ def favicon_layers(name, spec, tokens, opaque, safe=False):
         hole = colour(spec["favicon"]["hole"][name], tokens)
         inner = d[d.index("Z") + 1:]
         s = BOARD / BOXES[KIND[name]][0]
-        layers, ground = ([] if opaque else [(d, s, box, bool(fr))]), (box if opaque else None)
+        # the ground is the whole tile, not the tile with its holes: the holes are then painted once, on top. A tile
+        # with holes under the hole colour paints each edge pixel twice and closes a gap of one pixel between traces.
+        layers, ground = ([] if opaque else [(d[:d.index("Z") + 1], s, box, False)]), (box if opaque else None)
         ink_d, ink, evenodd = inner, hole, False
     else:
         s = spec["scale"].get(name, spec["scale"]["default"])
@@ -849,12 +955,15 @@ def favicons():
         full, ground = favicon_layers(name, spec, tokens, opaque=True)
         safe, _ = favicon_layers(name, spec, tokens, opaque=True, safe=True)
         r = spec["radius"]
+        # a product with a small form draws its 32 px frame from it, and its 16 px frame too unless it has a 16-form
+        tiny = favicon_layers(name, spec, tokens, opaque=False, form="small")[0] if name in SMALL else clear
+        frame = {16: favicon_layers(name, spec, tokens, opaque=False, form="16")[0] if name in SIXTEEN else tiny, 32: tiny}
         files = {
             "icon-192.png": favicon_png(192, clear, None, r),
             "icon-512.png": favicon_png(512, clear, None, r),
             "apple-touch-icon.png": favicon_png(180, full, ground, r),
             "icon-maskable-512.png": favicon_png(512, safe, ground, r),
-            "favicon.ico": raster.ico([(n, favicon_png(n, clear, None, r)) for n in ICO_SIZES]),
+            "favicon.ico": raster.ico([(n, favicon_png(n, frame.get(n, clear), None, r)) for n in ICO_SIZES]),
         }
         for f, data in files.items(): open(os.path.join(out, f), "wb").write(data)
         open(os.path.join(out, "icon.svg"), "w").write(icon_svg(name, spec, tokens))
@@ -862,8 +971,10 @@ def favicons():
 
 
 def icon_svg(name, spec, tokens):
-    """the box form for the light theme that turns into the dark box form on a dark browser theme."""
-    light = open(os.path.join(HERE, f"{name}-box-light.svg")).read()
+    """the box form for the light theme that turns into the dark box form on a dark browser theme; a tab draws it at
+    16 or 32 px, so a product uses its 16 box form, else its small box form, else its box form."""
+    tag = "16-" if name in SIXTEEN else "small-" if name in SMALL else ""
+    light = open(os.path.join(HERE, f"{name}-box-{tag}light.svg")).read()
     dark = [colour(c, tokens) for c in spec["colours"][name]["box"][1] if c is not None]
     paths = re.findall(r'<path fill="[^"]+"[^>]*/>', light)
     names = ["box", "mark"] if len(paths) == 2 else ["box"]

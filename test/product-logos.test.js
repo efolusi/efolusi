@@ -21,7 +21,7 @@ const K = '#1E1A14', W = '#FCFBF9', BROWN = ['#5C3A1F', '#DFB585', ['#5C3A1F', '
 const APPROVED = {
   komando: ['#A8623A', '#E7B496', ['#CD8F69', K], ['#CD8F69', K]],
   cops: ['#1F5FA8', '#6FA8E6', ['#1F5FA8', W], ['#6FA8E6', '#14202C']],
-  zoyya: ['#545A2A', '#C3C88A', ['#545A2A'], ['#C3C88A']],
+  zoyya: ['#3C4110', '#C3C88A', ['#3C4110'], ['#C3C88A']],
   toolips: ['#0A7686', '#4FD1E0', ['#0A7686', W], ['#4FD1E0', '#1C1814']],
   kongkow: ['#237A42', '#5FD27F', ['#14120D', '#5FD27F'], ['#5FD27F', '#14120D']],
   trady: ['#8A6100', '#FFD400', ['#FFD400', K], ['#FFD400', K]],
@@ -90,7 +90,8 @@ const checked = () =>
       for (const [name, damage] of Object.entries(BROKEN)) {
         dirs[name] = join(tmp, name);
         mkdirSync(dirs[name]);
-        for (const file of FILES) copyFileSync(path(`../brand/logos/${file}`), join(dirs[name], file));
+        // every svg, the optional small forms too: a product with one draws its icon.svg from it
+        for (const file of readdirSync(path('../brand/logos/')).filter((f) => f.endsWith('.svg'))) copyFileSync(path(`../brand/logos/${file}`), join(dirs[name], file));
         damage(dirs[name]);
       }
       const run = await check(Object.values(dirs));
@@ -112,8 +113,10 @@ describe('product marks', { timeout: CHILD_TIMEOUT + 5000 }, () => {
     expect(existsSync(path('../public/meridian-mark.svg'))).toBe(false);
   });
 
-  it('every logo has its five files in brand/logos, and nothing else is an svg there', () => {
-    const svgs = readdirSync(path('../brand/logos/')).filter((f) => f.endsWith('.svg')).sort();
+  it('every logo has its five files in brand/logos, and nothing else is an svg there but the optional small forms and 16-forms', () => {
+    const forms = ['small', '16'].flatMap((t) => [`-${t}-light`, `-${t}-dark`, `-box-${t}-light`, `-box-${t}-dark`]);
+    const small = LOGOS.flatMap((id) => forms.map((f) => `${id}${f}.svg`));
+    const svgs = readdirSync(path('../brand/logos/')).filter((f) => f.endsWith('.svg') && !small.includes(f)).sort();
     expect(svgs).toEqual([...FILES].sort());
   });
 
@@ -200,6 +203,13 @@ describe('product marks', { timeout: CHILD_TIMEOUT + 5000 }, () => {
       expect([...svg.matchAll(/<path class="[a-z]+" fill="([^"]+)"/g)].map((m) => m[1]), id).toEqual(boxLight);
       for (const c of boxDark) expect(svg, id).toContain(`{fill:${c}}`);
     }
+  });
+
+  it('the hole of a favicon is filled with sand.25, which is #FCFBF9', () => {
+    const tokens = JSON.parse(readFileSync(createRequire(import.meta.url).resolve('@efolusi/meridian/tokens.json'), 'utf8'));
+    const spec = JSON.parse(readFileSync(path('../brand/logos/forms.json'), 'utf8'));
+    expect(spec.favicon.hole.zoyya).toBe('{sand.25}');
+    expect(tokens.sand['25'].$value.toUpperCase()).toBe('#FCFBF9');
   });
 
   it('the check prints FAIL, and does not crash, when a one-colour mark has no path of the right form', async () => {

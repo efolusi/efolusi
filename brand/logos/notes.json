@@ -37,6 +37,6 @@
  },
  "zoyya": {
   "kind": "square",
-  "note": "zoyya's own mark: a tile 52 wide with corners of radius 13 and the Z cut out; the four corner arcs became cubic curves (the file had arc commands), the Z is unchanged"
+  "note": "the owner-approved mark of 2026-12-30: a tile 52 wide with corners of radius 13 and a bus of three traces with six end pads cut out; its arcs became cubic curves and 8 lines shorter than 0.5 were dropped"
  }
 }
