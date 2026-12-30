@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { Chrome } from './chrome.js';
+import { Chrome, SHOWN } from './chrome.js';
 
 // The open phone menu at 390 px against the header standard, line 45 (SITE_URL: the OpenNext Worker preview,
 // `pnpm preview`), in English and Indonesian, light and dark. Top to bottom: the five links as rows, Contact us full
-// width, Sign in full width, then ONE row of boxed tools: the language (globe and ID or EN) and the theme (the icon
-// alone, 44 by 44). No language link among the rows.
+// width, Sign in full width, then ONE row of boxed tools: the language (globe and ID or EN), the theme and GitHub (each the
+// icon alone, 44 by 44, equal gaps). No language link among the rows. One pixel above the fold the open bar still fits
+// on one row.
 
 const SITE = process.env.SITE_URL;
 if (!SITE) throw new Error('SITE_URL is not set: run the OpenNext Worker preview (pnpm preview) and point SITE_URL at the address it prints');
@@ -24,15 +25,11 @@ const READ = `(() => {
   const panel = document.querySelector('.ef-site-header__panel');
   const p = panel.getBoundingClientRect();
   const inner = { left: p.left + parseFloat(getComputedStyle(panel).paddingLeft), right: p.right - parseFloat(getComputedStyle(panel).paddingRight) };
-  // The words a person sees: text whose element is drawn, not a tip kept hidden or clipped to 1 px until hover.
-  const shown = (el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t = '', n;
-    while ((n = w.nextNode())) { const e = n.parentElement, r = e.getBoundingClientRect(), cs = getComputedStyle(e);
-      if (r.width > 1 && r.height > 1 && cs.visibility !== 'hidden' && cs.opacity !== '0') t += n.textContent; }
-    return t.replace(/\s+/g, ' ').trim(); };
+  const shown = ${SHOWN};
   const parts = [...panel.querySelectorAll('a, button')].filter((el) => el.getBoundingClientRect().height > 0).map((el) => {
     const r = el.getBoundingClientRect();
     const kind = el.closest('nav') ? 'link' : el.closest('.ef-site-header__panel-actions') ? (el.href.includes('/sign-in') ? 'account' : 'primary') : el.closest('[data-slot="header-tools"]') ? 'tool' : 'other';
-    return { kind, slot: el.getAttribute('data-slot'), text: shown(el), lang: el.getAttribute('hreflang') ?? el.getAttribute('lang'), href: el.getAttribute('href'),
+    return { kind, slot: el.classList.contains('ef-header-tools__github') ? 'github' : el.getAttribute('data-slot'), text: shown(el), lang: el.getAttribute('hreflang') ?? el.getAttribute('lang'), href: el.getAttribute('href'),
       top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height };
   });
   return { inner, parts, rows: panel.querySelectorAll('[data-slot="header-tools"]').length };
@@ -44,6 +41,25 @@ async function openMenu(tab) {
   await tab.ev('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(1))))');
 }
 
+describe('the bar one pixel above the fold', () => {
+  it.each(['en', 'id'])('/%s at 1081: links and tools fit on one row, nothing wraps or overflows', async (lang) => {
+    const tab = await chrome.open(`${SITE}/${lang}`, { width: 1081 });
+    try {
+      const bar = await tab.ev(`(() => {
+        const inner = document.querySelector('.ef-site-header__inner');
+        const parts = [...inner.querySelectorAll(':scope > nav a, :scope > .ef-header-tools > a, :scope > .ef-header-tools > button')].map((el) => el.getBoundingClientRect());
+        return { overflow: inner.scrollWidth - inner.clientWidth, right: Math.max(...parts.map((r) => r.right)), heights: parts.map((r) => r.height), middles: parts.map((r) => r.top + r.height / 2) };
+      })()`);
+      expect(bar.overflow).toBeLessThanOrEqual(0);
+      expect(bar.right).toBeLessThanOrEqual(1081);
+      for (const height of bar.heights) expect(Math.abs(height - 44)).toBeLessThanOrEqual(1);
+      expect(Math.max(...bar.middles) - Math.min(...bar.middles)).toBeLessThanOrEqual(1);
+    } finally {
+      await tab.close();
+    }
+  });
+});
+
 describe('the phone menu at 390 px (header standard, line 45)', () => {
   it.each(VIEWS)('/%s %s: links as rows, Contact us, Sign in, then one row of 44 px tools', async (lang, theme) => {
     const tab = await chrome.open(`${SITE}/${lang}`, { width: 390, theme });
@@ -53,7 +69,7 @@ describe('the phone menu at 390 px (header standard, line 45)', () => {
       const signIn = `https://my.efolusi.com/sign-in?lang=${lang}`;
 
       // the order, top to bottom
-      expect(parts.map((part) => part.kind)).toEqual(['link', 'link', 'link', 'link', 'link', 'primary', 'account', 'tool', 'tool']);
+      expect(parts.map((part) => part.kind)).toEqual(['link', 'link', 'link', 'link', 'link', 'primary', 'account', 'tool', 'tool', 'tool']);
       for (let i = 1; i < parts.length; i++) {
         if (parts[i].kind !== 'tool' || parts[i - 1].kind !== 'tool') expect(parts[i].top, `${parts[i].text} under ${parts[i - 1].text}`).toBeGreaterThanOrEqual(parts[i - 1].bottom - 1);
       }
@@ -68,18 +84,22 @@ describe('the phone menu at 390 px (header standard, line 45)', () => {
         expect(part.height, `${part.text} height`).toBeGreaterThanOrEqual(44);
       }
 
-      // one row of tools: the language then the theme, one top, 44 px high, the theme 44 by 44, each under half the width
+      // one row of tools: language, theme, GitHub, one top, 44 px high, theme and GitHub 44 by 44, equal gaps
       expect(rows).toBe(1);
       const tools = parts.filter((part) => part.kind === 'tool');
-      expect(tools.map((tool) => tool.slot)).toEqual(['header-language', 'theme-toggle']);
-      expect(Math.abs(tools[0].top - tools[1].top)).toBeLessThanOrEqual(1);
+      expect(tools.map((tool) => tool.slot)).toEqual(['header-language', 'theme-toggle', 'github']);
+      for (const tool of tools) expect(Math.abs(tools[0].top - tool.top)).toBeLessThanOrEqual(1);
       for (const tool of tools) {
         expect(Math.abs(tool.height - 44), `${tool.slot} height ${tool.height}`).toBeLessThanOrEqual(1);
         expect(tool.width).toBeLessThan((inner.right - inner.left) / 2);
       }
-      const [language, toggle] = tools;
-      expect(Math.abs(toggle.width - 44)).toBeLessThanOrEqual(1);
-      expect(toggle.text).toBe('');
+      const [language, toggle, github] = tools;
+      for (const icon of [toggle, github]) {
+        expect(Math.abs(icon.width - 44), `${icon.slot} width ${icon.width}`).toBeLessThanOrEqual(1);
+        expect(icon.text).toBe('');
+      }
+      expect(Math.abs((toggle.left - language.right) - (github.left - toggle.right))).toBeLessThanOrEqual(1);
+      expect(github.href).toBe('https://github.com/efolusi/efolusi');
       expect(language.text).toBe(lang === 'en' ? 'ID' : 'EN');
       expect(tools[0].top).toBeGreaterThanOrEqual(account.bottom);
 

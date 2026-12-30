@@ -1,8 +1,9 @@
 name: Header pictures
 
-# Pictures of the open phone menu at 390 px, English and Indonesian, light and dark: "after" from this change's built
-# Worker (the OpenNext preview, as in ci.yml) and "before" from the live site. They are uploaded as one artifact for
-# the owner's look; nothing is checked here (the browser tests in ci.yml do that).
+# Pictures of the header (scripts/header-pictures.mjs): "after" from this change's built Worker (the OpenNext preview,
+# as in ci.yml) and "before" from the live site, with one marked before-and-after sheet. They are uploaded as one
+# artifact for the owner's look. The script fails when a picture's state is wrong; the browser tests in ci.yml are the
+# checks of the header itself.
 on:
   workflow_dispatch:
   pull_request:

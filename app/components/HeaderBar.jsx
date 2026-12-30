@@ -10,7 +10,7 @@ import { usePathname } from 'next/navigation';
 /* Meridian's SiteHeader with the words SiteHeader.jsx read. It reads the path, so it marks the page you are on and
    sends the language button to the same page in the other language (/en/products becomes /id/products). The bar
    folds into the menu at 1080 px, the width where this site's header always switched. */
-export default function HeaderBar({ lang, skip, links, language, signIn, contact }) {
+export default function HeaderBar({ lang, skip, links, language, github, signIn, contact }) {
   const pathname = usePathname();
   const rest = pathname.replace(/^\/(en|id)(?=\/|$)/, '');
   return (
@@ -24,6 +24,7 @@ export default function HeaderBar({ lang, skip, links, language, signIn, contact
       links={links.map((link) => ({ ...link, current: pathname === link.href }))}
       tools={{
         language: { ...language, href: `/${language.code}${rest}` },
+        github,
         account: { ...signIn, icon: logInGlyph },
         primary: { ...contact, icon: mailGlyph }
       }}

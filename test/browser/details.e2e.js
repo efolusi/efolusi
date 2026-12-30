@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { Chrome } from './chrome.js';
+import { Chrome, SHOWN } from './chrome.js';
 
 // Detail rules of the design system, measured on the rendered pages at 1440 and 390 px, light and dark, in English and
 // Indonesian (SITE_URL: the OpenNext Worker preview, `pnpm preview`). Gaps are minimums. A failure lists each fault as
@@ -133,7 +133,9 @@ const MEASURE = `((slack) => {
     const label = (a.textContent + ' ' + (a.getAttribute('aria-label') ?? '')).trim();
     if (shown(a) && (a.hasAttribute('download') || /download|unduh/i.test(label))) downloads.push(a);
     if (/^(install|pasang)\\b/i.test(label)) fault('header', a, 'the download control is labelled Install');
-    if (a.href.includes('github.com') && a.textContent.trim()) fault('header', a, 'GitHub with words');
+    // the words a person reads on the control: its tooltip is not one of them
+    const words = [...a.childNodes].filter((n) => !n.classList?.contains('ef-header-tools__tip')).map((n) => n.textContent).join('');
+    if (a.href.includes('github.com') && words.trim()) fault('header', a, 'GitHub with words');
   }
 
   if (downloads.length > 1) fault('header', downloads[1], 'a second download control');
@@ -299,7 +301,7 @@ describe('detail rules', () => {
       await tab.ev(`new Promise((done, fail) => { let tries = 0; const open = () => { const b = document.querySelector('.ef-site-header__menu'); if (b.getAttribute('aria-expanded') === 'true') return done(1); if (++tries > 50) return fail(new Error('the menu did not open')); b.click(); setTimeout(open, 100); }; open(); })`);
       const box = await tab.ev(`(() => { const r = document.querySelector('.ef-site-header__panel [data-slot="theme-toggle"]').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; })()`);
       expect(box).toEqual([44, 44]);
-      expect(await tab.ev(`document.querySelector('.ef-site-header__panel [data-slot="theme-toggle"]').innerText.trim()`)).toBe('');
+      expect(await tab.ev(`(${SHOWN})(document.querySelector('.ef-site-header__panel [data-slot="theme-toggle"]'))`)).toBe('');
       const { root } = await tab.send('DOM.getDocument');
       const { nodeId } = await tab.send('DOM.querySelector', { nodeId: root.nodeId, selector: '.ef-site-header__panel [data-slot="theme-toggle"]' });
       const { nodes } = await tab.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
@@ -325,7 +327,10 @@ describe('detail rules', () => {
         const inner = [bar.querySelector('.ef-header-tools__language svg'), bar.querySelector('.ef-header-tools__code')].map((e) => e.getBoundingClientRect());
         const language = { left: Math.min(...inner.map((r) => r.left)) - langBox.left, right: langBox.right - Math.max(...inner.map((r) => r.right)) };
         const theme = bar.querySelector('[data-slot="theme-toggle"]').getBoundingClientRect();
-        return { width: sign.getBoundingClientRect().width, text: text.getBoundingClientRect().width, overflow: sign.scrollWidth - sign.clientWidth,
+        const github = bar.querySelector('.ef-header-tools__github').getBoundingClientRect();
+        const boxes = [...bar.children].map((b) => b.getBoundingClientRect());
+        const gaps = boxes.slice(1).map((r, i) => r.left - boxes[i].right);
+        return { github: [github.width, github.height], gaps, width: sign.getBoundingClientRect().width, text: text.getBoundingClientRect().width, overflow: sign.scrollWidth - sign.clientWidth,
           icon: Boolean(sign.querySelector('svg')), height: sign.getBoundingClientRect().height, contact: contact.getBoundingClientRect().height, tools,
           language, theme: [theme.width, theme.height] };
       })()`);
@@ -335,7 +340,9 @@ describe('detail rules', () => {
       expect(m.width).toBeGreaterThanOrEqual(m.text + 16 + 8);
       expect(m.height).toBe(m.contact);
       expect(m.contact).toBe(44);
-      expect(m.tools.length).toBe(2);
+      expect(m.tools.length).toBe(3);
+      expect(m.github).toEqual([44, 44]);
+      expect(Math.max(...m.gaps) - Math.min(...m.gaps)).toBeLessThanOrEqual(1);
       for (const h of m.tools) expect(h).toBe(m.contact);
       // the globe and the code sit inside the language box with the header standard's 10 px padding (less the 1 px edge)
       expect(m.language.left).toBeGreaterThanOrEqual(9);

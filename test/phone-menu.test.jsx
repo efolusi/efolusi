@@ -14,8 +14,8 @@ const { default: SiteHeader } = await import('../app/components/SiteHeader.jsx')
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 /* The header is Meridian's SiteHeader. Up to 1080 px wide one button opens the menu under the bar: the five links as
-   rows, Contact us and Sign in as full-width buttons, then one row of boxed tools, the language and the theme (header
-   standard, line 45). jsdom has no layout, so the boxes are held by test/browser/phone-menu.e2e.js; this file holds
+   rows, Contact us and Sign in as full-width buttons, then one row of boxed tools, the language, the theme and GitHub
+   (header standard, line 45). jsdom has no layout, so the boxes are held by test/browser/phone-menu.e2e.js; this file holds
    the order and the behaviour. */
 
 let host;
@@ -106,13 +106,13 @@ describe.each(locales)('the phone menu (%s)', (lang) => {
     expect(actions[1].getAttribute('href')).toBe(`https://my.efolusi.com/sign-in?lang=${lang}`);
   });
 
-  it('puts the language and the theme in the one row of tools, and no language among the links', async () => {
+  it('puts the language, the theme and GitHub in the one row of tools, and no language among the links', async () => {
     await mount(lang);
     await click(button());
     const rows = panel().querySelectorAll('[data-slot="header-tools"]');
     expect(rows).toHaveLength(1);
-    const tools = [...rows[0].children].map((el) => el.getAttribute('data-slot'));
-    expect(tools).toEqual(['header-language', 'theme-toggle']);
+    const tools = [...rows[0].children].map((el) => el.getAttribute('data-slot') ?? el.getAttribute('aria-label'));
+    expect(tools).toEqual(['header-language', 'theme-toggle', 'GitHub']);
     const language = rows[0].querySelector('[data-slot="header-language"]');
     expect(language.textContent.startsWith(t.other.toUpperCase())).toBe(true);
     expect(panel().querySelector('nav [hreflang], nav [lang]')).toBeNull();
@@ -144,6 +144,20 @@ describe.each(locales)('the phone menu (%s)', (lang) => {
     phone = false;
     await act(async () => foldListeners.forEach((fn) => fn()));
     expect(isOpen()).toBe(false);
+  });
+});
+
+describe.each(locales)('the GitHub tool (%s)', (lang) => {
+  it('is in the bar and in the menu: the icon alone, named GitHub, going to this site\'s repository', async () => {
+    await mount(lang);
+    const found = [...host.querySelectorAll('.ef-header-tools__github')];
+    expect(found).toHaveLength(2);
+    for (const link of found) {
+      expect(link.getAttribute('href')).toBe('https://github.com/efolusi/efolusi');
+      expect(link.getAttribute('aria-label')).toBe('GitHub');
+      expect(link.querySelector('.ef-header-tools__tip').textContent).toBe('GitHub');
+      expect(link.textContent).toBe('GitHub'); // the tooltip is the only text
+    }
   });
 });
 

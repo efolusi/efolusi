@@ -24,6 +24,13 @@ export function chromeLaunch(profile, environment = process.env) {
   };
 }
 
+// A page function: the words a person sees in `el`, the text whose element is drawn, not a tip kept hidden or clipped
+// to 1 px until hover. Put it into an expression as `const shown = ${SHOWN};`.
+export const SHOWN = `(el) => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let t = '', n;
+  while ((n = w.nextNode())) { const e = n.parentElement, r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+    if (r.width > 1 && r.height > 1 && cs.visibility !== 'hidden' && cs.opacity !== '0') t += n.textContent; }
+  return t.replace(/\\s+/g, ' ').trim(); }`;
+
 export class Tab {
   constructor(chrome, sessionId, targetId) {
     this.chrome = chrome;

@@ -13,6 +13,7 @@ const VIEWS = ['en', 'id'].flatMap((lang) => ['light', 'dark'].map((theme) => [l
 const links = (lang) => ['products', 'about', 'security', 'careers', 'token'].map((page) => `/${lang}/${page}`);
 const signIn = (lang) => `https://my.efolusi.com/sign-in?lang=${lang}`;
 const other = (lang) => (lang === 'en' ? '/id' : '/en');
+const GITHUB = 'https://github.com/efolusi/efolusi';
 
 let chrome;
 beforeAll(async () => {
@@ -59,7 +60,7 @@ describe('the header by keyboard', () => {
   it.each(VIEWS)('/%s %s at 1440: Tab goes through the bar in order, and each stop shows', async (lang, theme) => {
     const tab = await open(`/${lang}`, { width: 1440, theme });
     try {
-      const expected = ['#main', `/${lang}`, ...links(lang), other(lang), 'theme', signIn(lang), `/${lang}/contact`];
+      const expected = ['#main', `/${lang}`, ...links(lang), other(lang), 'theme', GITHUB, signIn(lang), `/${lang}/contact`];
       const stops = await tabThrough(tab, expected.length);
       expect(names(stops)).toEqual(expected);
       expect(unseen(stops)).toEqual([]);
@@ -80,8 +81,8 @@ describe('the header by keyboard', () => {
         await new Promise((r) => setTimeout(r, 100));
       }
       expect(await expanded()).toBe('true');
-      // the links as rows, Contact us, Sign in, then the one row of tools: the language and the theme
-      const expected = [...links(lang), `/${lang}/contact`, signIn(lang), other(lang), 'theme'];
+      // the links as rows, Contact us, Sign in, then the one row of tools: the language, the theme and GitHub
+      const expected = [...links(lang), `/${lang}/contact`, signIn(lang), other(lang), 'theme', GITHUB];
       const panel = [await tab.ev(FOCUSED), ...(await tabThrough(tab, expected.length - 1))];
       expect(names(panel)).toEqual(expected);
       expect(unseen([...bar, ...panel])).toEqual([]);

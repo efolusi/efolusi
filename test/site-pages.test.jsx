@@ -958,7 +958,8 @@ describe('detail rules of the design system', () => {
       if (downloads(actions).length) expect(downloads(nav)).toEqual([]);
       expect(header).not.toMatch(/>\s*(Install|Pasang)\b/);
       for (const link of header.match(/<a\b[\s\S]*?<\/a>/g) ?? []) {
-        if (link.includes('github.com')) expect(link.replace(/<[^>]*>/g, '').trim()).toBe('');
+        // the tooltip is not a word on the control
+        if (link.includes('github.com')) expect(link.replace(/<span class="ef-header-tools__tip"[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]*>/g, '').trim()).toBe('');
       }
     }
   });
