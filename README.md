@@ -304,7 +304,7 @@ scripts or a status is wrong; run it against a local preview with
 
 Production deploys only from a `v*` tag on `main`. `.github/workflows/deploy.yml` runs on
 the tag push, or by hand on a tag, on a GitHub-hosted runner. It
-refuses a commit that is not on `main`, runs the tests and the link check, works out the two public page
+refuses a commit that is not on `main`, runs the tests, works out the two public page
 settings (`scripts/page-settings.mjs`), builds, writes the CSP hashes, serves the build on
 the runner and runs `scripts/check-csp.mjs` on it before any traffic moves, notes the
 version that serves now (`scripts/rollback-target.mjs`), and deploys with
