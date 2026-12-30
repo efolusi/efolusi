@@ -258,11 +258,17 @@ are built from it; if a surface here disagrees with that list, this surface is w
 3. the country Cloudflare puts in `cf-ipcountry` (`ID` gives Indonesian);
 4. English.
 
-`/` answers with a `307` to `/en` or `/id` and `Cache-Control: private, no-store`, so no shared
-cache keeps a guess. A page path without a language (`/about`) shows that page in the chosen
-language. `/en` and `/id` are never redirected: opening a page there writes the cookie for a year
-(`Path=/`, `SameSite=Lax`, `Secure`), so the language switch, a plain link to the same page in the other
-language, is remembered. `middleware.test.js` holds each step and the cache headers.
+`/` is only the picker: it answers with a `307` to `/en` or `/id` and `Cache-Control: private, no-store`,
+so no shared cache keeps a guess. An old page address without a language (`/about`,
+`/newsletter/confirmed`) answers a permanent `308` to the same page under `/en`, with its query; an
+address that names no page gets the 404. `/en/…` and `/id/…` are never redirected, and no answer of the
+site carries `Set-Cookie`. The page's own script (`app/components/RememberLanguage.jsx`) writes the
+cookie with `languageCookie` from `@efolusi/meridian/lang` (one year, `Path=/`, `SameSite=Lax`,
+`Secure`), so the language switch, a plain link to the same page in the other language, is
+remembered, and a reader who opened `/en` gets `/en` from `/` next time. Each page names `/` as its
+hreflang `x-default`. `middleware.test.js` holds each step, each kind of address and the cache
+headers; `test/hreflang.test.jsx` the `x-default` of every page; `test/browser/language.e2e.js` the
+cookie in a real browser.
 
 ## Deployment
 

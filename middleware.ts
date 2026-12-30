@@ -1,4 +1,4 @@
-import { chooseLanguage, guessRedirectHeaders, languageCookie } from '@efolusi/meridian/lang';
+import { chooseLanguage, guessRedirectHeaders } from '@efolusi/meridian/lang';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { PAGE_SCRIPT_HASHES, STATIC_SCRIPT_HASHES } from './app/_lib/script-hashes.js';
@@ -6,10 +6,11 @@ import { PAGE_SCRIPT_HASHES, STATIC_SCRIPT_HASHES } from './app/_lib/script-hash
 /**
  * The language gateway, with the design system's one rule for every Efolusi site (@efolusi/meridian/lang).
  *
- * A visitor on `/` (or on a page path without a language) gets, in this order: the language they chose before (the
- * cookie `lang`), the browser's language (`Accept-Language`), the country Cloudflare puts in `cf-ipcountry` (`ID`
- * gives Indonesian), then English. So a browser set to English in Jakarta gets English, and a choice always beats a
- * guess. Opening a page under /en or /id writes the cookie for a year (Path=/, SameSite=Lax).
+ * A visitor on `/` gets, in this order: the language they chose before (the cookie `lang`), the browser's language
+ * (`Accept-Language`), the country Cloudflare puts in `cf-ipcountry` (`ID` gives Indonesian), then English. So a
+ * browser set to English in Jakarta gets English, and a choice always beats a guess. An old page address without a
+ * language (/products) moved for good to the same page under /en. A page under /en or /id sets no cookie: its own
+ * script writes `lang` for a year (Path=/, SameSite=Lax, Secure), so only this picker on / reads it.
  *
  * This lives in middleware rather than next.config's redirects because those
  * run BEFORE middleware and cannot see a header or a cookie.
@@ -171,30 +172,27 @@ export function middleware(request: NextRequest) {
     return servePage(request, pathname);
   }
 
-  // Remember the language the reader is actually in, including a manual switch.
+  // A page under /en or /id is the same for every reader and sets no cookie: the page's own script remembers the
+  // language (app/components/RememberLanguage.jsx).
   const onLocalePath = /^\/(en|id)(\/.*)?$/.exec(pathname);
   if (onLocalePath) {
-    const current = onLocalePath[1] as Locale;
-    const response = isPage(onLocalePath[2] ?? '') ? servePage(request, pathname) : serveNotFound(request, current);
-    if (request.cookies.get(COOKIE)?.value !== current) {
-      response.headers.append('Set-Cookie', languageCookie(current, { cookie: COOKIE }));
-      // A shared cache must never store a response that sets a cookie.
-      response.headers.set('Cache-Control', 'private, no-store');
-    }
-    return response;
+    return isPage(onLocalePath[2] ?? '') ? servePage(request, pathname) : serveNotFound(request, onLocalePath[1] as Locale);
+  }
+
+  // An old page address without a language (/products, /newsletter/confirmed) moved for good to the same page under
+  // /en, with its query. A permanent redirect may be kept by any cache: its target does not depend on who asks.
+  if (pathname !== '/' && isPage(pathname)) {
+    // From request.url, not NextURL, which writes its search back through URLSearchParams. On the Worker the URL that
+    // reaches middleware is already normalised (%20 arrives as +), so the query keeps its meaning, not its bytes.
+    const moved = languageRedirectUrl(new URL(request.url), process.env.EFOLUSI_EXTERNAL_ORIGIN);
+    moved.pathname = `/en${pathname}`;
+    return NextResponse.redirect(moved, 308);
   }
 
   const locale = chooseLanguage(request, { cookie: COOKIE }).lang as Locale;
 
-  // A path outside both locales: a page path (/products) shows that page in the reader's language; anything else gets
-  // the 404 of that language. The URL stays as typed.
-  if (pathname !== '/') {
-    if (!isPage(pathname)) return serveNotFound(request, locale);
-    // Same origin, path set on a copy: the Worker serves the rewrite itself.
-    const target = request.nextUrl.clone();
-    target.pathname = `/${locale}${pathname}`;
-    return servePage(request, target.pathname, target);
-  }
+  // Any other path outside both locales names no page: the 404 of the reader's language. The URL stays as typed.
+  if (pathname !== '/') return serveNotFound(request, locale);
 
   const url = languageRedirectUrl(request.nextUrl, process.env.EFOLUSI_EXTERNAL_ORIGIN);
   url.pathname = `/${locale}`;

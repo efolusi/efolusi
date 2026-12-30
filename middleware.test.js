@@ -133,10 +133,10 @@ describe('unknown-path rewrite', () => {
     for (const path of ['/en/nope', '/id/nope/deeper', '/nope']) expect(at(path).status, path).toBe(404);
   });
 
-  it('remembers the language of a 404 under /en or /id, as on any page there', () => {
+  it('sets no cookie with a 404 under /en or /id: the page script remembers the language', () => {
     const res = run('/id/nope');
     expect(res.status).toBe(404);
-    expect(res.headers.get('set-cookie')).toMatch(/^lang=id/);
+    expect(res.headers.get('set-cookie')).toBeNull();
   });
 
   it('gives the 404 page itself the 404 status', () => {
@@ -147,14 +147,14 @@ describe('unknown-path rewrite', () => {
     }
   });
 
-  it('serves every page of both languages as itself, and a page path without a language in the reader\'s language', () => {
+  it('serves every page of both languages as itself', () => {
     for (const path of JSON.parse(nextConfig.env.EFOLUSI_PAGE_PATHS).filter((p) => p !== '/not-found')) {
       for (const lang of ['en', 'id']) {
         const res = run(`/${lang}${path}`);
         expect(res.status, `/${lang}${path}`).toBe(200);
         expect(res.headers.get('x-middleware-rewrite'), `/${lang}${path}`).toBeNull();
+        expect(res.headers.get('location'), `/${lang}${path}`).toBeNull();
       }
-      if (path) expect(run(path).headers.get('x-middleware-rewrite'), path).toBe(`https://efolusi.com/id${path}`);
     }
   });
 
@@ -208,36 +208,103 @@ describe('the language rule on /: the cookie, then the browser, then the country
     expect(res.headers.get('vary')).toBe('Cookie, Accept-Language');
   });
 
-  it('shows a page path without a language in the browser language, before the country', () => {
-    const res = middleware(new NextRequest('https://efolusi.com/about', { headers: { 'accept-language': 'en-US', 'cf-ipcountry': 'ID' } }));
-    expect(res.headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/en/about');
-  });
-
-  it('leaves /en and /id as they are and stores the language for a year, Lax, on the whole site', () => {
+  it('leaves /en and /id as they are, whatever the browser and the country say', () => {
     for (const lang of ['en', 'id']) {
-      const res = middleware(new NextRequest(`https://efolusi.com/${lang}`, { headers: { 'accept-language': lang === 'en' ? 'id' : 'en' } }));
+      const res = middleware(new NextRequest(`https://efolusi.com/${lang}`, { headers: { 'accept-language': lang === 'en' ? 'id' : 'en', 'cf-ipcountry': lang === 'en' ? 'ID' : 'US' } }));
       expect(res.status).toBe(200);
       expect(res.headers.get('location')).toBeNull();
-      const cookie = res.headers.get('set-cookie');
-      expect(cookie).toMatch(new RegExp(`^lang=${lang};`));
-      expect(cookie).toMatch(/Max-Age=31536000/);
-      expect(cookie).toMatch(/SameSite=Lax/);
-      expect(cookie).toMatch(/Path=\//);
+      expect(res.headers.get('x-middleware-rewrite')).toBeNull();
     }
   });
 });
 
-describe('the lang cookie and shared caches', () => {
-  it('marks a response that sets the cookie as private', () => {
-    const res = middleware(new NextRequest(new URL('https://efolusi.com/id/about')));
-    expect(res.headers.get('set-cookie')).toMatch(/^lang=id/);
+describe('the addresses of the site, one kind at a time', () => {
+  const at = (path, headers = { 'accept-language': 'id-ID', 'cf-ipcountry': 'ID', cookie: 'lang=id' }) =>
+    middleware(new NextRequest(`https://efolusi.com${path}`, { headers }));
+
+  it('root: a guessed 307 to a language, kept by no shared cache', () => {
+    const res = at('/');
+    expect(res.status).toBe(307);
+    expect(res.headers.get('location')).toBe('https://efolusi.com/id');
     expect(res.headers.get('cache-control')).toBe('private, no-store');
   });
 
-  it('leaves a page that sets no cookie to the shared cache rule', () => {
-    const res = middleware(new NextRequest(new URL('https://efolusi.com/id/about'), { headers: { cookie: 'lang=id' } }));
-    expect(res.headers.get('set-cookie')).toBeNull();
-    expect(res.headers.get('cache-control')).toBeNull();
+  it('an old page address: a permanent 308 to the same page under /en, whatever the reader\'s language', () => {
+    const res = at('/products');
+    expect(res.status).toBe(308);
+    expect(res.headers.get('location')).toBe('https://efolusi.com/en/products');
+  });
+
+  it('every old page address moves to its page under /en', () => {
+    for (const path of JSON.parse(nextConfig.env.EFOLUSI_PAGE_PATHS).filter((p) => p && p !== '/not-found')) {
+      const res = at(path);
+      expect(res.status, path).toBe(308);
+      expect(res.headers.get('location'), path).toBe(`https://efolusi.com/en${path}`);
+    }
+  });
+
+  it('a nested old address: a 308 to the nested page under /en', () => {
+    const res = at('/newsletter/confirmed');
+    expect(res.status).toBe(308);
+    expect(res.headers.get('location')).toBe('https://efolusi.com/en/newsletter/confirmed');
+  });
+
+  it('an old address with a query: the 308 keeps the query', () => {
+    const res = at('/about?ref=mail&x=1%202');
+    expect(res.status).toBe(308);
+    expect(res.headers.get('location')).toBe('https://efolusi.com/en/about?ref=mail&x=1%202');
+  });
+
+  // Byte for byte as middleware receives it; on the Worker that query is already normalised (%20 arrives as +).
+  it('an old address keeps its query exactly as middleware receives it', () => {
+    for (const search of ['?x=1%202', '?a=%2B&b=+&c=%26d', '?q=caf%C3%A9&empty=&flag']) {
+      const res = at(`/token${search}`);
+      expect(res.status, search).toBe(308);
+      expect(res.headers.get('location'), search).toBe(`https://efolusi.com/en/token${search}`);
+    }
+  });
+
+  it('an old address behind the native proxy moves on the configured origin', () => {
+    process.env.EFOLUSI_EXTERNAL_ORIGIN = 'https://dev-efolusi.efolusi.com';
+    try {
+      const res = middleware(new NextRequest('http://localhost:13000/about?x=1'));
+      expect(res.headers.get('location')).toBe('https://dev-efolusi.efolusi.com/en/about?x=1');
+    } finally {
+      delete process.env.EFOLUSI_EXTERNAL_ORIGIN;
+    }
+  });
+
+  it('a prefixed address under /en or /id: served as itself, no redirect', () => {
+    for (const path of ['/en/products', '/id/products', '/id/newsletter/confirmed']) {
+      const res = at(path, { 'accept-language': 'en-US' });
+      expect(res.status, path).toBe(200);
+      expect(res.headers.get('location'), path).toBeNull();
+    }
+  });
+
+  it('a static file, the metadata routes and an unknown old address: no redirect', () => {
+    for (const path of ['/favicon.ico', '/efolusi/logo-owl-240.png', '/komando.svg', '/robots.txt', '/sitemap.xml', '/llms.txt']) {
+      const res = at(path);
+      expect(res.headers.get('location'), path).toBeNull();
+      expect(res.headers.get('x-middleware-rewrite'), path).toBeNull();
+    }
+    const unknown = at('/nope');
+    expect(unknown.status).toBe(404);
+    expect(unknown.headers.get('location')).toBeNull();
+  });
+
+  it('api routes and /healthz never reach middleware, so nothing redirects them', () => {
+    const runs = (path) => unstable_doesMiddlewareMatch({ config, url: `https://efolusi.com${path}` });
+    for (const path of ['/healthz', '/api/contact', '/api/newsletter', '/_next/static/chunks/a.js']) expect(runs(path), path).toBe(false);
+  });
+
+  it('no answer sets a cookie: the pages, the 404s, the 308s, the 307 and the files', () => {
+    for (const path of ['/', '/en', '/id', '/en/products', '/id/about', '/en/nope', '/products', '/about?x=1', '/nope', '/favicon.ico', '/komando.svg', '/sitemap.xml']) {
+      for (const cookie of [undefined, 'lang=en', 'lang=id']) {
+        const res = at(path, { 'cf-ipcountry': 'ID', ...(cookie ? { cookie } : {}) });
+        expect(res.headers.get('set-cookie'), `${path} ${cookie}`).toBeNull();
+      }
+    }
   });
 });
 

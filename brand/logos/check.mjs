@@ -17,7 +17,7 @@ const NAMES = ['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', 'g
 const FORMS = ['', '-light', '-dark', '-box-light', '-box-dark'];
 let fails = 0;
 const CEILING = { komando: 38, trady: 115, toolips: 42, cuwan: 63, kongkow: 32, meridian: 27, glamor: 27, 'design-tokens': 30, cops: 41, zoyya: 141 };
-// 2026-12-31: zoyya replaced (owner-approved new mark); measured 113 segments in spec form; ceiling = N + 25% by the spec's own rule.
+// 2026-12-30: zoyya replaced (owner-approved new mark); measured 113 segments in spec form; ceiling = N + 25% by the spec's own rule.
 
 // The colours of the forms: a hex value, or a Meridian token written as {group.step}.
 const SPEC = JSON.parse(readFileSync(join(here, 'forms.json'), 'utf8'));
@@ -279,7 +279,125 @@ function checkFavicons(dir) {
   return out;
 }
 
+// ---------- small forms and 16-forms ----------
+// A product may add small forms (below 32 px) and 16-forms (16 px), drawn on their own, so they are not the scaled
+// one-colour path. They are held to the spec rules that do not depend on the drawing: the file format, the colours of
+// forms.json, the node ceiling of the mark, the fit (a form without box fills its box like the mark; a box form's box is
+// the whole artboard), and the minimum feature (4) and gap (3), measured on a raster of the file.
 const SMALL_FORMS = ['small', '16'].flatMap((t) => [`-${t}-light`, `-${t}-dark`, `-box-${t}-light`, `-box-${t}-dark`]);
+const PX = 4; // raster samples per unit
+const MIN_FEATURE = 4, MIN_GAP = 3;
+const TOLERANCE = 0.25; // units: the curve sampling and the raster grid
+// units²: a disc leaves a wedge in a corner (0.7 in a right angle of ink, 7.4 at a 30 degree tip); a part or gap under the
+// minimum leaves its whole length (a feature of 3 longer than 2.7 units, a gap of 2 longer than 4)
+const MAX_THIN = 8;
+
+// The filled area of the paths on a 64 * PX square grid, by scanlines: 1 inside, 0 outside.
+function raster(cmdsList, evenodd) {
+  const n = 64 * PX, out = new Uint8Array(n * n);
+  const edges = cmdsList.flatMap((cmds) => polys(cmds).flatMap((p) => p.map((a, k) => [a, p[(k + 1) % p.length]])));
+  for (let row = 0; row < n; row++) {
+    const y = (row + 0.5) / PX, hits = [];
+    for (const [a, b] of edges) {
+      if ((a[1] <= y) === (b[1] <= y)) continue;
+      hits.push([a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]), a[1] < b[1] ? 1 : -1]);
+    }
+    hits.sort((p, q) => p[0] - q[0]);
+    let wn = 0;
+    for (let k = 0; k < hits.length - 1; k++) {
+      wn += hits[k][1];
+      if (evenodd ? Math.abs(wn) % 2 !== 1 : wn === 0) continue;
+      for (let col = Math.max(0, Math.ceil(hits[k][0] * PX - 0.5)); col < n && (col + 0.5) / PX < hits[k + 1][0]; col++) out[row * n + col] = 1;
+    }
+  }
+  return out;
+}
+
+// The largest part of `mask` (in units²) that no disc of the given diameter, lying wholly in the mask, can reach. A part
+// under the minimum leaves a long strip; a sharp corner only a small wedge. Outside the grid counts as `outside`.
+function thinPart(mask, diameter, outside) {
+  const n = 64 * PX, r = (diameter / 2 - TOLERANCE) * PX, disc = [];
+  for (let dy = -Math.ceil(r); dy <= Math.ceil(r); dy++) for (let dx = -Math.ceil(r); dx <= Math.ceil(r); dx++) if (dx * dx + dy * dy <= r * r) disc.push([dx, dy]);
+  const at = (x, y) => (x < 0 || y < 0 || x >= n || y >= n ? outside : mask[y * n + x]);
+  const reached = new Uint8Array(n * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    if (!mask[y * n + x] || !disc.every(([dx, dy]) => at(x + dx, y + dy))) continue;
+    for (const [dx, dy] of disc) { const u = x + dx, v = y + dy; if (u >= 0 && v >= 0 && u < n && v < n) reached[v * n + u] = 1; }
+  }
+  let largest = 0;
+  const seen = new Uint8Array(n * n);
+  for (let i = 0; i < n * n; i++) {
+    if (!mask[i] || reached[i] || seen[i]) continue;
+    let size = 0; const todo = [i]; seen[i] = 1;
+    while (todo.length) {
+      const j = todo.pop(), x = j % n, y = (j - x) / n; size++;
+      for (const k of [x > 0 ? j - 1 : -1, x < n - 1 ? j + 1 : -1, y > 0 ? j - n : -1, y < n - 1 ? j + n : -1]) if (k >= 0 && mask[k] && !reached[k] && !seen[k]) { seen[k] = 1; todo.push(k); }
+    }
+    largest = Math.max(largest, size);
+  }
+  return largest / PX / PX;
+}
+
+// The minimum feature (ink) and the minimum gap (what is not ink) of one drawing.
+function featureAndGap(cmdsList, evenodd) {
+  const ink = raster(cmdsList, evenodd), gap = ink.map((v) => 1 - v), errs = [];
+  const thin = thinPart(ink, MIN_FEATURE, 0), narrow = thinPart(gap, MIN_GAP, 1);
+  if (thin > MAX_THIN) errs.push(`a part of ${thin.toFixed(1)} units² is thinner than the minimum feature of ${MIN_FEATURE}`);
+  if (narrow > MAX_THIN) errs.push(`a gap of ${narrow.toFixed(1)} units² is narrower than the minimum gap of ${MIN_GAP}`);
+  return errs;
+}
+
+// The format rules of one path: absolute commands, their numbers, two decimals, no segment under 0.5, the ceiling.
+function pathRules(d, ceiling) {
+  const errs = [];
+  if (/[^MLHVQCZ0-9.\-\s,]/.test(d)) errs.push('path uses a command other than absolute M L H V Q C Z');
+  const cmds = parse(d), need = { M: 2, L: 2, H: 1, V: 1, Q: 4, C: 6, Z: 0 };
+  for (const { c, n } of cmds) if (n.length !== need[c]) { errs.push(`command ${c} has ${n.length} numbers, needs ${need[c]}`); break; }
+  const dec = d.match(/\d+\.\d{3,}/g) || [];
+  if (dec.length) errs.push(`${dec.length} number(s) with more than two decimals, e.g. ${dec[0]}`);
+  let prev = [0, 0], short = null, count = 0;
+  for (const { c, n } of cmds) {
+    if (c === 'Z') continue;
+    const end = c === 'H' ? [n[0], prev[1]] : c === 'V' ? [prev[0], n[0]] : n.slice(-2);
+    if (c !== 'M') { count++; const l = Math.hypot(end[0] - prev[0], end[1] - prev[1]); if (l < 0.5 && !short) short = `a ${c} segment is ${l.toFixed(2)} long (minimum 0.5)`; }
+    prev = end;
+  }
+  if (short) errs.push(short);
+  if (ceiling && count > ceiling) errs.push(`${count} segments is over the ceiling of ${ceiling}`);
+  return { errs, cmds, count };
+}
+
+function bounds(cmds) {
+  const pts = sample(cmds), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+}
+
+function checkSmall(file, name, form, plain) {
+  const errs = [], src = readFileSync(file, 'utf8');
+  const title = plain.match(/<title>([^<]+)<\/title>/);
+  const head = src.match(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg" viewBox="0 0 64 64">\n  <title>([^<]+)<\/title>\n/);
+  if (!title || !head || head[1] !== title[1]) errs.push(`root and <title> must match ${name}.svg`);
+  if (/<!--|<defs|<g[\s>]|<use|<mask|<style|<text|<image|Gradient|<circle|<rect|<polygon|<line|<ellipse|\stransform=|\sid=|\sstyle=|\sclass=|stroke/.test(src)) errs.push('forbidden element, attribute or comment');
+  const paths = [...src.matchAll(/<path fill="([^"]+)"( fill-rule="evenodd")? d="([^"]+)"\/>/g)].map((m) => ({ fill: m[1], rule: !!m[2], d: m[3] }));
+  if (paths.length !== (src.match(/<path\b/g) || []).length) return [...errs, 'path attributes must be: fill, optional fill-rule="evenodd", d (in that order)'];
+  const theme = form.endsWith('dark') ? 1 : 0, cols = SPEC.colours[name];
+  const boxed = form.startsWith('-box');
+  const [box, ink] = boxed ? cols.box[theme] : [null, cols.mark[theme]];
+  const want = boxed && ink !== null ? [colour(box), colour(ink)] : [colour(ink ?? box)];
+  if (paths.length !== want.length) return [...errs, `needs ${want.length} <path>${want.length > 1 ? 's (box, then mark)' : ''}, found ${paths.length}`];
+  paths.forEach((p, k) => { if (p.fill !== want[k]) errs.push(`fill must be ${want[k]}, found ${p.fill}`); });
+  const mark = paths.at(-1), rules = pathRules(mark.d, CEILING[name]);
+  errs.push(...rules.errs);
+  if (boxed && ink !== null && paths[0].d !== boxPath()) errs.push(`box must be the rounded square ${boxPath().slice(0, 30)}...`);
+  const [x0, x1, y0, y1] = bounds(boxed ? parse(paths[0].d) : rules.cmds);
+  const [bw, bh] = boxed ? [64, 64] : BOXES[KIND[name] || 'square'];
+  const w = x1 - x0, h = y1 - y0;
+  if (w > bw + 0.6 || h > bh + 0.6 || !(Math.abs(w - bw) <= 0.8 || Math.abs(h - bh) <= 0.8)) errs.push(`${boxed ? 'box' : 'mark'} ${w.toFixed(1)} x ${h.toFixed(1)} must fill ${bw} x ${bh}`);
+  if (Math.abs((x0 + x1) / 2 - 32) > 0.8 || Math.abs((y0 + y1) / 2 - 32) > 0.8) errs.push(`${boxed ? 'box' : 'mark'} is not centred on 32, 32`);
+  errs.push(...featureAndGap([rules.cmds], mark.rule));
+  return { errs, info: `${rules.count} segments (ceiling ${CEILING[name]})` };
+}
+
 for (const dir of dirs) {
   // A FAIL line names a file, not its folder.
   if (dirs.length > 1) console.log(`== ${dir}`);
@@ -288,7 +406,15 @@ for (const dir of dirs) {
   for (const f of files) {
     if (!known.has(f)) {
       // The optional small forms (below 32 px) and 16-forms (16 px); scripts/build-art.mjs checks their light and dark shapes agree.
-      if (dir === here && NAMES.some((n) => SMALL_FORMS.some((x) => f === `${n}${x}.svg`))) continue;
+      const small = dir === here && NAMES.flatMap((n) => SMALL_FORMS.map((x) => [n, x])).find(([n, x]) => f === `${n}${x}.svg`);
+      if (small) {
+        const [name, form] = small;
+        const r = files.includes(`${name}.svg`) ? checkSmall(join(dir, f), name, form, readFileSync(join(dir, `${name}.svg`), 'utf8')) : [`${name}.svg is missing, the form has nothing to match`];
+        const errs = Array.isArray(r) ? r : r.errs;
+        if (errs.length) { fails++; console.log(`FAIL ${f}`); errs.forEach((e) => console.log(`     ${e}`)); }
+        else console.log(`PASS ${f}  ${r.info}`);
+        continue;
+      }
       if (dir === here) { fails++; console.log(`FAIL ${f}\n     not a logo file: <product>.svg, -light, -dark, -box-light or -box-dark of the ten`); }
       continue;
     }

@@ -32,7 +32,7 @@ export async function legalMetadata(kind, params) {
     ...(LEGAL_DRAFTS.includes(kind) ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       canonical: `/${lang}/${kind}`,
-      languages: { en: `/en/${kind}`, id: `/id/${kind}`, 'x-default': `/en/${kind}` }
+      languages: { en: `/en/${kind}`, id: `/id/${kind}`, 'x-default': '/' }
     },
     ...socialMeta(lang, `/${kind}`, meta.title, meta.description)
   };
@@ -45,7 +45,7 @@ export function pageMetadata(lang, path, title, description) {
     description,
     alternates: {
       canonical: `/${lang}${path}`,
-      languages: { en: `/en${path}`, id: `/id${path}`, 'x-default': `/en${path}` }
+      languages: { en: `/en${path}`, id: `/id${path}`, 'x-default': '/' }
     },
     ...socialMeta(lang, path, title, description)
   };
