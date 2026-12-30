@@ -113,12 +113,9 @@ const nextConfig = {
     ];
   },
   async redirects() {
-    // The old unprefixed content URLs moved permanently to their English
-    // equivalents. `/` is NOT here: it is the language gateway, and these
-    // redirects run before middleware, which would make the guess unreachable.
-    const moved = ['about', 'careers', 'token', 'brand', 'privacy', 'terms'];
+    // An old page address without a language moves to /en in middleware.ts, which knows every page. Only an address
+    // that names no page any more is listed here.
     return [
-      ...moved.map((path) => ({ source: `/${path}`, destination: `/en/${path}`, permanent: true })),
       // The portfolio page became the products page (2026-12-22 redesign).
       { source: '/portfolio', destination: '/en/products', permanent: true },
       ...['en', 'id'].map((lang) => ({ source: `/${lang}/portfolio`, destination: `/${lang}/products`, permanent: true }))
