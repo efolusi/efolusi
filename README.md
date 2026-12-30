@@ -172,7 +172,7 @@ app/
   consent/                The consent bar that asks before analytics runs (docs/consent.md)
   sitemap.js, robots.js, llms.txt/route.js
                         SEO and AI-answer-engine metadata routes
-  chrome.css              Header, footer and buttons, on every page
+  chrome.css              Footer and buttons, on every page (the header is Meridian's SiteHeader, with its own styles)
   site.css                Every page but the header and footer
   rest.css                What the token, brand, careers, legal, 404 and newsletter pages add
   [lang]/layout.js        Metadata, JSON-LD, Meridian tokens, theme init

@@ -32,7 +32,10 @@ describe('skip link', () => {
 
   it.each(locales)('is the first link of the header (%s) and points at #main by default', (lang) => {
     const html = renderToStaticMarkup(<SiteHeader lang={lang} />);
-    expect(html.match(/<a\b[^>]*>/)[0]).toBe('<a class="skip" href="#main">');
+    const first = html.match(/<a\b[^>]*>/)[0];
+    expect(first).toContain('href="#main"');
+    expect(first).toMatch(/class="[^"]*ef-skip/);
+    expect(html).toContain(`>${LOCALES[lang].skip}</a>`);
   });
 
   it('the redesigned pages put their content in <main id="main">', () => {
@@ -67,17 +70,17 @@ describe('theme control (Meridian contract)', () => {
     }
   });
 
-  it('the header buttons swap the theme with Meridian\'s own functions, so the stored choice is the one the script reads', () => {
-    const button = read('../app/components/ThemeButton.jsx');
-    expect(button).toContain("from '@efolusi/meridian/theme';");
-    for (const fn of ['swapTheme(', 'writeThemePreference(next)', 'applyTheme(next)']) expect(button).toContain(fn);
+  it('the header leaves the theme to Meridian\'s SiteHeader, so the stored choice is the one the script reads', () => {
+    const header = read('../app/components/SiteHeader.jsx') + read('../app/components/HeaderBar.jsx');
+    expect(header).toContain("from '@efolusi/meridian/marketing/SiteHeader';");
+    expect(header).not.toMatch(/ThemeToggle|applyTheme|writeThemePreference/);
   });
 
   it('keeps no site-made theme storage or second theme script', () => {
-    for (const file of ['../app/components/ThemeToggle.jsx', '../app/components/ThemeInit.jsx', '../app/_lib/theme-init.js']) {
+    for (const file of ['../app/components/ThemeToggle.jsx', '../app/components/ThemeButton.jsx', '../app/components/ThemeInit.jsx', '../app/_lib/theme-init.js']) {
       expect(existsSync(new URL(file, import.meta.url))).toBe(false);
     }
-    for (const file of ['../app/components/ThemeButton.jsx', '../app/components/SiteHeader.jsx', '../app/components/SitePage.jsx']) {
+    for (const file of ['../app/components/SiteHeader.jsx', '../app/components/HeaderBar.jsx', '../app/components/SitePage.jsx']) {
       expect(read(file)).not.toMatch(/localStorage|efo-theme/);
     }
   });
@@ -86,8 +89,7 @@ describe('theme control (Meridian contract)', () => {
 describe('touch targets on a phone (760 px and down)', () => {
   const phone = (css) => css.slice(css.indexOf('@media (max-width:760px){'));
 
-  it('the header buttons are 44 px', () => {
-    expect(phone(chrome)).toContain('.menu-btn{display:inline-flex;width:44px;height:44px}');
+  it('the icon buttons are 44 px (the header\'s come from Meridian at 44 px)', () => {
     expect(phone(chrome)).toContain('.icon-btn{width:44px;height:44px}');
   });
 
@@ -100,13 +102,6 @@ describe('touch targets on a phone (760 px and down)', () => {
   });
 });
 
-describe('the header bar', () => {
-  it('puts the menu at the left, 32 px after the wordmark, and the tools at the right', () => {
-    expect(chrome).toContain('.site-header > .wrap{height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}');
-    expect(chrome).toContain('.nav-links{display:flex;gap:4px;margin-left:8px}');
-    expect(chrome).toContain('.head-actions{display:flex;gap:8px;align-items:center;margin-left:auto}');
-  });
-});
 
 describe('layout rules found by the overflow walk', () => {
   /* The text of the @media block that starts with `head`, braces matched. */
@@ -187,14 +182,19 @@ describe('headings of the older copy are one plain line', () => {
   });
 });
 
-describe('the phone menu panel', () => {
-  /* The open panel has a .wrap of its own; a bar rule written as `.site-header .wrap` laid it out as one 72 px row of
-     links and buttons over the page (seen in the walk at 390 and 820). The bar rules name the bar's own .wrap. */
-  it('the bar rules reach only the bar, so the panel stacks its links and actions', () => {
-    expect(chrome).toContain('.site-header > .wrap{height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}');
-    expect(chrome).toContain('.site-header > .wrap{height:64px}');
-    expect(chrome).not.toMatch(/\.site-header \.wrap\{[^}]*(height|display)/);
-    expect(chrome).toContain('.mnav nav{display:flex;flex-direction:column}');
-    expect(chrome).toContain('.mnav-actions{display:flex;flex-direction:column;gap:12px;margin-top:24px}');
+
+describe('the header', () => {
+  /* The header is Meridian's SiteHeader; the site keeps no header rules of its own beside its wordmark weight, so a
+     site rule cannot pull the bar or the phone menu away from the part (line 45 of the header standard). */
+  it('keeps no header layout of its own', () => {
+    expect(chrome).not.toMatch(/\.(nav-links|head-actions|menu-btn|mnav)\b/);
+    const rules = chrome.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*\}/g).map((r) => r.trim());
+    expect(rules.filter((r) => /site-header/.test(r.split('{')[0]))).toEqual(['.site-header{--ef-site-header-brand-weight:650}']);
+  });
+
+  it('keeps the page resets of app/site.css off the header and its skip link', () => {
+    expect(site).toContain(':where(*:not(.ef-skip,.ef-site-header,.ef-site-header *)){box-sizing:border-box;margin:0;padding:0}');
+    expect(site).toContain(':where(a:not(.ef-skip,.ef-site-header *)){color:inherit;text-decoration:none}');
+    expect(site).not.toMatch(/(^|\})\s*(\*|a)\s*\{/m);
   });
 });

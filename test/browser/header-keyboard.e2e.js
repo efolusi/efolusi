@@ -3,8 +3,8 @@ import { Chrome } from './chrome.js';
 
 // The header by keyboard alone (SITE_URL: the OpenNext Worker preview, `pnpm preview`), in English and Indonesian,
 // light and dark: Tab reaches each part in the order it is read, and each part shows where the focus is. At 1440 px
-// that is the whole bar. At 390 px it is the bar, then the menu: opened with Enter, its parts next, shut with Escape,
-// which puts the focus back on its button.
+// that is the whole bar. At 390 px it is the bar, then the menu: opened with Enter, which puts the focus on its first
+// link, its parts next in the order of the header standard, shut with Escape, which puts the focus back on its button.
 
 const SITE = process.env.SITE_URL;
 if (!SITE) throw new Error('SITE_URL is not set: run the OpenNext Worker preview (pnpm preview) and point SITE_URL at the address it prints');
@@ -31,7 +31,7 @@ const press = async (tab, key, code, more = {}) => {
 const FOCUSED = `new Promise((done) => setTimeout(() => {
   const el = document.activeElement;
   const s = getComputedStyle(el);
-  const name = el.matches('.menu-btn') ? 'menu' : el.matches('[data-slot="theme-toggle"], .theme-btn') ? 'theme' : el.getAttribute('href');
+  const name = el.matches('.ef-site-header__menu') ? 'menu' : el.matches('[data-slot="theme-toggle"]') ? 'theme' : el.getAttribute('href');
   const shown = (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0) || s.boxShadow !== (el.dataset.rest ?? 'none');
   done({ name, shown });
 }, 300))`;
@@ -39,7 +39,7 @@ const FOCUSED = `new Promise((done) => setTimeout(() => {
 async function open(path, view) {
   const tab = await chrome.open(`${SITE}${path}`, view);
   await tab.send('Emulation.setFocusEmulationEnabled', { enabled: true });
-  await tab.ev(`document.querySelectorAll('.site-header a, .site-header button').forEach((el) => { el.dataset.rest = getComputedStyle(el).boxShadow; })`);
+  await tab.ev(`document.querySelectorAll('.ef-skip, .site-header a, .site-header button').forEach((el) => { el.dataset.rest = getComputedStyle(el).boxShadow; })`);
   return tab;
 }
 
@@ -74,14 +74,15 @@ describe('the header by keyboard', () => {
       const bar = await tabThrough(tab, 3);
       expect(names(bar)).toEqual(['#main', `/${lang}`, 'menu']);
       // the button answers only once React has taken the page over
-      const expanded = () => tab.ev(`document.querySelector('.menu-btn').getAttribute('aria-expanded')`);
+      const expanded = () => tab.ev(`document.querySelector('.ef-site-header__menu').getAttribute('aria-expanded')`);
       for (let i = 0; i < 50 && (await expanded()) !== 'true'; i++) {
         await press(tab, 'Enter', 13, { text: '\r' });
         await new Promise((r) => setTimeout(r, 100));
       }
       expect(await expanded()).toBe('true');
-      const expected = [...links(lang), other(lang), `/${lang}/contact`, signIn(lang), 'theme'];
-      const panel = await tabThrough(tab, expected.length);
+      // the links as rows, Contact us, Sign in, then the one row of tools: the language and the theme
+      const expected = [...links(lang), `/${lang}/contact`, signIn(lang), other(lang), 'theme'];
+      const panel = [await tab.ev(FOCUSED), ...(await tabThrough(tab, expected.length - 1))];
       expect(names(panel)).toEqual(expected);
       expect(unseen([...bar, ...panel])).toEqual([]);
       await press(tab, 'Escape', 27);

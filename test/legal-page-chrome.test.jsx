@@ -30,13 +30,14 @@ describe.each(locales)('legal pages carry the site chrome (%s)', (lang) => {
     const other = lang === 'en' ? 'id' : 'en';
 
     it('renders the site header, the footer and the page body', () => {
-      expect(html).toContain('<header class="nav site-header">');
+      expect(html).toMatch(/<header[^>]*data-slot="site-header"[^>]*class="ef-site-header site-header"/);
       expect(html).toContain('<footer class="closing site-footer">');
       expect(html).toContain(`<h1 class="t-display enter">${getDictionary(lang)[kind].title}</h1>`);
     });
 
     it('has the theme buttons, in the page language', () => {
-      for (const name of [LOCALES[lang].themeToDark, LOCALES[lang].themeToLight]) expect(html).toContain(`>${name}</span>`);
+      const names = lang === 'id' ? ['Ganti ke tema gelap', 'Ganti ke tema terang'] : ['Switch to dark theme', 'Switch to light theme'];
+      for (const name of names) expect(html).toContain(`>${name}</span>`);
     });
 
     it('has the language switch to the same page, with hreflang and lang', () => {
@@ -49,7 +50,7 @@ describe.each(locales)('legal pages carry the site chrome (%s)', (lang) => {
     });
 
     it('puts the page body in the skip link target', () => {
-      expect(html).toContain('<a class="skip" href="#main">');
+      expect(html).toMatch(/<a\b(?=[^>]*class="ef-skip[ "])(?=[^>]*href="#main")[^>]*>/);
       expect(html).toContain('<main id="main">');
     });
 
