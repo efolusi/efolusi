@@ -288,7 +288,9 @@ const SMALL_FORMS = ['small', '16'].flatMap((t) => [`-${t}-light`, `-${t}-dark`,
 const PX = 4; // raster samples per unit
 const MIN_FEATURE = 4, MIN_GAP = 3;
 const TOLERANCE = 0.25; // units: the curve sampling and the raster grid
-const MAX_THIN = 2; // units²: what a disc leaves in a sharp corner; a part under the minimum leaves more
+// units²: a disc leaves a wedge in a corner (0.7 in a right angle of ink, 7.4 at a 30 degree tip); a part or gap under the
+// minimum leaves its whole length (a feature of 3 longer than 2.7 units, a gap of 2 longer than 4)
+const MAX_THIN = 8;
 
 // The filled area of the paths on a 64 * PX square grid, by scanlines: 1 inside, 0 outside.
 function raster(cmdsList, evenodd) {

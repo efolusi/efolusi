@@ -100,7 +100,7 @@ favicons/<product>/
 
 `check.mjs` reads every PNG and ICO with Node's own zlib. It checks the file set, each size, clear or opaque corners, the box colour at the top edge, the mark colour, the 16, 32 and 48 px images in the ICO, and the safe circle of the maskable icon. It also checks that `icon.svg` is the light box form (the 16 box form, else the small box form, for a product that has one), with the dark colours in its style.
 
-A small form or a 16-form is drawn on its own, so it is not checked against the scaled one-colour path. `check.mjs` holds it to the rules that do not depend on the drawing: the file format and `<title>`, the colours of `forms.json`, the mark's node ceiling, the fit (a form without box fills its box and is centred; a box form's box is the whole artboard), and the minimum feature (4) and gap (3), measured on a raster of the file at 4 samples a unit (a part or gap is too thin when a disc of the minimum, less 0.25, leaves more than 2 units² of it unreached; a sharp corner leaves less).
+A small form or a 16-form is drawn on its own, so it is not checked against the scaled one-colour path. `check.mjs` holds it to the rules that do not depend on the drawing: the file format and `<title>`, the colours of `forms.json`, the mark's node ceiling, the fit (a form without box fills its box and is centred; a box form's box is the whole artboard), and the minimum feature (4) and gap (3), measured on a raster of the file at 4 samples a unit (a part or gap is too thin when a disc of the minimum, less 0.25, leaves more than 8 units² of it unreached; a corner of 30 degrees or more leaves less).
 
 ## The ten marks
 

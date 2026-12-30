@@ -34,11 +34,13 @@ describe('tile size and its form', () => {
       await tab.close();
       tiles.forEach((t, i) => {
         seen[i] ??= { d: t.d, size: Infinity };
-        seen[i].size = Math.min(seen[i].size, t.size);
+        // a tile hidden at this width (a closed menu) has no size there
+        if (t.size > 0) seen[i].size = Math.min(seen[i].size, t.size);
       });
     }
-    expect(seen.length, page).toBeGreaterThan(0);
-    for (const { d, size } of seen) {
+    // the products page holds a tile of every product, zoyya's small form among them
+    if (page === '/products') expect(seen.length).toBeGreaterThanOrEqual(Object.keys(BOXES).length);
+    for (const { d, size } of seen.filter((t) => t.size < Infinity)) {
       const id = OWNER.get(d);
       expect(id, `a tile on /en${page} draws no known box`).toBeTruthy();
       expect(d, `${id} on /en${page} at ${size} px`).toBe(formAt(size, BOXES, BOXES_SMALL, id).paths[0].d);

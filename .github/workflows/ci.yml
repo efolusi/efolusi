@@ -40,4 +40,14 @@ jobs:
       - run: pnpm run build
         env:
           GITHUB_TOKEN: ${{ github.token }}
-
+      # The built Worker, run as production runs it (the OpenNext preview, local, no account): each kind of address,
+      # the language cookie the page script writes, and the tile forms, read in the runner's Chrome (test/browser/).
+      - run: pnpm exec opennextjs-cloudflare build && node scripts/csp-hashes.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: |
+          pnpm exec opennextjs-cloudflare preview > "$RUNNER_TEMP/preview.log" 2>&1 &
+          for i in $(seq 1 90); do curl -sf -o /dev/null http://localhost:8787/healthz && break; sleep 2; done
+          curl -sf -o /dev/null http://localhost:8787/healthz || { cat "$RUNNER_TEMP/preview.log"; exit 1; }
+          SITE_URL=http://localhost:8787 pnpm exec vitest run --config vitest.browser.config.mjs test/browser/addresses.e2e.js test/browser/language.e2e.js test/browser/tile-size.e2e.js
+        timeout-minutes: 15
