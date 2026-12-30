@@ -88,7 +88,7 @@ Requests every product address, the own-product subdomains and the own-product l
 node scripts/check-search.mjs
 ```
 
-Reads the live site as a search engine does: robots.txt, llms.txt, the icons, and every page of the sitemap (200, not noindex, title, description, canonical, hreflang, share picture, one h1, JSON-LD). `.github/workflows/site-checks.yml` runs both live checks once a week, and the deploy runs `check:links` before it builds.
+Reads the live site as a search engine does: robots.txt, llms.txt, the icons, and every page of the sitemap (200, not noindex, title, description, canonical, hreflang, share picture, one h1, JSON-LD). `.github/workflows/site-checks.yml` runs both live checks once a week and can be run by hand before a release; the deploy does not run them.
 
 `pnpm deploy` builds and deploys the Worker, see [Deployment](#deployment).
 
