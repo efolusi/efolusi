@@ -215,7 +215,8 @@ and the footer take theirs from `app/dictionaries/site.mjs`, English and Indones
 brand, careers, legal, 404 and newsletter pages from `app/dictionaries/en.js` and `id.js`. Keep both languages in
 step (`test/site-pages.test.jsx` checks the keys of `site.mjs`). The product list (id, name, mark, group, link)
 is `PRODUCTS` in `site.mjs`. The release tag on each card is read from GitHub at build time, never written in the
-source (`app/lib/latest-releases.mjs`). The build sends `GITHUB_TOKEN` with that lookup when it is set (the workflows
+source (`app/lib/latest-releases.mjs`): the newest stable release (`vX.Y.Z`), or the newest pre-release while there is
+no stable one. The build sends `GITHUB_TOKEN` with that lookup when it is set (the workflows
 give the run's own token; it goes only to api.github.com and is never inlined into the bundle); a local build without
 it asks unauthenticated. A failed lookup logs each repo with its HTTP status and rate-limit headers or its error. With
 `RELEASE_LOOKUP_REQUIRED=1`, which the deploy workflow and `pnpm run deploy` set, it stops the build instead of showing
