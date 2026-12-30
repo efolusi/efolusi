@@ -153,7 +153,7 @@ describe('the language link', () => {
     expect(link).toContain(`href="/${other}/terms"`);
     expect(link).toMatch(new RegExp(`hreflang="${other}"`, 'i'));
     expect(link).toContain(`lang="${other}"`);
-    expect(link).toContain(`aria-label="${LOCALES[lang].otherName} (${other.toUpperCase()})"`);
+    expect(link).toContain(`aria-label="${other.toUpperCase()}, ${LOCALES[lang].otherName}"`);
   });
 });
 

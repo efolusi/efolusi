@@ -18,8 +18,8 @@ importers:
   .:
     dependencies:
       '@efolusi/meridian':
-        specifier: 2.22.1
-        version: 2.22.1(react-dom@18.3.1(react@18.3.1))(react-is@19.2.8)(react@18.3.1)(redux@5.0.1)
+        specifier: 2.22.2
+        version: 2.22.2(react-dom@18.3.1(react@18.3.1))(react-is@19.2.8)(react@18.3.1)(redux@5.0.1)
       '@opennextjs/cloudflare':
         specifier: 1.20.19
         version: 1.20.19(next@15.5.29(@types/node@18.19.130)(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(supports-color@10.2.2)(wrangler@4.164.0(@types/node@18.19.130))
@@ -397,8 +397,8 @@ packages:
   '@dotenvx/tooling@1.0.6':
     resolution: {integrity: sha512-d1AhKqlprzjR7+/7YTYbf9lTjeIUxr2WN+gYL5jf9O25wymlVWzuwOujq9IWJOt33sGWcLjr1eswSOmqm4SRMg==}
 
-  '@efolusi/meridian@2.22.1':
-    resolution: {integrity: sha512-Nejo8m78NpZs5qUjEIaGYnweK7diSOTgPOUv1bvYIfkAE2HYcVyzBOomZiUPwSQPHu7Ka3Ja73Q5MpwQBS3AhQ==}
+  '@efolusi/meridian@2.22.2':
+    resolution: {integrity: sha512-6+v13xv5lsTbMkWokczYPmvfaT0UYY0TKRE40GQPdg5Ou+mab4YvpTsWlEcvIbwXNtM2lEB2p6ENW/ty2KtFwA==}
     peerDependencies:
       react: '>=18'
       react-dom: '>=18'
@@ -3112,7 +3112,7 @@ snapshots:
 
   '@dotenvx/tooling@1.0.6': {}
 
-  '@efolusi/meridian@2.22.1(react-dom@18.3.1(react@18.3.1))(react-is@19.2.8)(react@18.3.1)(redux@5.0.1)':
+  '@efolusi/meridian@2.22.2(react-dom@18.3.1(react@18.3.1))(react-is@19.2.8)(react@18.3.1)(redux@5.0.1)':
     dependencies:
       es-toolkit: 1.54.0
       react: 18.3.1

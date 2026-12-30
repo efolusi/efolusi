@@ -188,7 +188,7 @@ describe('the language button', () => {
     for (const link of languages) {
       expect(link.getAttribute('href')).toBe(target);
       expect(link.getAttribute('hreflang')).toBe(LOCALES[lang].other);
-      expect(link.getAttribute('aria-label')).toBe(`${LOCALES[lang].otherName} (${LOCALES[lang].other.toUpperCase()})`);
+      expect(link.getAttribute('aria-label')).toBe(`${LOCALES[lang].other.toUpperCase()}, ${LOCALES[lang].otherName}`);
     }
   });
 
