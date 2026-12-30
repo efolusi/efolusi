@@ -91,7 +91,7 @@ export class Chrome {
     });
   }
 
-  /** Opens `url` at a width and a theme, with reduced motion unless `view.motion` says 'no-preference', and waits for
+  /** Opens `url` at a width and a theme (light when none is given: a media feature without a value is refused), with reduced motion unless `view.motion` says 'no-preference', and waits for
       the load and the fonts. `view.script: false` draws the page with its scripts off. */
   async open(url, view) {
     const { targetId } = await this.send('Target.createTarget', { url: 'about:blank' });
@@ -99,7 +99,7 @@ export class Chrome {
     const tab = new Tab(this, sessionId, targetId);
     await tab.send('Page.enable');
     await tab.send('Emulation.setDeviceMetricsOverride', { width: view.width, height: view.width < 600 ? 844 : 900, deviceScaleFactor: 1, mobile: view.width < 600 });
-    await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: view.theme }, { name: 'prefers-reduced-motion', value: view.motion ?? 'reduce' }] });
+    await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: view.theme ?? 'light' }, { name: 'prefers-reduced-motion', value: view.motion ?? 'reduce' }] });
     if (view.script === false) await tab.send('Emulation.setScriptExecutionDisabled', { value: true });
     const loaded = new Promise((resolve) => {
       const f = (m) => {
