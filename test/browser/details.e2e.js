@@ -282,11 +282,11 @@ describe('detail rules', () => {
       // no data-theme: the script did not run, so the media query alone chose
       expect(await tab.ev(`document.documentElement.getAttribute('data-theme')`)).toBeNull();
       const { root } = await tab.send('DOM.getDocument');
-      const { nodeId } = await tab.send('DOM.querySelector', { nodeId: root.nodeId, selector: '.head-actions .theme-btn' });
+      const { nodeId } = await tab.send('DOM.querySelector', { nodeId: root.nodeId, selector: '.head-actions [data-slot="theme-toggle"]' });
       const { nodes } = await tab.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
       expect(nodes[0].name.value).toBe(name);
-      const icons = await tab.ev(`[...document.querySelectorAll('.head-actions .theme-btn svg')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.getAttribute('class'))`);
-      expect(icons).toEqual([`i ${icon}`]);
+      const faces = await tab.ev(`[...document.querySelectorAll('.head-actions [data-slot="theme-toggle"] [data-theme-for]')].filter((f) => getComputedStyle(f).display !== 'none').map((f) => f.getAttribute('data-theme-for'))`);
+      expect(faces).toEqual([icon === 'theme-dark-only' ? 'dark' : 'light']);
     } finally {
       await tab.close();
     }
@@ -302,6 +302,40 @@ describe('detail rules', () => {
       const { nodeId } = await tab.send('DOM.querySelector', { nodeId: root.nodeId, selector: '.mnav .theme-btn' });
       const { nodes } = await tab.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
       expect(nodes[0].name.value).toBe(name);
+    } finally {
+      await tab.close();
+    }
+  });
+
+  // Seen on the Meridian 2.21.0 move: Sign in rendered as a ~32 px circle with its label spilling out and no icon.
+  it.each(['en', 'id'])('header at 1440 (%s): Sign in fits its label and icon, and every tool is as high as Contact us', async (lang) => {
+    const tab = await chrome.open(`${SITE}/${lang}`, { width: 1440 });
+    try {
+      const m = await tab.ev(`(() => {
+        const bar = document.querySelector('.head-actions');
+        const sign = [...bar.querySelectorAll('a')].find((a) => a.href.includes('/sign-in'));
+        const contact = bar.querySelector('.btn-primary');
+        const text = document.createRange(); text.selectNodeContents(sign.lastChild);
+        const tools = [...bar.querySelectorAll('.ef-header-tools__button')].map((b) => b.getBoundingClientRect().height);
+        const langBox = bar.querySelector('.ef-header-tools__language').getBoundingClientRect();
+        const inner = [bar.querySelector('.ef-header-tools__language svg'), bar.querySelector('.ef-header-tools__code')].map((e) => e.getBoundingClientRect());
+        const language = { left: Math.min(...inner.map((r) => r.left)) - langBox.left, right: langBox.right - Math.max(...inner.map((r) => r.right)) };
+        const theme = bar.querySelector('[data-slot="theme-toggle"]').getBoundingClientRect();
+        return { width: sign.getBoundingClientRect().width, text: text.getBoundingClientRect().width, overflow: sign.scrollWidth - sign.clientWidth,
+          icon: Boolean(sign.querySelector('svg')), height: sign.getBoundingClientRect().height, contact: contact.getBoundingClientRect().height, tools,
+          language, theme: [theme.width, theme.height] };
+      })()`);
+      expect(m.icon).toBe(true);
+      expect(m.overflow).toBeLessThanOrEqual(0);
+      // the label, its 16 px icon and the gap, inside the side padding
+      expect(m.width).toBeGreaterThanOrEqual(m.text + 16 + 8);
+      expect(m.height).toBe(m.contact);
+      expect(m.tools.length).toBe(2);
+      for (const h of m.tools) expect(h).toBe(m.contact);
+      // the globe and the code sit inside the language box with the live 12 px padding (less the 1 px edge) on both sides
+      expect(m.language.left).toBeGreaterThanOrEqual(11);
+      expect(m.language.right).toBeGreaterThanOrEqual(11);
+      expect(m.theme).toEqual([40, 40]);
     } finally {
       await tab.close();
     }

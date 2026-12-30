@@ -76,7 +76,7 @@ export function signedProducts(lang) {
 }
 
 const en = {
-  lang: 'en', other: 'id', otherLabel: 'ID', otherName: 'Bahasa Indonesia',
+  lang: 'en', other: 'id', otherName: 'Bahasa Indonesia',
   soon: 'Coming soon', free: 'Free', skip: 'Skip to main content', menu: 'Menu', themeToLight: 'Switch to light theme', themeToDark: 'Switch to dark theme',
   visit: 'Visit the site', source: 'Source on GitHub', noSite: 'Site coming soon',
   nav: { products: 'Products', about: 'About', security: 'Security', careers: 'Careers', token: 'Token' },
@@ -258,7 +258,7 @@ const en = {
 };
 
 const id = {
-  lang: 'id', other: 'en', otherLabel: 'EN', otherName: 'English',
+  lang: 'id', other: 'en', otherName: 'English',
   soon: 'Segera hadir', free: 'Gratis', skip: 'Langsung ke isi utama', menu: 'Menu', themeToLight: 'Ganti ke tema terang', themeToDark: 'Ganti ke tema gelap',
   visit: 'Kunjungi situs', source: 'Kode di GitHub', noSite: 'Situs segera hadir',
   nav: { products: 'Produk', about: 'Tentang', security: 'Keamanan', careers: 'Karier', token: 'Token' },

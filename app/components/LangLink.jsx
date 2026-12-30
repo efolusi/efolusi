@@ -2,12 +2,11 @@
 
 import { usePathname } from 'next/navigation';
 
-/* The same page in the other language: /en/products becomes /id/products. With `label` it is the header
-   button (hreflang and a name); without it, the plain link in the menu panel. */
-export default function LangLink({ className, lang, label, children }) {
+/* The same page in the other language, as a plain link in the menu panel: /en/products becomes /id/products. */
+export default function LangLink({ lang, children }) {
   const rest = usePathname().replace(/^\/(en|id)(?=\/|$)/, '');
   return (
-    <a className={className} href={`/${lang}${rest}`} hrefLang={label ? lang : undefined} lang={lang} aria-label={label}>
+    <a href={`/${lang}${rest}`} lang={lang}>
       {children}
     </a>
   );

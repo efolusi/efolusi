@@ -172,6 +172,61 @@ describe('unknown-path rewrite', () => {
   });
 });
 
+describe('the language rule on /: the cookie, then the browser, then the country, then English', () => {
+  const root = (headers) => middleware(new NextRequest('https://efolusi.com/', { headers }));
+  const target = (res) => res.headers.get('location');
+
+  it('takes the stored choice over the browser and the country', () => {
+    expect(target(root({ cookie: 'lang=en', 'accept-language': 'id-ID', 'cf-ipcountry': 'ID' }))).toBe('https://efolusi.com/en');
+    expect(target(root({ cookie: 'lang=id', 'accept-language': 'en-US', 'cf-ipcountry': 'US' }))).toBe('https://efolusi.com/id');
+  });
+
+  it('takes the browser language over the country when no choice is stored', () => {
+    const res = root({ 'accept-language': 'en-US', 'cf-ipcountry': 'ID' });
+    expect(res.status).toBe(307);
+    expect(target(res)).toBe('https://efolusi.com/en');
+    expect(target(root({ 'accept-language': 'id', 'cf-ipcountry': 'US' }))).toBe('https://efolusi.com/id');
+  });
+
+  it('ignores a cookie or a browser language the site does not offer', () => {
+    expect(target(root({ cookie: 'lang=fr', 'accept-language': 'fr-FR, de;q=0.8', 'cf-ipcountry': 'ID' }))).toBe('https://efolusi.com/id');
+  });
+
+  it('takes the country when the browser names no language the site offers', () => {
+    expect(target(root({ 'cf-ipcountry': 'ID' }))).toBe('https://efolusi.com/id');
+  });
+
+  it('falls back to English', () => {
+    expect(target(root({}))).toBe('https://efolusi.com/en');
+    expect(target(root({ 'cf-ipcountry': 'US' }))).toBe('https://efolusi.com/en');
+  });
+
+  it('sends a guessed redirect as a 307 that no shared cache keeps', () => {
+    const res = root({ 'accept-language': 'en-US', 'cf-ipcountry': 'ID' });
+    expect(res.status).toBe(307);
+    expect(res.headers.get('cache-control')).toBe('private, no-store');
+    expect(res.headers.get('vary')).toBe('Cookie, Accept-Language');
+  });
+
+  it('shows a page path without a language in the browser language, before the country', () => {
+    const res = middleware(new NextRequest('https://efolusi.com/about', { headers: { 'accept-language': 'en-US', 'cf-ipcountry': 'ID' } }));
+    expect(res.headers.get('x-middleware-rewrite')).toBe('https://efolusi.com/en/about');
+  });
+
+  it('leaves /en and /id as they are and stores the language for a year, Lax, on the whole site', () => {
+    for (const lang of ['en', 'id']) {
+      const res = middleware(new NextRequest(`https://efolusi.com/${lang}`, { headers: { 'accept-language': lang === 'en' ? 'id' : 'en' } }));
+      expect(res.status).toBe(200);
+      expect(res.headers.get('location')).toBeNull();
+      const cookie = res.headers.get('set-cookie');
+      expect(cookie).toMatch(new RegExp(`^lang=${lang};`));
+      expect(cookie).toMatch(/Max-Age=31536000/);
+      expect(cookie).toMatch(/SameSite=Lax/);
+      expect(cookie).toMatch(/Path=\//);
+    }
+  });
+});
+
 describe('the lang cookie and shared caches', () => {
   it('marks a response that sets the cookie as private', () => {
     const res = middleware(new NextRequest(new URL('https://efolusi.com/id/about')));

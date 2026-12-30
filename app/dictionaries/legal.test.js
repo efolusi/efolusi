@@ -402,7 +402,7 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
   it('names every cookie the code of efolusi.com, Meridian and my.efolusi.com sets, in both languages', () => {
     const file = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
     // This site: only the middleware writes a cookie. A new writer anywhere under app/ fails here until it is named.
-    const writers = ['middleware.ts', ...walk('app')].filter((path) => !/\.test\./.test(path) && /cookies\.set\(|document\.cookie\s*=/.test(file(path)));
+    const writers = ['middleware.ts', ...walk('app')].filter((path) => !/\.test\./.test(path) && /cookies\.set\(|document\.cookie\s*=|Set-Cookie|languageCookie\(/.test(file(path)));
     expect(writers).toEqual(['middleware.ts']);
     const own = file('middleware.ts').match(/const COOKIE = '([^']+)'/)[1];
     // Meridian's theme switch, rendered in the header of both sites.
