@@ -11,16 +11,16 @@ const answer = (status, body, headers = {}) => ({ ok: status >= 200 && status < 
 const list = (...tags) => answer(200, tags.map((tag_name) => ({ tag_name })));
 
 describe('release tags come from the repos, never from the source', () => {
-  it('asks for the newest release of each repo, a pre-release included', async () => {
+  it('asks once per repo for its newest 30 releases', async () => {
     const asked = [];
     await latestReleases({ cops: 'sgnd/cops' }, async (url) => {
       asked.push(url);
       return list('v1.0.0-rc.2');
     });
-    expect(asked).toEqual(['https://api.github.com/repos/sgnd/cops/releases?per_page=10']);
+    expect(asked).toEqual(['https://api.github.com/repos/sgnd/cops/releases?per_page=30']);
   });
 
-  it('reads the newest release tag of each repo, a pre-release tag as it is', async () => {
+  it('reads the release tag of each repo', async () => {
     const fetchImpl = async (url) => (url.includes('/sgnd/komando/') ? list('v0.17.0') : url.includes('/sgnd/cops/') ? list('v1.0.0-rc.2') : list('v0.0.1'));
     const { tags, failed } = await latestReleases(repos, fetchImpl);
     expect(tags).toEqual({ komando: 'v0.17.0', cops: 'v1.0.0-rc.2', cuwan: 'v0.0.1', trady: 'v0.0.1', toolips: 'v0.0.1' });
@@ -35,10 +35,22 @@ describe('release tags come from the repos, never from the source', () => {
     expect(failed).toEqual([]);
   });
 
-  it('a draft is never shown: the newest release that is not a draft counts', async () => {
-    const { tags } = await latestReleases({ komando: 'sgnd/komando' }, async () =>
-      answer(200, [{ tag_name: 'v2.0.0', draft: true }, { tag_name: 'v1.9.0', draft: false }]));
-    expect(tags).toEqual({ komando: 'v1.9.0' });
+  const release = (tag_name, flags = {}) => ({ tag_name, draft: false, prerelease: tag_name.includes('-'), ...flags });
+  const rcs = Array.from({ length: 12 }, (_, i) => release(`v2.0.0-rc.${12 - i}`));
+
+  it.each([
+    ['the stable release, not a newer release candidate', [release('v1.1.0-rc.1'), release('v1.0.0')], 'v1.0.0'],
+    ['the newest release candidate while there is no stable release', [release('v1.0.0-rc.2'), release('v1.0.0-rc.1')], 'v1.0.0-rc.2'],
+    ['the newest of the stable releases', [release('v1.1.0'), release('v1.0.0')], 'v1.1.0'],
+    ['a stable release older than several release candidates', [...rcs, release('v1.0.0')], 'v1.0.0'],
+    ['not a release that GitHub marks as a pre-release', [release('v1.1.0', { prerelease: true }), release('v1.0.0')], 'v1.0.0'],
+    ['not a tag with a suffix, whatever GitHub marks it', [release('v1.1.0-beta', { prerelease: false }), release('v1.0.0')], 'v1.0.0'],
+    ['never a draft, stable or not', [release('v2.0.0', { draft: true }), release('v1.9.1-rc.1', { draft: true }), release('v1.9.0')], 'v1.9.0'],
+    ['the release candidate when the only stable release is a draft', [release('v1.0.0', { draft: true }), release('v1.0.0-rc.3')], 'v1.0.0-rc.3']
+  ])('names %s', async (_, releases, expected) => {
+    const { tags, failed } = await latestReleases({ komando: 'sgnd/komando' }, async () => answer(200, releases));
+    expect(tags).toEqual({ komando: expected });
+    expect(failed).toEqual([]);
   });
 
   it('a 404 is a failure: every repo in the list exists', async () => {

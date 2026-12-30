@@ -73,7 +73,7 @@ const resize = async (tab, width) => {
 // The button answers only after React has taken over the page, so the click is repeated until the menu says `open`.
 const menu = async (tab, open) => {
   const done = await tab.ev(`(async () => {
-    const button = document.querySelector('.menu-btn'), panel = document.querySelector('.mnav');
+    const button = document.querySelector('.ef-site-header__menu'), panel = document.querySelector('.ef-site-header__panel');
     for (let i = 0; i < 50 && button.getAttribute('aria-expanded') !== '${open}'; i++) {
       button.click();
       await new Promise((r) => setTimeout(r, 100));

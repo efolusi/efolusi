@@ -43,11 +43,13 @@
 /* Under 340 px a heading steps down one size, so a long word stays whole: "Pemberitahuan" is about 305 px wide at
    44 px and 239 px at 34 px, and the column of a 320 px phone is 288 px. */
 @media (max-width:339px){:root{--display-phone:var(--text-4xl)}}
-*{box-sizing:border-box;margin:0;padding:0}
+/* The page resets leave the shared header alone: unlayered CSS beats every layer, so a bare `*` or `a` rule here would
+   strip the padding and the colours that Meridian's SiteHeader and its skip link set in @layer meridian. */
+:where(*:not(.ef-skip,.ef-site-header,.ef-site-header *)){box-sizing:border-box;margin:0;padding:0}
 html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%;scroll-padding-block-start:88px}
 html,body{overflow-x:clip}
 body{background:var(--surface-page);color:var(--text-primary);font:400 var(--text-lg)/1.5 var(--font-sans)}
-a{color:inherit;text-decoration:none}
+:where(a:not(.ef-skip,.ef-site-header *)){color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
 .wrap{width:min(1200px,100% - 32px);margin-inline:auto}
 .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}

@@ -25,7 +25,7 @@ describe('the header Sign in links carry no next parameter', () => {
     const html = renderToStaticMarkup(createElement(SiteHeader, { lang }));
     const mine = [...html.matchAll(/<a\b[^>]*href="(https:\/\/my\.[^"]*)"[^>]*>/g)].map((m) => m[1]);
 
-    it(`${lang}: the header button and the menu button both go to my sign-in with the language only`, () => {
+    it(`${lang}: Sign in in the bar and in the menu both go to my sign-in with the language only`, () => {
       expect(mine).toEqual([`https://my.efolusi.com/sign-in?lang=${lang}`, `https://my.efolusi.com/sign-in?lang=${lang}`]);
     });
 

@@ -165,11 +165,6 @@ describe('every control answers the pointer', () => {
     expect(chrome).toContain('@media (hover:hover){.link:hover{background-size:100% 1.5px}}');
   });
 
-  it('the phone menu fades in from 8 px above in 250 ms, and only fades under reduced motion', () => {
-    expect(chrome).toContain('.mnav:not([hidden]){animation:menu-in var(--dur-slow) var(--ease-enter)}');
-    expect(chrome).toContain('@keyframes menu-in{from{opacity:0;transform:translateY(-8px)}}');
-    expect(chrome).toContain('@media (prefers-reduced-motion:reduce){.mnav:not([hidden]){animation:menu-fade var(--dur-base) linear}');
-  });
 
   it('under reduced motion the cards and buttons keep their colour change and drop the movement', () => {
     expect(reduced(site)).toContain('a.card,.lift,.tchip{transition:none}');

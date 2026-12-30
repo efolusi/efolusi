@@ -1,17 +1,18 @@
-/* efolusi.com chrome: the header and footer of every page, and the buttons, links and type roles they use.
-   It loads on every page (app/[lang]/layout.js and the 404); every page adds app/site.css through SitePage, and
-   the token, brand, careers, legal, newsletter and 404 pages add app/rest.css. The element resets here are scoped
-   to the header and footer. Values are Meridian 2.20.0 tokens. */
-:where(.site-header,.site-footer) :where(*){box-sizing:border-box;margin:0;padding:0}
-:where(.site-header,.site-footer) a{color:inherit;text-decoration:none}
-:where(.site-header,.site-footer) img{display:block;max-width:100%}
-.site-header,.site-footer{font:400 var(--text-lg)/1.5 var(--font-sans);color:var(--text-primary);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
-.site-header .wrap,.site-footer .wrap{width:min(1200px,100% - 32px);max-width:none;margin-inline:auto;padding:0}
+/* efolusi.com chrome: the footer of every page, the site's hold on the shared header, and the buttons, links and type
+   roles they use. It loads on every page (app/[lang]/layout.js and the 404); every page adds app/site.css through
+   SitePage, and the token, brand, careers, legal, newsletter and 404 pages add app/rest.css. The header is Meridian's
+   SiteHeader (app/components/SiteHeader.jsx), which brings its own styles. The element resets here are scoped to the
+   footer. Values are Meridian tokens. */
+/* The wordmark of the header keeps the site's weight, 650, as the footer's. */
+.site-header{--ef-site-header-brand-weight:650}
+:where(.site-footer) :where(*){box-sizing:border-box;margin:0;padding:0}
+:where(.site-footer) a{color:inherit;text-decoration:none}
+:where(.site-footer) img{display:block;max-width:100%}
+.site-footer{font:400 var(--text-lg)/1.5 var(--font-sans);color:var(--text-primary);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.site-footer .wrap{width:min(1200px,100% - 32px);max-width:none;margin-inline:auto;padding:0}
 svg.i{flex-shrink:0;display:block}
-.site-header > .wrap{position:relative}
-/* off screen until it takes focus; its shadow only then, so no smudge shows above the wordmark */
-.skip{min-height:44px;display:inline-flex;align-items:center;position:absolute;left:0;top:-64px;z-index:20;background:var(--surface-card);padding:12px 16px;border-radius:10px;font-weight:600}
-.skip:focus{top:12px;box-shadow:var(--shadow-md)}
+.logo{display:flex;align-items:center;gap:10px;font:650 22px/1 var(--font-display);letter-spacing:-.02em}
+.logo img{width:32px;height:32px}
 .t-small{font-size:var(--text-md);line-height:1.5;color:var(--text-secondary)}
 .link{color:var(--text-link);font-weight:600;background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size var(--dur-base) var(--ease-enter)}
 @media (hover:hover){.link:hover{background-size:100% 1.5px}}
@@ -24,40 +25,10 @@ svg.i{flex-shrink:0;display:block}
 .btn-secondary{background:var(--surface-card);color:var(--text-primary);border-color:var(--border-strong)}
 .btn:not(:disabled):active{transform:scale(.96)}
 @media (hover:hover){.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px)}.btn-secondary:hover{border-color:var(--text-muted);transform:translateY(-1px)}}
-/* header: an even, opaque ground across its width, so nothing that scrolls under it shows through */
-.site-header{position:sticky;top:0;z-index:10;border-bottom:1px solid var(--border-default);background:var(--surface-page)}
-/* the bar only: the menu panel below it has a .wrap of its own (in the approved HTML this rule also laid the open panel out as one 72 px row).
-   The menu stands at the left, 32 px after the wordmark (24 px gap and its 8 px margin); the tools stand at the right. */
-.site-header > .wrap{height:72px;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.logo{display:flex;align-items:center;gap:10px;font:650 22px/1 var(--font-display);letter-spacing:-.02em}
-.logo img{width:32px;height:32px}
-.nav-links{display:flex;gap:4px;margin-left:8px}
-.nav-links a{height:40px;display:flex;align-items:center;padding:0 12px;border-radius:10px;font:500 var(--text-md)/1 var(--font-sans);color:var(--text-secondary);transition:background-color var(--dur-fast),color var(--dur-fast)}
-.nav-links a[aria-current]{color:var(--text-primary);background:var(--surface-sunken)}
-@media (hover:hover){.nav-links a:hover{color:var(--text-primary);background:var(--surface-sunken)}}
-.head-actions{display:flex;gap:8px;align-items:center;margin-left:auto}
-/* The design system's header tools at the bar's control size: 40 px high with the site's 10 px corners, as Contact us. */
-.head-actions .ef-header-tools{--tap-min:40px;--radius-md:10px}
-.head-actions .ef-header-tools .ef-header-tools__language{width:auto;padding:0 12px;gap:6px}
 .icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface-card);color:var(--text-secondary);display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 var(--text-sm)/1 var(--font-sans);cursor:pointer;transition:border-color var(--dur-fast),transform var(--dur-fast) var(--ease-enter)}
 .icon-btn svg{width:18px;height:18px}
 .icon-btn:active{transform:scale(.96)}
 @media (hover:hover){.icon-btn:hover{border-color:var(--border-strong);color:var(--text-primary)}}
-.menu-btn{display:none}
-/* the menu icon while the panel is shut, a close icon while it is open: a cross-fade (better-motion, contextual icons) */
-.menu-btn .mi{display:inline-flex;transition:opacity 300ms cubic-bezier(.2,0,0,1),scale 300ms cubic-bezier(.2,0,0,1),filter 300ms cubic-bezier(.2,0,0,1)}
-.menu-btn .mi-x{position:absolute;opacity:0;scale:.25;filter:blur(4px)}
-.menu-btn[aria-expanded="true"] .mi-menu{opacity:0;scale:.25;filter:blur(4px)}
-.menu-btn[aria-expanded="true"] .mi-x{opacity:1;scale:1;filter:none}
-@media (prefers-reduced-motion:reduce){.menu-btn .mi{transition:opacity 150ms linear}.menu-btn .mi-x,.menu-btn[aria-expanded="true"] .mi-menu{scale:1;filter:none}}
-.mnav{border-top:1px solid var(--border-default);background:var(--surface-page);padding-block:16px 24px}
-.mnav nav{display:flex;flex-direction:column}
-.mnav nav a{min-height:48px;display:flex;align-items:center;font:600 var(--text-xl)/1 var(--font-display);border-bottom:1px solid var(--border-default)}
-.mnav-actions{display:flex;flex-direction:column;gap:12px;margin-top:24px}
-/* The theme button's icon and name by theme. :is(svg,span) keeps each rule as strong as svg.i, which sets display. */
-:is(svg,span).theme-dark-only{display:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(svg,span).theme-dark-only{display:block}:root:not([data-theme="light"]) :is(svg,span).theme-light-only{display:none}}
-:root[data-theme="dark"] :is(svg,span).theme-dark-only{display:block}:root[data-theme="dark"] :is(svg,span).theme-light-only{display:none}
 
 /* footer */
 /* Base rules first, every media override after them (a test checks the order). */
@@ -134,13 +105,7 @@ svg.i{flex-shrink:0;display:block}
 /* Below 900 px the holder line takes its own line, with cookie settings and service status together beneath it. The
    gap is 28 px so the holder link's 44 px area (13.5 px below its line) and the controls' (11.5 px above) stay apart. */
 @media (min-width:761px) and (max-width:899px){.foot-bottom{flex-direction:column;gap:28px}.foot-end{flex-wrap:nowrap}}
-@media (max-width:1080px){.nav a{padding:0 8px}}
-/* tablet (761-1080px): the header takes the phone menu */
-@media (max-width:1080px) and (min-width:761px){.nav-links,.head-actions .hide-s{display:none}.menu-btn{display:inline-flex}}
 @media (max-width:760px){
-  .site-header > .wrap{height:64px}
-  .nav-links,.head-actions .hide-s{display:none}
-  .menu-btn{display:inline-flex;width:44px;height:44px}
   .icon-btn{width:44px;height:44px}
   .foot-routes{grid-template-columns:minmax(0,1fr);gap:24px;padding-bottom:32px;margin-bottom:32px}
   .foot-art{max-width:none}
@@ -155,9 +120,5 @@ svg.i{flex-shrink:0;display:block}
 }
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 
-/* phone menu: opens in 250ms (Meridian --dur-slow, --ease-enter) from 8px above; closing is instant on the hidden attribute */
-.mnav:not([hidden]){animation:menu-in var(--dur-slow) var(--ease-enter)}
-@keyframes menu-in{from{opacity:0;transform:translateY(-8px)}}
-@media (prefers-reduced-motion:reduce){.mnav:not([hidden]){animation:menu-fade var(--dur-base) linear}@keyframes menu-fade{from{opacity:0}}}
 .btn:disabled{opacity:.6;cursor:not-allowed}
 .nowrap{white-space:nowrap}

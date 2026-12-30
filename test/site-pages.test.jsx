@@ -951,14 +951,15 @@ describe('detail rules of the design system', () => {
     const downloads = (part) => (part.match(/<a\b[\s\S]*?<\/a>/g) ?? []).filter((link) => /download|unduh/i.test(link));
     for (const header of headers) {
       const nav = (header.match(/<nav\b[\s\S]*?<\/nav>/g) ?? []).join('');
-      // The whole bar of tools: from head-actions to the menu button, past the design system's own <div> inside it.
-      const actions = /<div class="head-actions">[\s\S]*?menu-btn/.exec(header)[0];
-      expect(actions).toMatch(/btn-primary[^>]*href="[^"]*\/contact/);
+      // The whole bar of tools: Meridian's header tools, from their row to the menu button.
+      const actions = /<div[^>]*data-slot="header-tools"[\s\S]*?ef-site-header__menu/.exec(header)[0];
+      expect(/<a\b[^>]*ef-header-tools__primary[^>]*>/.exec(actions)[0]).toMatch(/href="[^"]*\/contact"/);
       expect(downloads(actions).length).toBeLessThanOrEqual(1);
       if (downloads(actions).length) expect(downloads(nav)).toEqual([]);
       expect(header).not.toMatch(/>\s*(Install|Pasang)\b/);
       for (const link of header.match(/<a\b[\s\S]*?<\/a>/g) ?? []) {
-        if (link.includes('github.com')) expect(link.replace(/<[^>]*>/g, '').trim()).toBe('');
+        // the tooltip is not a word on the control
+        if (link.includes('github.com')) expect(link.replace(/<span class="ef-header-tools__tip"[^>]*>[^<]*<\/span>/g, '').replace(/<[^>]*>/g, '').trim()).toBe('');
       }
     }
   });
@@ -980,10 +981,12 @@ describe('detail rules of the design system', () => {
   });
 
   it('the sticky header has an opaque ground of the page surface, with no blur', () => {
+    // Meridian's SiteHeader draws the ground; the site's own rules for the header add none over it.
+    const part = readFileSync('node_modules/@efolusi/meridian/marketing/SiteHeader.css', 'utf8');
+    expect(part).toMatch(/\.ef-site-header\{position:sticky;[^}]*background:var\(--surface-page\)/);
     const css = ['app/site.css', 'app/rest.css', 'app/chrome.css'].map((f) => readFileSync(f, 'utf8')).join('\n');
     const rules = css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*\}/g);
-    const header = rules.filter((r) => /\.site-header(?![-\w])/.test(r.split('{')[0]));
-    expect(header.join('\n')).toContain('background:var(--surface-page)');
-    for (const rule of header) expect(rule).not.toMatch(/backdrop-filter|color-mix\([^;}]*transparent|background[^;}]*(transparent|rgba|hsla)/);
+    const header = rules.filter((r) => /\.(ef-)?site-header(?![-\w])/.test(r.split('{')[0]));
+    for (const rule of header) expect(rule).not.toMatch(/backdrop-filter|background/);
   });
 });
