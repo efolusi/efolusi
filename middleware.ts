@@ -1,30 +1,21 @@
+import { chooseLanguage, guessRedirectHeaders, languageCookie } from '@efolusi/meridian/lang';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { PAGE_SCRIPT_HASHES, STATIC_SCRIPT_HASHES } from './app/_lib/script-hashes.js';
 
 /**
- * The language gateway.
+ * The language gateway, with the design system's one rule for every Efolusi site (@efolusi/meridian/lang).
  *
- * A visitor landing on `/` is sent to the language their location suggests:
- * Indonesia gets `/id`, everywhere else gets `/en`. Cloudflare resolves the
- * country at the edge and puts it in `cf-ipcountry`, so this costs no lookup
- * and no third-party call.
- *
- * A CHOICE ALWAYS BEATS A GUESS. Every visit to a language path writes
- * `lang`, and this handler reads that cookie first — so someone in Jakarta who
- * switched to English stays in English on their next visit, and the guess only
- * runs for people who have never expressed one.
+ * A visitor on `/` (or on a page path without a language) gets, in this order: the language they chose before (the
+ * cookie `lang`), the browser's language (`Accept-Language`), the country Cloudflare puts in `cf-ipcountry` (`ID`
+ * gives Indonesian), then English. So a browser set to English in Jakarta gets English, and a choice always beats a
+ * guess. Opening a page under /en or /id writes the cookie for a year (Path=/, SameSite=Lax).
  *
  * This lives in middleware rather than next.config's redirects because those
  * run BEFORE middleware and cannot see a header or a cookie.
  */
 
-const LOCALES = ['en', 'id'] as const;
-type Locale = (typeof LOCALES)[number];
-
-const COOKIE = 'lang';
-/** A year: long enough that the choice survives, short enough to lapse. */
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+type Locale = 'en' | 'id';
 
 function externalOrigin(value: string | undefined): string | undefined {
   if (value === undefined) return undefined;
@@ -134,10 +125,6 @@ function renderHeaders(source: Headers, nonce: string | null, policy: string): H
   return headers;
 }
 
-function isLocale(value: string | undefined): value is Locale {
-  return value === 'en' || value === 'id';
-}
-
 /** The policy of the page that renders at `path` (after any rewrite), and its nonce: none for a prerendered page. */
 export function pagePolicy(path: string): { nonce: string | null; policy: string } {
   const hashes = Object.hasOwn(PAGE_SCRIPT_HASHES, path) ? PAGE_SCRIPT_HASHES[path] : null;
@@ -186,21 +173,15 @@ export function middleware(request: NextRequest) {
   if (onLocalePath) {
     const current = onLocalePath[1] as Locale;
     const response = isPage(onLocalePath[2] ?? '') ? servePage(request, pathname) : serveNotFound(request, current);
-    if (request.cookies.get(COOKIE)?.value !== current) {
-      response.cookies.set(COOKIE, current, {
-        maxAge: COOKIE_MAX_AGE,
-        path: '/',
-        sameSite: 'lax',
-      });
+    if (request.cookies.get('lang')?.value !== current) {
+      response.headers.append('Set-Cookie', languageCookie(current));
       // A shared cache must never store a response that sets a cookie.
       response.headers.set('Cache-Control', 'private, no-store');
     }
     return response;
   }
 
-  const stored = request.cookies.get(COOKIE)?.value;
-  const country = request.headers.get('cf-ipcountry');
-  const locale: Locale = isLocale(stored) ? stored : country === 'ID' ? 'id' : 'en';
+  const locale = chooseLanguage(request).lang as Locale;
 
   // A path outside both locales: a page path (/products) shows that page in the reader's language; anything else gets
   // the 404 of that language. The URL stays as typed.
@@ -214,9 +195,11 @@ export function middleware(request: NextRequest) {
 
   const url = languageRedirectUrl(request.nextUrl, process.env.EFOLUSI_EXTERNAL_ORIGIN);
   url.pathname = `/${locale}`;
-  // 307, not 308: the destination depends on who is asking, so it must never
-  // be cached as a permanent fact about this URL.
-  return NextResponse.redirect(url, 307);
+  // 307, not 308, and no shared cache: the destination depends on who is asking, so it must never be kept as a fact
+  // about this URL.
+  const response = NextResponse.redirect(url, 307);
+  for (const [name, value] of Object.entries(guessRedirectHeaders())) response.headers.set(name, value);
+  return response;
 }
 
 export const config = {

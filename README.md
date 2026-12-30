@@ -247,13 +247,29 @@ The one product list is `PRODUCTS` in `app/dictionaries/site.mjs`, with each pro
 platforms and how it installs (`INSTALLS`) in the same file. The pages, llms.txt and the JSON-LD
 are built from it; if a surface here disagrees with that list, this surface is wrong.
 
+## Language
+
+`middleware.ts` picks the language with the design system's rule (`chooseLanguage` from
+`@efolusi/meridian/lang`), the same on every Efolusi site:
+
+1. the cookie `lang`, the language the reader chose before;
+2. the browser's language (`Accept-Language`, q-values honoured);
+3. the country Cloudflare puts in `cf-ipcountry` (`ID` gives Indonesian);
+4. English.
+
+`/` answers with a `307` to `/en` or `/id` and `Cache-Control: private, no-store`, so no shared
+cache keeps a guess. A page path without a language (`/about`) shows that page in the chosen
+language. `/en` and `/id` are never redirected: opening a page there writes the cookie for a year
+(`Path=/`, `SameSite=Lax`), so the language switch, a plain link to the same page in the other
+language, is remembered. `middleware.test.js` holds each step and the cache headers.
+
 ## Deployment
 
 The site runs as the Cloudflare Worker `efolusi`, built with OpenNext, on the custom
 domains `efolusi.com` and `www.efolusi.com`. Every page under `/en` and `/id` is prerendered
 at build time and served from the Worker's static assets, the 404 of each language among them
 (`app/[lang]/not-found/page.js`): middleware rewrites a URL no page claims to the 404 of the
-reader's language (the path, then the `lang` cookie, then the country) with status 404. Only
+reader's language (the path, then the language rule below) with status 404. Only
 an unknown path under `/api/`, `/_next/static/` or `/_next/image` reaches
 `app/global-not-found.js`, which is prerendered too. The Worker's entry, `worker.js`, runs
 OpenNext's worker behind one step: a URL of one of Next's data routes (`/en.rsc`,

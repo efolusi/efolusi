@@ -234,8 +234,8 @@ describe('the copy of the redesigned pages', () => {
 
   it('has the same keys in both languages', () => {
     const shape = (value) => (Array.isArray(value) ? value.map(shape) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shape(v)])) : typeof value);
-    const { lang: _en, other: _eo, otherLabel: _el, otherName: _en2, ...en } = LOCALES.en;
-    const { lang: _id, other: _io, otherLabel: _il, otherName: _in2, ...id } = LOCALES.id;
+    const { lang: _en, other: _eo, otherName: _en2, ...en } = LOCALES.en;
+    const { lang: _id, other: _io, otherName: _in2, ...id } = LOCALES.id;
     expect(shape(id)).toEqual(shape(en));
   });
 });

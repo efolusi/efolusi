@@ -127,7 +127,7 @@ describe('the theme buttons', () => {
     vi.stubGlobal('localStorage', memoryStorage());
     await mount('en');
     document.documentElement.setAttribute('data-theme', 'light');
-    const [headerButton] = host.querySelectorAll('.theme-btn');
+    const headerButton = host.querySelector('.head-actions [data-slot="theme-toggle"]');
     await click(headerButton);
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     expect(document.documentElement.hasAttribute('data-theme-switching')).toBe(true);
@@ -141,17 +141,16 @@ describe('the theme buttons', () => {
      are drawn, each with the class of its icon, and no aria-label stands over them. */
   it.each([['en', 'Switch to dark theme', 'Switch to light theme'], ['id', 'Ganti ke tema gelap', 'Ganti ke tema terang']])('draw both names in %s: the light page\'s beside the moon, the dark page\'s beside the sun', async (lang, onLight, onDark) => {
     await mount(lang);
-    const buttons = [...host.querySelectorAll('.theme-btn')];
-    expect(buttons).toHaveLength(2);
-    for (const b of buttons) {
-      expect(b.hasAttribute('aria-label')).toBe(false);
-      expect([...b.querySelectorAll('span.theme-light-only')].map((s) => s.textContent)).toEqual([onLight]);
-      expect([...b.querySelectorAll('span.theme-dark-only')].map((s) => s.textContent)).toEqual([onDark]);
-    }
-    // the icon button hides its names from the eye only; the menu button shows them
-    const [headerButton, menuButton] = buttons;
-    expect(headerButton.querySelectorAll('span.sr-only')).toHaveLength(2);
-    expect(menuButton.querySelectorAll('span.sr-only')).toHaveLength(0);
+    // the bar's button is the design system's: one face per theme, each with its name, and no aria-label over them
+    const headerButton = host.querySelector('.head-actions [data-slot="theme-toggle"]');
+    expect(headerButton.hasAttribute('aria-label')).toBe(false);
+    expect(headerButton.querySelector('[data-theme-for="light"]').textContent).toBe(onLight);
+    expect(headerButton.querySelector('[data-theme-for="dark"]').textContent).toBe(onDark);
+    // the menu panel's button is the site's own and shows both names, each with the class of its icon
+    const menuButton = host.querySelector('.mnav .theme-btn');
+    expect(menuButton.hasAttribute('aria-label')).toBe(false);
+    expect([...menuButton.querySelectorAll('span.theme-light-only')].map((s) => s.textContent)).toEqual([onLight]);
+    expect([...menuButton.querySelectorAll('span.theme-dark-only')].map((s) => s.textContent)).toEqual([onDark]);
   });
 
   it('show the sun and its name, and hide the moon and its name, by the same rules', () => {
@@ -165,11 +164,11 @@ describe('the theme buttons', () => {
 
   it('offer two themes only: the moon in light, the sun in dark, no system choice', async () => {
     await mount('id');
-    const [headerButton, menuButton] = host.querySelectorAll('.theme-btn');
-    for (const b of [headerButton, menuButton]) {
-      expect(b.querySelector('svg.theme-light-only')).not.toBeNull();
-      expect(b.querySelector('svg.theme-dark-only')).not.toBeNull();
-    }
+    const menuButton = host.querySelector('.mnav .theme-btn');
+    expect(menuButton.querySelector('svg.theme-light-only')).not.toBeNull();
+    expect(menuButton.querySelector('svg.theme-dark-only')).not.toBeNull();
+    const headerButton = host.querySelector('.head-actions [data-slot="theme-toggle"]');
+    expect([...headerButton.querySelectorAll('[data-theme-for]')].map((f) => f.getAttribute('data-theme-for'))).toEqual(['light', 'dark']);
     expect(host.innerHTML).not.toMatch(/system|sistem/i);
   });
 });
@@ -181,7 +180,7 @@ describe('the language links', () => {
     const [headerLink, menuLink] = host.querySelectorAll(`a[lang="${LOCALES[lang].other}"]`);
     expect(headerLink.getAttribute('href')).toBe(target);
     expect(headerLink.getAttribute('hreflang')).toBe(LOCALES[lang].other);
-    expect(headerLink.getAttribute('aria-label')).toBe(LOCALES[lang].otherName);
+    expect(headerLink.getAttribute('aria-label')).toBe(`${LOCALES[lang].otherName} (${LOCALES[lang].other.toUpperCase()})`);
     expect(menuLink.getAttribute('href')).toBe(target);
   });
 

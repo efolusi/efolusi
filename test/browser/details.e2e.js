@@ -282,11 +282,11 @@ describe('detail rules', () => {
       // no data-theme: the script did not run, so the media query alone chose
       expect(await tab.ev(`document.documentElement.getAttribute('data-theme')`)).toBeNull();
       const { root } = await tab.send('DOM.getDocument');
-      const { nodeId } = await tab.send('DOM.querySelector', { nodeId: root.nodeId, selector: '.head-actions .theme-btn' });
+      const { nodeId } = await tab.send('DOM.querySelector', { nodeId: root.nodeId, selector: '.head-actions [data-slot="theme-toggle"]' });
       const { nodes } = await tab.send('Accessibility.getPartialAXTree', { nodeId, fetchRelatives: false });
       expect(nodes[0].name.value).toBe(name);
-      const icons = await tab.ev(`[...document.querySelectorAll('.head-actions .theme-btn svg')].filter((s) => getComputedStyle(s).display !== 'none').map((s) => s.getAttribute('class'))`);
-      expect(icons).toEqual([`i ${icon}`]);
+      const faces = await tab.ev(`[...document.querySelectorAll('.head-actions [data-slot="theme-toggle"] [data-theme-for]')].filter((f) => getComputedStyle(f).display !== 'none').map((f) => f.getAttribute('data-theme-for'))`);
+      expect(faces).toEqual([icon === 'theme-dark-only' ? 'dark' : 'light']);
     } finally {
       await tab.close();
     }
