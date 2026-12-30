@@ -25,9 +25,10 @@ export const markFile = (name) => {
 };
 // The box form of a mark (brand/logos/<name>-box-light.svg and -box-dark.svg): its paths, the same in both files, and
 // the fill of each path in the light and the dark file; null for a mark without a box form.
-export const boxForm = (name) => {
+// suffix '-box-small' reads the optional small box form drawn for tiles below 32 px.
+export const boxForm = (name, suffix = '-box') => {
   const read = (theme) => {
-    try { return readFileSync(new URL(`../../brand/logos/${name}-box-${theme}.svg`, import.meta.url), 'utf8'); } catch { return null; }
+    try { return readFileSync(new URL(`../../brand/logos/${name}${suffix}-${theme}.svg`, import.meta.url), 'utf8'); } catch { return null; }
   };
   const [light, dark] = [read('light'), read('dark')];
   if (!light || !dark) return null;
@@ -37,6 +38,21 @@ export const boxForm = (name) => {
   return { paths: l.map(({ d, rule }) => ({ d, rule })), light: l.map((p) => p.fill), dark: k.map((p) => p.fill) };
 };
 export const markPaths = (name) => [...markFile(name).matchAll(/<path[^>]*?d="([^"]+)"/g)].map((m) => m[1]);
+// The optional small form of a mark (brand/logos/<name>-small-light.svg and -small-dark.svg), drawn for sizes below
+// 32 px where the traces of the full drawing merge: its paths, the same in both files; null for a mark without one.
+export const smallMarkPaths = (name) => {
+  const read = (theme) => {
+    try { return readFileSync(new URL(`../../brand/logos/${name}-small-${theme}.svg`, import.meta.url), 'utf8'); } catch { return null; }
+  };
+  const [light, dark] = [read('light'), read('dark')];
+  if (!light || !dark) return null;
+  const d = (svg) => [...svg.matchAll(/<path[^>]*?d="([^"]+)"/g)].map((m) => m[1]);
+  if (d(light).join() !== d(dark).join()) throw new Error(`${name}: the light and dark small forms differ in shape`);
+  return d(light);
+};
+// The width every picture is drawn at on a 390 px phone: the 358 px wrap less the 16 px padding and the border of its
+// stage. One picture scales across widths, so a mark is judged at this, its smallest layout.
+export const PHONE_ART_PX = 324;
 
 // The scene data of the picture drawn last, read by scripts/art/pictures.mjs right after it draws one.
 let last = null;
@@ -50,11 +66,11 @@ export function scene(o) {
   const out = [];
   // What the tests read (test/art-lines.test.js): every box, link, label and glyph, in drawing order. Links are
   // painted right after the ground they lie on and before every part, so each part hides its own end of a link.
-  const parts = [], links = [], labels = [], glyphs = [];
+  const parts = [], links = [], labels = [], glyphs = [], marks = [];
   let order = 0, under = null;
   const api = {
     P,
-    data: () => ({ parts, links, labels, glyphs, origin: [o.ox, o.oy], scale: o.s }),
+    data: () => ({ parts, links, labels, glyphs, marks, origin: [o.ox, o.oy], scale: o.s }),
     // A box with its three visible faces. tone: sand | stone | copper | cocoa | code | cream
     box(x, y, z, w, d, h, tone = 'sand', cls = '') {
       const c6 = (n) => Math.round(n * 1e6) / 1e6;
@@ -93,9 +109,12 @@ export function scene(o) {
       if (/-brand$/.test(name)) return out.push(`<g transform="${api.m(face, x, y, z, size, 24)}" fill="${ink}">${iconInner(name)}</g>`);
       out.push(`<g transform="${api.m(face, x, y, z, size, 24)}" fill="none" stroke="${ink}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${iconInner(name)}</g>`);
     },
+    // Every mark of the pictures is below 32 px on a phone (test/mark-small.test.js checks it), so it is printed in
+    // its small form when the mark has one.
     mark(name, face, x, y, z, size, ink = 'var(--iso-mark)') {
       api.spot(face, x, y, z, size);
-      out.push(`<g transform="${api.m(face, x, y, z, size, 64)}" fill="${ink}">${markPaths(name).map((d) => `<path fill-rule="evenodd" d="${d}"/>`).join('')}</g>`);
+      marks.push({ name, side: size * o.s });
+      out.push(`<g transform="${api.m(face, x, y, z, size, 64)}" fill="${ink}">${(smallMarkPaths(name) ?? markPaths(name)).map((d) => `<path fill-rule="evenodd" d="${d}"/>`).join('')}</g>`);
     },
     // The square a glyph or mark takes on its face, on screen, for the tests.
     spot(face, x, y, z, size) {

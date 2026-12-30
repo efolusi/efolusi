@@ -17,7 +17,7 @@ Run `node check.mjs` here to check the fifty files against this spec (it reads `
 | Minimum gap | 3 units (0.9 px at 20 px) |
 | Minimum feature | 4 units for a solid part (1.2 px at 20 px). A round-capped line detail (the otter's whiskers) is at least 3 units (0.9 px at 20 px); below about 16 px it blurs into the face, and a wider whisker would merge with the muzzle |
 | Curves | a round part is a true circle or a fitted cubic curve, never a polygon; straight parts are lines. No segment is shorter than 0.5 |
-| Node ceiling | per mark, in `check.mjs` (komando 38, trady 115, toolips 42, cuwan 63, kongkow 32, meridian 27, glamor 27, design-tokens 30, cops 41, zoyya 25), about 25% over what each mark needs |
+| Node ceiling | per mark, in `check.mjs` (komando 38, trady 115, toolips 42, cuwan 63, kongkow 32, meridian 27, glamor 27, design-tokens 30, cops 41, zoyya 141), about 25% over what each mark needs. 2026-12-31: zoyya replaced (owner-approved new mark); measured 113 segments in spec form; ceiling = N + 25% by the spec's own rule. |
 | Lean | one slope for the whole family: 0.5 (Meridian's bars); used by Glamor and Design Tokens |
 
 Every file is the same square, so the site sizes every mark the same way (`size` by `size`); there is no per-mark ratio or trim.
@@ -45,7 +45,7 @@ Each product has its own colour (2026-12-23), in two forms: the mark alone, and 
 |---|---|---|---|---|
 | komando | `#A8623A` | `#E7B496` | `#CD8F69`, `#1E1A14` (`sand.950`) | `#CD8F69`, `#1E1A14` (`sand.950`) |
 | cops | `#1F5FA8` | `#6FA8E6` | `#1F5FA8`, `#FCFBF9` (`sand.25`) | `#6FA8E6`, `#14202C` |
-| zoyya | `#545A2A` | `#C3C88A` | the mark is the box: `#545A2A` | the mark is the box: `#C3C88A` |
+| zoyya | `#3C4110` | `#C3C88A` | the mark is the box: `#3C4110` | the mark is the box: `#C3C88A` |
 | toolips | `#0A7686` | `#4FD1E0` | `#0A7686`, `#FCFBF9` (`sand.25`) | `#4FD1E0`, `#1C1814` |
 | kongkow | `#237A42` | `#5FD27F` | `#14120D`, `#5FD27F` | `#5FD27F`, `#14120D` |
 | trady | `#8A6100` | `#FFD400` | `#FFD400`, `#1E1A14` (`sand.950`) | `#FFD400`, `#1E1A14` (`sand.950`) |
@@ -66,7 +66,7 @@ Contrast, computed with the WCAG formula on the Meridian page colour `surface.pa
 |---|---|---|---|---|---|---|
 | komando | 4.54 | 9.55 | 6.37 | 6.37 | 2.63 | 6.49 |
 | cops | 6.23 | 7.07 | 6.23 | 6.62 | 6.23 | 7.07 |
-| zoyya | 7.07 | 10.04 | (the Z shows the page: 7.07) | (10.04) | 7.07 | 10.04 |
+| zoyya | 10.38 | 10.04 | (the cut-out shows the page: 10.38) | (10.04) | 10.38 | 10.04 |
 | toolips | 5.14 | 9.69 | 5.14 | 9.69 | 5.14 | 9.69 |
 | kongkow | 5.16 | 9.25 | 9.81 | 9.81 | 18.10 | 9.25 |
 | trady | 5.36 | 12.33 | 12.09 | 12.09 | 1.38 | 12.33 |
@@ -94,9 +94,11 @@ favicons/<product>/
 | Theme of the raster files | the light box (`forms.json`, `favicon.theme`); only `icon.svg` follows the browser theme |
 | Corners | clear in the ICO and the "any" icons; filled with the box colour in the Apple and the maskable icon, which the system crops itself |
 | Maskable safe zone | every pixel outside a circle of 40% of the side around the centre is the box colour; the mark is shrunk until its farthest point is at 90% of that circle |
-| zoyya | its Z is a hole in the tile; in every raster icon the Z is filled with `{sand.25}` (`favicon.hole`), so it reads on a dark tab too; `icon.svg` keeps the hole |
+| Small form | a product with a small form (`<id>-small-light.svg`, `-small-dark.svg`, `<id>-box-small-light.svg`, `-box-small-dark.svg`) draws its 16 and 32 px favicons from it: the 16 and 32 px images of the ICO and `icon.svg`; the 48 px image and the PNGs use the full form |
+| 16-form | optional, only beside a small form (`<id>-16-light.svg`, `-16-dark.svg`, `<id>-box-16-light.svg`, `-box-16-dark.svg`): the 16 px image of the ICO and `icon.svg` use it instead of the small form; the 32 px image keeps the small form. Holes are filled in the ICO as for every product |
+| zoyya | its traces and pads are holes in the tile; in every raster icon they are filled with `{sand.25}` (`favicon.hole`), so they read on a dark tab too; `icon.svg` keeps the holes |
 
-`check.mjs` reads every PNG and ICO with Node's own zlib. It checks the file set, each size, clear or opaque corners, the box colour at the top edge, the mark colour, the 16, 32 and 48 px images in the ICO, and the safe circle of the maskable icon. It also checks that `icon.svg` is the light box form, with the dark colours in its style.
+`check.mjs` reads every PNG and ICO with Node's own zlib. It checks the file set, each size, clear or opaque corners, the box colour at the top edge, the mark colour, the 16, 32 and 48 px images in the ICO, and the safe circle of the maskable icon. It also checks that `icon.svg` is the light box form (the 16 box form, else the small box form, for a product that has one), with the dark colours in its style.
 
 ## The ten marks
 
@@ -111,7 +113,7 @@ favicons/<product>/
 | glamor | tall | Restored to the picked drawing's own proportions (base 24 by 22, collar 20 by 7, bullet 16 wide, tip slope 0.5), sheared at slope 0.5, one scale into the tall box | the owner's drawing |
 | design-tokens | square | Four cells of 24 with a gap of 4 (was a gap of 2, too tight at 20 px); circle d24, square r4, pill 24 by 12, bar at slope 0.5; stroke turned into fill | circle, square, pill and leaning bar |
 | cops | square | New drawing picked by the owner on 2026-12-23: the police cap with a star replaces the `>_` in the shield. The apex moved from 5.5 to 6, so the shield is 52.15 high and fits the square box; the cleaned star numbers (`32.00` to `32`) are the same values | the owner's drawing, number for number; see section "cops" |
-| zoyya | square | zoyya's own mark, brought into this folder: the four corner arcs (arc commands) became cubic curves | the tile with the Z cut out, its corner radius 13 |
+| zoyya | square | the owner-approved mark of 2026-12-30 (`ZOYYA_DRAWING` in `build.py`): its arcs became cubic curves and lines shorter than 0.5 were dropped | the tile with a bus of three traces and six end pads cut out, its corner radius 13 |
 
 ## Construction (numbers)
 
@@ -127,7 +129,7 @@ favicons/<product>/
 | kongkow | mouth bar x 51.5 to 57.5, y 6 to 54, radius 3; bell: left edge x 24, y 21.5 to 38.5, right edge x 49.5, y 11 to 49, corner radii 1.5 left and 1 right; grip x 6 to 21, y 21.5 to 38.5, left corners radius 6, right corners square; handle top y 41.5, bottom y 58, 8.5 wide at the top from x 14.5, sides parallel at slope 0.3, bottom corners radius 3.5 |
 | glamor | parts in their own units: base (4, 34) to (28, 56), collar (6, 24) to (26, 31), bullet (9, 20), (9, 8.2), (25, 0.1), (25, 20); corner cuts 3, 2, 2.8; shear x' = x - 0.5 y; one uniform scale into the 50 by 58 box; vertices snapped to half units |
 | cops | shield `M32 6L51.5 12.2Q53 12.7 53 14.3V30.5C53 43.5 44.7 53 33.2 57.9Q32 58.4 30.8 57.9C19.3 53 11 43.5 11 30.5V14.3Q11 12.7 12.5 12.2Z` with the crown and the visor cut out (`evenodd`); star centre (32, 25.4), outer radius 5.6, inner 2.52, point up, ten points rounded to two decimals; the crown and the visor as drawn (`COPS_CROWN`, `COPS_VISOR` in `build.py`) |
-| zoyya | tile x and y 6 to 58, corners radius 13; the Z: top bar y 17 to 23.5, bottom bar y 40.5 to 47, x 17 to 47, joined by a diagonal cut in two with a gap |
+| zoyya | tile x and y 6 to 58, corners radius 13; the traces and pads as drawn (`ZOYYA_DRAWING`), inset 7.31 from the tile; the small form as drawn (`ZOYYA_SMALL_DRAWING`); the 16-form, the approved 16 px drawing scaled by 3.25 onto the tile (`ZOYYA_16_DRAWING`, corners radius 11.375) |
 | trady | the only fitted mark: scaled 0.0759, centred, fitted, mirrored; the ear holes and eyes are circles whose centres and radii are snapped to the half and quarter unit (values are in `trady.svg`); whiskers: centre line = a parabola fitted through each band, stroke 3 |
 
 Two gaps are below the minimum of 3 on purpose, as in the originals: cuwan's ears to head (0.5) and none other; at 20 px the ears join the head.

@@ -16,7 +16,8 @@ const KIND = { komando: 'wide', trady: 'wide', meridian: 'wide', glamor: 'tall',
 const NAMES = ['komando', 'trady', 'toolips', 'cuwan', 'kongkow', 'meridian', 'glamor', 'design-tokens', 'cops', 'zoyya'];
 const FORMS = ['', '-light', '-dark', '-box-light', '-box-dark'];
 let fails = 0;
-const CEILING = { komando: 38, trady: 115, toolips: 42, cuwan: 63, kongkow: 32, meridian: 27, glamor: 27, 'design-tokens': 30, cops: 41, zoyya: 25 };
+const CEILING = { komando: 38, trady: 115, toolips: 42, cuwan: 63, kongkow: 32, meridian: 27, glamor: 27, 'design-tokens': 30, cops: 41, zoyya: 141 };
+// 2026-12-31: zoyya replaced (owner-approved new mark); measured 113 segments in spec form; ceiling = N + 25% by the spec's own rule.
 
 // The colours of the forms: a hex value, or a Meridian token written as {group.step}.
 const SPEC = JSON.parse(readFileSync(join(here, 'forms.json'), 'utf8'));
@@ -263,12 +264,14 @@ function checkFavicons(dir) {
       return errs;
     });
     run('icon.svg', (x) => {
-      const svg = x.toString('utf8'), light = readFileSync(join(dir, `${name}-box-light.svg`), 'utf8');
+      // A tab draws icon.svg at 16 or 32 px: from the 16 box form, else the small box form, else the box form.
+      const src = [`${name}-box-16-light.svg`, `${name}-box-small-light.svg`, `${name}-box-light.svg`].find((f) => existsSync(join(dir, f)));
+      const svg = x.toString('utf8'), light = readFileSync(join(dir, src), 'utf8');
       const strip = (t) => t.replace(/ *<style>.*?<\/style>\n/, '').replace(/ class="[a-z]+"/g, '');
       const dark = SPEC.colours[name].box[1].filter((c) => c !== null).map(colour);
       const style = `<style>@media (prefers-color-scheme:dark){${dark.map((c, k) => `.${['box', 'mark'][k]}{fill:${c}}`).join('')}}</style>`;
       const errs = [];
-      if (strip(svg) !== light) errs.push(`must be ${name}-box-light.svg with a class on each path`);
+      if (strip(svg) !== light) errs.push(`must be ${src} with a class on each path`);
       if (!svg.includes(style)) errs.push(`must switch to the dark box colours: ${style}`);
       return errs;
     });
@@ -276,6 +279,7 @@ function checkFavicons(dir) {
   return out;
 }
 
+const SMALL_FORMS = ['small', '16'].flatMap((t) => [`-${t}-light`, `-${t}-dark`, `-box-${t}-light`, `-box-${t}-dark`]);
 for (const dir of dirs) {
   // A FAIL line names a file, not its folder.
   if (dirs.length > 1) console.log(`== ${dir}`);
@@ -283,6 +287,8 @@ for (const dir of dirs) {
   const known = new Map(NAMES.flatMap((n) => FORMS.map((f) => [`${n}${f}.svg`, [n, f]])));
   for (const f of files) {
     if (!known.has(f)) {
+      // The optional small forms (below 32 px) and 16-forms (16 px); scripts/build-art.mjs checks their light and dark shapes agree.
+      if (dir === here && NAMES.some((n) => SMALL_FORMS.some((x) => f === `${n}${x}.svg`))) continue;
       if (dir === here) { fails++; console.log(`FAIL ${f}\n     not a logo file: <product>.svg, -light, -dark, -box-light or -box-dark of the ten`); }
       continue;
     }
