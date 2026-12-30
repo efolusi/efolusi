@@ -4,11 +4,13 @@
 // (test/browser/chrome.js) and writes into <out-dir>:
 // - <name>-<lang>-390-<theme>.png: the open phone menu, the 390 by 844 screen; "after" is opened with a pointer
 //   click through the driver, as after a tap, so no focus ring shows;
-// - <name>-en-1280-light.png: the desktop bar;
+// - <name>-<lang>-1280-light.png: the desktop bar;
 // - for "after" only: focus-en-390-<theme>.png (opened by keyboard), after-en-390-scrolled.png (a 390 by 560 screen,
 //   scrolled to the end), after-en-390-current.png (on /en/security) and walk-en-390-NN.png (a keyboard walk that
 //   fails when the focus is not where it is expected);
-// - changes-en-390-light.png: before and after side by side, with what changed written beside it.
+// - changes-id-390-light.png: the Indonesian phone menu, before and after side by side, with what changed written beside it;
+// - changes-id-1280-light.png: the Indonesian desktop page, before above after, with what changed written between them.
+// The two marked sheets are written in Indonesian, with numbers measured on the pages of the same run.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -90,15 +92,28 @@ async function visit(url, view, run) {
   }
 }
 
-// The boxes the marked sheet reads, from either header.
-const BOXES = `(() => {
-  const box = (selector) => { const el = document.querySelector(selector); if (!el) return null; const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; };
-  return {
-    bar: box('.ef-site-header__inner, .site-header > .wrap'), button: box('.ef-site-header__menu, .menu-btn'),
-    link: box('.ef-site-header__panel nav a'), language: box('.ef-site-header__panel [data-slot="header-language"]'),
-    theme: box('.ef-site-header__panel [data-slot="theme-toggle"]'), github: box('.ef-site-header__panel .ef-header-tools__github')
-  };
+// What the marked sheets read, from either header: the box of each part, and the weight of a link row.
+const read = (parts) => `(() => {
+  const found = {};
+  for (const [name, selector] of Object.entries(${JSON.stringify(parts)})) {
+    const el = document.querySelector(selector);
+    if (!el) { found[name] = null; continue; }
+    const r = el.getBoundingClientRect();
+    found[name] = { x: r.left, y: r.top, width: r.width, height: r.height, weight: getComputedStyle(el).fontWeight };
+  }
+  return found;
 })()`;
+const PHONE = read({
+  panel: '.ef-site-header__panel, .mnav', link: '.ef-site-header__panel nav a, .mnav nav a',
+  button: '.ef-site-header__panel-actions > a, .mnav-actions > .btn-primary',
+  language: '.ef-site-header__panel [data-slot="header-language"]', theme: '.ef-site-header__panel [data-slot="theme-toggle"]',
+  github: `.ef-site-header__panel .ef-header-tools__github, .mnav a[href="${REPOSITORY}"]`
+});
+const DESKTOP = read({
+  bar: '.ef-site-header__inner, .site-header > .wrap',
+  button: '.ef-site-header__inner .ef-header-tools__primary, .head-actions > .btn-primary',
+  github: `.ef-site-header__inner .ef-header-tools__github, .head-actions a[href="${REPOSITORY}"]`
+});
 
 // What a keyboard walk must pass, in order.
 const WALK = ['/en/products', '/en/about', '/en/security', '/en/careers', '/en/token', '/en/contact', 'https://my.efolusi.com/sign-in?lang=en', '/id', 'theme', REPOSITORY];
@@ -153,9 +168,47 @@ async function extras(site) {
 const xml = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const lines = (text) => text.match(/.{1,48}(\s|$)/g).map((line) => line.trim());
 
-// Before and after side by side; the callouts are an SVG laid over the two pictures. The numbers are the ones measured
-// on the two pages.
-async function sheet({ before, after }) {
+const MARK = '#c2185b';
+const round = Math.round;
+const picture = (data, x, y, width, height) => `<image href="data:image/png;base64,${data}" x="${x}" y="${y}" width="${width}" height="${height}"/><rect x="${x}" y="${y}" width="${width}" height="${height}" fill="none" stroke="#888"/>`;
+const title = (text, x, y) => `<text x="${x}" y="${y}" font-size="20" font-weight="700">${xml(text)}</text>`;
+const outline = (box) => `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" fill="none"/>`;
+
+// One SVG page of the given size, drawn by the same Chrome and written as <name>.png.
+async function draw(name, width, height, body) {
+  const html = `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff">
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" font-family="sans-serif" font-size="15" fill="#111">
+${body}
+</svg>`;
+  const folder = mkdtempSync(join(tmpdir(), 'header-sheet-'));
+  try {
+    const page = join(folder, 'sheet.html');
+    writeFileSync(page, html);
+    await visit(pathToFileURL(page).href, { width }, async (tab) => {
+      await tab.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+      await shot(tab, name);
+    });
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+// The distance from the panel's left edge to the link rows and to the buttons; nothing when neither moved.
+function insets(before, after) {
+  const gap = (boxes, part) => round(boxes[part].x - boxes.panel.x);
+  const moved = [['baris', 'link'], ['tombol', 'button']]
+    .map(([word, part]) => ({ word, from: gap(before, part), to: gap(after, part) }))
+    .filter(({ from, to }) => from !== to);
+  if (!moved.length) return null;
+  const [first, second] = moved;
+  const text = second && first.from === second.from && first.to === second.to
+    ? `baris dan tombol ${first.from}→${first.to} px`
+    : moved.map(({ word, from, to }) => `${word} ${from}→${to} px`).join(', ');
+  return `berubah: jarak tepi ${text} (header bersama)`;
+}
+
+// The phone menu, before and after side by side; the callouts are an SVG laid over the two pictures.
+async function phoneSheet({ before, after }) {
   const left = 24;
   const right = left + 390 + 24;
   const column = right + 390 + 40;
@@ -163,14 +216,17 @@ async function sheet({ before, after }) {
   const width = column + 420;
   const height = top + 844 + 24;
   const at = (box) => ({ x: right + box.x, y: top + box.y, width: box.width, height: box.height });
-  const { bar, button, link, language, theme, github } = after.boxes;
+  const { link, button, language, theme, github } = after.boxes;
   const tools = { x: language.x, y: language.y, width: theme.x + theme.width - language.x, height: language.height };
-  const round = Math.round;
+  const weight = link.weight === before.boxes.link.weight
+    ? 'tetap: bobot baris tautan (header bersama, sama di semua situs)'
+    : 'berubah: baris tautan berbobot biasa (header bersama, sama di semua situs)';
+  const inset = insets(before.boxes, after.boxes);
   const notes = [
-    [bar, `changed: bar ${round(before.boxes.bar.height)}→${round(bar.height)} px, buttons ${round(before.boxes.button.height)}→${round(button.height)} px (shared header, same on every site)`],
-    [link, 'changed: link rows regular weight (shared header, same on every site)'],
-    [github, 'new: GitHub (standard line 23)'],
-    [tools, 'moved: language and theme into one row of boxed tools (header standard line 45)', true]
+    [link, weight],
+    ...(inset ? [[button, inset]] : []),
+    [github, `${before.boxes.github ? 'tetap' : 'baru'}: GitHub (standar baris 23)`],
+    [tools, 'dipindah: bahasa dan tema ke satu baris alat berkotak (standar header baris 45)', true]
   ];
   let free = top;
   const marks = notes.map(([target, text, under]) => {
@@ -180,32 +236,45 @@ async function sheet({ before, after }) {
     const y = Math.max(under ? box.y + box.height + 24 : box.y + box.height / 2, free);
     free = y + rows.length * 20 + 20;
     const path = under ? `M${box.x + box.width / 2} ${box.y + box.height} V${y} H${column - 8}` : `M${box.x + box.width} ${box.y + box.height / 2} H${column - 24} V${y} H${column - 8}`;
-    return `<rect x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" fill="none"/><path d="${path}" fill="none"/>`
+    return `${outline(box)}<path d="${path}" fill="none"/>`
       + `<text x="${column}" y="${y + 5}" stroke="none">${rows.map((row, i) => `<tspan x="${column}" dy="${i ? 20 : 0}">${xml(row)}</tspan>`).join('')}</text>`;
   }).join('');
-  const picture = (data, x) => `<image href="data:image/png;base64,${data}" x="${x}" y="${top}" width="390" height="844"/><rect x="${x}" y="${top}" width="390" height="844" fill="none" stroke="#888"/>`;
-  const html = `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fff">
-<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" font-family="sans-serif" font-size="15" fill="#111">
-<text x="${left}" y="36" font-size="20" font-weight="700">Before (live)</text><text x="${right}" y="36" font-size="20" font-weight="700">After (this change)</text>
-${picture(before.data, left)}${picture(after.data, right)}
-<g stroke="#c2185b" stroke-width="2">${marks}</g>
-</svg>`;
-  const folder = mkdtempSync(join(tmpdir(), 'header-sheet-'));
-  try {
-    const page = join(folder, 'sheet.html');
-    writeFileSync(page, html);
-    await visit(pathToFileURL(page).href, { width }, async (tab) => {
-      await tab.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
-      await shot(tab, 'changes-en-390-light');
-    });
-  } finally {
-    rmSync(folder, { recursive: true, force: true });
-  }
+  await draw('changes-id-390-light', width, height, `${title('Sebelum (live)', left, 36)}${title('Sesudah (perubahan ini)', right, 36)}
+${picture(before.data, left, top, 390, 844)}${picture(after.data, right, top, 390, 844)}
+<g stroke="${MARK}" stroke-width="2">${marks}</g>`);
+}
+
+// The desktop page, before above after; the callouts stand in a band above the "after" header.
+async function desktopSheet({ before, after }) {
+  const left = 24;
+  const top = 56;
+  const width = left + 1280 + 24;
+  const under = top + 900 + 40;
+  const next = under + 100;
+  const height = next + 900 + 24;
+  const at = (box) => ({ x: left + box.x, y: next + box.y, width: box.width, height: box.height });
+  const bar = at(after.boxes.bar);
+  const button = at(after.boxes.button);
+  const github = at(after.boxes.github);
+  const sizes = [['tinggi bar', 'bar'], ['tombol', 'button']].map(([word, part]) => {
+    const [from, to] = [round(before.boxes[part].height), round(after.boxes[part].height)];
+    return from === to ? { state: 'tetap', text: `${word} ${to} px` } : { state: 'berubah', text: `${word} ${from}→${to} px` };
+  });
+  const [first, second] = sizes;
+  const measured = first.state === second.state ? `${first.state}: ${first.text}, ${second.text}` : `${first.state}: ${first.text}; ${second.state}: ${second.text}`;
+  const callout = (x, from, y, text) => `<path d="M${x} ${from} V${y + 8}" fill="none"/><text x="${x - 8}" y="${y}" stroke="none">${xml(text)}</text>`;
+  const marks = `${outline(bar)}${outline(button)}${outline(github)}`
+    + callout(left + 240, bar.y, next - 52, `${measured} (header bersama, sama di semua situs)`)
+    + callout(github.x + github.width / 2, github.y, next - 24, `${before.boxes.github ? 'tetap' : 'baru'}: GitHub`);
+  await draw('changes-id-1280-light', width, height, `${title('Sebelum (live)', left, 36)}${picture(before.data, left, top, 1280, 900)}
+${title('Sesudah (perubahan ini)', left, under)}${picture(after.data, left, next, 1280, 900)}
+<g stroke="${MARK}" stroke-width="2">${marks}</g>`);
 }
 
 const chrome = await Chrome.start();
 try {
-  const pair = {};
+  const phone = {};
+  const desktop = {};
   for (const arg of sites) {
     const at = arg.indexOf('=');
     const [name, site] = [arg.slice(0, at), arg.slice(at + 1).replace(/\/$/, '')];
@@ -218,13 +287,17 @@ try {
           await sleep(tab, 500);
         }
         const data = await shot(tab, `${name}-${lang}-390-${theme}`);
-        if (lang === 'en' && theme === 'light') pair[name] = { data, boxes: await tab.ev(BOXES) };
+        if (lang === 'id' && theme === 'light') phone[name] = { data, boxes: await tab.ev(PHONE) };
       });
     }
-    await visit(`${site}/en`, { width: 1280 }, (tab) => shot(tab, `${name}-en-1280-light`));
+    for (const lang of ['en', 'id']) await visit(`${site}/${lang}`, { width: 1280 }, async (tab) => {
+      const data = await shot(tab, `${name}-${lang}-1280-light`);
+      if (lang === 'id') desktop[name] = { data, boxes: await tab.ev(DESKTOP) };
+    });
     if (name === 'after') await extras(site);
   }
-  if (pair.before && pair.after) await sheet(pair);
+  if (phone.before && phone.after) await phoneSheet(phone);
+  if (desktop.before && desktop.after) await desktopSheet(desktop);
 } finally {
   await chrome.stop();
 }
