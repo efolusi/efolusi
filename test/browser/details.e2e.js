@@ -317,8 +317,13 @@ describe('detail rules', () => {
         const contact = bar.querySelector('.btn-primary');
         const text = document.createRange(); text.selectNodeContents(sign.lastChild);
         const tools = [...bar.querySelectorAll('.ef-header-tools__button')].map((b) => b.getBoundingClientRect().height);
+        const langBox = bar.querySelector('.ef-header-tools__language').getBoundingClientRect();
+        const inner = [bar.querySelector('.ef-header-tools__language svg'), bar.querySelector('.ef-header-tools__code')].map((e) => e.getBoundingClientRect());
+        const language = { left: Math.min(...inner.map((r) => r.left)) - langBox.left, right: langBox.right - Math.max(...inner.map((r) => r.right)) };
+        const theme = bar.querySelector('[data-slot="theme-toggle"]').getBoundingClientRect();
         return { width: sign.getBoundingClientRect().width, text: text.getBoundingClientRect().width, overflow: sign.scrollWidth - sign.clientWidth,
-          icon: Boolean(sign.querySelector('svg')), height: sign.getBoundingClientRect().height, contact: contact.getBoundingClientRect().height, tools };
+          icon: Boolean(sign.querySelector('svg')), height: sign.getBoundingClientRect().height, contact: contact.getBoundingClientRect().height, tools,
+          language, theme: [theme.width, theme.height] };
       })()`);
       expect(m.icon).toBe(true);
       expect(m.overflow).toBeLessThanOrEqual(0);
@@ -327,6 +332,10 @@ describe('detail rules', () => {
       expect(m.height).toBe(m.contact);
       expect(m.tools.length).toBe(2);
       for (const h of m.tools) expect(h).toBe(m.contact);
+      // the globe and the code sit inside the language box with the live 12 px padding (less the 1 px edge) on both sides
+      expect(m.language.left).toBeGreaterThanOrEqual(11);
+      expect(m.language.right).toBeGreaterThanOrEqual(11);
+      expect(m.theme).toEqual([40, 40]);
     } finally {
       await tab.close();
     }

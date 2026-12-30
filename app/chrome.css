@@ -38,6 +38,7 @@ svg.i{flex-shrink:0;display:block}
 .head-actions{display:flex;gap:8px;align-items:center;margin-left:auto}
 /* The design system's header tools at the bar's control size: 40 px high with the site's 10 px corners, as Contact us. */
 .head-actions .ef-header-tools{--tap-min:40px;--radius-md:10px}
+.head-actions .ef-header-tools .ef-header-tools__language{width:auto;padding:0 12px;gap:6px}
 .icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface-card);color:var(--text-secondary);display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 var(--text-sm)/1 var(--font-sans);cursor:pointer;transition:border-color var(--dur-fast),transform var(--dur-fast) var(--ease-enter)}
 .icon-btn svg{width:18px;height:18px}
 .icon-btn:active{transform:scale(.96)}
