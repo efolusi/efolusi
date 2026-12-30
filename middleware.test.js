@@ -255,6 +255,14 @@ describe('the addresses of the site, one kind at a time', () => {
     expect(res.headers.get('location')).toBe('https://efolusi.com/en/about?ref=mail&x=1%202');
   });
 
+  it('an old address keeps its query exactly as sent, byte for byte', () => {
+    for (const search of ['?x=1%202', '?a=%2B&b=+&c=%26d', '?q=caf%C3%A9&empty=&flag']) {
+      const res = at(`/token${search}`);
+      expect(res.status, search).toBe(308);
+      expect(res.headers.get('location'), search).toBe(`https://efolusi.com/en/token${search}`);
+    }
+  });
+
   it('an old address behind the native proxy moves on the configured origin', () => {
     process.env.EFOLUSI_EXTERNAL_ORIGIN = 'https://dev-efolusi.efolusi.com';
     try {
