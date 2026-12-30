@@ -260,7 +260,7 @@ are built from it; if a surface here disagrees with that list, this surface is w
 `/` answers with a `307` to `/en` or `/id` and `Cache-Control: private, no-store`, so no shared
 cache keeps a guess. A page path without a language (`/about`) shows that page in the chosen
 language. `/en` and `/id` are never redirected: opening a page there writes the cookie for a year
-(`Path=/`, `SameSite=Lax`), so the language switch, a plain link to the same page in the other
+(`Path=/`, `SameSite=Lax`, `Secure`), so the language switch, a plain link to the same page in the other
 language, is remembered. `middleware.test.js` holds each step and the cache headers.
 
 ## Deployment

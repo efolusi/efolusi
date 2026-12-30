@@ -947,7 +947,9 @@ describe('detail rules of the design system', () => {
     const downloads = (part) => (part.match(/<a\b[\s\S]*?<\/a>/g) ?? []).filter((link) => /download|unduh/i.test(link));
     for (const header of headers) {
       const nav = (header.match(/<nav\b[\s\S]*?<\/nav>/g) ?? []).join('');
-      const actions = /<div class="head-actions">[\s\S]*?<\/div>/.exec(header)[0];
+      // The whole bar of tools: from head-actions to the menu button, past the design system's own <div> inside it.
+      const actions = /<div class="head-actions">[\s\S]*?menu-btn/.exec(header)[0];
+      expect(actions).toMatch(/btn-primary[^>]*href="[^"]*\/contact/);
       expect(downloads(actions).length).toBeLessThanOrEqual(1);
       if (downloads(actions).length) expect(downloads(nav)).toEqual([]);
       expect(header).not.toMatch(/>\s*(Install|Pasang)\b/);

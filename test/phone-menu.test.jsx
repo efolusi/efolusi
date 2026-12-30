@@ -42,7 +42,9 @@ beforeEach(() => {
   window.matchMedia = (query) => ({
     media: query,
     get matches() { return query.includes('min-width') ? wide : false; },
-    addEventListener: (_type, fn) => wideListeners.push(fn),
+    // Only the menu's width query is counted. The design system's theme button follows the device theme
+    // (prefers-color-scheme) while no theme is chosen; that listener is Meridian's, not the menu's.
+    addEventListener: (_type, fn) => { if (query.includes('min-width')) wideListeners.push(fn); },
     removeEventListener: (_type, fn) => { wideListeners = wideListeners.filter((f) => f !== fn); }
   });
   document.addEventListener('click', stopNavigation);

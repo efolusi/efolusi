@@ -17,6 +17,9 @@ import { PAGE_SCRIPT_HASHES, STATIC_SCRIPT_HASHES } from './app/_lib/script-hash
 
 type Locale = 'en' | 'id';
 
+/** The one cookie this site writes: the reader's language. */
+const COOKIE = 'lang';
+
 function externalOrigin(value: string | undefined): string | undefined {
   if (value === undefined) return undefined;
 
@@ -173,15 +176,15 @@ export function middleware(request: NextRequest) {
   if (onLocalePath) {
     const current = onLocalePath[1] as Locale;
     const response = isPage(onLocalePath[2] ?? '') ? servePage(request, pathname) : serveNotFound(request, current);
-    if (request.cookies.get('lang')?.value !== current) {
-      response.headers.append('Set-Cookie', languageCookie(current));
+    if (request.cookies.get(COOKIE)?.value !== current) {
+      response.headers.append('Set-Cookie', languageCookie(current, { cookie: COOKIE }));
       // A shared cache must never store a response that sets a cookie.
       response.headers.set('Cache-Control', 'private, no-store');
     }
     return response;
   }
 
-  const locale = chooseLanguage(request).lang as Locale;
+  const locale = chooseLanguage(request, { cookie: COOKIE }).lang as Locale;
 
   // A path outside both locales: a page path (/products) shows that page in the reader's language; anything else gets
   // the 404 of that language. The URL stays as typed.

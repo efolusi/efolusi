@@ -40,7 +40,7 @@ describe.each(locales)('legal pages carry the site chrome (%s)', (lang) => {
     });
 
     it('has the language switch to the same page, with hreflang and lang', () => {
-      const link = html.match(/<a[^>]*class="ef-header-tools__button ef-header-tools__language"[^>]*>/)?.[0];
+      const link = html.match(/<a[^>]*data-slot="header-language"[^>]*>/)?.[0];
       expect(link).toBeDefined();
       expect(link).toContain(`href="/${other}/${kind}"`);
       // React writes the attribute as hrefLang; HTML attribute names are case-insensitive.
@@ -147,8 +147,12 @@ describe('the language link', () => {
   it.each(locales)('names its language to browsers and assistive technology (%s)', (lang) => {
     const html = render(lang, 'terms');
     const other = LOCALES[lang].other;
-    const name = `${LOCALES[lang].otherName} (${other.toUpperCase()})`;
-    expect(html).toMatch(new RegExp(`<a class="ef-header-tools__button ef-header-tools__language" data-slot="header-language" href="/${other}/terms" hreflang="${other}" lang="${other}" aria-label="${name}">`, 'i'));
+    const link = html.match(/<a[^>]*data-slot="header-language"[^>]*>/)?.[0];
+    expect(link).toBeDefined();
+    expect(link).toContain(`href="/${other}/terms"`);
+    expect(link).toMatch(new RegExp(`hreflang="${other}"`, 'i'));
+    expect(link).toContain(`lang="${other}"`);
+    expect(link).toContain(`aria-label="${LOCALES[lang].otherName} (${other.toUpperCase()})"`);
   });
 });
 
