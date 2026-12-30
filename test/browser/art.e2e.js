@@ -21,7 +21,8 @@ afterAll(async () => {
   await chrome?.stop();
 });
 
-// Every chip of every picture on the page: whether each letter, the end dot and the chip edges show as drawn.
+// Every chip of every picture on the page: whether each letter, the end dot and the chip edges show as drawn. Not the
+// footer's picture: it hides its chips at every width (app/chrome.css) and names them in the legend under it.
 const READ = `(() => {
   const M = ${MARGIN}, out = []; let n = 0;
   const near = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy; const t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0; return [a[0] + t * dx, a[1] + t * dy]; };
@@ -30,6 +31,7 @@ const READ = `(() => {
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const scr = (el, [x, y]) => { const m = el.getScreenCTM(); return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; };
   for (const svg of document.querySelectorAll('.stage svg.art')) {
+    if (svg.closest('.foot-art')) continue;
     svg.scrollIntoView({ block: 'center' });
     const flows = [...svg.querySelectorAll('path.flow')].map((p) => { const k = p.getAttribute('d').match(/-?[\\d.]+/g).map(Number); const s = []; for (let i = 0; i < k.length; i += 2) s.push(scr(p, [k[i], k[i + 1]])); return { p, s }; });
     for (const g of svg.querySelectorAll('.iso-label')) {

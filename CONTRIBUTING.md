@@ -17,7 +17,9 @@ pnpm build         # production build check
 pnpm preview       # build and serve in the Cloudflare workerd runtime
 ```
 
-CI runs `pnpm build` and the OpenNext Cloudflare build on every pull request; both must pass.
+CI runs `pnpm test`, `pnpm build`, the OpenNext Cloudflare build and the browser tests (`pnpm test:browser`, against the local Worker preview) on every pull request and on `main`; all must pass. When the browser tests fail, the run keeps their log and the preview's log as an artifact.
+
+Two checks read the live site, so no pull request runs them. `.github/workflows/site-checks.yml` runs both once a week, and by hand before a release: `pnpm check:links` (every product address answers) and `node scripts/check-search.mjs` (robots.txt, the sitemap, no noindex, and what each sitemap page gives a search engine). The deploy does not run them, so a product site that is down cannot block an urgent release.
 
 ## License
 
