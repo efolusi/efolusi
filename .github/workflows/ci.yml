@@ -50,6 +50,7 @@ jobs:
           pnpm exec opennextjs-cloudflare preview > "$RUNNER_TEMP/preview.log" 2>&1 &
           for i in $(seq 1 90); do curl -sf -o /dev/null http://localhost:8787/healthz && break; sleep 2; done
           curl -sf -o /dev/null http://localhost:8787/healthz || { cat "$RUNNER_TEMP/preview.log"; exit 1; }
+          node scripts/page-weight.mjs http://localhost:8787 --check
           SITE_URL=http://localhost:8787 pnpm test:browser 2>&1 | tee "$RUNNER_TEMP/browser.log"
         timeout-minutes: 30
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
