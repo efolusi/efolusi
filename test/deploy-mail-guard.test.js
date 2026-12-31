@@ -45,6 +45,14 @@ describe('the contact addresses in the Worker secrets', () => {
     expect(mailProblem(secrets({ ...GOOD, EMAIL_TO: value }))).toBe('EMAIL_TO must hold an email address');
   });
 
+  it.each([
+    ['EMAIL_TO', 'EMAIL_TO=inbox@example.com'],
+    ['EMAIL_FROM', 'EMAIL_FROM=hi@example.com'],
+    ['EMAIL_FROM', 'Efolusi <EMAIL_FROM=hi@example.com>']
+  ])('refuse a settings line pasted into %s: "%s"', (name, value) => {
+    expect(mailProblem(secrets({ ...GOOD, [name]: value }))).toBe(`${name} must hold an email address`);
+  });
+
   it.each(['Efolusi <old@example.com> <hi@example.com>', 'Efolusi <hi@example.com> x'])('refuse the sender "%s": one name, then one address', (value) => {
     expect(mailProblem(secrets({ ...GOOD, EMAIL_FROM: value }))).toBe('EMAIL_FROM must hold an email address');
   });

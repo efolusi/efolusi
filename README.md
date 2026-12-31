@@ -138,7 +138,8 @@ Required variables:
 - `EMAIL_TO`, the inbox that receives contact form messages: a bare address
 - `EMAIL_FROM`, a sender address verified in Brevo: a bare address or `Name <address>`
 
-The deploy stops when one of the two is not an email address (`scripts/deploy-guard.mjs`). Brevo gets 8 seconds to
+The deploy stops when one of the two is not an email address, or its address holds a `=`, as a pasted settings line does
+(`scripts/deploy-guard.mjs`). Brevo gets 8 seconds to
 answer. A failed send is logged by kind: not configured, refused, no answer in time, or an exception. When a second try
 cannot help (a missing setting, or a refusal other than 408 and 429), the route answers with the code `contact_closed`
 and the form gives hi@efolusi.com instead of "try again".
