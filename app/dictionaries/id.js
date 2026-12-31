@@ -94,7 +94,7 @@ const id = {
       ['Total pasokan', '100.000.000.000 EFO'],
       ['Pool', 'EFO/USDT di Uniswap v4']
     ],
-    readNote: 'Dibaca dari kontrak pada 22 Juli 2026.',
+    readNote: 'Dibaca dari kontrak pada 31 Desember 2026.',
     viewBscscan: 'Lihat di BscScan',
     poolTitleA: 'Satu pool,',
     poolTitleEm: 'ditautkan dari sini',

@@ -94,7 +94,7 @@ const en = {
       ['Total supply', '100,000,000,000 EFO'],
       ['Pool', 'EFO/USDT on Uniswap v4']
     ],
-    readNote: 'Read from the contract on 22 July 2026.',
+    readNote: 'Read from the contract on 31 December 2026.',
     viewBscscan: 'View on BscScan',
     poolTitleA: 'One pool,',
     poolTitleEm: 'linked from here',
