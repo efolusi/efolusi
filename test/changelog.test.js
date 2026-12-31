@@ -45,8 +45,8 @@ describe('CHANGELOG.md is in step with package.json', () => {
 
 /* From v0.0.27 an entry is also the body of its GitHub release, in the release-notes shape of the other web fronts:
    a bold headline, one paragraph, the semver line, then New and/or Fixes, Checks and Rollback naming the release
-   before it. Versions are compared whole, so a minor or major release counts like a patch. An entry names no
-   private row id (letters then digits, as in the planning lists): the repository is public. */
+   before it. Versions are compared whole, so a minor or major release counts like a patch. No entry, old or new,
+   names a private row id (letters then digits, as in the planning lists): the repository is public. */
 const rank = ([major, minor, patch]) => major * 1e12 + minor * 1e6 + patch;
 const releaseEntries = (text) =>
   text.split(/^## /m).slice(1).map((body) => {
@@ -73,8 +73,13 @@ describe('CHANGELOG.md entries from v0.0.27 are release notes', () => {
     expect(sample[0].rank).toBeGreaterThanOrEqual(rank([0, 0, 27]));
   });
 
+  it('names no private row id in any entry, the oldest included', () => {
+    expect(changelog).not.toMatch(PRIVATE_ID);
+  });
+
   it('the private-id check knows any prefix of letters', () => {
-    for (const id of ['AB121', 'QX417', 'ZZ285', 'KOM7']) expect(id).toMatch(PRIVATE_ID);
+    // Put together here, so that the check over the source files does not read the samples as ids.
+    for (const id of [['AB', 121], ['QX', 417], ['ZZ', 285], ['KOM', 7]].map((parts) => parts.join(''))) expect(id).toMatch(PRIVATE_ID);
     for (const text of ['v0.0.34', 'RFC 9116', 'a 200 answer', 'Meridian 2.12.0']) expect(text).not.toMatch(PRIVATE_ID);
   });
 
@@ -84,6 +89,5 @@ describe('CHANGELOG.md entries from v0.0.27 are release notes', () => {
     expect(sections.some((name) => /New|Fixes/.test(name))).toBe(true);
     expect(sections.slice(-2)).toEqual(['Checks', 'Rollback']);
     expect(body.slice(body.indexOf('### Rollback'))).toContain(`v${previous}`);
-    expect(body).not.toMatch(PRIVATE_ID);
   });
 });
