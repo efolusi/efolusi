@@ -6,12 +6,17 @@ overrides:
   nanoid: ^3.3.18
   source-map-js: ^1.2.2
   # GHSA-37g9-w4hg-h9qr (via wrangler > miniflare) clears at ws 8.23.0; GHSA-6jpm-p5cq-9q44 (via @opennextjs/aws > @node-minify/terser) at terser 5.51.3.
-  ws: ^8.23.0
+  # GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr (ws) clear at 8.23.2.
+  # GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525 (ws) clear at 8.23.4; see minimumReleaseAgeExclude.
+  ws: 8.23.4
   terser: ^5.51.3
   # GHSA-rfgr-cjwv-66j6 (via next > sharp and wrangler > miniflare > sharp) clears at semver 7.8.6.
   semver: ^7.8.6
-  # GHSA-p9q2-3w37-w9wr (via @opennextjs/cloudflare > glob) clears at minimatch 11.0.25; pinned exact, see minimumReleaseAgeExclude.
-  'minimatch@11': 11.0.25
+  # GHSA-p9q2-3w37-w9wr (via @opennextjs/cloudflare > glob) clears at minimatch 11.0.25; glob 15.0.14 asks for ^11.0.26; pinned exact, see minimumReleaseAgeExclude.
+  'minimatch@11': 11.0.26
+  # GHSA-c2rc-mfgr-7g6v, GHSA-hp5p-9wvv-f553 and GHSA-ph72-6qx5-m2gq (@opennextjs/cloudflare > glob) clear at glob 15.0.5; GHSA-w4g8-mp59-hhc3 at 15.0.14.
+  # It asks for ^14.0.6 and calls only glob and globSync, which keep their form in 15.
+  '@opennextjs/cloudflare>glob': 15.0.14
 allowBuilds:
   esbuild: true
   sharp: true
@@ -19,8 +24,13 @@ allowBuilds:
 minimumReleaseAge: 20160
 minimumReleaseAgeExclude:
   - '@efolusi/meridian'
-  # The fix for GHSA-p9q2-3w37-w9wr was published 2026-12-25, inside the 14-day window; only this exact version is let through. Remove after 2027-01-08.
-  - 'minimatch@11.0.25'
-  # The two new dependencies minimatch 11.0.25 brings, the same window and the same removal date.
+  # ws 8.23.4 was published 2026-12-18, inside the 14-day window; only this exact version is let through. Remove after 2027-01-02.
+  - 'ws@8.23.4'
+  # The fixes for GHSA-p9q2-3w37-w9wr and GHSA-w4g8-mp59-hhc3 and what they need are inside the 14-day window; only these exact versions are let through.
+  # Remove after 2027-01-05.
+  - 'path-scurry@4.1.5'
+  # Remove after 2027-01-08.
+  - 'glob@15.0.14'
+  - 'minimatch@11.0.26'
   - '@isaacs/nonrecursive-glob-match@1.1.13'
   - 'brace-expansion@5.1.6'
