@@ -75,6 +75,17 @@ describe('elements as Markdown', () => {
     const Client = ref();
     expect(await md(<><Server name="S" /><Client><p>inside</p></Client></>)).toBe('## S\n\ninside');
   });
+
+  it('takes the named stand-in of a client component, and nothing for a control', async () => {
+    const [Card, Control] = [ref(), ref()];
+    const parts = new Map([[Card, ({ value }) => <p>{value}</p>], [Control, null]]);
+    expect(await toMarkdown(<><Card value="kept" /><Control><p>label</p></Control></>, { base, parts })).toBe('kept');
+  });
+
+  it('stops on a client component it can say nothing about, so no page loses its data in silence', async () => {
+    const Card = ref();
+    await expect(md(<Card t="words" rows={[1]} />)).rejects.toThrow('a client component with no stand-in in the Markdown copy (props: t, rows)');
+  });
 });
 
 describe('which pages have a copy', () => {
@@ -115,6 +126,12 @@ describe.each(['en', 'id'])('the copies (%s)', (lang) => {
     for (const [q, a] of t.contact.faq) expect(contact).toContain(`**${q}**\n\n${a}`);
     const token = await pageMarkdown(lang, '/token');
     expect(token).toContain('0xb61a09e93b4f14585e9afbac3adaea626f25fb07');
+    const d = getDictionary(lang).token;
+    const wallets = ['0x23bb2435a859ec52736bab3180806b8c7ae85fc6', '0x0297e732858a4d99f5e6aa5ec72fb9f715396f4e', '0x000000000000000000000000000000000000dEaD'];
+    wallets.forEach((address, i) => {
+      expect(token).toContain(`**${d.bbWallets[i][0]}:** [${address}](https://bscscan.com/address/${address})`);
+    });
+    expect(token).toContain(`${d.bbCopyNote} [${d.bbCopyLink}](https://efolusi.com/${lang}/token#buyback)`);
     const terms = await pageMarkdown(lang, '/terms');
     for (const { head } of getDictionary(lang).terms.sections) expect(terms).toContain(`## ${head}`);
   });

@@ -1,6 +1,8 @@
 /* A page's elements as Markdown. It runs where pages are built, on the same components a reader gets, so a copy cannot
    say something the page does not. It keeps headings, text, links, lists, tables and questions; it leaves out pictures,
-   buttons, forms and whatever is hidden from a screen reader. A client component is only known by its children here. */
+   buttons, forms and whatever is hidden from a screen reader. A client component cannot run here: it is read by its
+   children, or by the stand-in the caller names for it (`parts`). One with neither stops the build, because what it
+   shows would be missing from the copy without a word. */
 import { Fragment, Suspense } from 'react';
 
 const CLIENT = Symbol.for('react.client.reference');
@@ -63,7 +65,9 @@ async function host(type, props, ctx) {
   return text;
 }
 
-/** The Markdown of a node. `ctx.base` is the page's address, `ctx.frame` the component whose children are the page. */
+/** The Markdown of a node. `ctx.base` is the page's address, `ctx.frame` the component whose children are the page, and
+    `ctx.parts` maps a client component to a function from its props to what the copy shows for it, or to null for a
+    control that says nothing a reader of text needs. */
 async function walk(node, ctx) {
   if (node === null || node === undefined || typeof node === 'boolean') return '';
   if (typeof node === 'string' || typeof node === 'number') return ctx.plain ? String(node) : escape(String(node));
@@ -74,12 +78,17 @@ async function walk(node, ctx) {
   if (type?.$$typeof === CLIENT) {
     // The home page's statement comes as text with <strong> parts.
     if (typeof props.html === 'string') return `\n\n${props.html.replace(/<\/?strong>/g, '**')}\n\n`;
+    if (ctx.parts.has(type)) {
+      const standIn = ctx.parts.get(type);
+      return standIn ? walk(standIn(props), ctx) : '';
+    }
+    if (props.children === undefined) throw new TypeError(`a client component with no stand-in in the Markdown copy (props: ${Object.keys(props).join(', ')})`);
     return walk(props.children, ctx);
   }
   if (typeof type !== 'function') throw new TypeError('an element of a kind the Markdown copy does not know');
   return walk(await type(props), ctx);
 }
 
-export async function toMarkdown(node, { base, frame }) {
-  return tidy(await walk(node, { base, frame, plain: false }));
+export async function toMarkdown(node, { base, frame, parts = new Map() }) {
+  return tidy(await walk(node, { base, frame, parts, plain: false }));
 }
