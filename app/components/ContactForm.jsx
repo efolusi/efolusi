@@ -11,7 +11,8 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 /* The contact form of the contact page. It posts to /api/contact with the Turnstile token, as the form on the old
    home page did. States (app/site.css, drawn on the approved state sheet): a field that is empty or not an email
    is marked invalid with its message under it and the first one takes focus. One status line that a screen reader
-   hears says how many fields need attention, then sending, sent or failed. The security check shows only while the server checks: the page passes
+   hears says how many fields need attention, then sending, sent or failed; an error in it is an alert, read at once,
+   and the line around it is quiet then, so it is read once. The security check shows only while the server checks: the page passes
    the site key it read on the server, or null while the check is off. `icons` are the server-rendered glyphs. */
 export default function ContactForm({ d, lang, siteKey = null, icons }) {
   const f = d.forms;
@@ -89,10 +90,11 @@ export default function ContactForm({ d, lang, siteKey = null, icons }) {
       ) : null}
       <div className="actions">
         <button className="btn btn-primary" type="submit" disabled={status.type === 'sending'}>{icons.send}{d.send}</button>
+        <a className="link t-small" href={`/${lang}/privacy#website`}>{d.privacy}</a>
       </div>
-      <p className={`form-status status${status.type === 'ok' ? ' ok' : status.type === 'err' ? ' err' : ''}`} role="status">
+      <p className={`form-status status${status.type === 'ok' ? ' ok' : status.type === 'err' ? ' err' : ''}`} role="status" aria-live={status.type === 'err' ? 'off' : undefined}>
         {status.type === 'sending' ? icons.sending : status.type === 'ok' ? icons.ok : status.type === 'err' ? icons.alert : null}
-        {status.text ? <span key={status.attempt}>{status.text}</span> : null}
+        {status.text ? <span key={status.attempt} role={status.type === 'err' ? 'alert' : undefined}>{status.text}</span> : null}
       </p>
     </form>
   );
