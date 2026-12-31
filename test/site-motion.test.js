@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 const { ENTRANCE } = await import('../app/components/SitePage.jsx');
 
@@ -147,7 +147,8 @@ describe('the loops (pulses on the pictures and diagrams)', () => {
 describe('every control answers the pointer', () => {
   it('buttons lift 1 px on hover and press to 0.96, never when disabled', () => {
     expect(chrome).toContain('.btn:not(:disabled):active{transform:scale(.96)}');
-    expect(chrome).toMatch(/@media \(hover:hover\)\{\.btn-primary:hover\{background:var\(--accent-hover\);transform:translateY\(-1px\)\}/);
+    expect(chrome).toContain('@media (hover:hover){.btn-primary:hover{background:var(--accent-hover)}');
+    expect(chrome).toContain('@media (hover:hover) and (prefers-reduced-motion:no-preference){.btn-primary:hover,.btn-secondary:hover{transform:translateY(-1px)}}');
   });
 
   it('the primary button lies flat: no rule gives it a shadow', () => {
@@ -157,8 +158,9 @@ describe('every control answers the pointer', () => {
   });
 
   it('linked cards lift 2 px and their arrow moves up and right', () => {
-    expect(site).toContain('@media (hover:hover){a.card:hover,.lift:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--border-strong)}}');
-    expect(site).toContain('@media (hover:hover){a.pcard:hover .foot svg{transform:translate(2px,-2px)}}');
+    expect(site).toContain('@media (hover:hover){a.card:hover,.lift:hover{box-shadow:var(--shadow-md);border-color:var(--border-strong)}}');
+    expect(site).toContain('@media (hover:hover) and (prefers-reduced-motion:no-preference){a.card:hover,.lift:hover{transform:translateY(-2px)}}');
+    expect(site).toContain('@media (hover:hover) and (prefers-reduced-motion:no-preference){a.pcard:hover .foot svg{transform:translate(2px,-2px)}}');
   });
 
   it('text links draw their underline from the left', () => {
@@ -169,5 +171,43 @@ describe('every control answers the pointer', () => {
   it('under reduced motion the cards and buttons keep their colour change and drop the movement', () => {
     expect(reduced(site)).toContain('a.card,.lift,.tchip{transition:none}');
     expect(chrome).toContain('@media (prefers-reduced-motion:reduce){.btn{transition:none}}');
+  });
+});
+
+/* Every stylesheet of the site, not only the ones named above: a hover may change colour or shadow for everybody, but it
+   moves a part only for a reader who has not asked for less motion. Dropping the transition alone still jumps. */
+const sheets = (dir) =>
+  readdirSync(new URL(`../${dir}/`, import.meta.url), { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? sheets(`${dir}/${entry.name}`) : entry.name.endsWith('.css') ? [`${dir}/${entry.name}`] : []
+  );
+const hoverMoves = (css) => {
+  const stack = [];
+  const moves = [];
+  let text = '';
+  for (const ch of css.replace(/\/\*[\s\S]*?\*\//g, '')) {
+    if (ch === '{') {
+      stack.push(text.trim());
+      text = '';
+    } else if (ch === '}') {
+      const selector = stack.pop();
+      if (/:hover/.test(selector) && /(^|;)\s*(transform|translate|scale|rotate)\s*:(?!\s*none)/.test(text)) {
+        moves.push({ selector, guarded: stack.some((s) => /^@media\b.*\(prefers-reduced-motion:\s*no-preference\)/.test(s)) });
+      }
+      text = '';
+    } else text += ch;
+  }
+  return moves;
+};
+
+describe('no hover moves a part under reduced motion', () => {
+  it('tells a guarded hover transform from one outside the guard', () => {
+    const sample = '@media (hover:hover){a:hover{color:red;transform:scale(2)}b:hover{text-transform:none}}@media (prefers-reduced-motion:no-preference){i:hover{translate:1px}}';
+    expect(hoverMoves(sample)).toEqual([{ selector: 'a:hover', guarded: false }, { selector: 'i:hover', guarded: true }]);
+  });
+
+  it('keeps every hover transform of every stylesheet inside @media (prefers-reduced-motion:no-preference)', () => {
+    const found = sheets('app').flatMap((file) => hoverMoves(read(file)).map((move) => ({ file, ...move })));
+    expect(found.map(({ file }) => file)).toEqual(expect.arrayContaining(['app/chrome.css', 'app/rest.css', 'app/site.css']));
+    expect(found.filter(({ guarded }) => !guarded)).toEqual([]);
   });
 });
