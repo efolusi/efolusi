@@ -94,7 +94,7 @@ const id = {
       ['Total pasokan', '100.000.000.000 EFO'],
       ['Pool', 'EFO/USDT di Uniswap v4']
     ],
-    readNote: 'Dibaca dari kontrak pada 22 Juli 2026.',
+    readNote: 'Dibaca dari kontrak pada 31 Desember 2026.',
     viewBscscan: 'Lihat di BscScan',
     poolTitleA: 'Satu pool,',
     poolTitleEm: 'ditautkan dari sini',
@@ -129,6 +129,9 @@ const id = {
     bbLoading: 'Membaca dari chain…',
     bbError: 'Chain sedang tidak bisa dihubungi. Tautan di bawah selalu berfungsi.',
     bbUpdated: 'Dibaca live dari BNB Smart Chain',
+    // Only in the Markdown copy of the page (app/lib/page-markdown.js).
+    bbCopyNote: 'Salinan teks ini tidak memuat angka terkini.',
+    bbCopyLink: 'Lihat angkanya di halaman',
     bbWallets: [
       ['Dev wallet (buyback & burn)', '0x23bb2435a859ec52736bab3180806b8c7ae85fc6'],
       ['Wallet pendapatan', '0x0297e732858a4d99f5e6aa5ec72fb9f715396f4e'],

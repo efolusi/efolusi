@@ -24,7 +24,7 @@ export const PRODUCTS = [
   { id: 'kongkow', name: 'Kongkow', mark: 'kongkow', group: 'content', href: 'https://kongkow.efolusi.com', icon: 'send', platIcon: 'monitor', holder: 'person' },
   { id: 'toolips', name: 'Toolips', mark: 'toolips', group: 'content', href: 'https://toolips.efolusi.com', icon: 'files', platIcon: 'monitor', holder: 'person' },
   { id: 'cuwan', name: 'Cuwan', mark: 'cuwan', group: 'experiments', href: 'https://cuwan.efolusi.com', icon: 'chart-candlestick', platIcon: 'monitor', holder: 'person' },
-  { id: 'serv', name: 'Serv', mark: 'serv', group: 'experiments', href: 'https://github.com/sgnd/serv', icon: 'database', source: true, platIcon: 'code', holder: 'person' },
+  { id: 'serv', name: 'Serv', mark: 'serv', group: 'experiments', href: 'https://serv.efolusi.com', icon: 'database', platIcon: 'code', holder: 'person' },
   { id: 'kidstream', name: 'Kidstream', mark: null, group: 'app', href: null, icon: 'play', platIcon: 'smartphone', holder: 'company' },
   { id: 'meridian', name: 'Meridian', mark: 'meridian', group: 'blocks', href: 'https://meridian.efolusi.com', icon: 'layers', platIcon: 'globe', holder: 'company' },
   { id: 'glamor', name: 'Glamor', mark: 'glamor', group: 'blocks', href: 'https://github.com/efolusi/glamor', icon: 'smartphone', source: true, platIcon: 'code', holder: 'company' },
@@ -67,6 +67,27 @@ export function installLine(id, lang) {
   const script = lang === 'id' ? 'skrip instal' : 'the install script';
   const list = new Intl.ListFormat(lang === 'id' ? 'id' : 'en-GB', { type: 'disjunction' }).format([...INSTALLS[id], script]);
   return lang === 'id' ? `Dipasang dengan ${list}` : `Installs with ${list}`;
+}
+
+/* The command lines whose repository has an install script, read from each README on 2026-12-31. Zoyya ships packages. */
+const INSTALL_SCRIPTS = ['komando', 'cops', 'trady', 'kongkow', 'toolips', 'cuwan'];
+
+/** How to install a released command line, as one line for llms.txt, or null. */
+export function installStep(id) {
+  if (INSTALL_SCRIPTS.includes(id)) return `\`curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/sgnd/${id}/main/install.sh | sh\``;
+  return id === 'zoyya' ? 'the deb or rpm package from https://github.com/sgnd/zoyya/releases' : null;
+}
+
+/* The command lines whose repository holds an agent skill, read on 2026-12-31. */
+const SKILLS = ['komando', 'cops', 'zoyya', 'trady', 'kongkow', 'toolips', 'cuwan', 'serv'];
+
+/** The files a product keeps for AI agents: the llms.txt of its own site and its agent skill, each null without one. */
+export function agentFiles({ id, href }) {
+  const site = href === `https://${id}.efolusi.com` ? href : null;
+  let skill = null;
+  if (SKILLS.includes(id)) skill = `https://raw.githubusercontent.com/sgnd/${id}/main/skills/${id}/SKILL.md`;
+  else if (id === 'meridian') skill = `${site}/skills/SKILL.md`;
+  return { llms: site && `${site}/llms.txt`, skill };
 }
 
 /** The names of the products that sign their checksums, as a list in `lang` ("A, B and C" / "A, B, dan C"). */
@@ -222,7 +243,7 @@ const en = {
     art: { hi: 'hi@efolusi.com', sec: 'security@efolusi.com', alt: 'Isometric drawing: a laptop between two trays, one marked hi@efolusi.com for everything and one marked security@efolusi.com for security reports, with a path to each.' },
     formH: 'Send us a message',
     name: 'Name', email: 'Email', message: 'Message', emailHint: 'We only use it to answer you.',
-    check: 'Security check by Cloudflare Turnstile', send: 'Send message',
+    check: 'Security check by Cloudflare Turnstile', send: 'Send message', privacy: 'Privacy notice',
     boxesH: 'Or write to the right inbox',
     boxes: [['mail', 'hi@efolusi.com', 'Everything else: questions, partners, press, privacy and help.'], ['shield', 'security@efolusi.com', 'Security reports only, in private.'], ['life-buoy', 'Help with a product', 'Each product\u2019s own site has its docs and its way to ask for help.']],
     company: [['PT Efolusi Dunia Teknologi', 'Serang, Indonesia']],
@@ -239,6 +260,7 @@ const en = {
     ],
     forms: {
       sending: 'Sending\u2026', sent: 'Thanks. We\u2019ll be in touch soon.', failed: 'We couldn\u2019t send your message. Please try again in a moment.',
+      closed: 'This form can\u2019t send messages right now. Please write to hi@efolusi.com.',
       need: { name: 'Enter your name.', email: 'Enter your email.', message: 'Write your message.' }, badEmail: 'That email doesn\u2019t look right.',
       fixOne: '1 field needs attention.', fixMany: '{n} fields need attention.',
       checkLabel: 'Security check for your message', checkMissing: 'Please complete the security check first. If you can\u2019t see it, reload the page.',
@@ -404,7 +426,7 @@ const id = {
     art: { hi: 'hi@efolusi.com', sec: 'security@efolusi.com', alt: 'Gambar isometrik: laptop di antara dua baki, satu bertanda hi@efolusi.com untuk semua hal dan satu bertanda security@efolusi.com untuk laporan keamanan, dengan jalur ke masing-masing.' },
     formH: 'Kirim pesan kepada kami',
     name: 'Nama', email: 'Email', message: 'Pesan', emailHint: 'Hanya kami pakai untuk membalas Anda.',
-    check: 'Pemeriksaan keamanan oleh Cloudflare Turnstile', send: 'Kirim pesan',
+    check: 'Pemeriksaan keamanan oleh Cloudflare Turnstile', send: 'Kirim pesan', privacy: 'Pemberitahuan privasi',
     boxesH: 'Atau tulis ke kotak yang tepat',
     boxes: [['mail', 'hi@efolusi.com', 'Semua hal lain: pertanyaan, mitra, pers, privasi, dan bantuan.'], ['shield', 'security@efolusi.com', 'Khusus laporan keamanan, secara tertutup.'], ['life-buoy', 'Bantuan untuk produk', 'Situs tiap produk punya dokumentasi dan cara meminta bantuannya sendiri.']],
     company: [['PT Efolusi Dunia Teknologi', 'Serang, Indonesia']],
@@ -421,6 +443,7 @@ const id = {
     ],
     forms: {
       sending: 'Mengirim\u2026', sent: 'Terima kasih. Kami segera menghubungi Anda.', failed: 'Pesannya belum bisa terkirim. Coba lagi sebentar lagi.',
+      closed: 'Formulir ini sedang tidak bisa mengirim pesan. Silakan tulis ke hi@efolusi.com.',
       need: { name: 'Nama wajib diisi.', email: 'Email wajib diisi.', message: 'Pesan wajib diisi.' }, badEmail: 'Alamat emailnya sepertinya kurang tepat.',
       fixOne: '1 isian perlu diperbaiki.', fixMany: '{n} isian perlu diperbaiki.',
       checkLabel: 'Pemeriksaan keamanan untuk pesan Anda', checkMissing: 'Selesaikan pemeriksaan keamanan terlebih dahulu. Jika tidak tampil, muat ulang halaman.',

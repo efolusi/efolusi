@@ -79,7 +79,8 @@ img{display:block;max-width:100%}
 /* surfaces */
 .card{background:var(--surface-card);border:1px solid var(--border-default);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);padding:var(--card-pad)}
 a.card,.lift{transition:transform var(--dur-base) var(--ease-enter),box-shadow var(--dur-base),border-color var(--dur-base)}
-@media (hover:hover){a.card:hover,.lift:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--border-strong)}}
+@media (hover:hover){a.card:hover,.lift:hover{box-shadow:var(--shadow-md);border-color:var(--border-strong)}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){a.card:hover,.lift:hover{transform:translateY(-2px)}}
 .disc{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--accent-subtle);color:var(--accent-subtle-fg);flex-shrink:0}
 .disc svg{width:22px;height:22px}
 .mark{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--surface-sunken);color:var(--text-primary);flex-shrink:0}
@@ -176,7 +177,8 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .prow .name{font:600 var(--text-xl)/1.2 var(--font-display);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .prow .name svg{width:16px;height:16px;color:var(--text-muted);transition:transform var(--dur-base) var(--ease-enter)}
 .prow .t-small{margin-top:2px}
-@media (hover:hover){a.prow:hover{background:var(--surface-sunken)}a.prow:hover .name svg{transform:translate(2px,-2px);color:var(--text-primary)}}
+@media (hover:hover){a.prow:hover{background:var(--surface-sunken)}a.prow:hover .name svg{color:var(--text-primary)}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){a.prow:hover .name svg{transform:translate(2px,-2px)}}
 /* with the chains hidden the list ends the card: its last row drops the rule the chain used to sit under */
 .line>.plist:last-child>.prow:last-child::after{content:none}
 .chain{display:flex;align-items:stretch;gap:40px;border-radius:var(--radius-md);background:var(--surface-sunken);padding:16px;position:relative}
@@ -193,7 +195,7 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .pcard .t-h4{margin-top:4px}
 .pcard .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:16px;border-top:1px solid var(--border-default);font:600 var(--text-md)/1 var(--font-sans);color:var(--text-link)}
 .pcard .foot svg{width:16px;height:16px;transition:transform var(--dur-base) var(--ease-enter)}
-@media (hover:hover){a.pcard:hover .foot svg{transform:translate(2px,-2px)}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){a.pcard:hover .foot svg{transform:translate(2px,-2px)}}
 .pcard .foot.none{color:var(--text-muted)}
 /* a group header: the disc sits on the title's first line, its centre on the line's centre (the title is --text-4xl at
    line-height 1.1), so it rides up beside the title and the line under the title starts under the title */
@@ -267,7 +269,8 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .tcol b{display:block;text-align:center;font:600 var(--text-md)/1.3 var(--font-sans);padding:10px 8px;border-radius:12px;background:var(--accent-subtle);color:var(--accent-subtle-fg)}
 .tchip{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;border:1px solid var(--border-default);font:600 var(--text-md)/1 var(--font-sans);transition:border-color var(--dur-fast),transform var(--dur-base) var(--ease-enter)}
 .tchip .mark{width:28px;height:28px;border-radius:8px}.tchip .mark svg{width:18px;height:18px}
-@media (hover:hover){a.tchip:hover{border-color:var(--border-strong);transform:translateY(-2px)}}
+@media (hover:hover){a.tchip:hover{border-color:var(--border-strong)}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){a.tchip:hover{transform:translateY(-2px)}}
 
 /* about */
 .people{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px}
@@ -299,7 +302,8 @@ html.m-enter-done [data-enter] .enter-art{transition-delay:200ms}
 .legal-list a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;border-bottom:1px solid var(--border-default);font-weight:600}
 .legal-list a span{font-weight:400;font-size:var(--text-sm);color:var(--text-muted)}
 .legal-list a svg{width:16px;height:16px;color:var(--text-muted);transition:transform var(--dur-base) var(--ease-enter)}
-@media (hover:hover){.legal-list a:hover svg{transform:translateX(2px);color:var(--text-primary)}}
+@media (hover:hover){.legal-list a:hover svg{color:var(--text-primary)}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.legal-list a:hover svg{transform:translateX(2px)}}
 
 /* contact */
 .form{display:flex;flex-direction:column;gap:20px}

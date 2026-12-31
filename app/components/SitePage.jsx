@@ -6,7 +6,7 @@ import SiteFooter from './SiteFooter.jsx';
 import SiteHeader from './SiteHeader.jsx';
 
 /* The hero enters once on load (app/site.css, [data-enter] .enter): set back in the first paint, then entering from
-   the next frame in 100 ms steps, as the motion spec has it. It starts at once, not after a wait, because the heading
+   the next frame in 100 ms steps, so the hero reads in order. It starts at once, not after a wait, because the heading
    is the largest paint of most pages. The timer is the fallback for a tab that paints no frame (hidden at load).
    Without script, and under reduced motion, it is there at once. */
 export const ENTRANCE = "(function(d){d.classList.add('m-enter');var done=function(){d.classList.add('m-enter-done')};requestAnimationFrame(function(){requestAnimationFrame(done)});setTimeout(done,1000)})(document.documentElement)";

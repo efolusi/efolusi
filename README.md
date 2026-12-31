@@ -89,13 +89,24 @@ them opens every page at 320, 390 and 430 px, with the menu shut and open, and f
 pnpm run check:links
 ```
 
-Requests every product address, the own-product subdomains and the own-product links of the legal text on the live site. It passes on a 200 or a same-host redirect that ends in 200 and fails on anything else; the addresses that do not answer yet are listed in `scripts/check-product-links.mjs` and printed on every run. Run it after a deploy.
+Requests every product address with the product's llms.txt and agent skill, the own-product subdomains and the own-product links of the legal text on the live site. It passes on a 200 or a same-host redirect that ends in 200 and fails on anything else; the addresses that do not answer yet are listed in `scripts/check-product-links.mjs` and printed on every run. Run it after a deploy.
 
 ```bash
 node scripts/check-search.mjs
 ```
 
 Reads the live site as a search engine does: robots.txt, llms.txt, the icons, and every page of the sitemap (200, not noindex, title, description, canonical, hreflang, share picture, one h1, JSON-LD). `.github/workflows/site-checks.yml` runs both live checks once a week and can be run by hand before a release; the deploy does not run them.
+
+Two scripts take pictures for a person's look before a merge, from a running preview. `.github/workflows/header-pictures.yml`
+runs both on a pull request that touches those parts and keeps each set as an artifact:
+
+```bash
+node scripts/header-pictures.mjs <out-dir> after=http://localhost:8787 before=https://efolusi.com
+node scripts/state-pictures.mjs <out-dir> http://localhost:8787
+```
+
+The first shows the header before and after; the second the error pages and the contact form with its errors, in both
+languages, at 390 and 1280 px, light and dark.
 
 `pnpm deploy` builds and deploys the Worker, see [Deployment](#deployment).
 
@@ -124,8 +135,13 @@ The contact form posts to `app/api/contact/route.js` and delivers the message th
 Required variables:
 
 - `BREVO_API_KEY`
-- `EMAIL_TO`, the inbox that receives contact form messages
-- `EMAIL_FROM`, a sender address verified in Brevo
+- `EMAIL_TO`, the inbox that receives contact form messages: a bare address
+- `EMAIL_FROM`, a sender address verified in Brevo: a bare address or `Name <address>`
+
+The deploy stops when one of the two is not an email address (`scripts/deploy-guard.mjs`). Brevo gets 8 seconds to
+answer. A failed send is logged by kind: not configured, refused, no answer in time, or an exception. When a second try
+cannot help (a missing setting, or a refusal other than 408 and 429), the route answers with the code `contact_closed`
+and the form gives hi@efolusi.com instead of "try again".
 
 ### Security check (Cloudflare Turnstile)
 
@@ -177,8 +193,12 @@ app/
                           dictionaries/legal-base-*.js, this site's parts in legal-en.js and legal-id.js
   components/             Header, footer, the page parts, the forms and the picture frames
   consent/                The consent bar that asks before analytics runs (docs/consent.md)
-  sitemap.js, robots.js, llms.txt/route.js
-                        SEO and AI-answer-engine metadata routes
+  sitemap.js, robots.txt/route.js, llms.txt/route.js, llms-full.txt/route.js
+                          What search engines and AI agents read first
+  markdown/[...path]/route.js
+                          The Markdown copy of each sitemap page (lib/page-markdown.js)
+  [lang]/error.js, global-error.js
+                          The error pages: a page that broke, and a layout that broke
   chrome.css              Footer and buttons, on every page (the header is Meridian's SiteHeader, with its own styles)
   site.css                Every page but the header and footer
   rest.css                What the token, brand, careers, legal, 404 and newsletter pages add
@@ -199,7 +219,7 @@ public/
 open-next.config.ts       OpenNext adapter config (prerendered pages served from assets)
 wrangler.jsonc            Worker name, assets, vars and rate limit bindings
 middleware.ts             Security headers and CSP
-worker.js                 The Worker entry: OpenNext's worker, data-route URLs sent to the 404
+worker.js                 The Worker entry: OpenNext's worker, data-route URLs sent to the 404, Markdown for agents
 ```
 
 ## Endpoint protections
@@ -219,7 +239,8 @@ bypass.
 
 All user-facing copy is bilingual. The five main pages (home, products, about, security, contact), the header
 and the footer take theirs from `app/dictionaries/site.mjs`, English and Indonesian side by side; the token,
-brand, careers, legal, 404 and newsletter pages from `app/dictionaries/en.js` and `id.js`. Keep both languages in
+brand, careers, legal, 404 and newsletter pages from `app/dictionaries/en.js` and `id.js`; the error pages from
+`app/lib/error-copy.js`, which every page loads and so holds nothing else. Keep both languages in
 step (`test/site-pages.test.jsx` checks the keys of `site.mjs`). The product list (id, name, mark, group, link)
 is `PRODUCTS` in `site.mjs`. The release tag on each card is read from GitHub at build time, never written in the
 source (`app/lib/latest-releases.mjs`): the newest stable release (`vX.Y.Z`), or the newest pre-release while there is
@@ -263,6 +284,23 @@ The one product list is `PRODUCTS` in `app/dictionaries/site.mjs`, with each pro
 platforms and how it installs (`INSTALLS`) in the same file. The pages, llms.txt and the JSON-LD
 are built from it; if a surface here disagrees with that list, this surface is wrong.
 
+## AI agents
+
+What an agent gets follows the design system's shared standard (`@efolusi/meridian/agent`), the same on every Efolusi site:
+
+- `robots.txt` (`app/robots.txt/route.js`): on efolusi.com every crawler is let in, the AI crawlers by name, each with one
+  `Content-Signal` line. Any other host keeps every crawler out.
+- `llms.txt`: the company and its products, with each product's own llms.txt, its agent skill and how to install it
+  (`agentFiles` and `installStep` in `site.mjs`). `llms-full.txt`: every English page in full.
+- A Markdown copy of each page of the sitemap (`app/lib/agent-pages.js`), at its address with `.md` (`/en/about.md`) or at
+  its own address when the request ranks `text/markdown` above `text/html` in `Accept`. The HTML names llms.txt and the
+  copy in a `Link` header, the copy names its page as canonical, and both say `Vary: Accept`.
+
+The copies are built with the site from the pages themselves (`app/lib/markdown.js`), so there is no second text to keep.
+A client component cannot run there: it is read by its children, or by its stand-in in `app/lib/page-markdown.js`, and one
+with neither stops the build. Live figures are not in a copy; it says where they are. `test/markdown-complete.test.jsx`
+compares every text a page shows with its copy, and `test/browser/agent-files.e2e.js` asks the built Worker for each.
+
 ## Language
 
 `middleware.ts` picks the language with the design system's rule (`chooseLanguage` from
@@ -294,9 +332,19 @@ at build time and served from the Worker's static assets, the 404 of each langua
 reader's language (the path, then the language rule below) with status 404. Only
 an unknown path under `/api/`, `/_next/static/` or `/_next/image` reaches
 `app/global-not-found.js`, which is prerendered too. The Worker's entry, `worker.js`, runs
-OpenNext's worker behind one step: a URL of one of Next's data routes (`/en.rsc`,
+OpenNext's worker behind two steps. A page with a Markdown copy answers with it when the
+request asks for one, and says so in its headers (`app/_lib/agent-answer.js`, see
+[AI agents](#ai-agents)). A URL of one of Next's data routes (`/en.rsc`,
 `/_next/data/...`), which Next would otherwise show to middleware as `/en`, is served as an
-unknown path and gets the 404 (`app/_lib/data-paths.js`). A page that reads a request header,
+unknown path and gets the 404 (`app/_lib/data-paths.js`).
+
+A page that breaks in the browser shows `app/[lang]/error.js`: the layout of the 404 with "Try
+again", which loads the page anew. When the header or the footer is what broke, or the full
+form cannot load, a plain form without them takes its place, and a fault in the layout around
+the pages gets that plain form from `app/global-error.js`. None of them says anything about the
+fault.
+
+A page that reads a request header,
 a cookie or `connection()` in its render stops being prerendered, and a render costs more CPU
 than the 10 ms per request of the Workers Free plan (Error 1102), so
 `test/prerender-guard.test.js` keeps them out of the render path.
@@ -321,7 +369,8 @@ the `CLOUDFLARE_API_TOKEN` secret and `CLOUDFLARE_ACCOUNT_ID` variable of the
 account too (`account_id`), and wrangler takes it before the variable, so no wrangler command
 has to ask which account to use. The same environment holds
 the Worker secrets `BREVO_API_KEY`, `EMAIL_FROM` and `EMAIL_TO`; the deploy
-stops when one is missing. `TURNSTILE_SECRET_KEY` and the four `BREVO_NEWSLETTER_*` secrets are optional and are uploaded only when set
+stops when one is missing, and `scripts/deploy-guard.mjs` stops it when one of the two
+addresses is not an email address (it names the setting, never the value). `TURNSTILE_SECRET_KEY` and the four `BREVO_NEWSLETTER_*` secrets are optional and are uploaded only when set
 (see [Security check](#security-check-cloudflare-turnstile) and [Newsletter](#newsletter)); removing it from GitHub does not remove it from the Worker.
 
 Every change lands through a pull request into the protected `main` branch.

@@ -2,6 +2,7 @@ import { chooseLanguage, guessRedirectHeaders } from '@efolusi/meridian/lang';
 import { NextResponse, type NextRequest } from 'next/server';
 
 import { PAGE_SCRIPT_HASHES, STATIC_SCRIPT_HASHES } from './app/_lib/script-hashes.js';
+import { markdownRoute } from './app/lib/agent-pages.js';
 
 /**
  * The language gateway, with the design system's one rule for every Efolusi site (@efolusi/meridian/lang).
@@ -166,10 +167,21 @@ export function middleware(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
-  // The exact metadata routes (app/robots.js, app/sitemap.js, app/llms.txt) and every file in public/ take no locale.
+  // The exact metadata routes (app/robots.txt, app/sitemap.js, app/llms.txt, app/llms-full.txt) and every file in public/ take no locale.
   // Any other dotted path (/nope.php) has no file and falls through to the branded 404 below.
-  if (/^\/(robots\.txt|sitemap\.xml|llms\.txt)$/.test(pathname) || publicFiles().has(pathname)) {
+  if (/^\/(robots\.txt|sitemap\.xml|llms\.txt|llms-full\.txt)$/.test(pathname) || publicFiles().has(pathname)) {
     return servePage(request, pathname);
+  }
+
+  // The Markdown copy of a page (/en/about.md), built with the site. No shared cache keeps it past the next deploy, as
+  // for the page itself.
+  const copy = markdownRoute(pathname);
+  if (copy) {
+    const target = request.nextUrl.clone();
+    target.pathname = copy;
+    const response = servePage(request, copy, target);
+    response.headers.set('Cache-Control', PAGE_CACHE_CONTROL);
+    return response;
   }
 
   // A page under /en or /id is the same for every reader and sets no cookie: the page's own script remembers the

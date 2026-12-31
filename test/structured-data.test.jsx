@@ -96,7 +96,7 @@ describe('the JSON-LD blocks are safe in the page', () => {
 });
 
 describe('the title and description of each main page', () => {
-  /* The search plan of 2026-12-24: a title of about 60 characters at most, a description of 110 to 160 that says what
+  /* Search results cut long text: a title of about 60 characters at most, a description of 110 to 160 that says what
      the page answers, in each language. The legal pages keep the descriptions of their own text. */
   const pages = (lang) => {
     const t = LOCALES[lang];
@@ -118,7 +118,7 @@ describe('the title and description of each main page', () => {
 });
 
 describe('the titles name the page and what it answers', () => {
-  /* The plan: a title of its own per page that names the product and what the page answers, up to about 60
+  /* A title of its own per page that names the product and what the page answers, up to about 60
      characters. Seen live on v0.5.0: "Products · Efolusi", 18 characters, said nothing of the page. */
   it.each(['en', 'id'])('%s: every main page title is at least 40 characters and names Efolusi', (lang) => {
     const t = LOCALES[lang];
@@ -172,8 +172,8 @@ describe('the breadcrumb record of every inner page', () => {
 });
 
 describe('the answers on the contact page', () => {
-  /* The plan's direct answers: the questions people ask, answered in the first sentences, 40 to 60 words, true when
-     quoted alone. They live in the existing questions of the contact page, and its FAQPage record repeats them word for
+  /* Direct answers, which search and assistants quote: the questions people ask, answered in the first sentences,
+     40 to 60 words, true when quoted alone. They live in the existing questions of the contact page, and its FAQPage record repeats them word for
      word. */
   it.each(['en', 'id'])('%s: the new answers run 40 to 60 words and the record repeats every question', async (lang) => {
     const { faq } = LOCALES[lang].contact;

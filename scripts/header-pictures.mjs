@@ -1,4 +1,4 @@
-// Pictures of the header for the owner's before-and-after look at a change:
+// Pictures of the header, to compare a change by eye, before and after:
 // `node scripts/header-pictures.mjs <out-dir> <name>=<site> ...`, for example
 // `after=http://localhost:8787 before=https://efolusi.com`. It drives the repo's own headless Chrome
 // (test/browser/chrome.js) and writes into <out-dir>:

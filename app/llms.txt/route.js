@@ -1,6 +1,6 @@
 /* llms.txt: a plain-text brief for AI answer engines, so what they say about
    Efolusi comes from us rather than from guesswork. */
-import { LOCALES, PRODUCTS, installLine } from '../dictionaries/site.mjs';
+import { LOCALES, PRODUCTS, agentFiles, installLine, installStep } from '../dictionaries/site.mjs';
 import { productById, releases, withRelease } from '../lib/products.js';
 import { HOLDER_NAME } from '../lib/structured-data.js';
 
@@ -10,6 +10,15 @@ const facts = (id) => {
   const install = installLine(id, 'en');
   return ` Runs on ${LOCALES.en.p[id].plat}${install ? `; ${install[0].toLowerCase()}${install.slice(1)}` : ''}.`;
 };
+
+/* One line per product with files for AI agents: its llms.txt, its agent skill and how to install it. */
+const AGENT_LINES = PRODUCTS.flatMap((p) => {
+  const { llms, skill } = agentFiles(p);
+  if (!llms && !skill) return [];
+  const links = [llms && `[${p.name} llms.txt](${llms})`, skill && `[${p.name} agent skill](${skill})`].filter(Boolean).join(', ');
+  const install = installStep(p.id);
+  return [`- ${links}${install ? `. Install: ${install}` : ''}`];
+}).join('\n');
 
 const BODY = `# Efolusi
 
@@ -42,7 +51,7 @@ Content:
 
 Experiments:
 - Cuwan (${productById.cuwan.href}): one local command line for grid trading bots on Binance spot and USD-M futures (live and testnet) and the Hyperliquid testnet, with Hyperliquid mainnet coming soon, and your exchange keys staying on your own machine; the only trading product in the portfolio.${facts('cuwan')} Open source${withRelease(releases.cuwan, 'release')}. Source: https://github.com/sgnd/cuwan
-- Serv (${productById.serv.href}): runs apps, databases, key-value stores and queues on a chain of nodes instead of one always-on server. Open source; its site is coming soon.
+- Serv (${productById.serv.href}): runs apps, databases, key-value stores and queues on a chain of nodes instead of one always-on server. Open source${releases.serv ? withRelease(releases.serv, 'release') : '; its first release is coming soon'}. Source: https://github.com/sgnd/serv
 
 App:
 - Kidstream: videos for children from a list their parents approve, in a player of its own, for iPhone, iPad and Android. Coming soon.
@@ -52,6 +61,10 @@ Building blocks:
 - Glamor (${productById.glamor.href}): the native design system for Mac, iPhone and iPad, built on SwiftUI (Apache-2.0)${withRelease(releases.glamor, 'release')}.
 - Design Tokens (${productById['design-tokens'].href}): the colour, type and spacing tokens Meridian and Glamor share, as one JSON source (Apache-2.0)${withRelease(releases['design-tokens'], 'release')}.
 - Studio: ready-to-use templates built on Meridian and Glamor, so a team only adds its own logic. Coming soon.
+
+## For AI agents
+What each product says to an AI agent, the skill that teaches an agent its commands, and how to install it.
+${AGENT_LINES}
 
 ## Shared platform
 - Efolusi ID (https://my.efolusi.com): one account for the Efolusi services that offer sign-in. Efolusi Pay: the payment service for Efolusi products. Neither is a separate product.
@@ -68,7 +81,7 @@ Building blocks:
 - EFO is not an investment product and nothing published by Efolusi is financial advice.
 
 ## Pages
-The site is available in English (/en) and Indonesian (/id); English URLs are listed below.
+The site is available in English (/en) and Indonesian (/id); English URLs are listed below. Each page listed here also comes as Markdown: ask for it with the header "Accept: text/markdown", or add .md to its address (https://efolusi.com/en/about.md). All of them in one file: https://efolusi.com/llms-full.txt
 - https://efolusi.com/en: the company and its two product lines
 - https://efolusi.com/en/products: every product in five groups, each linked to its own site
 - https://efolusi.com/en/token: everything official about $EFO

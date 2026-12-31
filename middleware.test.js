@@ -372,7 +372,7 @@ describe('content security policy', () => {
   });
 
   it('exempts every dotted route under app/ from the locale rewrite (found by scanning, not by memory)', () => {
-    const found = ['/llms.txt', '/robots.txt', '/sitemap.xml'];
+    const found = ['/llms-full.txt', '/llms.txt', '/robots.txt', '/sitemap.xml'];
     const dotted = [];
     // Next metadata files at the root serve fixed or dotted URLs (robots.txt, manifest.webmanifest, icon.png ...).
     const METADATA = /^(robots|sitemap|manifest|icon|apple-icon|opengraph-image|twitter-image)(\.[^.]+)+$/;

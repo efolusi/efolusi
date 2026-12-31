@@ -1,7 +1,8 @@
 import { getDictionary } from '../dictionaries/config.js';
 import { LEGAL_DRAFTS } from './legal-drafts.js';
 
-const siteUrl = 'https://efolusi.com';
+/** The address every page names as its own, whatever host serves it. */
+export const siteUrl = 'https://efolusi.com';
 
 /* Subpages set their own title and description; without this they inherited
    the home page's og:title, og:url and twitter card. */

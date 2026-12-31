@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-/* Every loop comes to rest on its finished frame (the owner removed the start/pause button on 2026-12-24): the frame's
+/* Every loop comes to rest on its finished frame (there is no start/pause button): the frame's
    `data-rest` takes each loop's animation away, so every part stands in its own place, and reduced motion shows that
    frame from the start. No pause button, no room kept for one. */
 const css = readFileSync(join(process.cwd(), 'app/site.css'), 'utf8');

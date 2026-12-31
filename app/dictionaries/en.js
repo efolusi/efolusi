@@ -94,7 +94,7 @@ const en = {
       ['Total supply', '100,000,000,000 EFO'],
       ['Pool', 'EFO/USDT on Uniswap v4']
     ],
-    readNote: 'Read from the contract on 22 July 2026.',
+    readNote: 'Read from the contract on 31 December 2026.',
     viewBscscan: 'View on BscScan',
     poolTitleA: 'One pool,',
     poolTitleEm: 'linked from here',
@@ -129,6 +129,9 @@ const en = {
     bbLoading: 'Reading from the chain…',
     bbError: "Couldn't reach the chain right now. The links below always work.",
     bbUpdated: 'Read live from BNB Smart Chain',
+    // Only in the Markdown copy of the page (app/lib/page-markdown.js).
+    bbCopyNote: 'This text copy does not hold the live figures.',
+    bbCopyLink: 'See them on the page',
     bbWallets: [
       ['Dev wallet (buyback & burn)', '0x23bb2435a859ec52736bab3180806b8c7ae85fc6'],
       ['Revenue wallet', '0x0297e732858a4d99f5e6aa5ec72fb9f715396f4e'],
