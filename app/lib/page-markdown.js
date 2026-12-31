@@ -20,6 +20,7 @@ import { TocPhone, TocSide } from '../components/LegalToc.jsx';
 import NewsletterForm from '../components/NewsletterForm.jsx';
 import SitePage from '../components/SitePage.jsx';
 import { toMarkdown } from './markdown.js';
+import { siteUrl } from './page-meta.js';
 
 const PAGES = {
   '': home,
@@ -66,6 +67,6 @@ export async function pageMarkdown(lang, path) {
   const page = PAGES[path];
   const params = Promise.resolve({ lang });
   const { title, description } = await page.generateMetadata({ params });
-  const body = await toMarkdown(await page.default({ params }), { base: `https://efolusi.com/${lang}${path}`, frame: SitePage, parts: PARTS });
+  const body = await toMarkdown(await page.default({ params }), { base: `${siteUrl}/${lang}${path}`, frame: SitePage, parts: PARTS });
   return markdownPage({ title, description, body });
 }

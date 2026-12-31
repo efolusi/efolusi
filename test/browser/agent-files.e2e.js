@@ -19,14 +19,22 @@ afterAll(async () => {
   await chrome?.stop();
 });
 
+// The preview (wrangler dev) plays the first route of wrangler.jsonc: the Worker sees the host efolusi.com, and wrangler
+// writes the preview's own address over https://efolusi.com in every response header. This undoes that. The address the
+// site itself sends is pinned in test/markdown-copies.test.jsx.
+const linkOf = (res) => res.headers.get('link')?.replaceAll(new URL(SITE).origin, 'https://efolusi.com');
 const varies = (res) => (res.headers.get('vary') ?? '').toLowerCase().split(',').map((part) => part.trim());
 
 describe('robots.txt and llms-full.txt', () => {
-  it('robots.txt keeps crawlers out of a host that is not production', async () => {
+  // The other hosts, where every crawler is kept out, are in test/agent-answers.test.js.
+  it('robots.txt lets crawlers into efolusi.com, the host the preview plays, and names the sitemap', async () => {
     const res = await ask('/robots.txt');
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toContain('text/plain');
-    expect(await res.text()).toBe('User-agent: *\nDisallow: /\n');
+    const text = await res.text();
+    expect(text).toContain('User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n');
+    expect(text).toContain('\nSitemap: https://efolusi.com/sitemap.xml\n');
+    expect(text).not.toMatch(/disallow/i);
   });
 
   it('llms-full.txt holds every English page', async () => {
@@ -44,14 +52,14 @@ describe.each(['en', 'id'])('every page (%s)', (lang) => {
     expect(page.status).toBe(200);
     expect(page.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
     expect(varies(page)).toContain('accept');
-    expect(page.headers.get('link')).toBe(`<https://efolusi.com${path}>; rel="canonical"`);
+    expect(linkOf(page)).toBe(`<https://efolusi.com${path}>; rel="canonical"`);
     const text = await page.text();
     expect(text).toMatch(/^---\ntitle: ".+"\ndescription: ".+"\n---\n\n/);
     expect(text.match(/^# \S/gm)).toHaveLength(1);
     const copy = await ask(`${path}.md`);
     expect(copy.status).toBe(200);
     expect(copy.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
-    expect(copy.headers.get('link')).toBe(`<https://efolusi.com${path}>; rel="canonical"`);
+    expect(linkOf(copy)).toBe(`<https://efolusi.com${path}>; rel="canonical"`);
     expect(await copy.text()).toBe(text);
   });
 

@@ -1,4 +1,5 @@
 import { AGENT_PAGES, hasMarkdown } from '../../lib/agent-pages.js';
+import { siteUrl } from '../../lib/page-meta.js';
 import { pageMarkdown } from '../../lib/page-markdown.js';
 
 /* The Markdown copies, written at build time. Nobody asks for /markdown/... itself: middleware.ts sends /en/about.md
@@ -15,6 +16,6 @@ export async function GET(_request, { params }) {
   const path = rest.map((part) => `/${part}`).join('');
   if (!hasMarkdown(`/${lang}${path}`)) return new Response('Not found\n', { status: 404 });
   return new Response(await pageMarkdown(lang, path), {
-    headers: { 'content-type': 'text/markdown; charset=utf-8', link: `<https://efolusi.com/${lang}${path}>; rel="canonical"` }
+    headers: { 'content-type': 'text/markdown; charset=utf-8', link: `<${siteUrl}/${lang}${path}>; rel="canonical"` }
   });
 }
