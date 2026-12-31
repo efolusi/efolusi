@@ -78,8 +78,34 @@ describe('a fault that a second try will not heal', () => {
     expect(calls).toEqual([]);
   });
 
+  it.each(['BREVO_API_KEY', 'EMAIL_TO', 'EMAIL_FROM'])('a %s of blanks counts as missing', async (name) => {
+    vi.stubEnv(name, '  ');
+    const res = await send();
+    expect(res.status).toBe(500);
+    expect(printed()).toBe(`Contact not sent: not configured, missing ${name}`);
+    expect(calls).toEqual([]);
+  });
+
+  it('an answer below 400 that is no success carries no code', async () => {
+    answer = () => new Response(null, { status: 304 });
+    const res = await send();
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({ ok: false, error: 'Send failed' });
+  });
+
   it.each([408, 429, 500, 503])('status %i may pass, so it carries no code', async (status) => {
     answer = () => Response.json({}, { status });
     expect(await (await send()).json()).toEqual({ ok: false, error: 'Send failed' });
+  });
+});
+
+describe('the code of the mail service in the log', () => {
+  it.each([
+    ['holds more than a plain code', `invalid ${VISITOR}`],
+    ['is longer than 64 characters', 'a'.repeat(65)]
+  ])('is left out when it %s', async (_, code) => {
+    answer = () => Response.json({ code }, { status: 400 });
+    await send();
+    expect(printed()).toBe('Contact not sent: the mail service refused, status 400, code no code');
   });
 });
