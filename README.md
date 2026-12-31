@@ -79,6 +79,9 @@ Another browser test runs axe-core (WCAG 2.2 A and AA rules) on every page in bo
 1280 px, and fails on a violation of serious or critical impact. It finds only part of the accessibility problems, so
 a walk by keyboard and screen reader is still needed.
 
+CI also weighs a first visit to every page of the built site (`node scripts/page-weight.mjs <site> --check`): the HTML and the
+files it names, text as gzip. A page over its limit in `scripts/page-weight.json` fails.
+
 Every browser test starts Chrome through `test/browser/chrome.js`, with scrollbars hidden by a launch flag. One of
 them opens every page at 320, 390 and 430 px, with the menu shut and open, and fails on anything wider than the screen, and at 320 and 340 px on a heading word broken over two lines.
 
