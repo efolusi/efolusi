@@ -228,7 +228,7 @@ describe('what a person reads', () => {
     }
   });
 
-  it('says the owner-approved closed sentences exactly (2026-12-03)', () => {
+  it('says the closed sentences exactly: the form is not open, check back', () => {
     expect(LOCALES.en.contact.forms.newsClosed).toBe('The newsletter isn\u2019t open yet. Check back soon.');
     expect(LOCALES.id.contact.forms.newsClosed).toBe('Langganan belum dibuka. Silakan cek lagi nanti.');
   });

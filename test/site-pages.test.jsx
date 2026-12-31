@@ -850,7 +850,7 @@ describe('the ways to write to Efolusi, in the footer (variant B)', () => {
     expect(inMedia('(max-width:760px)', '.foot-col a,.foot-bottom a,.logo')).toContain('min-height:44px');
   });
 
-  it('pins the three things the chief accepted: one-line links at 1024, 44 px bottom targets, a picture of at most 280 px', () => {
+  it('keeps the footer compact between phone and desktop: one-line links at 1024, 44 px bottom targets, a picture of at most 280 px', () => {
     // 1024 lies in 761 to 1239, after the base rules: the link columns take their own width and their links never wrap
     const mid = '(min-width:761px) and (max-width:1239px)';
     // the brand takes its own row and the four link columns are equal, never narrower than their longest link

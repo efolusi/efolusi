@@ -539,7 +539,7 @@ describe('Efolusi Pay legal documents (moved from pay.efolusi.com)', () => {
     }
   });
 
-  it('keeps the owner text of the merged sections: Pay terms, Pay privacy, refunds and chargebacks', () => {
+  it('keeps the carried-over text of the merged sections: Pay terms, Pay privacy, refunds and chargebacks', () => {
     expect(section(en.terms, 'pay')).toMatch(/Pay is not a bank and does not hold customer funds/);
     expect(section(id.terms, 'pay')).toMatch(/Pay bukan bank dan bukan penyimpan dana nasabah/);
     expect(section(en.privacy, 'pay')).toMatch(/within 3×24 hours/);

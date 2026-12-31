@@ -306,8 +306,8 @@ export const privacy = composeLegal(basePrivacy, {
 });
 
 /*
- * Efolusi Pay documents. Moved from pay.efolusi.com on 2026-11-28: the text is the
- * owner's and is carried over as written, apart from the host and product names, the headings
+ * Efolusi Pay documents. Moved from pay.efolusi.com on 2026-11-28: the text is
+ * carried over as written, apart from the host and product names, the headings
  * (sentence case, no numbers) and the section anchors. Each document ends with a contact section.
  */
 
