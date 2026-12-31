@@ -40,14 +40,15 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-const send = (more = {}) =>
+const post = (body) =>
   POST(
     new Request('https://efolusi.com/api/contact', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.7' },
-      body: JSON.stringify({ ...MESSAGE, ...more })
+      body
     })
   );
+const send = (more = {}) => post(JSON.stringify({ ...MESSAGE, ...more }));
 /** The mail handed to the mail service for a message that was taken. */
 const mailOf = async (more) => {
   expect((await send(more)).status).toBe(200);
@@ -71,6 +72,22 @@ describe('the messages the contact form takes', () => {
   it('answers 429 over that limit and sends nothing', async () => {
     allowed = false;
     expect((await send()).status).toBe(429);
+    expect(calls).toEqual([]);
+  });
+
+  it.each([
+    ['is not JSON', 'name=Ada'],
+    ['is cut off', '{"name":"Ada"'],
+    ['is empty', ''],
+    ['is null', 'null'],
+    ['is a list', '[{"name":"Ada"}]'],
+    ['is a text', '"Hello there"'],
+    ['is a number', '7']
+  ])('answers 400 and logs nothing when the body %s', async (_, body) => {
+    const res = await post(body);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ ok: false, error: 'Invalid request' });
+    expect(console.error).not.toHaveBeenCalled();
     expect(calls).toEqual([]);
   });
 
