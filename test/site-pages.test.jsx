@@ -91,7 +91,7 @@ describe.each(['en', 'id'])('the products page (%s)', (lang) => {
     expect(card('kidstream')).toContain(t.noSite);
   });
 
-  it('links each product to its own site, serv to its source, and gives the two without a site no link', () => {
+  it('links each product to its own site or its source, and gives the two without a site no link', () => {
     const page = html[`/${lang}/products`];
     for (const p of PRODUCTS.filter((x) => x.href)) expect(page, p.id).toContain(`<a class="card pcard" id="${p.id}" href="${p.href}" rel="noopener">`);
     for (const id of ['kidstream', 'studio']) expect(page).toContain(`<div class="card pcard" id="${id}">`);

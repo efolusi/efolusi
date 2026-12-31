@@ -6,13 +6,12 @@ import { PRODUCTS } from '../app/dictionaries/site.mjs';
 /* Since 2026-11-29: every address of an Efolusi product is https://<id>.efolusi.com. The old domains (toolips.xyz, cuwan.xyz,
    kongkow.xyz, zoyya.xyz) answer 526 and must not appear in a link, a legal line or any other text of the site. */
 
-/* serv.efolusi.com is live (2026-12-28) and the Serv legal part names it; the product card still links GitHub until its data moves. */
 const OWN_IDS = ['toolips', 'cuwan', 'kongkow', 'trady', 'komando', 'cops', 'zoyya', 'serv', 'meridian', 'my', 'pay'];
 const ALLOWED_HOSTS = new Set([...OWN_IDS.map((id) => `${id}.efolusi.com`), 'efolusi.com', 'www.efolusi.com']);
 /* Names that mark a host as one of ours; any host containing one must be on the allow-list. */
 const OWN_NAMES = ['toolips', 'cuwan', 'kongkow', 'trady', 'komando', 'cops', 'zoyya', 'meridian', 'glamor', 'efolusi'];
-/* The products that live on GitHub, not on a subdomain (serv until its site is live), and those with no site yet. */
-const ON_GITHUB = { glamor: 'efolusi', 'design-tokens': 'efolusi', serv: 'sgnd' };
+/* The products that live on GitHub, not on a subdomain, and those with no site yet. */
+const ON_GITHUB = { glamor: 'efolusi', 'design-tokens': 'efolusi' };
 const NO_SITE = ['kidstream', 'studio'];
 const SITES = PRODUCTS.filter((product) => !(product.id in ON_GITHUB) && !NO_SITE.includes(product.id));
 

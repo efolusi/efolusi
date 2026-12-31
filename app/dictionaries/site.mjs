@@ -24,7 +24,7 @@ export const PRODUCTS = [
   { id: 'kongkow', name: 'Kongkow', mark: 'kongkow', group: 'content', href: 'https://kongkow.efolusi.com', icon: 'send', platIcon: 'monitor', holder: 'person' },
   { id: 'toolips', name: 'Toolips', mark: 'toolips', group: 'content', href: 'https://toolips.efolusi.com', icon: 'files', platIcon: 'monitor', holder: 'person' },
   { id: 'cuwan', name: 'Cuwan', mark: 'cuwan', group: 'experiments', href: 'https://cuwan.efolusi.com', icon: 'chart-candlestick', platIcon: 'monitor', holder: 'person' },
-  { id: 'serv', name: 'Serv', mark: 'serv', group: 'experiments', href: 'https://github.com/sgnd/serv', icon: 'database', source: true, platIcon: 'code', holder: 'person' },
+  { id: 'serv', name: 'Serv', mark: 'serv', group: 'experiments', href: 'https://serv.efolusi.com', icon: 'database', platIcon: 'code', holder: 'person' },
   { id: 'kidstream', name: 'Kidstream', mark: null, group: 'app', href: null, icon: 'play', platIcon: 'smartphone', holder: 'company' },
   { id: 'meridian', name: 'Meridian', mark: 'meridian', group: 'blocks', href: 'https://meridian.efolusi.com', icon: 'layers', platIcon: 'globe', holder: 'company' },
   { id: 'glamor', name: 'Glamor', mark: 'glamor', group: 'blocks', href: 'https://github.com/efolusi/glamor', icon: 'smartphone', source: true, platIcon: 'code', holder: 'company' },
@@ -67,6 +67,27 @@ export function installLine(id, lang) {
   const script = lang === 'id' ? 'skrip instal' : 'the install script';
   const list = new Intl.ListFormat(lang === 'id' ? 'id' : 'en-GB', { type: 'disjunction' }).format([...INSTALLS[id], script]);
   return lang === 'id' ? `Dipasang dengan ${list}` : `Installs with ${list}`;
+}
+
+/* The command lines whose repository has an install script, read from each README on 2026-12-31. Zoyya ships packages. */
+const INSTALL_SCRIPTS = ['komando', 'cops', 'trady', 'kongkow', 'toolips', 'cuwan'];
+
+/** How to install a released command line, as one line for llms.txt, or null. */
+export function installStep(id) {
+  if (INSTALL_SCRIPTS.includes(id)) return `\`curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/sgnd/${id}/main/install.sh | sh\``;
+  return id === 'zoyya' ? 'the deb or rpm package from https://github.com/sgnd/zoyya/releases' : null;
+}
+
+/* The command lines whose repository holds an agent skill, read on 2026-12-31. */
+const SKILLS = ['komando', 'cops', 'zoyya', 'trady', 'kongkow', 'toolips', 'cuwan', 'serv'];
+
+/** The files a product keeps for AI agents: the llms.txt of its own site and its agent skill, each null without one. */
+export function agentFiles({ id, href }) {
+  const site = href === `https://${id}.efolusi.com` ? href : null;
+  let skill = null;
+  if (SKILLS.includes(id)) skill = `https://raw.githubusercontent.com/sgnd/${id}/main/skills/${id}/SKILL.md`;
+  else if (id === 'meridian') skill = `${site}/skills/SKILL.md`;
+  return { llms: site && `${site}/llms.txt`, skill };
 }
 
 /** The names of the products that sign their checksums, as a list in `lang` ("A, B and C" / "A, B, dan C"). */
