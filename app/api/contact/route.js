@@ -24,9 +24,12 @@ function safeCode(value) {
   return typeof value === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(value) ? value : 'no code';
 }
 
-/* A failed send is logged as one of three kinds, so the log says what to fix without holding personal data:
-   not configured (names of the missing settings), refused by the mail service (its status and code), or an
-   exception (its name only; the message could hold request details). */
+/* How long the mail service may take to answer, the same as for the newsletter (_lib/newsletter.js). */
+const TIMEOUT_MS = 8000;
+
+/* A failed send is logged as one of four kinds, so the log says what to fix without holding personal data:
+   not configured (names of the missing settings), refused by the mail service (its status and code), no answer in
+   time, or an exception (its name only; the message could hold request details). */
 export async function POST(req) {
   try {
     if (!isSameOrigin(req)) {
@@ -87,7 +90,8 @@ export async function POST(req) {
         subject: `Contact form: ${name}`,
         textContent: `${message}\n\nFrom: ${name} <${email}>`,
         htmlContent: `<p>${escapeHtml(message).replace(/\n/g, '<br/>')}</p><p>From: ${escapeHtml(name)} &lt;${escapeHtml(email)}&gt;</p>`
-      })
+      }),
+      signal: AbortSignal.timeout(TIMEOUT_MS)
     });
 
     if (!response.ok) {
@@ -98,6 +102,10 @@ export async function POST(req) {
 
     return new Response(JSON.stringify({ ok: true }), { status: 200 });
   } catch (err) {
+    if (err instanceof Error && err.name === 'TimeoutError') {
+      console.error('Contact not sent: the mail service did not answer in time');
+      return new Response(JSON.stringify({ ok: false, error: 'Send failed' }), { status: 502 });
+    }
     console.error(`Contact not sent: exception ${err instanceof Error ? err.name : 'error'}`);
     return new Response(JSON.stringify({ ok: false, error: 'Send failed' }), { status: 500 });
   }
