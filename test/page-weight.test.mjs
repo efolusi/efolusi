@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { faultsOf, filesOf } from '../scripts/page-weight.mjs';
+import { createServer } from 'node:http';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { faultsOf, filesOf, weigh } from '../scripts/page-weight.mjs';
 
 const PAGE = 'https://site.test/en';
 
@@ -11,7 +12,7 @@ describe('the files a page makes a browser download', () => {
   });
 
   it('leaves out other hosts, inline scripts, data addresses and links that load nothing', () => {
-    const html = `<script src="https://other.test/x.js"></script><script>1</script><img src="data:image/gif;base64,AA"/>
+    const html = `<script src="https://other.test/x.js"></script><script>1</script><script src="/old.js" noModule=""></script><img src="data:image/gif;base64,AA"/>
       <link rel="canonical" href="/en"/><link rel="alternate" href="/id"/><a href="/en/about">About</a>`;
     expect(filesOf(html, PAGE)).toEqual([]);
   });
@@ -29,5 +30,41 @@ describe('the limits', () => {
     expect(faultsOf([page], {})).toEqual(['/en has no limit']);
     expect(faultsOf([page], { '/en': 2, '/gone': 2 })).toEqual(['/gone has a limit and is no page']);
     expect(faultsOf([{ ...page, js: 0 }], { '/en': 2 })).toEqual(['/en names no stylesheet or no script']);
+  });
+});
+
+describe('weighing a site', () => {
+  let server, site;
+  beforeAll(async () => {
+    const answers = {
+      '/page': [200, '<link rel="stylesheet" href="/a.css"/><script src="/b.js"></script><img src="/c.png"/>'],
+      '/a.css': [200, 'a{}'.repeat(1000)],
+      '/b.js': [200, 'let a;'],
+      '/c.png': [200, 'x'.repeat(500)],
+      '/moved': [308, ''],
+      '/broken': [500, ''],
+      '/en/not-found': [404, '<p>Not here</p>']
+    };
+    server = createServer((request, response) => {
+      const [status, body] = answers[request.url] ?? [404, ''];
+      response.writeHead(status, status === 308 ? { location: '/page' } : {}).end(body);
+    });
+    await new Promise((done) => server.listen(0, '127.0.0.1', done));
+    site = `http://127.0.0.1:${server.address().port}`;
+  });
+  afterAll(() => new Promise((done) => server.close(done)));
+
+  it('counts text as gzip and a picture as it is', async () => {
+    const [page] = await weigh(site, ['/page']);
+    expect(page.css).toBeLessThan(200);
+    expect(page.picture).toBe(500);
+    expect(page.total).toBe(page.html + page.css + page.js + page.font + page.picture);
+  });
+
+  it('stops at a page that moved, broke or is gone, and reads the 404 page itself', async () => {
+    await expect(weigh(site, ['/moved'])).rejects.toThrow('answers 308');
+    await expect(weigh(site, ['/broken'])).rejects.toThrow('answers 500');
+    await expect(weigh(site, ['/gone'])).rejects.toThrow('answers 404');
+    expect(await weigh(site, ['/en/not-found'])).toHaveLength(1);
   });
 });

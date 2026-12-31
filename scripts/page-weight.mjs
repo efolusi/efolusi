@@ -1,6 +1,8 @@
 /* What a first visit to a page downloads from the site itself: the HTML, and every stylesheet, script, preloaded file and
    picture the HTML names. Text is weighed as gzip, whatever the server sends, so a preview and the live site compare; fonts
-   and pictures as they are. Files of other hosts, and what a script asks for later, are not counted.
+   and pictures as they are. Not counted: fonts and pictures
+   that only a stylesheet names, the icons of the tab and the home screen, the script for browsers without modules, files of
+   other hosts, and what a script asks for later.
    `node scripts/page-weight.mjs <site>` prints one line per page. With `--check` it also fails when a page passes its limit
    in page-weight.json: KiB, 10 percent over what the live site weighed on 2026-12-31. A page that needs more gets a new
    limit in the same change, with the reason in the pull request. */
@@ -25,6 +27,8 @@ const attribute = (tag, name) => new RegExp(`\\s${name}="([^"]*)"`, 'i').exec(ta
 export function filesOf(html, page) {
   const found = new Set();
   for (const [tag, name] of html.matchAll(/<(link|script|img)\b[^>]*>/gi)) {
+    // A browser that knows modules, which is every one the site supports, does not load a nomodule script.
+    if (/\snomodule\b/i.test(tag)) continue;
     const address = attribute(tag, name.toLowerCase() === 'link' ? 'href' : 'src');
     if (!address || address.startsWith('data:')) continue;
     if (name.toLowerCase() === 'link' && !/^(stylesheet|preload|modulepreload)$/i.test(attribute(tag, 'rel') ?? '')) continue;
@@ -35,8 +39,8 @@ export function filesOf(html, page) {
 }
 
 const read = async (address) => {
-  const answer = await fetch(address, { headers: { accept: 'text/html,*/*' }, signal: AbortSignal.timeout(20_000) });
-  // The 404 page is a page people see too, and it answers 404 as it should.
+  const answer = await fetch(address, { headers: { accept: 'text/html,*/*' }, redirect: 'manual', signal: AbortSignal.timeout(20_000) });
+  // A redirect is not followed: it would weigh another page under this name. The 404 page is a page people see too, and it answers 404 as it should.
   if (!answer.ok && !(answer.status === 404 && new URL(address).pathname.endsWith('/not-found'))) throw new Error(`${address} answers ${answer.status}`);
   return Buffer.from(await answer.arrayBuffer());
 };
