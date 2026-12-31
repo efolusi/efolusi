@@ -57,7 +57,7 @@ export default function ContactForm({ d, lang, siteKey = null, icons }) {
         setStatus({ type: 'err', text: f.checkMissing });
       } else {
         const texts = { failed: f.checkFailed, missing: f.checkMissing, unavailable: f.checkDown };
-        setStatus({ type: 'err', text: turnstileMessage(result.code, texts, Boolean(key)) ?? f.failed });
+        setStatus({ type: 'err', text: turnstileMessage(result.code, texts, Boolean(key)) ?? (result.code === 'contact_closed' ? f.closed : f.failed) });
       }
     });
   };
@@ -94,7 +94,7 @@ export default function ContactForm({ d, lang, siteKey = null, icons }) {
       </div>
       <p className={`form-status status${status.type === 'ok' ? ' ok' : status.type === 'err' ? ' err' : ''}`} role="status" aria-live={status.type === 'err' ? 'off' : undefined}>
         {status.type === 'sending' ? icons.sending : status.type === 'ok' ? icons.ok : status.type === 'err' ? icons.alert : null}
-        {status.text ? <span key={status.attempt} role={status.type === 'err' ? 'alert' : undefined}>{status.text}</span> : null}
+        {status.text ? <span key={`${status.type}${status.attempt ?? ''}`} role={status.type === 'err' ? 'alert' : undefined}>{status.text}</span> : null}
       </p>
     </form>
   );

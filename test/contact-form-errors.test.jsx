@@ -73,4 +73,20 @@ describe.each(locales)('the contact form (%s)', (lang) => {
     await vi.waitFor(() => expect(status.textContent).toBe(d.forms.sent));
     expect(form.querySelector('[role="alert"]')).toBeNull();
   });
+
+  it.each([
+    ['gives the mailbox when a second try will not help', { code: 'contact_closed' }, 'closed'],
+    ['says to try again when it may pass', {}, 'failed']
+  ])('%s, and keeps what was typed', async (_, extra, key) => {
+    vi.stubGlobal('fetch', async () => Response.json({ ok: false, error: 'Send failed', ...extra }, { status: 502 }));
+    const form = await mount(lang);
+    fill(form);
+    await submit(form);
+    await vi.waitFor(() => expect(form.querySelector('[role="alert"]')?.textContent).toBe(d.forms[key]));
+    expect(form.elements.message.value).toBe('Hello');
+  });
+
+  it('the text for a lasting fault names the mailbox', () => {
+    expect(d.forms.closed).toContain('hi@efolusi.com');
+  });
 });

@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POST } from '../app/api/contact/route.js';
 
-/* What the contact route does when the message cannot be sent: it waits for the mail service at most 8 seconds. */
+/* What the contact route does when the message cannot be sent: it waits for the mail service at most 8 seconds,
+   and marks a fault that a second try will not heal. */
 const VISITOR = 'ada@example.com';
 let errors;
 let calls;
@@ -58,5 +59,27 @@ describe('a mail service that does not answer', () => {
     answer = (init) => Promise.reject(init.signal.reason);
     await send();
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe('a fault that a second try will not heal', () => {
+  it.each([400, 401, 402, 403])('a refusal with status %i carries the code contact_closed', async (status) => {
+    answer = () => Response.json({ code: 'invalid_parameter' }, { status });
+    const res = await send();
+    expect(res.status).toBe(502);
+    expect((await res.json()).code).toBe('contact_closed');
+  });
+
+  it.each(['BREVO_API_KEY', 'EMAIL_TO', 'EMAIL_FROM'])('so does a missing %s, and nothing is sent', async (name) => {
+    vi.stubEnv(name, '');
+    const res = await send();
+    expect(res.status).toBe(500);
+    expect((await res.json()).code).toBe('contact_closed');
+    expect(calls).toEqual([]);
+  });
+
+  it.each([408, 429, 500, 503])('status %i may pass, so it carries no code', async (status) => {
+    answer = () => Response.json({}, { status });
+    expect(await (await send()).json()).toEqual({ ok: false, error: 'Send failed' });
   });
 });

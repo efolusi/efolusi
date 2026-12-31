@@ -239,6 +239,7 @@ const en = {
     ],
     forms: {
       sending: 'Sending\u2026', sent: 'Thanks. We\u2019ll be in touch soon.', failed: 'We couldn\u2019t send your message. Please try again in a moment.',
+      closed: 'This form can\u2019t send messages right now. Please write to hi@efolusi.com.',
       need: { name: 'Enter your name.', email: 'Enter your email.', message: 'Write your message.' }, badEmail: 'That email doesn\u2019t look right.',
       fixOne: '1 field needs attention.', fixMany: '{n} fields need attention.',
       checkLabel: 'Security check for your message', checkMissing: 'Please complete the security check first. If you can\u2019t see it, reload the page.',
@@ -421,6 +422,7 @@ const id = {
     ],
     forms: {
       sending: 'Mengirim\u2026', sent: 'Terima kasih. Kami segera menghubungi Anda.', failed: 'Pesannya belum bisa terkirim. Coba lagi sebentar lagi.',
+      closed: 'Formulir ini sedang tidak bisa mengirim pesan. Silakan tulis ke hi@efolusi.com.',
       need: { name: 'Nama wajib diisi.', email: 'Email wajib diisi.', message: 'Pesan wajib diisi.' }, badEmail: 'Alamat emailnya sepertinya kurang tepat.',
       fixOne: '1 isian perlu diperbaiki.', fixMany: '{n} isian perlu diperbaiki.',
       checkLabel: 'Pemeriksaan keamanan untuk pesan Anda', checkMissing: 'Selesaikan pemeriksaan keamanan terlebih dahulu. Jika tidak tampil, muat ulang halaman.',

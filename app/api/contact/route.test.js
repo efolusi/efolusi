@@ -237,7 +237,7 @@ describe('POST /api/contact failure kinds', () => {
     brevoAnswer = () => Response.json({ code: 'unauthorized', message: `Key not found, from ${ADDRESS}` }, { status: 401 });
     const res = await send();
     expect(res.status).toBe(502);
-    expect(await res.json()).toEqual({ ok: false, error: 'Send failed' });
+    expect(await res.json()).toEqual({ ok: false, error: 'Send failed', code: 'contact_closed' });
     expect(printed()).toContain('Contact not sent: the mail service refused, status 401, code unauthorized');
     expect(printed()).not.toContain(ADDRESS);
     expect(printed()).not.toContain('Key not found');
