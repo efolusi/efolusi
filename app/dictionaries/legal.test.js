@@ -399,7 +399,7 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
     }
   });
 
-  it('names every cookie the code of efolusi.com, Meridian and my.efolusi.com sets, in both languages', () => {
+  it('names every cookie the code of efolusi.com, Meridian and my.efolusi.com sets, on the line of its site, in both languages', () => {
     const file = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
     // This site: only the page script that remembers the language writes a cookie; the middleware sets none. A new
     // writer anywhere under app/ or in the middleware fails here until it is named.
@@ -413,38 +413,11 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
     // my.efolusi.com, read from sso at origin/main e834752: apps/web/middleware.ts:19 and apps/web/lib/rail-state.ts:10.
     const account = ['efolusi_lang', 'efolusi-sidenav-collapsed'];
     for (const [lang, docs] of Object.entries(DOCS)) {
-      const cookies = section(docs.privacy, 'cookies');
-      for (const name of [own, theme, ...account]) expect(cookies, `${lang} ${name}`).toMatch(new RegExp(`(?<![{\\w-])${name}(?![}\\w-])`));
-    }
-  });
-
-  it('holds the same periods, numbers, links and names per section in English and Indonesian', () => {
-    // Periods are matched in lower case, so "Nomor 27 Tahun 2022" is a law, not a period.
-    // Sees: digits, periods ("30 days" against "30 hari", number words one to seven), link targets, cookie and
-    // provider names. Does not see: what a sentence says around them, or a number written as a word in another place.
-    // "at least a year" is one year (Zoyya's "sedikitnya satu tahun"); other uses of "a year" are not periods here.
-    const words = { a: 1, one: 1, two: 2, three: 3, five: 5, seven: 7, satu: 1, dua: 2, tiga: 3, lima: 5, tujuh: 7 };
-    const units = { minute: 'min', minutes: 'min', menit: 'min', hour: 'h', hours: 'h', jam: 'h', day: 'd', days: 'd', hari: 'd', month: 'mo', months: 'mo', bulan: 'mo', year: 'y', years: 'y', tahun: 'y' };
-    const NAMES = /efolusi[_-][a-z-]+|(?<![{\w])lang(?![}\w])|Cloudflare|Turnstile|Web Analytics|Brevo|Resend|Have I Been Pwned|Google|GitHub|BNB Smart Chain|Efolusi Pay|GDPR|AGPL-3\.0|Apache License 2\.0|Efolusi Reference License|JSON/g;
-    const facts = (lang, text) => {
-      const periods = [...text.matchAll(/\b(\d+|one|two|three|five|seven|satu|dua|tiga|lima|tujuh|(?<=at least )a(?= year))[ -](minutes?|hours?|days?|months?|years?|menit|jam|hari|bulan|tahun)/g)].map(
-        (m) => `${words[m[1].toLowerCase()] ?? m[1]}${units[m[2].toLowerCase()]}`
-      );
-      return {
-        periods: periods.sort(),
-        digits: (text.match(/\d+/g) ?? []).sort(),
-        links: legalLinks(text, lang).map((href) => href.replace(`/${lang}/`, '/L/')).sort(),
-        names: [...new Set(text.match(NAMES) ?? [])].sort()
-      };
-    };
-    for (const kind of ['terms', 'privacy']) {
-      const pairs = [
-        ['intro', en[kind].intro, id[kind].intro],
-        ...en[kind].sections.map((s, i) => [s.id, s, id[kind].sections[i]])
-      ];
-      if (kind === 'privacy') pairs.push(['newsletter', en.privacy.newsletter, id.privacy.newsletter]);
-      for (const [key, a, b] of pairs) {
-        expect(facts('id', allText(b).join('\n')), `${kind} ${key}`).toEqual(facts('en', allText(a).join('\n')));
+      const items = docs.privacy.sections.find((x) => x.id === 'cookies').blocks.find((b) => b && b.ul).ul;
+      for (const [site, names] of [['efolusi.com', [own, theme]], ['my.efolusi.com', [theme, ...account]]]) {
+        const line = items.filter((item) => item.startsWith(`${site} `));
+        expect(line, `${lang} ${site}`).toHaveLength(1);
+        for (const name of names) expect(line[0], `${lang} ${site} ${name}`).toMatch(new RegExp(`(?<![{\\w-])${name}(?![}\\w-])`));
       }
     }
   });
@@ -475,6 +448,82 @@ describe('the efolusi.com pages: the base text and the parts of this site', () =
     for (const base of Object.values(BASES)) {
       for (const text of allText([base.terms, base.privacy])) expect(text).not.toMatch(/\[(PLACEHOLDER|DECISION|FIX)|TODO|—|–|--/);
     }
+  });
+});
+
+/* English and Indonesian are compared one string at a time: each paragraph, list item and table cell against the
+   one in the same place, so what one line loses is not made up by another line of its section.
+   Sees: a string missing on one side, digits, periods ("30 days" against "30 hari", number words one to seven), link
+   targets, cookie and provider names. Does not see: what a sentence says around them (a "not" added or dropped, "may"
+   turned into "must"), a number written as a word elsewhere, a name said twice in one string and dropped once, or two
+   strings of one list that changed places and hold the same facts. */
+describe('English and Indonesian hold the same facts', () => {
+  // Periods are matched in lower case, so "Nomor 27 Tahun 2022" is a law, not a period.
+  // "at least a year" is one year (Zoyya's "sedikitnya satu tahun"); other uses of "a year" are not periods here.
+  const words = { a: 1, one: 1, two: 2, three: 3, five: 5, seven: 7, satu: 1, dua: 2, tiga: 3, lima: 5, tujuh: 7 };
+  const units = { minute: 'min', minutes: 'min', menit: 'min', hour: 'h', hours: 'h', jam: 'h', day: 'd', days: 'd', hari: 'd', month: 'mo', months: 'mo', bulan: 'mo', year: 'y', years: 'y', tahun: 'y' };
+  const NAMES = /efolusi[_-][a-z-]+|(?<![{\w])lang(?![}\w])|Cloudflare|Turnstile|Web Analytics|Brevo|Resend|Have I Been Pwned|Google|GitHub|BNB Smart Chain|Efolusi Pay|GDPR|AGPL-3\.0|Apache License 2\.0|Efolusi Reference License|JSON/g;
+  const facts = (lang, text) => {
+    const periods = [...text.matchAll(/\b(\d+|one|two|three|five|seven|satu|dua|tiga|lima|tujuh|(?<=at least )a(?= year))[ -](minutes?|hours?|days?|months?|years?|menit|jam|hari|bulan|tahun)/g)].map(
+      (m) => `${words[m[1].toLowerCase()] ?? m[1]}${units[m[2].toLowerCase()]}`
+    );
+    return {
+      periods: periods.sort(),
+      digits: (text.match(/\d+/g) ?? []).sort(),
+      links: legalLinks(text, lang).map((href) => href.replace(`/${lang}/`, '/L/')).sort(),
+      names: [...new Set(text.match(NAMES) ?? [])].sort()
+    };
+  };
+  const strings = (value, path) =>
+    typeof value === 'string'
+      ? [[path, value]]
+      : value && typeof value === 'object'
+        ? Object.entries(value).flatMap(([key, item]) => strings(item, `${path}.${key}`))
+        : [];
+  /* The places where the two languages differ, such as "privacy.sections.3.blocks.1.ul.0". */
+  const mismatches = (kind, enDoc, idDoc) => {
+    const a = new Map(strings(enDoc, kind));
+    const b = new Map(strings(idDoc, kind));
+    return [...new Set([...a.keys(), ...b.keys()])].filter(
+      (path) => !a.has(path) || !b.has(path) || JSON.stringify(facts('en', a.get(path))) !== JSON.stringify(facts('id', b.get(path)))
+    );
+  };
+
+  it.each(['terms', 'privacy'])('holds the same periods, numbers, links and names line by line in English and Indonesian (%s)', (kind) => {
+    expect(mismatches(kind, en[kind], id[kind])).toEqual([]);
+  });
+
+  /* Each probe changes a copy of the Indonesian notice in a way that a comparison of whole sections let through. */
+  const changed = (sectionId, change) => {
+    const copy = structuredClone(id.privacy);
+    const at = copy.sections.findIndex((x) => x.id === sectionId);
+    const list = copy.sections[at].blocks.findIndex((b) => b && b.ul);
+    change(copy.sections[at].blocks[list].ul);
+    return { copy, path: `privacy.sections.${at}.blocks.${list}.ul` };
+  };
+
+  it('sees a cookie dropped from the line of one site while the line of the other still names it', () => {
+    for (const line of [0, 1]) {
+      const { copy, path } = changed('cookies', (ul) => {
+        expect(ul[line]).toContain('efolusi_theme');
+        ul[line] = ul[line].replaceAll('efolusi_theme', 'tema');
+      });
+      expect(mismatches('privacy', en.privacy, copy)).toEqual([`${path}.${line}`]);
+    }
+  });
+
+  it('sees a fact that moved from one line of a list to another', () => {
+    const { copy, path } = changed('cookies', (ul) => {
+      expect(ul[1]).toContain('10 menit');
+      ul[1] = ul[1].replace('10 menit', 'sebentar');
+      ul[2] += ' 10 menit.';
+    });
+    expect(mismatches('privacy', en.privacy, copy)).toEqual([`${path}.1`, `${path}.2`]);
+  });
+
+  it('sees a line that one language lacks', () => {
+    const { copy, path } = changed('cookies', (ul) => ul.pop());
+    expect(mismatches('privacy', en.privacy, copy)).toEqual([`${path}.2`]);
   });
 });
 
