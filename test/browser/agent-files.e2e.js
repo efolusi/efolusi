@@ -44,12 +44,14 @@ describe.each(['en', 'id'])('every page (%s)', (lang) => {
     expect(page.status).toBe(200);
     expect(page.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
     expect(varies(page)).toContain('accept');
+    expect(page.headers.get('link')).toBe(`<https://efolusi.com${path}>; rel="canonical"`);
     const text = await page.text();
     expect(text).toMatch(/^---\ntitle: ".+"\ndescription: ".+"\n---\n\n/);
     expect(text.match(/^# \S/gm)).toHaveLength(1);
     const copy = await ask(`${path}.md`);
     expect(copy.status).toBe(200);
     expect(copy.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
+    expect(copy.headers.get('link')).toBe(`<https://efolusi.com${path}>; rel="canonical"`);
     expect(await copy.text()).toBe(text);
   });
 

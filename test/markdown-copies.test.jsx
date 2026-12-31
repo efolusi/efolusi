@@ -150,6 +150,8 @@ describe('the routes that hold them', () => {
     const page = await ask('id', 'about');
     expect(page.status).toBe(200);
     expect(page.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
+    expect(page.headers.get('link')).toBe('<https://efolusi.com/id/about>; rel="canonical"');
+    expect((await ask('en')).headers.get('link')).toBe('<https://efolusi.com/en>; rel="canonical"');
     expect(await page.text()).toContain(`# ${LOCALES.id.about.h1}`);
     for (const path of [['en', 'dpa'], ['fr'], ['en', 'constructor']]) expect((await ask(...path)).status, path.join('/')).toBe(404);
   });
