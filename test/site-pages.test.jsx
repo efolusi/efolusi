@@ -722,9 +722,20 @@ describe('the stacked sections run the full content width (2026-12-25, round 2)'
 describe('the status table on a phone', () => {
   it('stacks each service as a block under 760 px, so it fits at 320 px', () => {
     const site = readFileSync(new URL('../app/site.css', import.meta.url), 'utf8');
-    for (const lang of ['en', 'id']) expect(html[`/${lang}/security`]).toContain('<table class="table status-table">');
+    for (const lang of ['en', 'id']) expect(html[`/${lang}/security`]).toContain('<table class="table status-table" role="table">');
     expect(site).toContain('.status-table tbody,.status-table tr,.status-table tbody th,.status-table td{display:block}');
     expect(site).toContain('.status-table td a{overflow-wrap:anywhere}');
+  });
+
+  /* display:block takes the table meaning away in some screen readers, and with it the hidden column headers. */
+  it.each(['en', 'id'])('names every part of the table with its role, so the stacked rows keep their headers (%s)', (lang) => {
+    const table = html[`/${lang}/security`].match(/<table class="table status-table"[\s\S]*?<\/table>/)[0];
+    const roles = { thead: 'rowgroup', tbody: 'rowgroup', tr: 'row', td: 'cell' };
+    for (const [tag, attributes] of [...table.matchAll(/<(thead|tbody|tr|th|td)\b([^>]*)>/g)].map((m) => [m[1], m[2]])) {
+      const role = tag === 'th' ? (attributes.includes('scope="col"') ? 'columnheader' : 'rowheader') : roles[tag];
+      expect(attributes, `<${tag}${attributes}>`).toContain(`role="${role}"`);
+    }
+    for (const role of ['rowgroup', 'row', 'columnheader', 'rowheader', 'cell']) expect(table).toContain(`role="${role}"`);
   });
 });
 
