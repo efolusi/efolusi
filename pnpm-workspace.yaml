@@ -8,7 +8,7 @@ overrides:
   # GHSA-37g9-w4hg-h9qr (via wrangler > miniflare) clears at ws 8.23.0; GHSA-6jpm-p5cq-9q44 (via @opennextjs/aws > @node-minify/terser) at terser 5.51.3.
   # GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr (ws) clear at 8.23.2.
   # GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525 (ws) clear at 8.23.4; see minimumReleaseAgeExclude.
-  ws: ^8.23.4
+  ws: 8.23.4
   terser: ^5.51.3
   # GHSA-rfgr-cjwv-66j6 (via next > sharp and wrangler > miniflare > sharp) clears at semver 7.8.6.
   semver: ^7.8.6
@@ -16,7 +16,7 @@ overrides:
   'minimatch@11': 11.0.26
   # GHSA-c2rc-mfgr-7g6v, GHSA-hp5p-9wvv-f553 and GHSA-ph72-6qx5-m2gq (@opennextjs/cloudflare > glob) clear at glob 15.0.5; GHSA-w4g8-mp59-hhc3 at 15.0.14.
   # It asks for ^14.0.6 and calls only glob and globSync, which keep their form in 15.
-  '@opennextjs/cloudflare>glob': ^15.0.14
+  '@opennextjs/cloudflare>glob': 15.0.14
 allowBuilds:
   esbuild: true
   sharp: true
