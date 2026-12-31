@@ -90,7 +90,8 @@ export default function ContactForm({ d, lang, siteKey = null, icons }) {
       ) : null}
       <div className="actions">
         <button className="btn btn-primary" type="submit" disabled={status.type === 'sending'}>{icons.send}{d.send}</button>
-        <a className="link t-small" href={`/${lang}/privacy#website`}>{d.privacy}</a>
+        {/* In a paragraph, so a phone gives it the 44 px of every link that stands alone (app/site.css). */}
+        <p><a className="link t-small" href={`/${lang}/privacy#website`}>{d.privacy}</a></p>
       </div>
       <p className={`form-status status${status.type === 'ok' ? ' ok' : status.type === 'err' ? ' err' : ''}`} role="status" aria-live={status.type === 'err' ? 'off' : undefined}>
         {status.type === 'sending' ? icons.sending : status.type === 'ok' ? icons.ok : status.type === 'err' ? icons.alert : null}

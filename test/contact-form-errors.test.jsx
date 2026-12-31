@@ -47,7 +47,7 @@ describe.each(locales)('the contact form (%s)', (lang) => {
     const link = form.querySelector('.actions a');
     expect(link.textContent).toBe(d.privacy);
     expect(link.getAttribute('href')).toBe(`/${lang}/privacy#website`);
-    expect(link.parentElement.querySelector('button[type="submit"]')).not.toBeNull();
+    expect(link.closest('.actions').querySelector('button[type="submit"]')).not.toBeNull();
   });
 
   it('says a fault as an alert, once: the status line around it is not live then', async () => {
