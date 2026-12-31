@@ -9,7 +9,7 @@ import { postWithTurnstile, turnstileMessage } from '../lib/turnstile-client.js'
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /* The contact form of the contact page. It posts to /api/contact with the Turnstile token, as the form on the old
-   home page did. States (app/site.css, drawn on the approved state sheet): a field that is empty or not an email
+   home page did. States (app/site.css, one look per state): a field that is empty or not an email
    is marked invalid with its message under it and the first one takes focus. One status line that a screen reader
    hears says how many fields need attention, then sending, sent or failed; an error in it is an alert, read at once,
    and the line around it is quiet then, so it is read once. The security check shows only while the server checks: the page passes

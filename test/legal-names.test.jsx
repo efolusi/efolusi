@@ -105,7 +105,7 @@ describe('the rest of what a visitor or a crawler reads', () => {
   });
 
   it.each(locales)('the platform sentences of the terms and the privacy notice say "Efolusi Pay" (%s)', (lang) => {
-    /* The Efolusi Pay text (the #pay sections and the blocks from a pay-* sub-heading on) is the owner's and defines
+    /* The Efolusi Pay text (the #pay sections and the blocks from a pay-* sub-heading on) is kept as written and defines
        "Pay" after naming "Efolusi Pay" in full; every other sentence names the service in full. */
     const dict = getDictionary(lang);
     const platform = ['terms', 'privacy'].flatMap((kind) =>
@@ -121,7 +121,7 @@ describe('the rest of what a visitor or a crawler reads', () => {
 
   it('no source file under app/ writes a bare "Pay", a retired product or the dotted legal name', () => {
     /* Pages also hold text outside the dictionaries (the portfolio heading is written in its page.js). The legal
-       dictionaries are read above, with the owner's Efolusi Pay text left out. */
+       dictionaries are read above, with the carried-over Efolusi Pay text left out. */
     const found = [];
     for (const file of walk('app')) {
       if (!/\.(jsx?|mjs|ts)$/.test(file) || /\.test\.[jm]?jsx?$/.test(file) || /dictionaries\/legal-(en|id)\.js$/.test(file)) continue;

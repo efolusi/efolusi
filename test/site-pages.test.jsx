@@ -508,7 +508,7 @@ describe('the home hero on a tall window', () => {
 
 describe('the coloured product logos', () => {
   /* The product cards, rows, chips, chains and the brand page show each product on its box form in its own colour
-     (brand/logos, the plan of 2026-12-23: the box where a tile shows); serv has no colour form yet and keeps its
+     (brand/logos: the box where a tile shows); serv has no colour form yet and keeps its
      one-colour mark on the plain tile; Kidstream and Studio have no mark and keep their icon. */
   const boxed = ['komando', 'cops', 'zoyya', 'trady', 'kongkow', 'toolips', 'cuwan', 'meridian', 'glamor', 'design-tokens'];
   const tile = (page, id) => {
@@ -722,13 +722,24 @@ describe('the stacked sections run the full content width (2026-12-25, round 2)'
 describe('the status table on a phone', () => {
   it('stacks each service as a block under 760 px, so it fits at 320 px', () => {
     const site = readFileSync(new URL('../app/site.css', import.meta.url), 'utf8');
-    for (const lang of ['en', 'id']) expect(html[`/${lang}/security`]).toContain('<table class="table status-table">');
+    for (const lang of ['en', 'id']) expect(html[`/${lang}/security`]).toContain('<table class="table status-table" role="table">');
     expect(site).toContain('.status-table tbody,.status-table tr,.status-table tbody th,.status-table td{display:block}');
     expect(site).toContain('.status-table td a{overflow-wrap:anywhere}');
   });
+
+  /* display:block takes the table meaning away in some screen readers, and with it the hidden column headers. */
+  it.each(['en', 'id'])('names every part of the table with its role, so the stacked rows keep their headers (%s)', (lang) => {
+    const table = html[`/${lang}/security`].match(/<table class="table status-table"[\s\S]*?<\/table>/)[0];
+    const roles = { thead: 'rowgroup', tbody: 'rowgroup', tr: 'row', td: 'cell' };
+    for (const [tag, attributes] of [...table.matchAll(/<(thead|tbody|tr|th|td)\b([^>]*)>/g)].map((m) => [m[1], m[2]])) {
+      const role = tag === 'th' ? (attributes.includes('scope="col"') ? 'columnheader' : 'rowheader') : roles[tag];
+      expect(attributes, `<${tag}${attributes}>`).toContain(`role="${role}"`);
+    }
+    for (const role of ['rowgroup', 'row', 'columnheader', 'rowheader', 'cell']) expect(table).toContain(`role="${role}"`);
+  });
 });
 
-describe('the ways to write to Efolusi, in the footer (variant B)', () => {
+describe('the ways to write to Efolusi, in the footer', () => {
   const ROUTES = {
     en: [['Partnership', 'mailto:hi@efolusi.com?subject=Partnership', 'hi@efolusi.com'], ['Press', '/en/about#press', 'Open the press kit'], ['A product question', '/en/products', 'Find your product'], ['A security report', 'mailto:security@efolusi.com', 'security@efolusi.com']],
     id: [['Kemitraan', 'mailto:hi@efolusi.com?subject=Kemitraan', 'hi@efolusi.com'], ['Pers', '/id/about#press', 'Buka kit pers'], ['Pertanyaan soal produk', '/id/products', 'Cari produk Anda'], ['Laporan keamanan', 'mailto:security@efolusi.com', 'security@efolusi.com']]
@@ -839,7 +850,7 @@ describe('the ways to write to Efolusi, in the footer (variant B)', () => {
     expect(inMedia('(max-width:760px)', '.foot-col a,.foot-bottom a,.logo')).toContain('min-height:44px');
   });
 
-  it('pins the three things the chief accepted: one-line links at 1024, 44 px bottom targets, a picture of at most 280 px', () => {
+  it('keeps the footer compact between phone and desktop: one-line links at 1024, 44 px bottom targets, a picture of at most 280 px', () => {
     // 1024 lies in 761 to 1239, after the base rules: the link columns take their own width and their links never wrap
     const mid = '(min-width:761px) and (max-width:1239px)';
     // the brand takes its own row and the four link columns are equal, never narrower than their longest link

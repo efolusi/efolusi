@@ -47,7 +47,11 @@ describe('every browser test', () => {
     const starts = source.match(/Chrome\.start\([^)]*\)/g) ?? [];
     expect(starts.length).toBeGreaterThan(0);
     expect(starts.filter((call) => call !== 'Chrome.start()')).toEqual([]);
-    expect(source).not.toMatch(/child_process/);
+  });
+
+  // chrome.js starts the browser; chrome-child.js starts a second Node process that holds one (chrome-stop.e2e.js)
+  it.each(browserFiles.filter((name) => !['chrome.js', 'chrome-child.js'].includes(name)))('%s starts no process of its own', (name) => {
+    expect(readFileSync(`${FOLDER}/${name}`, 'utf8')).not.toMatch(/child_process/);
   });
 
   it.each(browserFiles.filter((name) => name !== 'chrome.js'))('%s imports no other browser launcher', (name) => {

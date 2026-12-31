@@ -24,7 +24,8 @@ svg.i{flex-shrink:0;display:block}
 .btn-primary{background:var(--accent);color:var(--accent-contrast)}
 .btn-secondary{background:var(--surface-card);color:var(--text-primary);border-color:var(--border-strong)}
 .btn:not(:disabled):active{transform:scale(.96)}
-@media (hover:hover){.btn-primary:hover{background:var(--accent-hover);transform:translateY(-1px)}.btn-secondary:hover{border-color:var(--text-muted);transform:translateY(-1px)}}
+@media (hover:hover){.btn-primary:hover{background:var(--accent-hover)}.btn-secondary:hover{border-color:var(--text-muted)}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.btn-primary:hover,.btn-secondary:hover{transform:translateY(-1px)}}
 .icon-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface-card);color:var(--text-secondary);display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 var(--text-sm)/1 var(--font-sans);cursor:pointer;transition:border-color var(--dur-fast),transform var(--dur-fast) var(--ease-enter)}
 .icon-btn svg{width:18px;height:18px}
 .icon-btn:active{transform:scale(.96)}

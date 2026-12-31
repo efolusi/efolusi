@@ -1,8 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 const { ENTRANCE } = await import('../app/components/SitePage.jsx');
 
-/* The motion of the redesigned pages (the approved motion spec of 2026-12-22): the hero enters once, every control
+/* The motion of the redesigned pages (approved on 2026-12-22): the hero enters once, every control
    answers the pointer, the loops come to rest by themselves, and under reduced motion everything rests and nothing
    stays hidden.
    No section fades or slides in on scroll. */
@@ -147,7 +147,8 @@ describe('the loops (pulses on the pictures and diagrams)', () => {
 describe('every control answers the pointer', () => {
   it('buttons lift 1 px on hover and press to 0.96, never when disabled', () => {
     expect(chrome).toContain('.btn:not(:disabled):active{transform:scale(.96)}');
-    expect(chrome).toMatch(/@media \(hover:hover\)\{\.btn-primary:hover\{background:var\(--accent-hover\);transform:translateY\(-1px\)\}/);
+    expect(chrome).toContain('@media (hover:hover){.btn-primary:hover{background:var(--accent-hover)}');
+    expect(chrome).toContain('@media (hover:hover) and (prefers-reduced-motion:no-preference){.btn-primary:hover,.btn-secondary:hover{transform:translateY(-1px)}}');
   });
 
   it('the primary button lies flat: no rule gives it a shadow', () => {
@@ -157,8 +158,9 @@ describe('every control answers the pointer', () => {
   });
 
   it('linked cards lift 2 px and their arrow moves up and right', () => {
-    expect(site).toContain('@media (hover:hover){a.card:hover,.lift:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--border-strong)}}');
-    expect(site).toContain('@media (hover:hover){a.pcard:hover .foot svg{transform:translate(2px,-2px)}}');
+    expect(site).toContain('@media (hover:hover){a.card:hover,.lift:hover{box-shadow:var(--shadow-md);border-color:var(--border-strong)}}');
+    expect(site).toContain('@media (hover:hover) and (prefers-reduced-motion:no-preference){a.card:hover,.lift:hover{transform:translateY(-2px)}}');
+    expect(site).toContain('@media (hover:hover) and (prefers-reduced-motion:no-preference){a.pcard:hover .foot svg{transform:translate(2px,-2px)}}');
   });
 
   it('text links draw their underline from the left', () => {
@@ -169,5 +171,57 @@ describe('every control answers the pointer', () => {
   it('under reduced motion the cards and buttons keep their colour change and drop the movement', () => {
     expect(reduced(site)).toContain('a.card,.lift,.tchip{transition:none}');
     expect(chrome).toContain('@media (prefers-reduced-motion:reduce){.btn{transition:none}}');
+  });
+});
+
+/* Every stylesheet of the site, not only the ones named above: a hover may change colour or shadow for everybody, but it
+   moves a part only for a reader who has not asked for less motion. Dropping the transition alone still jumps. */
+const sheets = (dir) =>
+  readdirSync(new URL(`../${dir}/`, import.meta.url), { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? sheets(`${dir}/${entry.name}`) : entry.name.endsWith('.css') ? [`${dir}/${entry.name}`] : []
+  );
+/* Each rule that moves a part while something is hovered, nested rules included: the hover may stand on the rule
+   itself or on one around it, and declarations may stand before a nested rule. */
+const hoverMoves = (css) => {
+  const stack = [];
+  const moves = [];
+  let text = '';
+  for (const ch of css.replace(/\/\*[\s\S]*?\*\//g, '')) {
+    if (ch === '{') {
+      const start = text.lastIndexOf(';') + 1;
+      if (stack.length) stack.at(-1).body += text.slice(0, start);
+      stack.push({ selector: text.slice(start).trim(), body: '' });
+      text = '';
+    } else if (ch === '}') {
+      const rule = stack.pop();
+      const chain = [...stack, rule].map(({ selector }) => selector);
+      if (chain.some((selector) => /:hover/.test(selector)) && /(^|;)\s*(transform|translate|scale|rotate)\s*:(?!\s*none)/.test(rule.body + text)) {
+        moves.push({
+          selector: chain.filter((selector) => !selector.startsWith('@')).join(' '),
+          guarded: chain.some((selector) => /^@media\b.*\(prefers-reduced-motion:\s*no-preference\)/.test(selector))
+        });
+      }
+      text = '';
+    } else text += ch;
+  }
+  return moves;
+};
+
+describe('no hover moves a part under reduced motion', () => {
+  it('tells a guarded hover transform from one outside the guard', () => {
+    const sample = '@media (hover:hover){a:hover{color:red;transform:scale(2)}b:hover{text-transform:none}}@media (prefers-reduced-motion:no-preference){i:hover{translate:1px}}';
+    expect(hoverMoves(sample)).toEqual([{ selector: 'a:hover', guarded: false }, { selector: 'i:hover', guarded: true }]);
+  });
+
+  it('reads nested rules: a hover around the moving rule, and a move before a nested rule', () => {
+    expect(hoverMoves('a:hover{svg{transform:scale(2)}}')).toEqual([{ selector: 'a:hover svg', guarded: false }]);
+    expect(hoverMoves('a:hover{transform:scale(2);svg{color:red}}')).toEqual([{ selector: 'a:hover', guarded: false }]);
+    expect(hoverMoves('a{color:red;&:hover{@media (prefers-reduced-motion:no-preference){scale:2}}}')).toEqual([{ selector: 'a &:hover', guarded: true }]);
+  });
+
+  it('keeps every hover transform of every stylesheet inside @media (prefers-reduced-motion:no-preference)', () => {
+    const found = sheets('app').flatMap((file) => hoverMoves(read(file)).map((move) => ({ file, ...move })));
+    expect(found.map(({ file }) => file)).toEqual(expect.arrayContaining(['app/chrome.css', 'app/rest.css', 'app/site.css']));
+    expect(found.filter(({ guarded }) => !guarded)).toEqual([]);
   });
 });

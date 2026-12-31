@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { clearGoogleCookies, keepClearOf, loadAfterPageLoad, loadGoogleTag, onOpenRequest, readChoice, withdrawConsent, writeChoice } from './consent.js';
 import { CONSENT_COPY } from './copy.js';
 
-/* The bar that asks once whether Google Analytics may run (form A). The prerendered page holds nothing of it: the bar
+/* The bar that asks once whether Google Analytics may run. The prerendered page holds nothing of it: the bar
    appears after hydration when no choice is stored, and the tag loads only on a stored or fresh "Accept", after the
    page has loaded. Decline and Accept are the same button, in the same size and weight. The footer entry
    (ConsentSettings.jsx) opens it again. Non-modal: it takes the focus only when the visitor opened it. */

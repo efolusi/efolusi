@@ -78,21 +78,22 @@ export default async function SecurityPage({ params }) {
         <div className="wrap">
           <div className="sec-head" data-align="sec-head"><h2 className="t-h2" id="status-h">{d.statusH}</h2><p className="t-lead">{d.statusLead}</p></div>
           <div className="sec-body card card-flush">
-            <table className="table status-table">
-              <thead><tr><th scope="col">{d.cols[0]}</th><th scope="col">{d.cols[1]}</th><th scope="col" className="hide-s">{d.cols[2]}</th></tr></thead>
-              <tbody>
+            {/* Explicit roles keep the table a table when the CSS turns its rows into blocks on a phone. */}
+            <table className="table status-table" role="table">
+              <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{d.cols[0]}</th><th scope="col" role="columnheader">{d.cols[1]}</th><th scope="col" role="columnheader" className="hide-s">{d.cols[2]}</th></tr></thead>
+              <tbody role="rowgroup">
                 {d.services.map(([name, address, what]) => {
                   const p = PRODUCTS.find((x) => x.name === name);
                   return (
-                    <tr key={address}>
-                      <th scope="row">
+                    <tr key={address} role="row">
+                      <th scope="row" role="rowheader">
                         <span className="tcell">
                           {p ? <Tile p={p} size={20} px={32} /> : <span className="mark"><img src="/efolusi/logo-owl-64.png" width="20" height="20" alt="" /></span>}
                           {name}
                         </span>
                       </th>
-                      <td><a href={`https://${address}`} rel="noopener">{address}</a></td>
-                      <td className="hide-s">{what}</td>
+                      <td role="cell"><a href={`https://${address}`} rel="noopener">{address}</a></td>
+                      <td role="cell" className="hide-s">{what}</td>
                     </tr>
                   );
                 })}
