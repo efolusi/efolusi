@@ -1,4 +1,4 @@
-/* The words of the error page (app/[lang]/error.js). They stand apart from the dictionaries because every page loads
+/* The words of the error pages (app/[lang]/error.js, app/global-error.js). They stand apart from the dictionaries because every page loads
    that file up front: importing a dictionary there would send all its text to every reader. */
 export const ERROR_COPY = {
   en: {

@@ -1,0 +1,8 @@
+/* The plain error page (PlainError.jsx). It may stand without the rest of the site, so it brings its own layout; its
+   colours and type are Meridian's tokens and its buttons are those of app/chrome.css. */
+.plain-error{display:flex;flex-direction:column;justify-content:center;gap:24px;box-sizing:border-box;min-height:100svh;width:min(640px,100% - 32px);margin-inline:auto;padding-block:48px;color:var(--text-primary);font:400 var(--text-lg)/1.5 var(--font-sans)}
+.plain-error h1{margin:0;font:650 var(--text-4xl)/1.12 var(--font-display)}
+.plain-error p{margin:16px 0 0;color:var(--text-secondary)}
+.plain-error-actions{display:flex;flex-wrap:wrap;gap:16px}
+.plain-error-actions .btn{box-sizing:border-box;text-decoration:none}
+@media (max-width:760px){.plain-error-actions{flex-direction:column;gap:12px}}

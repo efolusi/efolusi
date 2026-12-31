@@ -50,4 +50,24 @@ describe.each(Object.entries(COPY))('a page that breaks (%s)', (lang, copy) => {
     await until(tab, `!!document.querySelector('main .meters') && document.querySelector('main h1').textContent !== ${JSON.stringify(copy.title)}`);
     await tab.close();
   });
+
+  it.each([1440, 390])('a fault in the layout around the page gives the plain form in a document of its own at %i px, and heals', async (width) => {
+    const tab = await chrome.open(`${SITE}/${lang}`, { width });
+    // The layout's language script writes a cookie; here the browser refuses it.
+    await tab.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `if (!sessionStorage.getItem('healed')) Object.defineProperty(document, 'cookie', { get: () => '', set: () => { throw new Error('private detail of the fault'); } })`
+    });
+    await tab.send('Page.navigate', { url: `${SITE}/${lang}/about` });
+    await until(tab, `document.querySelector('.plain-error h1')?.textContent === ${JSON.stringify(copy.title)}`);
+    const seen = await tab.ev(`(() => { const button = document.querySelector('.plain-error .btn-primary'); const s = getComputedStyle(button); return {
+      lang: document.documentElement.lang, frame: !!document.querySelector('.site-header, .site-footer'), detail: document.body.textContent.includes('private detail'),
+      height: button.getBoundingClientRect().height, ground: s.backgroundColor, wide: document.documentElement.scrollWidth - innerWidth }; })()`);
+    expect(seen).toMatchObject({ lang, frame: false, detail: false, height: 48 });
+    // The button is drawn with the site's styles, so they reached this page too.
+    expect(seen.ground).not.toBe('rgba(0, 0, 0, 0)');
+    expect(seen.wide).toBeLessThanOrEqual(0);
+    await tab.ev(`(() => { sessionStorage.setItem('healed', '1'); document.querySelector('.plain-error button').click(); return 1; })()`);
+    await until(tab, `!!document.querySelector('.site-footer') && !document.querySelector('.plain-error')`);
+    await tab.close();
+  });
 });

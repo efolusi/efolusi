@@ -24,7 +24,8 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   host.remove();
-  vi.doUnmock('../app/components/ErrorView.jsx');
+  for (const part of ['ErrorView', 'SiteHeader', 'SiteFooter']) vi.doUnmock(`../app/components/${part}.jsx`);
+  vi.restoreAllMocks();
   vi.resetModules();
 });
 
@@ -75,5 +76,45 @@ describe.each(locales)('the error page (%s)', (lang) => {
     act(() => host.querySelector('button').click());
     expect(onRetry).toHaveBeenCalledTimes(1);
     expect(host.querySelector(`a[href="/${lang}"]`).textContent).toBe(d.home);
+  });
+
+  it.each(['SiteHeader', 'SiteFooter'])('stands without the site frame when %s is what breaks', async (part) => {
+    route.lang = lang;
+    // React reports a fault it caught; the test expects this one.
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const seen = vi.fn((event) => event.preventDefault());
+    window.addEventListener('error', seen);
+    vi.resetModules();
+    vi.doMock(`../app/components/${part}.jsx`, () => ({ default: () => { throw new Error('private detail of the fault'); } }));
+    const onRetry = vi.fn();
+    try {
+      await show(onRetry);
+    } finally {
+      window.removeEventListener('error', seen);
+    }
+    expect(host.querySelector('header, footer')).toBeNull();
+    expect(host.querySelector('[role="alert"] h1').textContent).toBe(d.title);
+    expect(host.textContent).not.toContain('private detail');
+    act(() => host.querySelector('button').click());
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    expect(host.querySelector(`a[href="/${lang}"]`).textContent).toBe(d.home);
+  });
+});
+
+describe('the error page of the layout itself (app/global-error.js)', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it.each([['/id/token', 'id'], ['/id', 'id'], ['/en/about', 'en'], ['/', 'en'], ['/idea', 'en']])('at %s it is a document of its own in "%s", with no detail of the fault', async (path, lang) => {
+    window.history.replaceState(null, '', path);
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const { default: GlobalError } = await import('../app/global-error.js');
+    const d = ERROR_COPY[lang];
+    const page = renderToStaticMarkup(createElement(GlobalError, { error: Object.assign(new Error('private detail of the fault'), { digest: '12345' }) }));
+    expect(page).toMatch(new RegExp(`^<html lang="${lang}"`));
+    expect(page).toContain(`<title>${d.title} · Efolusi</title>`);
+    expect(page).toContain(`<h1>${d.title}</h1>`);
+    expect(page).toContain(`>${d.retry}</button>`);
+    expect(page).toContain(`href="/${lang}">${d.home}</a>`);
+    expect(page).not.toMatch(/private detail|12345|<header|<footer/);
   });
 });
