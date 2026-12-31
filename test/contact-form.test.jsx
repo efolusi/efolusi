@@ -9,7 +9,7 @@ import ContactForm from '../app/components/ContactForm.jsx';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-/* The contact form of the contact page in the states of the approved state sheet: invalid (with its message under
+/* The contact form of the contact page in each of its states: invalid (with its message under
    the field), sending (the button waits, nothing is sent twice), sent and failed, each in one status line. */
 
 let host;

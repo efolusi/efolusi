@@ -13,7 +13,7 @@ import { CONSENT_COPY } from '../app/consent/copy.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-/* The consent bar of form A (app/consent/). Nothing from Google before "Accept"; Decline as easy as Accept; the choice
+/* The consent bar (app/consent/). Nothing from Google before "Accept"; Decline as easy as Accept; the choice
    kept for a year in localStorage, never in a cookie; the footer entry opens the bar again. A real browser run of the
    same promises, with the network log, is test/browser/consent.e2e.js. */
 

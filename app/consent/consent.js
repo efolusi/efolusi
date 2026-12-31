@@ -1,6 +1,6 @@
-/* The visitor's choice about Google Analytics, and the loader that runs only after "Accept" (form A of the plan in
-   the notes, 2026-12-24). Plain browser code, no React and nothing of this site: a product site copies the folder
-   app/consent/ as it is and passes its own container id (docs/consent.md).
+/* The visitor's choice about Google Analytics, and the loader that runs only after "Accept" (one bar with Accept and
+   Decline side by side, so that saying no is as easy as saying yes). Plain browser code, no React and nothing of this
+   site: a product site copies the folder app/consent/ as it is and passes its own container id (docs/consent.md).
 
    - Nothing is requested from Google before the visitor accepts: no script, no pixel, no preconnect. Until then the
      page holds no Google host at all; the CSP only allows the hosts (middleware.ts).

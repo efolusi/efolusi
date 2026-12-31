@@ -15,7 +15,7 @@ const FILES = LOGOS.flatMap((id) => FORMS.map((f) => `${id}${f}.svg`));
 /* The favicon set of every logo, made from its box form (brand/logos/favicons/<id>/). */
 const FAVICONS = ['apple-touch-icon.png', 'favicon.ico', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'icon.svg'];
 
-/* The colours approved on 2026-12-23 (the sheets all-A and all-B), typed from those sheets, not read from
+/* The colours approved on 2026-12-23, typed here by hand and not read from
    forms.json: mark light, mark dark, box and ink light, box and ink dark. zoyya's mark is its own box (no ink). */
 const K = '#1E1A14', W = '#FCFBF9', BROWN = ['#5C3A1F', '#DFB585', ['#5C3A1F', '#F4E9D2'], ['#DFB585', '#2C1709']];
 const APPROVED = {

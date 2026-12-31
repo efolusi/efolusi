@@ -508,7 +508,7 @@ describe('the home hero on a tall window', () => {
 
 describe('the coloured product logos', () => {
   /* The product cards, rows, chips, chains and the brand page show each product on its box form in its own colour
-     (brand/logos, the plan of 2026-12-23: the box where a tile shows); serv has no colour form yet and keeps its
+     (brand/logos: the box where a tile shows); serv has no colour form yet and keeps its
      one-colour mark on the plain tile; Kidstream and Studio have no mark and keep their icon. */
   const boxed = ['komando', 'cops', 'zoyya', 'trady', 'kongkow', 'toolips', 'cuwan', 'meridian', 'glamor', 'design-tokens'];
   const tile = (page, id) => {
@@ -739,7 +739,7 @@ describe('the status table on a phone', () => {
   });
 });
 
-describe('the ways to write to Efolusi, in the footer (variant B)', () => {
+describe('the ways to write to Efolusi, in the footer', () => {
   const ROUTES = {
     en: [['Partnership', 'mailto:hi@efolusi.com?subject=Partnership', 'hi@efolusi.com'], ['Press', '/en/about#press', 'Open the press kit'], ['A product question', '/en/products', 'Find your product'], ['A security report', 'mailto:security@efolusi.com', 'security@efolusi.com']],
     id: [['Kemitraan', 'mailto:hi@efolusi.com?subject=Kemitraan', 'hi@efolusi.com'], ['Pers', '/id/about#press', 'Buka kit pers'], ['Pertanyaan soal produk', '/id/products', 'Cari produk Anda'], ['Laporan keamanan', 'mailto:security@efolusi.com', 'security@efolusi.com']]

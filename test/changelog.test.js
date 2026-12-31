@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { rowIds } from './row-ids.js';
+
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const { version } = JSON.parse(read('package.json'));
 const changelog = read('CHANGELOG.md');
@@ -54,7 +56,6 @@ const releaseEntries = (text) =>
     const numbers = parts.slice(0, 3).map(Number);
     return { body, version: numbers.join('.'), rank: rank(numbers) };
   });
-const PRIVATE_ID = /\b[A-Z]{2,}\d+\b/;
 
 describe('CHANGELOG.md entries from v0.0.27 are release notes', () => {
   const entries = releaseEntries(changelog);
@@ -74,13 +75,14 @@ describe('CHANGELOG.md entries from v0.0.27 are release notes', () => {
   });
 
   it('names no private row id in any entry, the oldest included', () => {
-    expect(changelog).not.toMatch(PRIVATE_ID);
+    // One capital is enough here: the changelog is prose, with no drawing path data.
+    expect(rowIds(changelog, 1)).toEqual([]);
   });
 
   it('the private-id check knows any prefix of letters', () => {
     // Put together here, so that the check over the source files does not read the samples as ids.
-    for (const id of [['AB', 121], ['QX', 417], ['ZZ', 285], ['KOM', 7]].map((parts) => parts.join(''))) expect(id).toMatch(PRIVATE_ID);
-    for (const text of ['v0.0.34', 'RFC 9116', 'a 200 answer', 'Meridian 2.12.0']) expect(text).not.toMatch(PRIVATE_ID);
+    for (const id of [['AB', 121], ['QX', 417], ['ZZ', 285], ['KOM', 7], ['Q', 41]].map((parts) => parts.join(''))) expect(rowIds(id, 1)).toEqual([id]);
+    for (const text of ['v0.0.34', 'RFC 9116', 'a 200 answer', 'Meridian 2.12.0', 'UTF8', 'ES2022']) expect(rowIds(text, 1)).toEqual([]);
   });
 
   it.each(recent.map(({ body, version: v, previous }) => [`v${v}`, body, previous]))('%s: headline, paragraph, New or Fixes, then Checks and Rollback to the release before', (_, body, previous) => {
