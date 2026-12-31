@@ -81,7 +81,7 @@ ${AGENT_LINES}
 - EFO is not an investment product and nothing published by Efolusi is financial advice.
 
 ## Pages
-The site is available in English (/en) and Indonesian (/id); English URLs are listed below.
+The site is available in English (/en) and Indonesian (/id); English URLs are listed below. Each page listed here also comes as Markdown: ask for it with the header "Accept: text/markdown", or add .md to its address (https://efolusi.com/en/about.md). All of them in one file: https://efolusi.com/llms-full.txt
 - https://efolusi.com/en: the company and its two product lines
 - https://efolusi.com/en/products: every product in five groups, each linked to its own site
 - https://efolusi.com/en/token: everything official about $EFO
