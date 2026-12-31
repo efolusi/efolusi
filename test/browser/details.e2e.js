@@ -165,6 +165,7 @@ const MEASURE = `((slack) => {
 const UNDER = `(() => {
   const block = document.createElement('div');
   block.style.cssText = 'height:100vh;background:linear-gradient(90deg,#000 0 35%,#fff 35% 65%,#000 65%)';
+  block.dataset.under = '';
   document.querySelector('main').prepend(block);
   window.scrollTo({ top: block.getBoundingClientRect().top + window.scrollY + 100, behavior: 'instant' });
   const probe = document.body.appendChild(document.createElement('i'));
@@ -176,10 +177,24 @@ const UNDER = `(() => {
   return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done([...canvas.getImageData(0, 0, 1, 1).data].slice(0, 3)))));
 })()`;
 
+// Resolves once React has taken over <main>. A node put into it before that can make React draw the page anew, without
+// the node and without a style set on the header, and the pixels would then say nothing about the header.
+const HYDRATED = `new Promise((done, fail) => {
+  const end = Date.now() + 5000;
+  const look = () => {
+    if (Object.keys(document.querySelector('main')).some((key) => key.startsWith('__react'))) done(1);
+    else if (Date.now() > end) fail(new Error('React did not take over <main> in 5 s'));
+    else setTimeout(look, 20);
+  };
+  look();
+})`;
+
 // The screen's pixels at five x positions, 4 px from the top: inside the header, above its controls.
 async function headerGround(tab) {
   const want = await tab.ev(UNDER);
   const { data } = await tab.send('Page.captureScreenshot', { format: 'png' });
+  // whether the stripes are still where the samples are read, behind the header
+  const under = await tab.ev(`(() => { const r = document.querySelector('[data-under]')?.getBoundingClientRect(); return !!r && r.top <= 4 && r.bottom > 4; })()`);
   const got = await tab.ev(`(async () => {
     const image = await createImageBitmap(new Blob([Uint8Array.from(atob('${data}'), (c) => c.charCodeAt(0))], { type: 'image/png' }));
     const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d');
@@ -189,7 +204,7 @@ async function headerGround(tab) {
   })()`);
   const far = (a, b) => a.some((v, i) => Math.abs(v - b[i]) > 2);
   const uneven = got.some((a) => got.some((b) => far(a, b)));
-  return { faulty: uneven || got.some((a) => far(a, want)), what: `samples ${JSON.stringify(got)}, --surface-page ${JSON.stringify(want)}` };
+  return { under, faulty: uneven || got.some((a) => far(a, want)), what: `samples ${JSON.stringify(got)}, --surface-page ${JSON.stringify(want)}` };
 }
 
 // Focuses the nth text field of the page and reads the screen along its mid height, from 10 px left of it to 8 px inside
@@ -248,9 +263,11 @@ describe('detail rules', () => {
     for (const translucent of [false, true]) {
       const tab = await chrome.open(`${SITE}/en`, { width, theme });
       try {
+        await tab.ev(HYDRATED);
         // the self-check: a ground that lets 8% through is reported
         if (translucent) await tab.ev(`(() => { document.querySelector('.site-header').style.background = 'color-mix(in srgb, var(--surface-page) 92%, transparent)'; return 1; })()`);
-        const { faulty, what } = await headerGround(tab);
+        const { under, faulty, what } = await headerGround(tab);
+        expect(under, `no block under the header; ${what}`).toBe(true);
         expect(faulty, what).toBe(translucent);
       } finally {
         await tab.close();

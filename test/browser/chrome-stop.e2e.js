@@ -26,11 +26,15 @@ describe('the browser of a test run', () => {
 
   it('is gone within seconds when the test process is killed with SIGKILL', async () => {
     const { child, said } = browserHolder();
-    const { profile } = await said;
-    expect(existsSync(profile)).toBe(true);
-    expect(processesNaming(profile).length).toBeGreaterThan(1);
-    child.kill('SIGKILL');
-    await gone(profile);
+    try {
+      const { profile } = await said;
+      expect(existsSync(profile)).toBe(true);
+      expect(processesNaming(profile).length).toBeGreaterThan(1);
+      child.kill('SIGKILL');
+      await gone(profile);
+    } finally {
+      child.kill('SIGKILL');
+    }
   });
 
   it('leaves no process and no profile when it never opens its debugging port', async () => {
@@ -40,14 +44,17 @@ describe('the browser of a test run', () => {
     // a browser that runs and never answers; it writes its PID, then becomes the sleep
     writeFileSync(stand, '#!/bin/sh\necho $$ > "$STAND_PID"\nexec sleep 300\n');
     chmodSync(stand, 0o755);
+    let holder;
     try {
-      const { said } = browserHolder({ CHROME_PATH: stand, STAND_PID: join(folder, 'pid'), TMPDIR: temp });
+      const { child, said } = browserHolder({ CHROME_PATH: stand, STAND_PID: join(folder, 'pid'), TMPDIR: temp });
+      holder = child;
       expect(await said).toEqual({ failed: 'Chrome did not open its debugging port' });
       const pid = Number(readFileSync(join(folder, 'pid'), 'utf8'));
       expect(pid).toBeGreaterThan(0);
       expect(() => process.kill(pid, 0)).toThrow(/ESRCH/);
       expect(readdirSync(temp)).toEqual([]);
     } finally {
+      holder?.kill('SIGKILL');
       rmSync(folder, { recursive: true, force: true });
     }
   });
