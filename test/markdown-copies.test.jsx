@@ -96,10 +96,10 @@ describe('which pages have a copy', () => {
   it('reads the address of a page and of its copy', () => {
     expect(hasMarkdown('/en')).toBe(true);
     expect(hasMarkdown('/id/about')).toBe(true);
-    for (const path of ['/', '/about', '/en/dpa', '/en/nope', '/fr/about', '/en/', '/enx']) expect(hasMarkdown(path), path).toBe(false);
+    for (const path of ['/', '/about', '/en/dpa', '/en/nope', '/fr/about', '/fr/en/about', '/en/', '/enx']) expect(hasMarkdown(path), path).toBe(false);
     expect(markdownRoute('/en.md')).toBe('/markdown/en');
     expect(markdownRoute('/id/about.md')).toBe('/markdown/id/about');
-    for (const path of ['/en/about', '/en/dpa.md', '/nope.md', '/markdown/en', '/en/.md']) expect(markdownRoute(path), path).toBeNull();
+    for (const path of ['/en/about', '/en/about.js', '/en/dpa.md', '/nope.md', '/markdown/en', '/en/.md']) expect(markdownRoute(path), path).toBeNull();
   });
 });
 
