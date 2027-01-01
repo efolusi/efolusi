@@ -49,7 +49,12 @@ export async function POST(req) {
     const refused = await turnstileGate(req, 'contact');
     if (refused) return refused;
 
-    const body = await req.json();
+    // The form sends a JSON object. Anything else is a wrong request, not a fault of the site, so it is not logged.
+    const body = await req.json().catch(() => null);
+    if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+      return new Response(JSON.stringify({ ok: false, error: 'Invalid request' }), { status: 400 });
+    }
+
     const name = String(body.name || '').trim();
     const email = String(body.email || '').trim();
     const message = String(body.message || '').trim();

@@ -33,6 +33,13 @@ describe('the CSP of a prerendered page', () => {
     expect(res.headers.get('x-middleware-request-content-security-policy')).toBe(csp(res));
   });
 
+  it('hands the render of a page without hashes the nonce of its own policy, also when the client sent one', () => {
+    const res = get('/en/contact', { 'x-nonce': 'from-the-client' });
+    const [, nonce] = /'nonce-([^']+)'/.exec(csp(res)) ?? [];
+    expect(nonce).toBeTruthy();
+    expect(res.headers.get('x-middleware-request-x-nonce')).toBe(nonce);
+  });
+
   it('tells every cache what a page rendered per request does: keep no copy', () => {
     // The same with or without the cookie: a page answer sets none, and only the root's 307 is `private, no-store`.
     expect(get('/en/about', { cookie: 'lang=en' }).headers.get('cache-control')).toBe('private, no-cache, no-store, max-age=0, must-revalidate');

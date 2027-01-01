@@ -25,6 +25,24 @@ describe('www to apex redirect', () => {
     expect(url?.origin).toBe('https://efolusi.com');
   });
 
+  it('answers on https, also for a page asked for over http', () => {
+    expect(apexRedirectUrl(new URL('http://www.efolusi.com/en'))?.href).toBe('https://efolusi.com/en');
+  });
+
+  it('names no port in the new address', () => {
+    expect(apexRedirectUrl(new URL('https://www.efolusi.com:8443/en'))?.href).toBe('https://efolusi.com/en');
+  });
+
+  it('leaves the www address of another domain alone', () => {
+    expect(apexRedirectUrl(new URL('https://www.example.com/en'))).toBeNull();
+  });
+
+  it('is what a visitor on www gets: a permanent 301 to the same page', () => {
+    const res = middleware(new NextRequest('https://www.efolusi.com/en/about?x=1'));
+    expect(res.status).toBe(301);
+    expect(res.headers.get('location')).toBe('https://efolusi.com/en/about?x=1');
+  });
+
   it('leaves the apex and other hosts alone', () => {
     expect(apexRedirectUrl(new URL('https://efolusi.com/en'))).toBeNull();
     expect(apexRedirectUrl(new URL('http://localhost:3000/en'))).toBeNull();
@@ -36,6 +54,10 @@ describe('what middleware runs on', () => {
 
   it('leaves /healthz to its route, so no language rewrite turns it into a page', () => {
     expect(runs('/healthz')).toBe(false);
+  });
+
+  it('leaves the image route to Next', () => {
+    expect(runs('/_next/image')).toBe(false);
   });
 
   it.each(['/', '/en', '/healthzz', '/en/healthz', '/nope'])('still runs on %s', (path) => {
@@ -60,8 +82,10 @@ describe('language redirect external origin', () => {
   it.each([
     'http://dev-efolusi.efolusi.com',
     'https://user@example.com',
+    'https://:password@example.com',
     'https://dev-efolusi.efolusi.com/path',
     'https://dev-efolusi.efolusi.com/?query=1',
+    'https://dev-efolusi.efolusi.com/#top',
   ])('rejects an unsafe external origin: %s', (origin) => {
     expect(() => languageRedirectUrl(new URL('http://localhost:13000/'), origin)).toThrow(
       'EFOLUSI_EXTERNAL_ORIGIN must be an HTTPS origin',
@@ -274,6 +298,16 @@ describe('the addresses of the site, one kind at a time', () => {
     }
   });
 
+  it('the root behind the native proxy moves on the configured origin too', () => {
+    process.env.EFOLUSI_EXTERNAL_ORIGIN = 'https://dev-efolusi.efolusi.com';
+    try {
+      const res = middleware(new NextRequest('http://localhost:13000/', { headers: { cookie: 'lang=id' } }));
+      expect(res.headers.get('location')).toBe('https://dev-efolusi.efolusi.com/id');
+    } finally {
+      delete process.env.EFOLUSI_EXTERNAL_ORIGIN;
+    }
+  });
+
   it('a prefixed address under /en or /id: served as itself, no redirect', () => {
     for (const path of ['/en/products', '/id/products', '/id/newsletter/confirmed']) {
       const res = at(path, { 'accept-language': 'en-US' });
@@ -365,7 +399,7 @@ describe('content security policy', () => {
   });
 
   it('gives look-alikes of the metadata routes the branded 404', () => {
-    for (const path of ['/sitemap.php', '/robots-x', '/favicon.evil', '/llms.txt.bak']) {
+    for (const path of ['/sitemap.php', '/robots-x', '/favicon.evil', '/llms.txt.bak', '/llms-full-txt', '/en/robots.txt']) {
       const res = middleware(new NextRequest(new URL(`https://efolusi.com${path}`)));
       expect(res.headers.get('x-middleware-rewrite'), path).toBe('https://efolusi.com/en/not-found');
     }

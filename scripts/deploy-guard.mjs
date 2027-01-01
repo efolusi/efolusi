@@ -26,7 +26,8 @@ export function deployProblem(openNextDir) {
   return `this build has its release versions from the fixture ${fixture}, for local pictures only: build again without RELEASE_FIXTURE`;
 }
 
-const ADDRESS = /^[^\s@<>()[\]"',;:]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
+// An address may hold "=" before the @, but here it is refused on purpose: it is a pasted settings line (EMAIL_TO=...).
+const ADDRESS = /^[^\s@<>()[\]"',;:=]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/;
 
 /** Why the secrets in `file` must not go out, or null. EMAIL_TO is a bare address; EMAIL_FROM may be "Name <address>". */
 export function mailProblem(file) {

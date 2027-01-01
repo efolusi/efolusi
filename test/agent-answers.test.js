@@ -23,8 +23,17 @@ describe('robots.txt by host', () => {
     expect(text).not.toMatch(/disallow/i);
   });
 
-  it.each(['dev.efolusi.com', 'localhost:3000', 'www.efolusi.com.evil.test', '', undefined])('keeps every crawler out of %s and names no sitemap', (host) => {
+  it.each(['dev.efolusi.com', 'localhost:3000', 'www.efolusi.com.evil.test', 'efolusi.com.example', '', undefined])('keeps every crawler out of %s and names no sitemap', (host) => {
     expect(robotsFor(host)).toBe('User-agent: *\nDisallow: /\n');
+  });
+
+  it.each(['efolusi.com:443', 'Efolusi.com'])('takes %s for production', (host) => {
+    expect(robotsFor(host)).toContain('\nSitemap: https://efolusi.com/sitemap.xml\n');
+  });
+
+  it('the route takes the forwarded host before the host of the request', async () => {
+    const res = robots(new Request('https://any.example/robots.txt', { headers: { 'x-forwarded-host': 'efolusi.com', host: 'internal.example' } }));
+    expect(await res.text()).toContain('\nSitemap: https://efolusi.com/sitemap.xml\n');
   });
 
   it('the route reads the host of the request and answers plain text', async () => {
@@ -67,6 +76,13 @@ describe('the answer to one request', () => {
     expect(res.headers.get('link')).toBe('</llms.txt>; rel="describedby"; type="text/plain", </id.md>; rel="alternate"; type="text/markdown"');
     expect(res.headers.get('vary')).toBe('RSC, Next-Url, Accept');
     expect(res.headers.get('content-security-policy')).toBe("default-src 'self'");
+  });
+
+  it('answers HEAD as it answers GET, with the way to the copy', async () => {
+    const { serve } = site();
+    const res = await answerForAgents(ask('/id', BROWSER, { method: 'HEAD' }), serve);
+    expect(res.headers.get('link')).toContain('</id.md>; rel="alternate"; type="text/markdown"');
+    expect(res.headers.get('vary')).toBe('RSC, Next-Url, Accept');
   });
 
   it('gives the page when the copy does not answer', async () => {
